@@ -1,0 +1,269 @@
+﻿@page
+@model Report.Pages.ReportSales.IndexModel
+
+@{
+    ViewData["Title"] = "Report Sales Overview";
+}
+
+<h1>Report Sales</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    .sales-report-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .sales-report-table th, .sales-report-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            vertical-align: middle;
+        }
+
+        .sales-report-table th {
+            background-color: #f2f2f2;
+            border-bottom: 1px solid #ddd !important; /* Ensure bottom border color */
+        }
+
+        .sales-report-table thead tr:last-child th {
+            border-bottom: 1px solid #ddd !important; /* Ensure bottom border color for the last row in the header */
+        }
+</style>
+
+<form asp-page-handler="Data" method="post">
+    <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Get GL Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        @* <tr>
+                        <div class="form-group">
+                        <td><label>Dari Tanggal</label></td>
+                        <td>:</td>
+                        <td><input id="dariTanggal" name="dariTanggal" type="date" /></td>
+                        </div>
+                        </tr>
+                        <tr>
+                        <div class="form-group">
+                        <td><label>Sampai Tanggal</label></td>
+                        <td>:</td>
+                        <td><input id="sampaiTanggal" name="sampaiTanggal" type="date" /></td>
+                        </div>
+                        </tr> *@
+                        <tr>
+                            <div class="form-group">
+                            <td><label>GL Account Number</label></td>
+                            <td>:</td>
+                            <td><input id="GLNumber" name="GLNumber" type="number" value="" /></td>
+                </div>
+                </tr>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Get Data</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Sales Report Filter</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal2" name="dariTanggal2" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal2" name="sampaiTanggal2" type="date" /></td>
+            </div>
+            </tr>
+                        @*             <tr>
+            <div class="form-group">
+            <td><label>NPWP</label></td>
+            <td>:</td>
+            <td><input id="kodeCustomer2" name="kodeCustomer2" type="text" value="" /></td> *@
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Confirm</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Generate CSV Customer Invoice (EFaktur)</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
+            </div>
+            </tr>
+            <tr>
+                <div class="form-group">
+                <td><label>Kode Customer</label></td>
+                <td>:</td>
+                <td><input id="kodeCustomer3" name="kodeCustomer3" type="text" value="" /></td>
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Generate CSV</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+</form>
+
+<p>
+    @*     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Get Data</button>
+    *@    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    @*    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">Generate CSV for EFaktur</button>
+    *@
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+<table class="sales-report-table">
+    <thead>
+        <tr>
+            <th>Group Domestic</th>
+            <th>Qty Unit</th>
+            <th>Amount USD</th>
+            <th>Average USD</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.SalesContainer != null)
+        {
+            var groupedData = Model.SalesContainer.GroupBy(item =>
+            {
+                if (item.ItemGroup.Contains("K57"))
+                {
+                    return "K-57 - PVC RESIN STM-57";
+                }
+                else if (item.ItemGroup.Contains("K70"))
+                {
+                    return "K-70 - PVC RESIN STM-70";
+                }
+                else if (item.ItemGroup.Contains("K65S"))
+                {
+                    return "K-65S - PVC RESIN STM-65 S";
+                }
+                else if (item.ItemGroup.Contains("K65"))
+                {
+                    return "K-65 - PVC RESIN STM-65";
+                }
+                else if (item.ItemGroup.Contains("PR1000S"))
+                {
+                    return "PR-1000S - PVC PR-1000S";
+                }
+                else if (item.ItemGroup.Contains("PR1000"))
+                {
+                    return "PR-1000 - PVC PR-1000";
+                }
+                else
+                {
+                    return "Other Item";
+                }
+            }).OrderBy(item => item.Key);
+
+            decimal? grandTotalQuantity = 0;
+            decimal? grandTotalAmountUSD = 0;
+
+            foreach (var group in groupedData)
+            {
+                var totalQuantity = group.Sum(item => item.Item_ValuationQuantity);
+                var totalAmountUSD = group.Sum(item => item.AmountUSD); // Explicit conversion to decimal
+                var averageUSD = totalQuantity != 0 ? (totalAmountUSD / (decimal)totalQuantity) : 0;
+
+                grandTotalQuantity += totalQuantity;
+                grandTotalAmountUSD += totalAmountUSD;
+
+                <tr>
+                    <td>@group.Key</td>
+                    <td>@totalQuantity KG</td>
+                    <td>@totalAmountUSD</td>
+                    <td>@averageUSD</td>
+                </tr>
+            }
+
+            var grandAverageUSD = grandTotalQuantity != 0 ? (grandTotalAmountUSD / (decimal)grandTotalQuantity) : 0;
+            <tr>
+                <td style="font-size: 26px;">Total Domestic :</td>
+                <td style="vertical-align: middle;">@grandTotalQuantity KG</td>
+                <td style="vertical-align: middle;">@grandTotalAmountUSD</td>
+                <td style="vertical-align: middle;">@grandAverageUSD</td>
+            </tr>
+        }
+    </tbody>
+</table>

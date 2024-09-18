@@ -1,0 +1,210 @@
+﻿@page
+@model Report.Pages.ReportSalesDetail.IndexModel
+
+@{
+    ViewData["Title"] = "Report Sales Detail";
+}
+
+<h1 style="text-align: center; margin-bottom: 20px;">Sales Report Detail Invoice</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+/*     .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+
+    .nowrap {
+        white-space: nowrap;
+    } */
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th, td {
+        border: 1px solid #ddd;
+        padding: 8px;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    th {
+        background-color: #f2f2f2;
+        border-bottom: 1px solid #ddd !important; /* Ensure bottom border color */
+    }
+
+    thead tr:last-child th {
+        border-bottom: 1px solid #ddd !important; /* Ensure bottom border color for the last row in the header */
+    }
+</style>
+
+@* <div style="overflow-x: auto;">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Customer</th>
+                <th>ID</th>
+                <th>JournalID</th>
+                <th>ObjectID</th>
+                <th>PostingDate</th>
+                <th>InvoiceNum</th>
+                <th>TypeCode</th>
+                <th>SetofBooks</th>
+                <th>Item</th>
+                <th>ItemGroup</th>
+                <th>Quantity</th>
+                <th>AmountUSD</th>
+                <th>AmountIDR</th>
+                <th>AverageTotalAmount</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var group in Model.GroupedItems)
+            {
+                <tr>
+                    <td class="nowrap" rowspan="@group.Count()">@group.Key</td>
+                    <td class="nowrap">@group.First().ID</td>
+                    <td class="nowrap">@group.First().JournalID</td>
+                    <td class="nowrap">@group.First().ObjectID</td>
+                    <td class="nowrap">@group.First().PostingDate</td>
+                    <td class="nowrap">@group.First().InvoiceNum</td>
+                    <td class="nowrap">@group.First().TypeCode</td>
+                    <td class="nowrap">@group.First().SetofBooks</td>
+                    <td class="nowrap">@group.First().Item</td>
+                    <td class="nowrap">@group.First().ItemGroup</td>
+                    <td class="nowrap">@group.First().Quantity</td>
+                    <td class="nowrap">@group.First().AmountUSD</td>
+                    <td class="nowrap">@group.First().AmountIDR</td>
+                    <td class="nowrap">@group.First().AverageTotalAmount</td>
+                </tr>
+                @foreach (var item in group.Skip(1))
+                {
+                    <tr>
+                        <td class="nowrap">@item.ID</td>
+                        <td class="nowrap">@item.JournalID</td>
+                        <td class="nowrap">@item.ObjectID</td>
+                        <td class="nowrap">@item.PostingDate</td>
+                        <td class="nowrap">@item.InvoiceNum</td>
+                        <td class="nowrap">@item.TypeCode</td>
+                        <td class="nowrap">@item.SetofBooks</td>
+                        <td class="nowrap">@item.Item</td>
+                        <td class="nowrap">@item.ItemGroup</td>
+                        <td class="nowrap">@item.Quantity</td>
+                        <td class="nowrap">@item.AmountUSD</td>
+                        <td class="nowrap">@item.AmountIDR</td>
+                        <td class="nowrap">@item.AverageTotalAmount</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+ *@
+
+<div style="overflow-x: auto;">
+    <table class="table">
+        <thead>
+            <tr>
+                <th rowspan="2">Customer</th>
+                <th rowspan="2">Term</th>
+                <th rowspan="2">SO No</th>
+                <th rowspan="2">Invoice No</th>
+                <th rowspan="2">Date</th>
+                <th rowspan="2">Ex. rate</th>
+                <th rowspan="2">Tax rate</th>
+                <th rowspan="2">TotalQty</th>
+                <th rowspan="2">Amount</th>
+                <th rowspan="2">VAT</th>
+                <th rowspan="2">Total Amount</th>
+                <th colspan="2">K-65</th>
+                <th colspan="2">K-65S</th>
+                <th colspan="2">K-70</th>
+                <th colspan="2">K-57</th>
+                <th colspan="2">PR1000</th>
+                <th colspan="2">PR1000S</th>
+            </tr>
+            <tr>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Qty</th>
+                <th>Price</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var group in Model.GroupedItems)
+            {
+                <tr>
+                    <td class="nowrap" rowspan="@group.Count()">@group.Key</td>
+                    <td class="nowrap" rowspan="@group.Count()">@group.First().Item_AccountDeterminationCreditorGroupCodeText</td>
+                    <td class="nowrap">SO number</td>
+                    <td class="nowrap">@group.First().Item_InternalID</td>
+                    <td class="nowrap">@group.First().PostingDate</td>
+                    <td class="nowrap">Ex Rate</td>
+                    <td class="nowrap">Tax Rate</td>
+                    <td class="nowrap">@group.First().Item_ValuationQuantity</td>
+                    <td class="nowrap">@group.First().AmountUSD</td>
+                    <td class="nowrap">VAT</td>
+                    <td class="nowrap">@group.First().AverageTotalAmount</td>
+                </tr>
+                @foreach (var item in group.Skip(1))
+                {
+                    <tr>
+                        @* <td class="nowrap">@item.PaymentTerm</td> *@
+                        <td class="nowrap">SO Number</td>
+                        <td class="nowrap">@item.Item_InternalID</td>
+                        <td class="nowrap">@item.PostingDate</td>
+                        <td class="nowrap">Ex Rate</td>
+                        <td class="nowrap">Tax Rate</td>
+                        <td class="nowrap">@item.Item_ValuationQuantity</td>
+                        <td class="nowrap">@item.AmountUSD</td>
+                        <td class="nowrap">VAT</td>
+                        <td class="nowrap">@item.AverageTotalAmount</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

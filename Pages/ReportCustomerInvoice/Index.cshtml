@@ -1,0 +1,174 @@
+﻿@page
+@model Report.Pages.ReportCustomerInvoice.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Invoice";
+}
+
+<h1>Customer Invoice</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+</style>
+
+<form asp-page-handler="Data" method="post">
+    <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Get GL Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        @* <tr>
+                        <div class="form-group">
+                        <td><label>Dari Tanggal</label></td>
+                        <td>:</td>
+                        <td><input id="dariTanggal" name="dariTanggal" type="date" /></td>
+                        </div>
+                        </tr>
+                        <tr>
+                        <div class="form-group">
+                        <td><label>Sampai Tanggal</label></td>
+                        <td>:</td>
+                        <td><input id="sampaiTanggal" name="sampaiTanggal" type="date" /></td>
+                        </div>
+                        </tr> *@
+                        <tr>
+                            <div class="form-group">
+                            <td><label>GL Account Number</label></td>
+                            <td>:</td>
+                            <td><input id="GLNumber" name="GLNumber" type="number" value="" /></td>
+                </div>
+                </tr>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary">Get Data</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Customer Invoice Filter</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal2" name="dariTanggal2" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal2" name="sampaiTanggal2" type="date" /></td>
+            </div>
+            </tr>
+                        @*             <tr>
+            <div class="form-group">
+            <td><label>NPWP</label></td>
+            <td>:</td>
+            <td><input id="kodeCustomer2" name="kodeCustomer2" type="text" value="" /></td> *@
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Confirm</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Generate CSV Customer Invoice (EFaktur)</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
+            </div>
+            </tr>
+            <tr>
+                <div class="form-group">
+                <td><label>Kode Customer</label></td>
+                <td>:</td>
+                <td><input id="kodeCustomer3" name="kodeCustomer3" type="text" value="" /></td>
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Generate CSV</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+</form>
+
+<p>
+    @*     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Get Data</button>
+    *@    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    @*    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">Generate CSV for EFaktur</button>
+    *@
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>

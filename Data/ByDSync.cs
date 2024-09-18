@@ -1,0 +1,4132 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using Newtonsoft.Json.Linq;
+using System.ServiceModel;
+using System.Text;
+using Report.Miscs;
+using Report.Models;
+using CsvHelper;
+using System.Globalization;
+using Report.Data.EFakturStructure;
+using System.Reflection.Metadata;
+using System.Net.Http.Headers;
+using System.Net;
+using Newtonsoft.Json;
+using System.ComponentModel;
+using MaintainCustInvoiceRequest;
+using System.Xml.Linq;
+using System;
+using System.Drawing;
+using System.Data;
+using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient.Server;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.Extensions.Options;
+using System.Collections.Generic;
+using System.Collections;
+using System.Configuration;
+using Microsoft.CodeAnalysis;
+using static System.Net.Mime.MediaTypeNames;
+
+namespace Report.Data
+{
+    public class TextCollection
+    {
+        public string ParentObjectID { get; set; }
+        public string TypeCode { get; set; }
+        public string Text { get; set; }
+
+        //public string NoFaktur { get; set; }
+        //int incNumber;
+    }
+
+    public class ApplicationDbContext : DbContext
+    {
+        //public DbSet<EFakturNumber>? EFakturNumber { get; set; }
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            //optionsBuilder.UseSqlServer(@"Data Source=127.0.0.1\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+            //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
+            if (!optionsBuilder.IsConfigured)
+            {
+                //optionsBuilder.UseSqlServer("Data Source=127.0.0.1\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer("Data Source=STM-SAPBYD\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
+            }
+        }
+
+        //DbContext dbtaxcontext;
+        //public ApplicationDbContext(DbContext _dbcontext)
+        //{
+        //    dbtaxcontext = _dbcontext;
+        //}
+    }
+
+    public class ByDSync
+    {
+        ReportContext taxcontext;
+
+        public ByDSync(ReportContext _context)
+        {
+            taxcontext = _context;
+        }
+
+        //public IList<EFakturNumber> EFakturNumbers { get; set; } = default!;
+
+        DateTime? tanggalDariString;
+        DateTime? tanggalSampaiString;
+        string? kodeCustomerString;
+
+        private const string SessionTglDari = "_TglDari";
+        private const string SessionTglSampai = "_TglSampai";
+        private const string SessionKdeCustomer = "_KodeCustomer";
+
+        public string? getSupplierNPWP(HttpClient client, Parameters param, Utils utils, string sellerPartyNum)
+        {
+            string npwp = "";
+
+            string endpointAddress = param.uriAPI["SupplierMaster"] + String.Format("&$filter=InternalID eq '{0}'", sellerPartyNum);
+
+            var responseSupplier = client.GetAsync(endpointAddress);
+            responseSupplier.Wait();
+
+            var resultSupplier = responseSupplier.Result;
+            string? jsonRawSupplier;
+            JArray? jsonSupplierEnumerable = null;
+
+            if (resultSupplier.IsSuccessStatusCode)
+            {
+                var messageResponseSupplier = resultSupplier.Content.ReadAsStringAsync();
+                messageResponseSupplier.Wait();
+
+                jsonRawSupplier = messageResponseSupplier.Result;
+                jsonSupplierEnumerable = utils.parseJson(jsonRawSupplier);
+            }
+
+            if (jsonSupplierEnumerable?.Count > 0)
+            {
+                JArray? supplierTaxNumber = jsonSupplierEnumerable.First().Value<JArray>("TaxNumber");
+
+                JToken? npwpToken = supplierTaxNumber?.FirstOrDefault(x => (string)x["TaxIdentificationNumberTypeCode"] == "1");
+
+                if (npwpToken != null)
+                {
+                    npwp = npwpToken.Value<JToken>("PartyTaxID").ToString();
+                }
+                else
+                {
+                    if (supplierTaxNumber.Count > 0)
+                    {
+                        npwpToken = supplierTaxNumber?.First();
+
+                        if (npwpToken != null)
+                        {
+                            npwp = npwpToken.Value<JToken>("PartyTaxID").ToString();
+                        }
+                    }
+                }
+
+            }
+
+            return npwp;
+        }
+
+        public string? getCustomerNPWP(HttpClient client, Parameters param, Utils utils, string buyerPartyNum)
+        {
+            string npwp = "";
+
+            string endpointAddress = param.uriAPI["CustomerMaster"] + String.Format("&$filter=InternalID eq '{0}'", buyerPartyNum);
+
+            var responseSupplier = client.GetAsync(endpointAddress);
+            responseSupplier.Wait();
+
+            var resultSupplier = responseSupplier.Result;
+            string? jsonRawSupplier;
+            JArray? jsonSupplierEnumerable = null;
+
+            if (resultSupplier.IsSuccessStatusCode)
+            {
+                var messageResponseSupplier = resultSupplier.Content.ReadAsStringAsync();
+                messageResponseSupplier.Wait();
+
+                jsonRawSupplier = messageResponseSupplier.Result;
+                jsonSupplierEnumerable = utils.parseJson(jsonRawSupplier);
+            }
+
+            if (jsonSupplierEnumerable?.Count > 0)
+            {
+                JArray? supplierTaxNumber = jsonSupplierEnumerable.First().Value<JArray>("TaxNumber");
+
+                JToken? npwpToken = supplierTaxNumber?.FirstOrDefault(x => (string)x["TaxIdentificationNumberTypeCode"] == "1");
+
+                if (npwpToken != null)
+                {
+                    npwp = npwpToken.Value<JToken>("TaxNumberID").ToString();
+                }
+                else
+                {
+                    if (supplierTaxNumber.Count > 0)
+                    {
+                        npwpToken = supplierTaxNumber?.First();
+
+                        if (npwpToken != null)
+                        {
+                            npwp = npwpToken.Value<JToken>("TaxNumberID").ToString();
+                        }
+                    }
+                }
+
+            }
+
+            return npwp;
+        }
+
+        public string? getCustomerObjectID(HttpClient client, Parameters param, Utils utils, string buyerPartyNum)
+        {
+            string objectid = "";
+
+            string endpointAddress = param.uriAPI["CustomerMaster"] + String.Format("&$filter=InternalID eq '{0}'", buyerPartyNum);
+
+            var responseSupplier = client.GetAsync(endpointAddress);
+            responseSupplier.Wait();
+
+            var resultSupplier = responseSupplier.Result;
+            string? jsonRawSupplier;
+            JArray? jsonSupplierEnumerable = null;
+
+            if (resultSupplier.IsSuccessStatusCode)
+            {
+                var messageResponseSupplier = resultSupplier.Content.ReadAsStringAsync();
+                messageResponseSupplier.Wait();
+
+                jsonRawSupplier = messageResponseSupplier.Result;
+                jsonSupplierEnumerable = utils.parseJson(jsonRawSupplier);
+            }
+
+            if (jsonSupplierEnumerable?.Count > 0)
+            {
+                JArray? supplierTaxNumber = jsonSupplierEnumerable.First().Value<JArray>("TaxNumber");
+
+                JToken? objectToken = supplierTaxNumber?.FirstOrDefault(x => (string)x["CountryCode"] == "ID");
+
+                objectid = objectToken.Value<JToken>("ParentObjectID").ToString();
+            }
+            return objectid;
+        }
+
+        public LtFakturOut getSegment(HttpClient client, Parameters param, Utils utils, string objectid)
+        {
+            string lt = "LT";
+            string blok = "";
+            string kelurahan = "";
+            string jalan = "";
+            string kabupaten = "";
+            string kecamatan = "";
+            string kodepos = "";
+            string nomor = "";
+            string telpon = "";
+            string provinsi = "";
+            string rt = "";
+            string rw = "";
+
+            string endpointAddress = param.uriAPI["SegmentAddress"] + String.Format("&$filter=startswith(ParentObjectID ,'{0}')", objectid);
+
+            var responseAddress = client.GetAsync(endpointAddress);
+            responseAddress.Wait();
+
+            var resultAddress = responseAddress.Result;
+            string? jsonRawAddress;
+            JArray? jsonAddressEnumerable = null;
+
+            if (resultAddress.IsSuccessStatusCode)
+            {
+                var messageResponseSupplier = resultAddress.Content.ReadAsStringAsync();
+                messageResponseSupplier.Wait();
+
+                jsonRawAddress = messageResponseSupplier.Result;
+                jsonAddressEnumerable = utils.parseJson(jsonRawAddress);
+            }
+
+            if (jsonAddressEnumerable?.Count > 0)
+            {
+                JToken? postalAddress = jsonAddressEnumerable.Value<JToken>(0);
+                string? rtrw = postalAddress.Value<JToken>("StreetPrefixName").ToString();
+                if (rtrw != "")
+                {
+                    rt = rtrw.Split('/')[0] ?? "";
+                    rw = rtrw.Split('/')[1] ?? "";
+                }
+                string? blokno = postalAddress.Value<JToken>("HouseID").ToString();
+                if (blokno != "")
+                {
+                    blok = blokno.Split('/')[0] ?? "";
+                    nomor = blokno.Split('/')[1] ?? "";
+                }
+                kelurahan = postalAddress.Value<JToken>("StreetSuffixName").ToString();
+                kecamatan = postalAddress.Value<JToken>("DistrictName").ToString();
+                kabupaten = postalAddress.Value<JToken>("CityName").ToString();
+                provinsi = postalAddress.Value<JToken>("POBoxID").ToString();
+                kodepos = postalAddress.Value<JToken>("StreetPostalCode").ToString();
+                telpon = postalAddress.Value<JToken>("CountyName").ToString();
+                jalan = postalAddress.Value<JToken>("StreetName").ToString();
+            }
+
+            LtFakturOut ltFakturOut = new LtFakturOut();
+
+            ltFakturOut.LT = lt;
+            ltFakturOut.BLOK = blok;
+            ltFakturOut.KELURAHAN = kelurahan;
+            ltFakturOut.JALAN = jalan;
+            ltFakturOut.KABUPATEN = kabupaten;
+            ltFakturOut.KECAMATAN = kecamatan;
+            ltFakturOut.KODE_POS = kodepos;
+            ltFakturOut.NOMOR = nomor;
+            ltFakturOut.NOMOR_TELEPON = telpon;
+            ltFakturOut.PROPINSI = provinsi;
+            ltFakturOut.RT = rt;
+            ltFakturOut.RW = rw;
+
+            return ltFakturOut;
+        }
+
+        //public void populateEfakturIn(DateOnly dariTanggal, DateOnly sampaiTanggal, string kodeSupplier)
+        //{
+        //    Parameters param = new Parameters();
+        //    Utils utils = new Utils();
+
+        //    string tanggal;
+        //    DateTime date = DateTime.MinValue;
+
+        //    taxcontext.Database.ExecuteSqlRaw("DELETE FROM " + param.tableName["SupplierInvoice"]+ " WHERE isMasukan = 1");
+
+        //    using (var client = new HttpClient())
+        //    {                
+        //        var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]); 
+        //        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+        //        string filter = "";
+
+        //        if (kodeSupplier == "")
+        //        {
+        //            filter = String.Format("&$filter=TransactionDate ge datetime'{0}' and " +
+        //            "TransactionDate le datetime'{1}' and PostingStatusCode eq '3'"
+        //            , dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+        //        }
+        //        else
+        //        {
+        //            filter = String.Format("&$filter=TransactionDate ge datetime'{0}' and " +
+        //            "TransactionDate le datetime'{1}' and PostingStatusCode eq '3' and " +
+        //            "SellerParty/PartyID eq '{2}'", dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), 
+        //            sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), kodeSupplier);
+        //        }
+
+        //        string uriTarget = param.uriAPI["SupplierInvoiceItem"] + filter;
+
+        //        var responseTask = client.GetAsync(uriTarget);
+        //        responseTask.Wait();
+
+        //        var result = responseTask.Result;
+
+        //        if (!result.IsSuccessStatusCode)
+        //        {
+        //            throw new Exception();
+        //        }
+
+        //        var message = result.Content.ReadAsStringAsync();
+        //        message.Wait();
+
+        //        string jsonRaw = message.Result;
+        //        JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+
+        //        List<PLContainer> eFaktur = new List<PLContainer>();
+
+        //        foreach (JObject data in jsonEnumerableData)
+        //        {
+        //            PLContainer eFakturContainer = new PLContainer();
+
+        //            JToken? sellerParty = data.Value<JToken>("SellerParty");
+        //            JArray? sellerPartyName = sellerParty?.Value<JArray>("SellerPartyName");
+        //            string? sellerName = sellerPartyName?.First()?.Value<JToken>("FormattedName")?.ToString();
+        //            JArray? sellerPartyAddress = sellerParty?.Value<JArray>("SellerPartyAddress");
+        //            string? sellerAddress = sellerPartyAddress?.First()?.Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+        //            string? sellerPartyNum = sellerParty?.Value<JToken>("PartyID")?.ToString();
+        //            JArray? invoiceItem = data.Value<JArray?>("Item");
+
+        //            string? npwp = getSupplierNPWP(client, param, utils, sellerPartyNum);
+
+        //            tanggal = data.Value<JToken>("InvoiceDate").ToString();
+
+        //            if(tanggal != "")
+        //                date = DateTime.Parse(tanggal);
+
+        //            eFakturContainer.isMasukan = true;
+        //            eFakturContainer.FM = "FM";
+        //            eFakturContainer.KD_JENIS_TRANSAKSI = "01";
+        //            eFakturContainer.FG_PENGGANTI = "0";
+
+        //            eFakturContainer.NOMOR_FAKTUR = "";
+        //            eFakturContainer.MASA_PAJAK = date.Month.ToString();
+        //            eFakturContainer.TAHUN_PAJAK = date.Year.ToString();
+        //            eFakturContainer.NPWP = npwp;
+        //            eFakturContainer.NAMA = sellerName;
+        //            eFakturContainer.ALAMAT_LENGKAP = sellerAddress;
+
+        //            string jumlahDppText = data.Value<JToken>("TotalNetAmount").ToString();
+        //            string jumlahPpnText = data.Value<JToken>("TotalTaxAmount").ToString();
+
+        //            string[] dppText, ppnText;
+
+        //            dppText = jumlahDppText.Split('.', StringSplitOptions.TrimEntries);
+        //            ppnText = jumlahPpnText.Split('.', StringSplitOptions.TrimEntries);
+
+        //            eFakturContainer.JUMLAH_DPP = double.Parse(dppText[0]);
+        //            eFakturContainer.JUMLAH_PPN = double.Parse(ppnText[0]);
+        //            eFakturContainer.JUMLAH_PPNBM = 0;
+
+        //            eFakturContainer.isKreditable = false;
+        //            eFakturContainer.TANGGAL_FAKTUR = date;
+
+        //            eFakturContainer.invNum = data.Value<JToken>("ObjectID").ToString();
+
+        //            if (eFakturContainer.invNum == null)
+        //                eFakturContainer.invNum = "-";
+
+        //            eFaktur.Add(eFakturContainer);
+
+        //            /*foreach (JObject invcItem in invoiceItem)
+        //            {
+        //                string hargaNetText = invcItem.Value<JToken>("NetAmount")?.ToString();
+        //                hargaNetText = hargaNetText.Replace('.', ',');
+        //                //string[] hargaNetSplit = hargaNetText.Split('.', StringSplitOptions.TrimEntries);
+
+        //                string qtyText = invcItem.Value<JToken>("Quantity")?.ToString();
+        //                qtyText = qtyText.Replace(".", ",");
+        //                //string[] qtySplit = qtyText.Split('.', StringSplitOptions.TrimEntries);
+
+        //                string hargaTotalText = invcItem.Value<JToken>("GrossAmount")?.ToString();
+        //                hargaTotalText = hargaTotalText.Replace('.', ',');
+        //                //string[] hargaTotalSplit = hargaTotalText.Split('.', StringSplitOptions.TrimEntries);
+
+        //                string nilaiPpnText = invcItem.Value<JToken>("TaxAmount")?.ToString();
+        //                nilaiPpnText = nilaiPpnText.Replace('.', ',');
+        //                //string[] nilaiPpnSplit = nilaiPpnText.Split('.', StringSplitOptions.TrimEntries);
+
+        //                double hargaNetAmount = double.Parse(hargaNetText);
+        //                double qtyAmount = double.Parse(qtyText);
+        //                double hargaTotalAmount = double.Parse(hargaTotalText);
+        //                double nilaiPpnAmount = double.Parse(nilaiPpnText);
+
+        //                eFakturContainer = new PLContainer();
+
+        //                eFakturContainer.isMasukan = true;
+        //                eFakturContainer.OF = "OF";
+        //                eFakturContainer.refInvNum = data?.Value<JToken>("ID")?.ToString();
+        //                eFakturContainer.KODE_OBJEK = invcItem.Value<JToken>("ProductID")?.ToString();
+        //                eFakturContainer.NAMA_OBJEK = invcItem.Value<JToken>("Description")?.ToString();
+
+        //                if (hargaNetAmount != 0 && qtyAmount != 0)
+        //                {
+        //                    eFakturContainer.HARGA_SATUAN = Math.Round(hargaNetAmount / qtyAmount, 2);
+        //                }
+
+        //                eFakturContainer.HARGA_TOTAL = hargaTotalAmount;
+        //                eFakturContainer.DPP = hargaNetAmount;
+        //                eFakturContainer.PPN = nilaiPpnAmount;
+
+        //                eFakturContainer.invNum = data.Value<JToken>("ID").ToString();
+
+        //                if (eFakturContainer.invNum == null)
+        //                    eFakturContainer.invNum = "-";
+
+        //                eFaktur.Add(eFakturContainer);
+        //            }*/
+        //        }
+
+        //        taxcontext.PLContainer.AddRange(eFaktur);
+        //        taxcontext.SaveChanges();
+        //    }
+        //}
+
+        public static string? OnGetSrfToken(CookieContainer cookieContainer)
+        {
+            Parameters param = new Parameters();
+            HttpHeaders header;
+
+            string token;
+
+            using (var handler = new HttpClientHandler())
+            {
+                handler.CookieContainer = cookieContainer;
+                handler.UseCookies = true;
+
+                using (var client = new HttpClient(handler))
+                {
+                    var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                    client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                    string uriTarget = param.uriAPI["CustomerInvoice"];
+
+                    client.DefaultRequestHeaders.Add("x-csrf-token", "fetch");
+
+                    var responseTask = client.GetAsync(uriTarget);
+                    responseTask.Wait();
+
+                    header = responseTask.Result.Headers;
+
+                    IEnumerable<Cookie> responseCookies = cookieContainer.GetCookies(new Uri(uriTarget));
+                }
+            }
+
+            token = header.GetValues("x-csrf-token").First();
+
+            return token;
+        }
+
+        //public string? populateEfakturOut(DateOnly dariTanggal, DateOnly sampaiTanggal, string kodeCustomer)
+        //{
+        //    string cntData = "";
+
+        //    Parameters param = new Parameters();
+        //    Utils utils = new Utils();
+
+        //    string tanggal;
+        //    int incNumber = 0;
+        //    DateTime date = DateTime.MinValue;
+
+        //    //taxcontext.Database.ExecuteSqlRaw("DELETE FROM " + param.tableName["CustomerInvoice"] + " WHERE isMasukan = 0");
+
+        //    using (var client = new HttpClient())
+        //    {
+        //        var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+        //        client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+        //        //HTTP GET
+        //        string filter = "";
+
+        //        if (kodeCustomer == "")
+        //        {
+        //            filter = String.Format("&$filter=Date ge datetime'{0}' and " +
+        //            "Date le datetime'{1}' and ProcessingTypeCode eq 'CI'"
+        //            , dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+        //        }
+        //        else
+        //        {
+        //            filter = String.Format("&$filter=Date ge datetime'{0}' and " +
+        //            "Date le datetime'{1}' and ProcessingTypeCode eq 'CI' and ReleaseStatusCode eq '3' and " +
+        //            "BuyerParty/PartyID eq '{2}'", dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+        //            sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), kodeCustomer);
+        //        }
+
+        //        string uriTarget = param.uriAPI["CustomerInvoice"] + filter;
+
+        //        var responseTask = client.GetAsync(uriTarget);
+        //        responseTask.Wait();
+
+        //        var result = responseTask.Result;
+
+        //        if (!result.IsSuccessStatusCode)
+        //        {
+        //            throw new Exception();
+        //        }
+
+        //        var message = result.Content.ReadAsStringAsync();
+        //        message.Wait();
+
+        //        string jsonRaw = message.Result;
+        //        JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+
+        //        List<PLContainer> eFaktur = new List<PLContainer>();
+
+        //        /*MaintainCustInvoiceRequest.MaintainBundleRequest bundleRequest = new MaintainCustInvoiceRequest.MaintainBundleRequest();
+        //        MaintainCustInvoiceRequest.MaintainBundleResponse bundleResponse = new MaintainCustInvoiceRequest.MaintainBundleResponse();
+
+        //        BasicHttpsBinding httpsBinding = new BasicHttpsBinding();
+        //        EndpointAddress endpointAddress = new EndpointAddress("");
+
+        //        MaintainCustInvoiceRequest.ManageCustomerInvoiceRequestInClient requestInClient = new MaintainCustInvoiceRequest.ManageCustomerInvoiceRequestInClient(httpsBinding, endpointAddress);
+
+        //        requestInClient.MaintainBundle(bundleRequest.CustomerInvoiceRequestBundleMaintainRequest_sync);*/
+
+        //        foreach (JObject data in jsonEnumerableData)
+        //        {
+        //            PLContainer eFakturContainer = new PLContainer();
+
+        //            JToken? BuyerInvoiceText = data.Value<JToken>("CustomerInvoiceCustomerInvoiceText");
+        //            string? buyerText = BuyerInvoiceText?.FirstOrDefault()?.Value<JToken>("Text")?.ToString();
+        //            string? checkedID = data.Value<JToken>("ID").ToString();
+        //            string? status = data.Value<JToken>("ReleaseStatusCodeText").ToString();
+        //            string? CancelStatus = data.Value<JToken>("CancellationDocumentIndicator").ToString();
+        //            if (status != "Released" || CancelStatus == "True")
+        //                continue;
+        //            if (buyerText == null)
+        //                buyerText = "";
+        //            int? lenBuyerText = buyerText.Length ;
+
+        //            if (lenBuyerText > 0)
+        //                continue;
+
+        //            int chkMatch = 0;
+
+        //            var invID = taxcontext.PLContainer
+        //                .Select(x => new { x.invNum }).Distinct().ToList();
+
+        //            foreach (var container in invID)
+        //            {
+        //                if (checkedID == container.invNum)
+        //                    chkMatch = 1;
+        //            }
+
+        //            if (chkMatch == 1)
+        //                continue;
+
+        //            JToken? BuyerParty = data.Value<JToken>("BuyerParty");
+        //            JArray? BuyerPartyName = BuyerParty?.Value<JArray>("BuyerPartyName");
+        //            string? buyerName = BuyerPartyName?.First()?.Value<JToken>("FormattedName")?.ToString();
+        //            JArray? BuyerPartyAddress = BuyerParty?.Value<JArray>("BuyerPartyFormattedAddress");
+        //            string? buyerAddress = BuyerPartyAddress?.First()?.Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+        //            string? buyerPartyNum = BuyerParty?.Value<JToken>("PartyID")?.ToString();
+        //            JArray? invoiceItem = data.Value<JArray?>("Item");
+
+        //            string? npwp = this.getCustomerNPWP(client, param, utils, buyerPartyNum);
+
+        //            string? objectid = this.getCustomerObjectID(client, param, utils, buyerPartyNum);         
+
+        //            npwp = npwp.Replace(".", "");
+        //            npwp = npwp.Replace("-", "");
+
+        //            //LtFakturOut ltFaktur = this.getSegment(client, param, utils, objectid);
+
+        //            //eFakturContainer.LT = ltFaktur.LT;
+        //            //eFakturContainer.BLOK = ltFaktur.BLOK;
+        //            //eFakturContainer.KELURAHAN = ltFaktur.KELURAHAN;
+        //            //eFakturContainer.JALAN = ltFaktur.JALAN;
+        //            //eFakturContainer.KABUPATEN = ltFaktur.KABUPATEN;
+        //            //eFakturContainer.KECAMATAN = ltFaktur.KECAMATAN;
+        //            //eFakturContainer.KODE_POS = ltFaktur.KODE_POS;
+        //            //eFakturContainer.NOMOR = ltFaktur.NOMOR;
+        //            //eFakturContainer.NOMOR_TELEPON = ltFaktur.NOMOR_TELEPON;
+        //            //eFakturContainer.PROPINSI = ltFaktur.PROPINSI;
+        //            //eFakturContainer.RT = ltFaktur.RT;
+        //            //eFakturContainer.RW = ltFaktur.RW;
+
+        //            tanggal = data.Value<JToken>("Date").ToString();
+
+        //            if (tanggal != "")
+        //                date = DateTime.Parse(tanggal);
+
+        //            eFakturContainer.isMasukan = false;
+        //            eFakturContainer.FK = "FK";
+        //            eFakturContainer.KD_JENIS_TRANSAKSI = "01";
+        //            eFakturContainer.FG_PENGGANTI = "0";
+        //            eFakturContainer.IsChecked = false;
+        //            eFakturContainer.IsChecked2 = false;
+
+        //            int? idFaktur = 0;
+        //            string? noFakturNew;
+        //            string? noFaktur = eFakturContainer.NOMOR_FAKTUR;
+        //            string? noAwal = "";
+        //            string? noAkhir = "";
+        //            string? noTerakhir = "";
+        //            Int32? autoNumber = 0;
+        //            Int64? noAwalNumber = 0;
+        //            Int64? noAkhirNumber = 0;
+        //            Int64? noTerakhirNumber = 0;
+
+        //            ApplicationDbContext updDB = new ApplicationDbContext();
+
+        //            var fakturNumber = updDB.EFakturNumber;
+
+        //            foreach (EFakturNumber container in fakturNumber)
+        //            {
+        //                idFaktur = container.ID;
+        //                noAwal = container.NOMOR_AWAL;
+        //                noAkhir = container.NOMOR_AKHIR;
+        //                noTerakhir = container.NOMOR_TERAKHIR;
+
+        //                if (noTerakhir == noAkhir || (noTerakhir != null && noTerakhir == noFaktur))
+        //                    continue;
+        //                else
+        //                    break;
+        //            }
+
+        //            //using (var context = new ReportContext())
+        //            //{
+        //            //    var efakturNum = context.EFakturNumber.ToList();
+        //            //    foreach (EFakturNumber container in efakturNum)
+        //            //    {
+        //            //        idFaktur = container.ID;
+        //            //        noAwal = container.NOMOR_AWAL;
+        //            //        noAkhir = container.NOMOR_AKHIR;
+        //            //        noTerakhir = container.NOMOR_TERAKHIR;
+
+        //            //        if (noTerakhir == noAkhir || (noTerakhir != null && noTerakhir == noFaktur))
+        //            //            continue;
+        //            //        else
+        //            //            break;
+        //            //    }
+        //            //}
+
+        //            if (noTerakhir == null)
+        //            {
+        //                noFaktur = noAwal;
+        //            }
+        //            else
+        //            {                      
+        //                noAwalNumber = Int64.Parse(noAwal.Replace("-", string.Empty));
+        //                noAkhirNumber = Int64.Parse(noAkhir.Replace("-", string.Empty));
+        //                noTerakhirNumber = Int64.Parse(noTerakhir.Replace("-", string.Empty));
+
+        //                if (noTerakhirNumber >= noAwalNumber && noTerakhirNumber <= noAkhirNumber)
+        //                {
+        //                    noAwal = noTerakhir.Substring(0, noTerakhir.IndexOf('-', noTerakhir.IndexOf('-') + 1));
+        //                    noTerakhir = noTerakhir.Substring(noTerakhir.LastIndexOf('-') + 1);
+
+        //                    autoNumber = Int32.Parse(noTerakhir);
+        //                    autoNumber = autoNumber + 1;
+
+        //                    noFaktur = noAwal + "-" + autoNumber.ToString();
+        //                    noFakturNew = noFaktur;
+        //                }
+        //            }
+
+        //            //taxcontext.Database.ExecuteSqlRaw("UPDATE " + param.tableName["FakturNumber"] + " SET NOMOR_TERAKHIR = '" + noFaktur + "', TANGGAL_UPDATE = '" + DateTime.Now + "' WHERE ID = " + idFaktur);
+        //            taxcontext.Database.ExecuteSqlRaw("UPDATE " + param.tableName["FakturNumber"] + " SET NOMOR_TERAKHIR = '" + noFaktur + "', TANGGAL_UPDATE = " + "GETDATE()" + " WHERE ID = " + idFaktur);
+
+        //            eFakturContainer.NOMOR_FAKTUR = noFaktur;
+        //            eFakturContainer.MASA_PAJAK = date.Month.ToString();
+        //            eFakturContainer.TAHUN_PAJAK = date.Year.ToString();
+        //            eFakturContainer.NPWP = npwp;
+        //            eFakturContainer.NAMA = buyerName;
+        //            eFakturContainer.ALAMAT_LENGKAP = buyerAddress;
+
+        //            string jumlahDppText = data.Value<JToken>("TotalNetAmount").ToString();
+        //            string jumlahPpnText = data.Value<JToken>("TotalTaxAmount").ToString();
+
+        //            string[] dppText, ppnText;
+
+        //            //dppText = jumlahDppText.Split('.', StringSplitOptions.TrimEntries);
+        //            //ppnText = jumlahPpnText.Split('.', StringSplitOptions.TrimEntries);
+
+        //            //jumlahPpnText = jumlahPpnText.Replace('.', ',');
+        //            //jumlahDppText = jumlahDppText.Replace('.', ',');
+
+        //            if (jumlahPpnText.Contains('.'))
+        //            {
+        //                int index = jumlahPpnText.IndexOf('.');
+        //                jumlahPpnText = jumlahPpnText.Substring(0, index);
+        //            }
+        //            if (jumlahDppText.Contains('.'))
+        //            {
+        //                int index = jumlahDppText.IndexOf('.');
+        //                jumlahDppText = jumlahDppText.Substring(0, index);
+        //            }
+
+        //            eFakturContainer.JUMLAH_DPP = double.Parse(jumlahDppText);
+        //            eFakturContainer.JUMLAH_PPN = double.Parse(jumlahPpnText);
+        //            eFakturContainer.JUMLAH_PPNBM = 0;
+
+        //            eFakturContainer.isKreditable = false;
+        //            eFakturContainer.TANGGAL_FAKTUR = date;
+
+        //            eFakturContainer.invNum = data.Value<JToken>("ID").ToString();                
+
+        //            if (eFakturContainer.invNum == null)
+        //                eFakturContainer.invNum = "-";
+
+        //            string inv = "NO INV : " + data.Value<JToken>("ID").ToString();
+        //            string refer = data.Value<JToken>("ObjectID").ToString();
+        //            string reference = inv + " | " + refer;
+        //            eFakturContainer.REFERENSI = reference;
+
+        //            if (buyerPartyNum == null)
+        //                continue;
+
+        //            if (date >= dariTanggal.ToDateTime(TimeOnly.MinValue) && date <= sampaiTanggal.ToDateTime(TimeOnly.MinValue))
+        //            {
+        //                eFaktur.Add(eFakturContainer);
+        //            }
+        //            else
+        //            {
+        //                continue;
+        //            }
+
+        //            foreach (JObject invcItem in invoiceItem)
+        //            {         
+        //                string hargaNetText = invcItem.Value<JToken>("NetAmount")?.ToString();
+        //                if (hargaNetText.Contains('.'))
+        //                {
+        //                    int index = hargaNetText.IndexOf('.');
+        //                    hargaNetText = hargaNetText.Substring(0, index);
+        //                }
+
+        //                string qtyText = invcItem.Value<JToken>("Quantity")?.ToString();
+        //                if (qtyText.Contains('.'))
+        //                {
+        //                    int index = qtyText.IndexOf('.');
+        //                    qtyText = qtyText.Substring(0, index);
+        //                }
+
+        //                string hargaTotalText = invcItem.Value<JToken>("GrossAmount")?.ToString();
+        //                if (hargaTotalText.Contains('.'))
+        //                {
+        //                    int index = hargaTotalText.IndexOf('.');
+        //                    hargaTotalText = hargaTotalText.Substring(0, index);
+        //                }
+
+        //                string nilaiPpnText = invcItem.Value<JToken>("TaxAmount")?.ToString();
+        //                if (nilaiPpnText.Contains('.'))
+        //                {
+        //                    int index = nilaiPpnText.IndexOf('.');
+        //                    nilaiPpnText = nilaiPpnText.Substring(0, index);
+        //                }
+
+        //                double hargaNetAmount = double.Parse(hargaNetText);
+        //                double qtyAmount = double.Parse(qtyText);
+        //                double hargaTotalAmount = double.Parse(hargaTotalText);
+        //                double nilaiPpnAmount = double.Parse(nilaiPpnText);
+
+        //                eFakturContainer = new PLContainer();
+
+        //                eFakturContainer.isMasukan = false;
+        //                eFakturContainer.OF = "OF";
+        //                eFakturContainer.refInvNum = data?.Value<JToken>("ID")?.ToString();
+        //                eFakturContainer.KODE_OBJEK = invcItem.Value<JToken>("ProductID")?.ToString();
+        //                eFakturContainer.NAMA_OBJEK = invcItem.Value<JToken>("Description")?.ToString();
+
+        //                if (hargaNetAmount != 0 && qtyAmount != 0)
+        //                {
+        //                    eFakturContainer.HARGA_SATUAN = Math.Round(hargaNetAmount / qtyAmount, 2);
+        //                }
+
+        //                eFakturContainer.JUMLAH_BARANG = qtyAmount;
+        //                eFakturContainer.HARGA_TOTAL = eFakturContainer.HARGA_SATUAN * eFakturContainer.JUMLAH_BARANG;//hargaTotalAmount;
+        //                eFakturContainer.DPP = hargaNetAmount;
+        //                eFakturContainer.PPN = nilaiPpnAmount;
+
+        //                eFakturContainer.invNum = data.Value<JToken>("ID").ToString();
+        //                eFakturContainer.REFERENSI = reference;
+        //                eFakturContainer.IsChecked = false;
+        //                eFakturContainer.IsChecked2 = false;
+
+        //                if (eFakturContainer.invNum == null)
+        //                    eFakturContainer.invNum = "-";
+
+        //                eFaktur.Add(eFakturContainer);
+        //            }
+        //            incNumber++;
+        //        }
+        //        if (incNumber != 0)
+        //        {
+        //            cntData = incNumber.ToString() + " new data has been downloaded.";
+        //        }
+        //        else
+        //        {
+        //            cntData = "empty";
+        //        }
+
+        //        taxcontext.PLContainer.AddRange(eFaktur);
+        //        taxcontext.SaveChanges();
+        //    }
+        //    return cntData;
+        //}
+
+        //public LtFakturOut standarLTRow()
+        //{
+        //    LtFakturOut ltFakturOut = new LtFakturOut();
+
+        //    ltFakturOut.LT = "FAPR";
+        //    ltFakturOut.BLOK = "Plaza Bank Index lt. 7";
+        //    ltFakturOut.KELURAHAN = "Gondangdia";
+        //    ltFakturOut.NPWP = "32054485650220002";
+        //    ltFakturOut.JALAN = "Jl. M.H. Thamrin No.57";
+        //    ltFakturOut.KABUPATEN = "Jakarta Pusat";
+        //    ltFakturOut.KECAMATAN = "Menteng";
+        //    ltFakturOut.KODE_POS = "10350";
+        //    ltFakturOut.NAMA = "PT. Standard Toyo Polymer";
+        //    ltFakturOut.NOMOR = "57";
+        //    ltFakturOut.NOMOR_TELEPON = "021-2235568";
+        //    ltFakturOut.PROPINSI = "DKI Jakarta";
+        //    ltFakturOut.RT = "09";
+        //    ltFakturOut.RW = "05";
+
+        //    return ltFakturOut;
+        //}
+
+        //public IList<EFakturAddress> EFakturAddress { get; set; } = default!;
+
+        //public void generateCSV(MemoryStream stream, DateTime? tanggalDariString, DateTime? tanggalSampaiString, string? kodeCustomerString, bool isOut = true)
+        //{
+        //    PLContainer eFakturContainer = new PLContainer();
+
+        //    var fakturContainersQuery = taxcontext.PLContainer.AsQueryable();
+        //    if (!string.IsNullOrEmpty(kodeCustomerString))
+        //    {
+        //        fakturContainersQuery = fakturContainersQuery.Where(f => f.NPWP == kodeCustomerString);
+        //    }
+        //    var fakturContainers = fakturContainersQuery.ToList();
+        //    //var fakturContainers = taxcontext.PLContainer;
+        //    CultureInfo enUS = new CultureInfo("en-US");
+        //    DateOnly dateValue;
+        //    string dateString;
+        //    string npwp = "";
+
+        //    using (var writer = new StreamWriter(stream, leaveOpen: true))
+        //    {
+        //        using (var csv = new CsvWriter(writer, CultureInfo.InvariantCulture, leaveOpen: true))
+        //        {
+        //            if (isOut)
+        //            {
+        //                csv.WriteHeader<HeaderFakturOut>();
+        //                csv.NextRecord();
+        //                csv.WriteHeader<LtFakturOut>();
+        //                csv.NextRecord();
+        //                csv.WriteHeader<ObjekFakturOut>();
+        //                csv.NextRecord();
+
+        //                LtFakturOut ltFaktur;//ltFaktur = standarLTRow();
+        //                HeaderFakturOut headerFaktur;
+        //                ObjekFakturOut  objekFaktur;
+
+        //                foreach (PLContainer container in fakturContainers.Where(x => x.isMasukan == false && x.OF == null && 
+        //                    x.TANGGAL_FAKTUR >= tanggalDariString && x.TANGGAL_FAKTUR <= tanggalSampaiString && x.IsChecked == false))
+        //                {
+        //                    var getAddress = taxcontext.EFakturAddress.Where(a => a.NPWP == container.NPWP).ToList();
+
+        //                    ltFaktur = new LtFakturOut();
+
+        //                    if (getAddress.Count != 0)
+        //                    {
+
+        //                        ltFaktur.LT = "1";
+        //                        ltFaktur.BLOK = getAddress[0].BLOK;
+        //                        ltFaktur.KELURAHAN = getAddress[0].KELURAHAN;
+        //                        ltFaktur.NPWP = getAddress[0].NPWP;
+        //                        ltFaktur.JALAN = getAddress[0].ALAMAT_LENGKAP;
+        //                        ltFaktur.KABUPATEN = getAddress[0].KABUPATEN;
+        //                        ltFaktur.KECAMATAN = getAddress[0].KECAMATAN;
+        //                        ltFaktur.KODE_POS = getAddress[0].KODE_POS;
+        //                        ltFaktur.NAMA = getAddress[0].NAMA;
+        //                        ltFaktur.NOMOR = getAddress[0].NOMOR;
+        //                        ltFaktur.NOMOR_TELEPON = getAddress[0].NOMOR_TELEPON;
+        //                        ltFaktur.PROPINSI = getAddress[0].PROPINSI;
+        //                        ltFaktur.RT = getAddress[0].RT;
+        //                        ltFaktur.RW = getAddress[0].RW;
+        //                    }
+        //                    else
+        //                    {
+        //                        ltFaktur.LT = container.LT;
+        //                        ltFaktur.BLOK = container.BLOK;
+        //                        ltFaktur.KELURAHAN = container.KELURAHAN;
+        //                        ltFaktur.NPWP = container.NPWP;
+        //                        ltFaktur.JALAN = container.ALAMAT_LENGKAP;
+        //                        ltFaktur.KABUPATEN = container.KABUPATEN;
+        //                        ltFaktur.KECAMATAN = container.KECAMATAN;
+        //                        ltFaktur.KODE_POS = container.KODE_POS;
+        //                        ltFaktur.NAMA = container.NAMA;
+        //                        ltFaktur.NOMOR = container.NOMOR;
+        //                        ltFaktur.NOMOR_TELEPON = container.NOMOR_TELEPON;
+        //                        ltFaktur.PROPINSI = container.PROPINSI;
+        //                        ltFaktur.RT = container.RT;
+        //                        ltFaktur.RW = container.RW;
+        //                    }
+
+        //                    headerFaktur = new HeaderFakturOut();
+
+        //                    headerFaktur.FG_PENGGANTI = container.FG_PENGGANTI;
+        //                    headerFaktur.FG_UANG_MUKA = 0;
+        //                    headerFaktur.FK = "FK";
+        //                    headerFaktur.NOMOR_FAKTUR = container.NOMOR_FAKTUR.Replace("-", string.Empty);
+        //                    headerFaktur.ID_KETERANGAN_TAMBAHAN = "";
+        //                    headerFaktur.JUMLAH_DPP = container.JUMLAH_DPP != null ? (double) container.JUMLAH_DPP : 0;
+        //                    headerFaktur.JUMLAH_DPP = Math.Floor((Double)headerFaktur.JUMLAH_DPP);
+        //                    headerFaktur.JUMLAH_PPN = container.JUMLAH_PPN != null ? (double) container.JUMLAH_PPN : 0;
+        //                    headerFaktur.JUMLAH_PPN = Math.Floor((Double)headerFaktur.JUMLAH_PPN);
+
+        //                    headerFaktur.JUMLAH_PPNBM = 0;
+        //                    headerFaktur.KD_JENIS_TRANSAKSI = container.KD_JENIS_TRANSAKSI;
+        //                    headerFaktur.MASA_PAJAK = container.TANGGAL_FAKTUR != null ? container.TANGGAL_FAKTUR.Value.Month : 0;
+        //                    headerFaktur.NAMA = container.NAMA;
+        //                    //string? alamatLengkap = container.ALAMAT_LENGKAP;
+        //                    //var newLine = string.Format("\"{0}\"", alamatLengkap);
+        //                    headerFaktur.ALAMAT_LENGKAP = getAddress[0].ALAMAT_LENGKAP + " Blok : " + getAddress[0].BLOK + " - Nomor : " + getAddress[0].NOMOR + " RT : " + getAddress[0].RT + " RW : " + getAddress[0].RW + " Kel." + getAddress[0].KECAMATAN + " Kec." + getAddress[0].KELURAHAN + " Kota/Kab." + getAddress[0].KABUPATEN + " " + getAddress[0].PROPINSI + " " + getAddress[0].KODE_POS;
+        //                    headerFaktur.NPWP = container.NPWP;
+        //                    headerFaktur.TAHUN_PAJAK = container.TANGGAL_FAKTUR != null ? container.TANGGAL_FAKTUR.Value.Year : 0;
+
+        //                    dateValue = container.TANGGAL_FAKTUR != null ? DateOnly.FromDateTime(container.TANGGAL_FAKTUR.Value) : DateOnly.MinValue;
+        //                    dateString = dateValue.ToString("dd/MM/yyyy");
+
+        //                    headerFaktur.TANGGAL_FAKTUR = dateString;
+
+        //                    //string inv = container.invNum;
+        //                    //string refer = data.Value<JToken>("ObjectID").ToString();
+        //                    //string reference = inv + " | " + refer;
+        //                    //
+        //                    //.REFERENSI = reference;
+
+        //                    headerFaktur.REFERENSI = container.REFERENSI;
+        //                    headerFaktur.KODE_DOKUMEN_PENDUKUNG = "";
+
+        //                    csv.WriteRecord<HeaderFakturOut>(headerFaktur);
+        //                    csv.NextRecord();
+        //                    csv.WriteRecord<LtFakturOut>(ltFaktur);
+        //                    csv.NextRecord();
+
+        //                    foreach (PLContainer ofContainer in fakturContainers.Where(x => x.isMasukan == false
+        //                                                                                     && x.OF == "OF"
+        //                                                                                     && x.refInvNum == container.invNum))
+        //                    {
+        //                        objekFaktur = new ObjekFakturOut();
+
+        //                        objekFaktur.DPP = ofContainer.DPP != null ? (double) ofContainer.DPP : 0;
+        //                        objekFaktur.PPN = ofContainer.PPN != null ? (double)ofContainer.PPN : 0;
+        //                        objekFaktur.DISKON = 0;
+        //                        objekFaktur.HARGA_SATUAN = ofContainer.HARGA_SATUAN != null ? (double)ofContainer.HARGA_SATUAN : 0;
+        //                        objekFaktur.HARGA_TOTAL = ofContainer.HARGA_TOTAL != null ? (double) ofContainer.HARGA_TOTAL : 0;
+        //                        objekFaktur.JUMLAH_BARANG = ofContainer.JUMLAH_BARANG != null ? (double)ofContainer.JUMLAH_BARANG : 0;
+        //                        objekFaktur.KODE_OBJEK = ofContainer.KODE_OBJEK;
+        //                        objekFaktur.NAMA = ofContainer.NAMA_OBJEK;
+        //                        objekFaktur.OF = "OF";
+        //                        objekFaktur.PPNBM = 0;
+        //                        objekFaktur.TARIF_PPNBM = 0;
+
+        //                        csv.WriteRecord<ObjekFakturOut>(objekFaktur);
+        //                        csv.NextRecord();
+        //                    }
+
+        //                    taxcontext.Database.ExecuteSqlRaw("UPDATE [PLContainer] SET [IsChecked] = 1 WHERE [invNum] = " + container.invNum);
+        //                }
+        //            }
+        //            else
+        //            {
+        //                csv.WriteHeader<BodyFakturIn>();
+        //                csv.NextRecord();
+
+        //                BodyFakturIn fakturIn;
+
+        //                foreach (PLContainer icontainer in fakturContainers.Where(x => x.isMasukan == true))
+        //                {
+        //                    fakturIn = new BodyFakturIn();
+
+        //                    fakturIn.ALAMAT_LENGKAP = icontainer.ALAMAT_LENGKAP;
+        //                    fakturIn.FG_PENGGANTI = "0";
+        //                    fakturIn.FM = "FM";
+        //                    fakturIn.IS_CREDITABLE = 0;
+        //                    fakturIn.JUMLAH_DPP = icontainer.JUMLAH_DPP != null ? (double)icontainer.JUMLAH_DPP : 0;
+        //                    fakturIn.JUMLAH_DPP = Math.Floor((Double)fakturIn.JUMLAH_DPP);
+        //                    fakturIn.JUMLAH_PPN = icontainer.JUMLAH_PPN != null ? (double)icontainer.JUMLAH_PPN : 0;
+        //                    fakturIn.JUMLAH_PPN = Math.Floor((Double)fakturIn.JUMLAH_PPN);
+        //                    fakturIn.JUMLAH_PPNBM = 0;
+        //                    fakturIn.KD_JENIS_TRANSAKSI = "01";
+        //                    fakturIn.MASA_PAJAK = icontainer.TANGGAL_FAKTUR != null ? icontainer.TANGGAL_FAKTUR.Value.Month : 0;
+        //                    fakturIn.NAMA = icontainer.NAMA;
+        //                    fakturIn.NPWP = icontainer.NPWP;
+        //                    fakturIn.TAHUN_PAJAK = icontainer.TANGGAL_FAKTUR != null ? icontainer.TANGGAL_FAKTUR.Value.Year : 0;
+        //                    fakturIn.TANGGAL_FAKTUR = icontainer.TANGGAL_FAKTUR != null ? DateOnly.FromDateTime(icontainer.TANGGAL_FAKTUR.Value) : DateOnly.MinValue;
+        //                    fakturIn.REFERENSI = icontainer.invNum;
+        //                    csv.WriteRecord<BodyFakturIn>(fakturIn);
+        //                    csv.NextRecord();
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
+
+        //public void generateCSV2(MemoryStream stream, DateTime? tanggalDariString, DateTime? tanggalSampaiString, string? kodeCustomerString, bool isOut = true)
+        //{
+        //    PLContainer eFakturContainer = new PLContainer();
+
+        //    var fakturContainers = taxcontext.PLContainer;
+        //    CultureInfo enUS = new CultureInfo("en-US");
+        //    DateOnly dateValue;
+        //    string dateString;
+        //    string id;
+
+        //    using (var writer = new StreamWriter(stream, leaveOpen: true))
+        //    {
+        //        using (var csv = new CsvWriter(writer, CultureInfo.InvariantCulture, leaveOpen: true))
+        //        {
+        //            if (isOut)
+        //            {
+        //                csv.WriteHeader<HeaderFakturOut>();
+        //                csv.NextRecord();
+        //                csv.WriteHeader<LtFakturOut>();
+        //                csv.NextRecord();
+        //                csv.WriteHeader<ObjekFakturOut>();
+        //                csv.NextRecord();
+
+        //                LtFakturOut ltFaktur;//ltFaktur = standarLTRow();
+        //                HeaderFakturOut headerFaktur;
+        //                ObjekFakturOut objekFaktur;
+
+        //                foreach (PLContainer container in fakturContainers.Where(x => x.isMasukan == false && x.OF == null &&
+        //                    x.TANGGAL_FAKTUR >= tanggalDariString && x.TANGGAL_FAKTUR <= tanggalSampaiString && x.IsChecked2 == false))
+        //                {
+        //                    var getAddress = taxcontext.EFakturAddress.Where(a => a.NPWP == container.NPWP).ToList();
+
+        //                    ltFaktur = new LtFakturOut();
+
+        //                    if (getAddress.Count != 0)
+        //                    {
+
+        //                        ltFaktur.LT = "1";
+        //                        ltFaktur.BLOK = getAddress[0].BLOK;
+        //                        ltFaktur.KELURAHAN = getAddress[0].KELURAHAN;
+        //                        ltFaktur.NPWP = getAddress[0].NPWP;
+        //                        ltFaktur.JALAN = getAddress[0].ALAMAT_LENGKAP;
+        //                        ltFaktur.KABUPATEN = getAddress[0].KABUPATEN;
+        //                        ltFaktur.KECAMATAN = getAddress[0].KECAMATAN;
+        //                        ltFaktur.KODE_POS = getAddress[0].KODE_POS;
+        //                        ltFaktur.NAMA = getAddress[0].NAMA;
+        //                        ltFaktur.NOMOR = getAddress[0].NOMOR;
+        //                        ltFaktur.NOMOR_TELEPON = getAddress[0].NOMOR_TELEPON;
+        //                        ltFaktur.PROPINSI = getAddress[0].PROPINSI;
+        //                        ltFaktur.RT = getAddress[0].RT;
+        //                        ltFaktur.RW = getAddress[0].RW;
+        //                    }
+        //                    else
+        //                    {
+        //                        ltFaktur.LT = container.LT;
+        //                        ltFaktur.BLOK = container.BLOK;
+        //                        ltFaktur.KELURAHAN = container.KELURAHAN;
+        //                        ltFaktur.NPWP = container.NPWP;
+        //                        ltFaktur.JALAN = container.ALAMAT_LENGKAP;
+        //                        ltFaktur.KABUPATEN = container.KABUPATEN;
+        //                        ltFaktur.KECAMATAN = container.KECAMATAN;
+        //                        ltFaktur.KODE_POS = container.KODE_POS;
+        //                        ltFaktur.NAMA = container.NAMA;
+        //                        ltFaktur.NOMOR = container.NOMOR;
+        //                        ltFaktur.NOMOR_TELEPON = container.NOMOR_TELEPON;
+        //                        ltFaktur.PROPINSI = container.PROPINSI;
+        //                        ltFaktur.RT = container.RT;
+        //                        ltFaktur.RW = container.RW;
+        //                    }
+
+        //                    headerFaktur = new HeaderFakturOut();
+
+        //                    headerFaktur.FG_PENGGANTI = container.FG_PENGGANTI;
+        //                    headerFaktur.FG_UANG_MUKA = 0;
+        //                    headerFaktur.FK = "FK";
+        //                    headerFaktur.NOMOR_FAKTUR = container.NOMOR_FAKTUR.Replace("-", string.Empty);
+        //                    headerFaktur.ID_KETERANGAN_TAMBAHAN = "";
+        //                    headerFaktur.JUMLAH_DPP = container.JUMLAH_DPP != null ? (double)container.JUMLAH_DPP : 0;
+        //                    headerFaktur.JUMLAH_DPP = Math.Floor((Double)headerFaktur.JUMLAH_DPP);
+        //                    headerFaktur.JUMLAH_PPN = container.JUMLAH_PPN != null ? (double)container.JUMLAH_PPN : 0;
+        //                    headerFaktur.JUMLAH_PPN = Math.Floor((Double)headerFaktur.JUMLAH_PPN);
+
+        //                    headerFaktur.JUMLAH_PPNBM = 0;
+        //                    headerFaktur.KD_JENIS_TRANSAKSI = container.KD_JENIS_TRANSAKSI;
+        //                    headerFaktur.MASA_PAJAK = container.TANGGAL_FAKTUR != null ? container.TANGGAL_FAKTUR.Value.Month : 0;
+        //                    headerFaktur.NAMA = container.NAMA;
+        //                    //string? alamatLengkap = container.ALAMAT_LENGKAP;
+        //                    //var newLine = string.Format("\"{0}\"", alamatLengkap);
+        //                    headerFaktur.ALAMAT_LENGKAP = getAddress[0].ALAMAT_LENGKAP + " Blok : " + getAddress[0].BLOK + " - Nomor : " + getAddress[0].NOMOR + " RT : " + getAddress[0].RT + " RW : " + getAddress[0].RW + " Kel." + getAddress[0].KECAMATAN + " Kec." + getAddress[0].KELURAHAN + " Kota/Kab." + getAddress[0].KABUPATEN + " " + getAddress[0].PROPINSI + " " + getAddress[0].KODE_POS;
+        //                    headerFaktur.NPWP = container.NPWP;
+        //                    headerFaktur.TAHUN_PAJAK = container.TANGGAL_FAKTUR != null ? container.TANGGAL_FAKTUR.Value.Year : 0;
+
+        //                    dateValue = container.TANGGAL_FAKTUR != null ? DateOnly.FromDateTime(container.TANGGAL_FAKTUR.Value) : DateOnly.MinValue;
+        //                    dateString = dateValue.ToString("dd/MM/yyyy");
+
+        //                    headerFaktur.TANGGAL_FAKTUR = dateString;
+
+        //                    //string inv = container.invNum;
+        //                    //string refer = data.Value<JToken>("ObjectID").ToString();
+        //                    //string reference = inv + " | " + refer;
+        //                    //
+        //                    //.REFERENSI = reference;
+
+        //                    id = container.REFERENSI;
+        //                    headerFaktur.REFERENSI = id.Split('|').First();
+        //                    headerFaktur.KODE_DOKUMEN_PENDUKUNG = "";
+
+        //                    csv.WriteRecord<HeaderFakturOut>(headerFaktur);
+        //                    csv.NextRecord();
+        //                    csv.WriteRecord<LtFakturOut>(ltFaktur);
+        //                    csv.NextRecord();
+
+        //                    foreach (PLContainer ofContainer in fakturContainers.Where(x => x.isMasukan == false
+        //                                                                                     && x.OF == "OF"
+        //                                                                                     && x.refInvNum == container.invNum))
+        //                    {
+        //                        objekFaktur = new ObjekFakturOut();
+
+        //                        objekFaktur.DPP = ofContainer.DPP != null ? (double)ofContainer.DPP : 0;
+        //                        objekFaktur.PPN = ofContainer.PPN != null ? (double)ofContainer.PPN : 0;
+        //                        objekFaktur.DISKON = 0;
+        //                        objekFaktur.HARGA_SATUAN = ofContainer.HARGA_SATUAN != null ? (double)ofContainer.HARGA_SATUAN : 0;
+        //                        objekFaktur.HARGA_TOTAL = ofContainer.DPP != null ? (double)ofContainer.DPP : 0; //ofContainer.HARGA_TOTAL != null ? (double)ofContainer.HARGA_TOTAL : 0;
+        //                        objekFaktur.JUMLAH_BARANG = ofContainer.JUMLAH_BARANG != null ? (double)ofContainer.JUMLAH_BARANG : 0;
+        //                        objekFaktur.KODE_OBJEK = ofContainer.KODE_OBJEK;
+        //                        objekFaktur.NAMA = ofContainer.NAMA_OBJEK;
+        //                        objekFaktur.OF = "OF";
+        //                        objekFaktur.PPNBM = 0;
+        //                        objekFaktur.TARIF_PPNBM = 0;
+
+        //                        csv.WriteRecord<ObjekFakturOut>(objekFaktur);
+        //                        csv.NextRecord();
+        //                    }
+
+        //                    taxcontext.Database.ExecuteSqlRaw("UPDATE [PLContainer] SET [IsChecked2] = 1 WHERE [invNum] = " + container.invNum);
+        //                }
+        //            }
+        //            else
+        //            {
+        //                csv.WriteHeader<BodyFakturIn>();
+        //                csv.NextRecord();
+
+        //                BodyFakturIn fakturIn;
+
+        //                foreach (PLContainer icontainer in fakturContainers.Where(x => x.isMasukan == true))
+        //                {
+        //                    fakturIn = new BodyFakturIn();
+
+        //                    fakturIn.ALAMAT_LENGKAP = icontainer.ALAMAT_LENGKAP;
+        //                    fakturIn.FG_PENGGANTI = "0";
+        //                    fakturIn.FM = "FM";
+        //                    fakturIn.IS_CREDITABLE = 0;
+        //                    fakturIn.JUMLAH_DPP = icontainer.JUMLAH_DPP != null ? (double)icontainer.JUMLAH_DPP : 0;
+        //                    fakturIn.JUMLAH_DPP = Math.Floor((Double)fakturIn.JUMLAH_DPP);
+        //                    fakturIn.JUMLAH_PPN = icontainer.JUMLAH_PPN != null ? (double)icontainer.JUMLAH_PPN : 0;
+        //                    fakturIn.JUMLAH_PPN = Math.Floor((Double)fakturIn.JUMLAH_PPN);
+        //                    fakturIn.JUMLAH_PPNBM = 0;
+        //                    fakturIn.KD_JENIS_TRANSAKSI = "01";
+        //                    fakturIn.MASA_PAJAK = icontainer.TANGGAL_FAKTUR != null ? icontainer.TANGGAL_FAKTUR.Value.Month : 0;
+        //                    fakturIn.NAMA = icontainer.NAMA;
+        //                    fakturIn.NPWP = icontainer.NPWP;
+        //                    fakturIn.TAHUN_PAJAK = icontainer.TANGGAL_FAKTUR != null ? icontainer.TANGGAL_FAKTUR.Value.Year : 0;
+        //                    fakturIn.TANGGAL_FAKTUR = icontainer.TANGGAL_FAKTUR != null ? DateOnly.FromDateTime(icontainer.TANGGAL_FAKTUR.Value) : DateOnly.MinValue;
+        //                    fakturIn.REFERENSI = icontainer.invNum;
+        //                    csv.WriteRecord<BodyFakturIn>(fakturIn);
+        //                    csv.NextRecord();
+        //                }
+        //            }
+        //        }
+        //    }
+        //}
+
+        public static async Task insertFakturNumber(string ParentObjectId, string NoFakturPajak, string token, CookieContainer cookieContainer, string TypeCode = "10011")
+        {
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            using (HttpClientHandler handler = new HttpClientHandler())
+            {
+                handler.CookieContainer = cookieContainer;
+
+                IEnumerable<Cookie> responseCookies = cookieContainer.GetCookies(new Uri(param.uriAPI["CustomerInvoice"]));
+
+                using (var client = new HttpClient(handler))
+                {
+                    var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                    client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                    client.DefaultRequestHeaders.Accept.Clear();
+
+                    client.DefaultRequestHeaders.Add("x-csrf-token", token);
+                    client.DefaultRequestHeaders.Add("ContentType", "application/json");
+
+                    TextCollection textCollection = new TextCollection();
+
+                    textCollection.ParentObjectID = ParentObjectId;
+                    textCollection.Text = NoFakturPajak;
+                    textCollection.TypeCode = TypeCode;
+
+                    string json = JsonConvert.SerializeObject(textCollection);
+                    StringContent stringContent = new StringContent(json, null, "application/json");
+
+                    var response = await client.PostAsync(param.uriAPI["PostNoFakturOut"], stringContent); // + String.Format("?$filter=ParentObjectID eq '{0}'", ParentObjectId)
+
+                    //PostAsJsonAsync(param.uriAPI["PostNoFakturOut"], textCollection);
+                }
+            }
+        }
+
+        private bool IsDataInDatabase(ReportContext taxcontext, string? ObjectID, string? code, float? amount)
+        {
+            return taxcontext.PLContainer.Any(pl => pl.ObjectID == ObjectID && pl.ChartOfAccountsItemCode == code && pl.LocalCurrencyAmount == amount);
+        }
+
+        private bool IsDataInDatabaseSales(ReportContext taxcontext, string? ObjectID, string? invnum)
+        {
+            return taxcontext.SalesContainer.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == invnum);
+        }
+
+        public string? populateReportPL(string GLAccString)
+        {
+            int incNumber = 0;
+            string cntData = "";
+
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            string tanggal;
+            DateTime date = DateTime.MinValue;
+
+            using (var client = new HttpClient())
+            {
+                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                string filter = String.Format("&$filter=startswith(ChartOfAccountsItemCode,'" + GLAccString + "')");
+
+                //if (kodeSupplier == "")
+                //{
+                //    filter = String.Format("&$filter=TransactionDate ge datetime'{0}' and " +
+                //    "TransactionDate le datetime'{1}' and PostingStatusCode eq '3'"
+                //    , dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+                //}
+                //else
+                //{
+                //    filter = String.Format("&$filter=TransactionDate ge datetime'{0}' and " +
+                //    "TransactionDate le datetime'{1}' and PostingStatusCode eq '3' and " +
+                //    "SellerParty/PartyID eq '{2}'", dariTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                //    sampaiTanggal.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), kodeSupplier);
+                //}
+
+                string uriTarget = param.uriAPI["JournalEntry"] + filter;
+
+                var responseTask = client.GetAsync(uriTarget);
+                responseTask.Wait();
+
+                var result = responseTask.Result;
+
+                if (!result.IsSuccessStatusCode)
+                {
+                    throw new Exception();
+                }
+
+                var message = result.Content.ReadAsStringAsync();
+                message.Wait();
+
+                string jsonRaw = message.Result;
+                JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+
+                List<PLContainer> db = new List<PLContainer>();
+
+                foreach (JObject data in jsonEnumerableData)
+                {
+                    PLContainer pLContainer = new PLContainer();
+
+                    string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                    string? code = data.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+                    string? text = data.Value<JToken>("ChartOfAccountsItemCodeText")?.ToString();
+                    string? currency = data.Value<JToken>("currencyCode1")?.ToString();
+
+                    if (currency != "USD")
+                        continue;
+
+                    float? amount = (float?)data.Value<JToken>("LocalCurrencyAmount");
+
+                    if (!IsDataInDatabase(taxcontext, ObjectID, code, amount))
+                    {
+                        pLContainer.ObjectID = ObjectID;
+                        pLContainer.ChartOfAccountsItemCode = code;
+                        pLContainer.ChartOfAccountsItemCodeText = text;
+                        pLContainer.Currency = currency;
+                        pLContainer.LocalCurrencyAmount = amount;
+
+                        db.Add(pLContainer);
+
+                        incNumber++;
+                    }
+                    if (incNumber != 0)
+                    {
+                        cntData = incNumber.ToString() + " new GLAcount has been downloaded.";
+                    }
+                    else
+                    {
+                        cntData = "No data downloaded.";
+                    }
+                }
+                taxcontext.PLContainer.AddRange(db);
+                taxcontext.SaveChanges();
+            }
+
+            return cntData;
+        }
+
+        public string? populateReportSales(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+        {
+            int incNumber = 0;
+            string cntData = "";
+
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            string tanggal;
+            DateTime date = DateTime.MinValue;
+
+            using (var client = new HttpClient())
+            {
+                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                //string filter = String.Format("&$expand=Item,Item/MaterialIdentification&$filter=TypeCodeText eq 'Customer Invoice' and PostingDate ge datetime'{0}' and PostingDate le datetime'{1}'",
+                //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
+                //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
+
+                string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
+                    "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
+                    "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
+                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+                    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+
+                //string filter = String.Format("&$expand=CancelledDocument,Item,Item/EntitlementProductCustomerInformation,Item/BusinessPartnerCommon,Item/BusinessPartnerTaxNumber,Item/AddressSnapshot,Item/Item_TaxLedger" +
+                //    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+                //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+
+
+                string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
+
+                var responseTask = client.GetAsync(uriTarget);
+                responseTask.Wait();
+
+                var result = responseTask.Result;
+
+                if (!result.IsSuccessStatusCode)
+                {
+                    throw new Exception();
+                }
+
+                var message = result.Content.ReadAsStringAsync();
+                message.Wait();
+
+                string jsonRaw = message.Result;
+                JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+
+                List<SalesContainer> db = new List<SalesContainer>();
+
+                var groupMappings = taxcontext.GroupMapping.ToList();
+
+                var custmaster = taxcontext.CustMaster.ToList();
+
+                foreach (JObject data in jsonEnumerableData)
+                {
+                    SalesContainer salesContainer = new SalesContainer();
+
+                    string? ID = data.Value<JToken>("ID")?.ToString();
+                    string? PostingDate = data.Value<JToken>("PostingDate")?.ToString();
+                    if (PostingDate != "")
+                        date = DateTime.Parse(PostingDate);
+                    //date = DateTime.Parse(PostingDate.Substring(0, 10));
+
+                    string SetofBooks = data.Value<JToken>("SetOfBooksID")?.ToString();
+                    if (SetofBooks != "USD")
+                        continue;
+
+                    decimal? rate = data.Value<decimal?>("Rate");
+
+                    string? ObjectID = "";
+                    string? InvoiceNum = "";
+                    string? CodeDesc = "";
+                    decimal? AmountUSD = 0;
+                    decimal? AmountIDR = 0;
+                    decimal? VAT = 0;
+                    string? Group = "";
+                    string? term = "";
+
+                    JArray? Items = data["Item"] as JArray;
+                    if (Items != null)
+                    {
+                        var filteredItems = Items.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101");
+                        foreach (JObject item in filteredItems)
+                        {
+                            ObjectID = item.Value<JToken>("ObjectID")?.ToString();
+                            InvoiceNum = item.Value<JToken>("FormattedID")?.ToString();
+                            CodeDesc = item.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+                            if (CodeDesc != "311101")
+                                continue;
+
+                            JToken? BusinessPartnerCommon = item?.Value<JToken>("BusinessPartnerCommon");
+                            string? BusinessPartnerName = BusinessPartnerCommon?.First().Value<JToken>("BusinessPartnerName").ToString();
+                            decimal? Quantity = (decimal?)item.Value<JToken>("ValuationQuantity");
+                            if (Quantity < 0)
+                                Quantity = Quantity * -1;
+                            string? CodeItem = item.Value<JToken>("InternalID")?.ToString();
+                            string? DescItem = item.Value<JToken>("Description")?.ToString();
+                            Group = groupMappings.FirstOrDefault(mapping => mapping.ItemDescription == DescItem)?.GroupType ?? "Other";
+
+                            //term = custmaster.FirstOrDefault(x => x.Name == BusinessPartnerName)?.PaymentTerms ?? " ";
+
+                            string? ItemText = CodeItem + " - " + DescItem;
+                            AmountUSD = (decimal?)item.Value<JToken>("LocalCurrencyAmount");
+                            if (AmountUSD < 0)
+                                AmountUSD = AmountUSD * -1;
+                            AmountIDR = (decimal?)item.Value<JToken>("LineItemCurrencyAmount");
+                            if (AmountIDR < 0)
+                                AmountIDR = AmountIDR * -1;
+                            //int? NormalAmountUSD = Convert.ToInt32(AmountUSD.Value);
+                            //int? NormalQuantity = Convert.ToInt32(Quantity.Value);
+
+                            VAT = AmountUSD * 0.11m;
+
+                            decimal? AverageTotalAmount = AmountUSD / Quantity;
+                            if (IsDataInDatabaseSales(taxcontext, ObjectID, InvoiceNum) == false)
+                            {
+                                if (salesContainer != null)
+                                {
+                                    SalesContainer newsalesContainer = new SalesContainer();
+                                    newsalesContainer.JournalID = ID;
+                                    newsalesContainer.ObjectID = ObjectID;
+                                    newsalesContainer.PostingDate = date;
+                                    newsalesContainer.Item_FormattedID = InvoiceNum;
+                                    newsalesContainer.TypeCode = CodeDesc;
+                                    newsalesContainer.ExRate = rate;
+                                    newsalesContainer.TaxRate = rate;
+                                    newsalesContainer.SetofBooks = SetofBooks;
+                                    newsalesContainer.Item_InternalID = CodeItem;
+                                    newsalesContainer.Item_Description = DescItem;
+                                    newsalesContainer.ItemGroup = Group;
+                                    newsalesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+                                    newsalesContainer.Item_ValuationQuantity = Quantity;
+                                    newsalesContainer.AmountUSD = AmountUSD;
+                                    newsalesContainer.AmountIDR = AmountIDR;
+                                    newsalesContainer.VAT = VAT;
+                                    newsalesContainer.TotalAmountUSD = AmountUSD + VAT;
+                                    newsalesContainer.AverageTotalAmount = AverageTotalAmount;
+
+                                    bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+                                    if (isDuplicate)
+                                    {
+                                        continue;
+                                    }
+                                    else
+                                    {
+                                        db.Add(newsalesContainer);
+                                    }
+                                }
+                                else
+                                {
+                                    salesContainer.JournalID = ID;
+                                    salesContainer.ObjectID = ObjectID;
+                                    salesContainer.PostingDate = date;
+                                    salesContainer.Item_FormattedID = InvoiceNum;
+                                    salesContainer.TypeCode = CodeDesc;
+                                    salesContainer.ExRate = rate;
+                                    salesContainer.TaxRate = rate;
+                                    salesContainer.SetofBooks = SetofBooks;
+                                    salesContainer.Item_InternalID = CodeItem;
+                                    salesContainer.Item_Description = DescItem;
+                                    salesContainer.ItemGroup = Group;
+                                    salesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+                                    salesContainer.Item_ValuationQuantity = Quantity;
+                                    salesContainer.AmountUSD = AmountUSD;
+                                    salesContainer.AmountIDR = AmountIDR;
+                                    salesContainer.VAT = VAT;
+                                    salesContainer.TotalAmountUSD = AmountUSD + VAT;
+                                    salesContainer.AverageTotalAmount = AverageTotalAmount;
+
+                                    bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+                                    if (isDuplicate)
+                                    {
+                                        continue;
+                                    }
+                                    else
+                                    {
+                                        db.Add(salesContainer);
+                                    }
+                                }
+
+                            }
+                        }
+                    }
+                    //if (!IsDataInDatabaseSales(taxcontext, ObjectID))
+                    //{
+                    //    salesContainer.ObjectID = ObjectID;
+                    //    salesContainer.PostingDate = date;
+                    //    salesContainer.InvoiceNum = InvoiceNum;
+                    //    salesContainer.TypeCode = CodeDesc;
+                    //    salesContainer.Item = ItemText;
+                    //    salesContainer.Quantity = Quantity;
+                    //    salesContainer.Amount = Amount;
+                    //    salesContainer.AverageTotalAmount = AverageTotalAmount;
+
+                    //    db.Add(salesContainer);
+
+                    //    incNumber++;
+                    //}
+                    incNumber = db.Count;
+                    if (incNumber != 0)
+                    {
+                        cntData = incNumber.ToString() + " new Sales Data has been downloaded.";
+                    }
+                    else
+                    {
+                        cntData = "No data downloaded.";
+                    }
+                }
+                taxcontext.SalesContainer.AddRange(db);
+                taxcontext.SaveChanges();
+            }
+
+            return cntData;
+        }
+
+        private bool IsDataInDatabaseCustomer(ReportContext taxcontext, string? Name)
+        {
+            return taxcontext.CustMaster.Any(pl => pl.BusinessPartnerName == Name);
+        }
+
+        public string UpdateCustomerMasters()
+        {
+            int incNumber = 0;
+            string cntData = "";
+
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            using (var client = new HttpClient())
+            {
+                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                int top = 100; // Number of records to retrieve in each request
+                int skip = 0; // Number of records to skip
+
+                bool moreRecords = true;
+                DateTime date = DateTime.MinValue;
+                DateTime CurrentDate = DateTime.Now;
+
+
+                List<CustMaster> db = new List<CustMaster>();
+
+                while (moreRecords)
+                {
+                    string filter = String.Format("&$expand=TaxExemption,BankDetails,EmployeeResponsible,Note,Identification,Common,AddressInformation,AddressInformation/CommunicationPreference,AddressInformation/WebSite," +
+                        "AddressInformation/MobilePhone,AddressInformation/Facsimile,AddressInformation/Email" +
+                        ",AddressInformation/PostalAddress,AddressInformation/ConventionalPhone,AddressInformation/AddressUsage,AddressInformation/AddressUsage/Customer,AddressInformation/FormattedAddress,TaxNumber,SalesArrangementSalesArrangement" +
+                        "&$top={0}&$skip={1}", top, skip);
+                    string uriTarget = param.uriAPI["CustomerMaster"] + filter;
+
+                    var responseTask = client.GetAsync(uriTarget);
+                    responseTask.Wait();
+
+                    var result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    var message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                    if (jsonEnumerableData.Count == 0)
+                    {
+                        moreRecords = false;
+                        continue;
+                    }
+
+                    foreach (JObject data in jsonEnumerableData)
+                    {
+                        CustMaster customermaster = new CustMaster();
+                        string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                        string? UUID = data.Value<JToken>("UUID")?.ToString();
+                        string? InternalID = data.Value<JToken>("InternalID")?.ToString();
+                        string? CategoryCode = data.Value<JToken>("CategoryCode")?.ToString();
+                        string? CategoryCodeText = data.Value<JToken>("CategoryCodeText")?.ToString();
+                        string? LifeCycleStatusCode = data.Value<JToken>("LifeCycleStatusCode")?.ToString();
+                        string? LifeCycleStatusCodeText = data.Value<JToken>("LifeCycleStatusCodeText")?.ToString();
+                        string? ABCClassificationCode = data.Value<JToken>("ABCClassificationCode")?.ToString();
+                        string? ABCClassificationCodeText = data.Value<JToken>("ABCClassificationCodeText")?.ToString();
+                        string? IndustrialSectorCode = data.Value<JToken>("IndustrialSectorCode")?.ToString();
+                        string? IndustrialSectorCodeText = data.Value<JToken>("IndustrialSectorCodeText")?.ToString();
+                        string? NielsenID = data.Value<JToken>("NielsenID")?.ToString();
+                        string? NielsenIDText = data.Value<JToken>("NielsenIDText")?.ToString();
+                        string? OrderBlockingReasonCode = data.Value<JToken>("OrderBlockingReasonCode")?.ToString();
+                        string? OrderBlockingReasonCodeText = data.Value<JToken>("OrderBlockingReasonCodeText")?.ToString();
+                        string? FulfilmentBlockingReasonCode = data.Value<JToken>("FulfilmentBlockingReasonCode")?.ToString();
+                        string? FulfilmentBlockingReasonCodeText = data.Value<JToken>("FulfilmentBlockingReasonCodeText")?.ToString();
+                        string? InvoicingBlockingReasonCode = data.Value<JToken>("InvoicingBlockingReasonCode")?.ToString();
+                        string? InvoicingBlockingReasonCodeText = data.Value<JToken>("InvoicingBlockingReasonCodeText")?.ToString();
+                        string? BusinessPartnerFormattedName = data.Value<JToken>("BusinessPartnerFormattedName")?.ToString();
+                        string? SortingFormattedName = data.Value<JToken>("SortingFormattedName")?.ToString();
+                        string? ContactAllowedCode = data.Value<JToken>("ContactAllowedCode")?.ToString();
+                        string? ContactAllowedCodeText = data.Value<JToken>("ContactAllowedCodeText")?.ToString();
+                        string? LegalCompetenceIndicator = data.Value<JToken>("LegalCompetenceIndicator")?.ToString();
+                        string? CompanyLegalFormCode = data.Value<JToken>("CompanyLegalFormCode")?.ToString();
+                        string? CompanyLegalFormCodeText = data.Value<JToken>("CompanyLegalFormCodeText")?.ToString();
+                        string? OrganisationFirstLineName = data.Value<JToken>("OrganisationFirstLineName")?.ToString();
+                        string? OrganisationSecondLineName = data.Value<JToken>("OrganisationSecondLineName")?.ToString();
+                        string? PersonFormOfAddressCode = data.Value<JToken>("PersonFormOfAddressCode")?.ToString();
+                        string? PersonFormOfAddressCodeText = data.Value<JToken>("PersonFormOfAddressCode")?.ToString();
+                        string? PersonAcademicTitleCode = data.Value<JToken>("PersonAcademicTitleCode")?.ToString();
+                        string? PersonAcademicTitleCodeText = data.Value<JToken>("PersonAcademicTitleCodeText")?.ToString();
+                        string? PersonGivenName = data.Value<JToken>("PersonGivenName")?.ToString();
+                        string? PersonMiddleName = data.Value<JToken>("PersonMiddleName")?.ToString();
+                        string? PersonFamilyName = data.Value<JToken>("PersonFamilyName")?.ToString();
+                        string? PersonBirthName = data.Value<JToken>("PersonBirthName")?.ToString();
+                        string? PersonNickName = data.Value<JToken>("PersonNickName")?.ToString();
+                        string? PersonGenderCode = data.Value<JToken>("PersonGenderCode")?.ToString();
+                        string? PersonGenderCodeText = data.Value<JToken>("PersonGenderCodeText")?.ToString();
+                        DateTime? PersonBirthDate = data.Value<DateTime?>("PersonBirthDate");
+                        string? PersonProfessionCode = data.Value<JToken>("PersonProfessionCode")?.ToString();
+                        string? PersonProfessionCodeText = data.Value<JToken>("PersonProfessionCodeText")?.ToString();
+                        string? PersonCommunicationLanguageCode = data.Value<JToken>("PersonCommunicationLanguageCode")?.ToString();
+                        string? PersonCommunicationLanguageCodeText = data.Value<JToken>("PersonCommunicationLanguageCodeText")?.ToString();
+                        DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
+                        
+                        DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
+                        //Get Day,Month,Year
+                        int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
+                        int? LastModifiedMonth = data.Value<DateTime?>("LastChangeDateTime")?.Month;
+                        int? LastModifiedYear = data.Value<DateTime?>("LastChangeDateTime")?.Year;
+
+                        string? VerbalCommunicationLanguageCode = data.Value<JToken>("VerbalCommunicationLanguageCode")?.ToString();
+                        string? VerbalCommunicationLanguageCodeText = data.Value<JToken>("VerbalCommunicationLanguageCodeText")?.ToString();
+                        string? BusinessPartnerName = data.Value<JToken>("BusinessPartnerName")?.ToString();
+
+                        //Address Info
+                        JArray addressInfo = data.Value<JArray>("AddressInformation");
+                        string? ObjectIDAddress = addressInfo.First().Value<JToken>("ObjectID").ToString();
+                        string? ParentObjectIDAddress = addressInfo.First().Value<JToken>("ParentObjectID").ToString();
+
+                        //Address Info -> Address Usage
+                        JToken AddressUsage = addressInfo?.First().Value<JToken>("AddressUsage");
+                        string? ObjectIDAddressUsage = "";
+                        string? ParentObjectIDAddressUsage = "";
+                        string? AddressUsageCodeAddressUsage = "";
+                        string? AddressUsageCodeTextAddressUsage = "";
+                        string? ObjectIDCustomer = "";
+                        string? UUIDCustomer = "";
+                        string? InternalIDCustomer = "";
+                        string? CategoryCodeCustomer = "";
+                        string? CategoryCodeTextCustomer = "";
+                        string? LifeCycleStatusCodeCustomer = "";
+                        string? LifeCycleStatusCodeTextCustomer = "";
+                        string? FormattedPartnerNameCustomer = "";
+                        string? SortingFormattedNameCustomer = "";
+                        string? OrganisationFirstLineNameCustomer = "";
+                        string? OrganisationSecondLineNameCustomer = "";
+                        DateTime? CreationDateTimeCustomer = DateTime.MinValue;
+                        DateTime? LastChangeDateTimeCustomer = DateTime.MinValue;
+                        string? BusinessPartnerNameCustomer = ""; ;
+                        foreach (JObject address2 in AddressUsage)
+                        {
+                            if (address2.Count < 2)
+                                continue;
+                            ObjectIDAddressUsage = address2?.Value<JToken>("ObjectID").ToString();
+                            ParentObjectIDAddressUsage = address2?.Value<JToken>("ParentObjectID").ToString();
+                            AddressUsageCodeAddressUsage = address2?.Value<JToken>("AddressUsageCode").ToString();
+                            AddressUsageCodeTextAddressUsage = address2?.Value<JToken>("AddressUsageCodeText").ToString();
+                            JToken CustomerArray = address2?.Value<JToken>("Customer");
+                            ObjectIDCustomer = CustomerArray?.Value<JToken>("ObjectID")?.ToString();
+                            UUIDCustomer = CustomerArray?.Value<JToken>("UUID")?.ToString();
+                            InternalIDCustomer = CustomerArray?.Value<JToken>("InternalID")?.ToString();
+                            CategoryCodeCustomer = CustomerArray?.Value<JToken>("CategoryCode")?.ToString();
+                            CategoryCodeTextCustomer = CustomerArray?.Value<JToken>("CategoryCodeText")?.ToString();
+                            LifeCycleStatusCodeCustomer = CustomerArray?.Value<JToken>("LifeCycleStatusCode")?.ToString();
+                            LifeCycleStatusCodeTextCustomer = CustomerArray?.Value<JToken>("LifeCycleStatusCodeText")?.ToString();
+                            FormattedPartnerNameCustomer = CustomerArray?.Value<JToken>("BusinessPartnerFormattedName")?.ToString();
+                            SortingFormattedNameCustomer = CustomerArray?.Value<JToken>("SortingFormattedName")?.ToString();
+                            OrganisationFirstLineNameCustomer = CustomerArray?.Value<JToken>("OrganisationFirstLineName")?.ToString();
+                            OrganisationSecondLineNameCustomer = CustomerArray?.Value<JToken>("OrganisationSecondLineName")?.ToString();
+                            CreationDateTimeCustomer = CustomerArray?.Value<DateTime>("CreationDateTime");
+                            LastChangeDateTimeCustomer = CustomerArray?.Value<DateTime>("LastChangeDateTime");
+                            BusinessPartnerNameCustomer = CustomerArray?.Value<JToken>("BusinessPartnerName")?.ToString();
+                        }
+
+
+                        //Address Info -> Postal Address
+                        JToken address = addressInfo?.First().Value<JToken>("PostalAddress");
+                        string? ObjectIDPostalAddress = address?.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? ParentObjectIDPostalAddress = address?.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                        string? CountryCodePostalAddress = address?.Value<JToken>("CountryCode")?.ToString() ?? " ";
+                        string? CountryCodeTextPostalAddress = address?.Value<JToken>("CountryCodeText")?.ToString() ?? " ";
+                        string? CareOfNamePostalAddress = address?.Value<JToken>("CareOfName")?.ToString() ?? " ";
+                        string? StreetPostalCodePostalAddress = address?.Value<JToken>("StreetPostalCode")?.ToString() ?? " ";
+                        string? StreetPrefixNamePostalAddress = address?.Value<JToken>("StreetPrefixName")?.ToString() ?? " ";
+                        string? StreetNamePostalAddress = address?.Value<JToken>("StreetName")?.ToString() ?? " ";
+                        string? StreetSuffixNamePostalAddress = address?.Value<JToken>("StreetSuffixName")?.ToString() ?? " ";
+                        string? HouseIDPostalAddress = address?.Value<JToken>("HouseID")?.ToString() ?? " ";
+                        string? CityNamePostalAddress = address?.Value<JToken>("CityName")?.ToString() ?? " ";
+                        string? DifferentCityNamePostalAddress = address?.Value<JToken>("DifferentCityName")?.ToString() ?? " ";
+                        string? RegionCodePostalAddress = address?.Value<JToken>("RegionCode")?.ToString() ?? " ";
+                        string? RegionCodeTextPostalAddress = address?.Value<JToken>("RegionCodeText")?.ToString() ?? " ";
+                        string? CountyNamePostalAddress = address?.Value<JToken>("CountyName")?.ToString() ?? " ";
+                        string? DistrictNamePostalAddress = address?.Value<JToken>("DistrictName")?.ToString() ?? " ";
+                        string? TaxJurisdictionCodePostalAddress = address?.Value<JToken>("TaxJurisdictionCode")?.ToString() ?? " ";
+                        string? TaxJurisdictionCodeTextPostalAddress = address?.Value<JToken>("TaxJurisdictionCodeText")?.ToString() ?? " ";
+                        string? TimeZoneCodePostalAddress = address?.Value<JToken>("TimeZoneCode")?.ToString() ?? " ";
+                        string? TimeZoneCodeTextPostalAddress = address?.Value<JToken>("TimeZoneCodeText")?.ToString() ?? " ";
+                        string? CompanyPostalCodePostalAddress = address?.Value<JToken>("CompanyPostalCode")?.ToString() ?? " ";
+                        string? POBoxIDPostalAddress = address?.Value<JToken>("POBoxID")?.ToString() ?? " ";
+                        string? POBoxPostalCodePostalAddress = address?.Value<JToken>("POBoxPostalCode")?.ToString() ?? " ";
+                        string? POBoxDeviatingCountryCodePostalAddress = address?.Value<JToken>("POBoxDeviatingCountryCode")?.ToString() ?? " ";
+                        string? POBoxDeviatingCountryCodeTextPostalAddress = address?.Value<JToken>("POBoxDeviatingCountryCodeText")?.ToString() ?? " ";
+                        string? POBoxDeviatingRegionCodePostalAddress = address?.Value<JToken>("POBoxDeviatingRegionCode")?.ToString() ?? " ";
+                        string? POBoxDeviatingRegionCodeTextPostalAddress = address?.Value<JToken>("POBoxDeviatingRegionCodeText")?.ToString() ?? " ";
+                        string? POBoxDeviatingCityNamePostalAddress = address?.Value<JToken>("POBoxDeviatingCityName")?.ToString() ?? " ";
+
+                        //Tax Number
+                        JArray Taxnumber = data.Value<JArray>("TaxNumber");
+                        string? ObjectIDTaxNumber = "";
+                        string? ParentObjectIDTaxNumber = "";
+                        string? CountryCodeTaxNumber = "";
+                        string? CountryCodeTextTaxNumber = "";
+                        string? TaxNumberTypeCodeTaxNumber = "";
+                        string? TaxNumberTypeCodeTextTaxNumber = "";
+                        string? TaxNumberIDTaxNumber = "";
+                        if (Taxnumber.Count > 0)
+                        {
+                            ObjectIDTaxNumber = Taxnumber?.First().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectIDTaxNumber = Taxnumber?.First().Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            CountryCodeTaxNumber = Taxnumber?.First().Value<JToken>("CountryCode")?.ToString() ?? " ";
+                            CountryCodeTextTaxNumber = Taxnumber?.First().Value<JToken>("CountryCodeText")?.ToString() ?? " ";
+                            TaxNumberTypeCodeTaxNumber = Taxnumber?.First().Value<JToken>("TaxNumberTypeCode")?.ToString() ?? " ";
+                            TaxNumberTypeCodeTextTaxNumber = Taxnumber?.First().Value<JToken>("TaxNumberTypeCodeText")?.ToString() ?? " ";
+                            TaxNumberIDTaxNumber = Taxnumber?.First().Value<JToken>("TaxNumberID")?.ToString() ?? " ";
+                            if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length < 2)
+                                TaxNumberIDTaxNumber = "00.000.000.0-000.000";
+                        }
+                        
+
+                        //Tax Exemption -> Emang kosong
+
+                        //Bank Details
+                        JArray BankDetail = data.Value<JArray>("BankDetails");
+                        string? ObjectIDBankDetail = " ";
+                        string? ParentObjectIDBankDetail = " ";
+                        string? IDBankDetail = " ";
+                        string? BankInternalIDBankDetail = " ";
+                        string? BankAccountIDCheckDigitValueBankDetail = " ";
+                        string? BankAccountTypeCodeBankDetail = " ";
+                        string? BankAccountTypeCodeTextBankDetail = " ";
+                        string? BankAccountHolderNameBankDetail = " ";
+                        string? BankAccountStandardIDBankDetail = " ";
+                        string? BankAccountID = " ";
+                        DateTime? StartDateBankDetail = DateTime.MinValue;
+                        DateTime? EndDateBankDetail = DateTime.MinValue;
+                        string? BankDirectoryEntryUUIDBankDetail = " ";
+                        string? BankGroupCodeBankDetail = " ";
+                        string? BankGroupCodeTextBankDetail = " ";
+                        string? BankFormattedNameBankDetail = " ";
+                        string? BankStandardIDBankDetail = " ";
+                        string? BankCityNameBankDetail = " ";
+                        string? BankCountryCodeBankDetail = " ";
+                        string? BankCountryCodeTextBankDetail = " ";
+                    
+                        if (BankDetail.Count > 0)
+                        {
+                            ObjectIDBankDetail = BankDetail?.First().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectIDBankDetail = BankDetail?.First().Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            IDBankDetail = BankDetail?.First().Value<JToken>("ID")?.ToString() ?? " ";
+                            BankAccountID = BankDetail?.First().Value<JToken>("BankAccountID")?.ToString() ?? " ";
+                            BankInternalIDBankDetail = BankDetail?.First().Value<JToken>("BankInternalID")?.ToString() ?? " ";
+                            BankAccountIDCheckDigitValueBankDetail = BankDetail?.First().Value<JToken>("BankAccountIDCheckDigitValue")?.ToString() ?? " ";
+                            BankAccountTypeCodeBankDetail = BankDetail?.First().Value<JToken>("BankAccountTypeCode")?.ToString() ?? " ";
+                            BankAccountTypeCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankAccountTypeCodeText")?.ToString() ?? " ";
+                            BankAccountHolderNameBankDetail = BankDetail?.First().Value<JToken>("BankAccountHolderName")?.ToString() ?? " ";
+                            BankAccountStandardIDBankDetail = BankDetail?.First().Value<JToken>("BankAccountStandardID")?.ToString() ?? " ";
+                            StartDateBankDetail = BankDetail?.First().Value<DateTime?>("StartDate");
+                            EndDateBankDetail = BankDetail?.First().Value<DateTime?>("EndDate");
+                            BankDirectoryEntryUUIDBankDetail = BankDetail?.First().Value<JToken>("BankDirectoryEntryUUID")?.ToString();
+                            BankGroupCodeBankDetail = BankDetail?.First().Value<JToken>("BankGroupCode")?.ToString();
+                            BankGroupCodeTextBankDetail = BankDetail?.First().Values<JToken>("BankGroupCodeText")?.ToString();
+                            BankFormattedNameBankDetail = BankDetail?.First().Value<JToken>("BankFormattedName")?.ToString();
+                            BankStandardIDBankDetail = BankDetail?.First().Value<JToken>("BankStandardID")?.ToString();
+                            BankCityNameBankDetail = BankDetail?.First().Value<JToken>("BankCityName")?.ToString();
+                            BankCountryCodeBankDetail = BankDetail?.First().Value<JToken>("BankCountryCode")?.ToString();
+                            BankCountryCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankCountryCodeText")?.ToString();
+                        }
+                        
+
+                        //EmployeeResponsible -> Kosong
+
+                        //Note -> Kosong
+
+                        //Identification -> Kosong
+
+                        //Common
+                        JArray Common = data.Value<JArray>("Common");
+                        string? ObjectIDCommon = "";
+                        string? ParentObjectIDCommon = "";
+                        string? VerbalCommunicationLanguageCodeCommon = "";
+                        string? VerbalCommunicationLanguageCodeTextCommon = "";
+                        string? ContactAllowedCodeCommon = "";
+                        string? ContactAllowedCodeTextCommon = "";
+                        string? BusinessPartnerFormattedNameCommon = "";
+                        string? SortingFormattedNameCommon = "";
+                        string? BusinessPartnerNameCommon = "";
+                        string? LegalCompetenceIndicatorCommon = "";
+                        string? ScriptCodeCommon = "";
+                        string? ScriptCodeTextCommon = "";
+                        string? FormOfAddressCodeCommon = "";
+                        string? FormOfAddressCodeTextCommon = "";
+                        string? NickNameCommon = "";
+                        string? NameFormatCountryCodeCommon = "";
+                        string? NameFormatCountryCodeTextCommon = "";
+                        string? MiddleNameCommon = "";
+                        string? GivenNameCommon = "";
+                        string? FamilyNameCommon = "";
+                        string? BirthNameCommon = "";
+                        string? AcademicTitleCodeCommon = "";
+                        string? AcademicTitleCodeTextCommon = "";
+                        DateTime? BirthDateCommon = DateTime.MinValue;
+                        string? GenderCodeCommon = "";
+                        string? GenderCodeTextCommon = "";
+                        string? CompanyLegalFormCodeCommon = "";
+                        string? CompanyLegalFormCodeTextCommon = "";
+                        string? SecondLineNameCommon = "";
+                        string? FirstLineNameCommon = "";
+                        if (Common.Count > 0)
+                        {
+                            ObjectIDCommon = Common.First().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectIDCommon = Common.First().Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            VerbalCommunicationLanguageCodeCommon = Common.First().Value<JToken>("VerbalCommunicationLanguageCode")?.ToString() ?? " ";
+                            VerbalCommunicationLanguageCodeTextCommon = Common.First().Value<JToken>("VerbalCommunicationLanguageCodeText")?.ToString() ?? " ";
+                            ContactAllowedCodeCommon = Common.First().Value<JToken>("ContactAllowedCode")?.ToString() ?? " ";
+                            ContactAllowedCodeTextCommon = Common.First().Value<JToken>("ContactAllowedCodeText")?.ToString() ?? " ";
+                            BusinessPartnerFormattedNameCommon = Common.First().Value<JToken>("BusinessPartnerFormattedName")?.ToString() ?? " ";
+                            SortingFormattedNameCommon = Common.First().Value<JToken>("SortingFormattedName")?.ToString() ?? " ";
+                            BusinessPartnerNameCommon = Common.First().Value<JToken>("BusinessPartnerName")?.ToString() ?? " ";
+                            LegalCompetenceIndicatorCommon = Common.First().Value<JToken>("LegalCompetenceIndicator")?.ToString() ?? " ";
+                            ScriptCodeCommon = Common.First().Value<JToken>("ScriptCode")?.ToString() ?? " ";
+                            ScriptCodeTextCommon = Common.First().Value<JToken>("ScriptCodeText")?.ToString() ?? " ";
+                            FormOfAddressCodeCommon = Common.First().Value<JToken>("FormOfAddressCode")?.ToString() ?? " ";
+                            FormOfAddressCodeTextCommon = Common.First().Value<JToken>("FormOfAddressCodeText")?.ToString() ?? " ";
+                            NickNameCommon = Common.First().Value<JToken>("NickName")?.ToString() ?? " ";
+                            NameFormatCountryCodeCommon = Common.First().Value<JToken>("NameFormatCountryCode")?.ToString() ?? " ";
+                            NameFormatCountryCodeTextCommon = Common.First().Value<JToken>("NameFormatCountryCodeText")?.ToString() ?? " ";
+                            MiddleNameCommon = Common.First().Value<JToken>("MiddleName")?.ToString() ?? " ";
+                            GivenNameCommon = Common.First().Value<JToken>("GivenName")?.ToString() ?? " ";
+                            FamilyNameCommon = Common.First().Value<JToken>("FamilyName")?.ToString() ?? " ";
+                            BirthNameCommon = Common.First().Value<JToken>("BirthName")?.ToString() ?? " ";
+                            AcademicTitleCodeCommon = Common.First().Value<JToken>("AcademicTitleCode")?.ToString() ?? " ";
+                            AcademicTitleCodeTextCommon = Common.First().Value<JToken>("AcademicTitleCodeText")?.ToString() ?? " ";
+                            BirthDateCommon = Common.First().Value<DateTime?>("BirthDate") ?? DateTime.MinValue;
+                            GenderCodeCommon = Common.First().Value<JToken>("GenderCode")?.ToString() ?? " ";
+                            GenderCodeTextCommon = Common.First().Value<JToken>("GenderCodeText")?.ToString() ?? " ";
+                            CompanyLegalFormCodeCommon = Common.First().Value<JToken>("CompanyLegalFormCode")?.ToString() ?? " ";
+                            CompanyLegalFormCodeTextCommon = Common.First().Value<JToken>("CompanyLegalFormCodeText")?.ToString() ?? " ";
+                            SecondLineNameCommon = Common.First().Value<JToken>("SecondLineName")?.ToString() ?? " ";
+                            FirstLineNameCommon = Common.First().Value<JToken>("FirstLineName")?.ToString() ?? " ";
+                        }
+
+                        //SalesArrangementSalesArrangement
+                        JArray SalesArrangement = data.Value<JArray>("SalesArrangementSalesArrangement");
+                        string test = "";
+                        string? PaymentTermText= "";
+                        string? PaymentTermCode = "";
+                        JToken salesarrangement = data.Value<JToken>("SalesArrangementSalesArrangement");
+                        if (salesarrangement.Count() > 0)
+                        {
+                            PaymentTermCode = salesarrangement?.First()?.Value<JToken>("CashDiscountTermsCode").ToString() ?? " ";
+                            PaymentTermText = salesarrangement?.First()?.Value<JToken>("CashDiscountTermsCodeText").ToString() ?? " ";
+                        }
+
+
+                        //Contact Person
+                        string? contactPerson = "";
+                        string? FormattedcontactPerson = "";
+                        JToken? ConventionalPhone = addressInfo?.First().Value<JToken>("ConventionalPhone") ?? " ";
+                        if (ConventionalPhone.Count() > 0)
+                        {
+                            contactPerson = ConventionalPhone?.Value<JToken>("NormalisedNumberDescription")?.ToString() ?? " ";
+                            FormattedcontactPerson = ConventionalPhone?.Value<JToken>("FormattedNumberDescription")?.ToString() ?? " ";
+                        }
+
+                        //Facsimile
+                        string? Facsimile = "";
+                        string? FormattedFacsimile = "";
+                        JToken? Fax = addressInfo?.First().Value<JToken>("Facsimile") ?? " ";
+                        if (Fax.Count() > 0)
+                        {
+                            Facsimile = Fax?.Value<JToken>("NormalisedNumberDescription")?.ToString() ?? " ";
+                            FormattedFacsimile = Fax?.Value<JToken>("FormattedNumberDescription")?.ToString() ?? " ";
+                        }
+
+                        //Email
+                        JToken? Email = addressInfo?.First().Value<JToken>("Email") ?? " ";
+                        string? NormalisedURIEmail = "";
+                        string? URI = "";
+                        if (Email.Count() > 0)
+                        {
+                            NormalisedURIEmail = Email?.Value<JToken>("NormalisedURI")?.ToString() ?? " ";
+                            URI = Email?.Value<JToken>("URI")?.ToString() ?? " ";
+                        }
+
+
+                        //string fullAddress = $"{StreetNamePostalAddress} {StreetSuffixNamePostalAddress}";
+
+                        string email = getCustomerEmail(client, param, utils, ObjectIDAddress);
+
+                        var existingCustomer = taxcontext.CustMaster.SingleOrDefault(c => c.InternalID == InternalID);
+
+                        int CurrentDay = CurrentDate.Day;
+                        int CurrentMonth = CurrentDate.Month;
+                        int CurrentYear = CurrentDate.Year;
+
+
+                        var UpdateFlag = 0;
+                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
+                            UpdateFlag = 1;
+
+                        if (existingCustomer != null)
+                        {
+                            if (UpdateFlag == 1)
+                            {
+                                existingCustomer.ObjectID = ObjectID;
+                                existingCustomer.UUID = UUID;
+                                existingCustomer.InternalID = InternalID;
+                                existingCustomer.CategoryCode = CategoryCode;
+                                existingCustomer.CategoryCodeText = CategoryCodeText;
+                                existingCustomer.LifeCycleStatusCode = LifeCycleStatusCode;
+                                existingCustomer.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                                existingCustomer.ABCClassificationCode = ABCClassificationCode;
+                                existingCustomer.ABCClassificationCodeText = ABCClassificationCodeText;
+                                existingCustomer.IndustrialSectorCode = IndustrialSectorCode;
+                                existingCustomer.IndustrialSectorCodeText = IndustrialSectorCodeText;
+                                existingCustomer.NielsenID = NielsenID;
+                                existingCustomer.NielsenIDText = NielsenIDText;
+                                existingCustomer.OrderBlockingReasonCode = OrderBlockingReasonCode;
+                                existingCustomer.OrderBlockingReasonCodeText = OrderBlockingReasonCodeText;
+                                existingCustomer.FulfilmentBlockingReasonCode = FulfilmentBlockingReasonCode;
+                                existingCustomer.FulfilmentBlockingReasonCodeText = FulfilmentBlockingReasonCodeText;
+                                existingCustomer.InvoicingBlockingReasonCode = InvoicingBlockingReasonCode;
+                                existingCustomer.InvoicingBlockingReasonCodeText = InvoicingBlockingReasonCodeText;
+                                existingCustomer.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                                existingCustomer.SortingFormattedName = SortingFormattedName;
+                                existingCustomer.ContactAllowedCode = ContactAllowedCode;
+                                existingCustomer.ContactAllowedCodeText = ContactAllowedCodeText;
+                                existingCustomer.LegalCompetenceIndicator = LegalCompetenceIndicator;
+                                existingCustomer.CompanyLegalFormCode = CompanyLegalFormCode;
+                                existingCustomer.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                                existingCustomer.OrganisationFirstLineName = OrganisationFirstLineName;
+                                existingCustomer.OrganisationSecondLineName = OrganisationSecondLineName;
+                                existingCustomer.PersonFormOfAddressCode = PersonFormOfAddressCode;
+                                existingCustomer.PersonFormOfAddressCodeText = PersonFormOfAddressCodeText;
+                                existingCustomer.PersonAcademicTitleCode = PersonAcademicTitleCode;
+                                existingCustomer.PersonAcademicTitleCodeText = PersonAcademicTitleCodeText;
+                                existingCustomer.PersonGivenName = PersonGivenName;
+                                existingCustomer.PersonMiddleName = PersonMiddleName;
+                                existingCustomer.PersonFamilyName = PersonFamilyName;
+                                existingCustomer.PersonBirthName = PersonBirthName;
+                                existingCustomer.PersonNickName = PersonNickName;
+                                existingCustomer.PersonGenderCode = PersonGenderCode;
+                                existingCustomer.PersonGenderCodeText = PersonGenderCodeText;
+                                existingCustomer.PersonBirthDate = PersonBirthDate;
+                                existingCustomer.PersonProfessionCode = PersonProfessionCode;
+                                existingCustomer.PersonProfessionCodeText = PersonProfessionCodeText;
+                                existingCustomer.PersonCommunicationLanguageCode = PersonCommunicationLanguageCode;
+                                existingCustomer.PersonCommunicationLanguageCodeText = PersonCommunicationLanguageCodeText;
+                                existingCustomer.CreationDateTime = CreationDateTime;
+                                existingCustomer.LastchangeDate = ChangeDate;
+                                existingCustomer.VerbalCommunicationLanguageCode = VerbalCommunicationLanguageCode;
+                                existingCustomer.VerbalCommunicationLanguageCodeText = VerbalCommunicationLanguageCodeText;
+                                existingCustomer.BusinessPartnerName = BusinessPartnerName;
+                                existingCustomer.ai_ObjectID = ObjectIDAddress;
+                                existingCustomer.ai_ParentObjectID = ParentObjectIDAddress;
+                                existingCustomer.aiAddressUsage_ObjectID = ObjectIDAddressUsage;
+                                existingCustomer.aiAddressUsage_ParentObjectID = ParentObjectIDAddressUsage;
+                                existingCustomer.aiAddressUsage_AddressUsageCode = AddressUsageCodeAddressUsage;
+                                existingCustomer.aiCustomer_PersonFormOfAddressCodeText = AddressUsageCodeTextAddressUsage;
+                                existingCustomer.aiCustomer_ObjectID = ObjectIDCustomer;
+                                existingCustomer.aiCustomer_UUID = UUIDCustomer;
+                                existingCustomer.aiCustomer_InternalID = InternalIDCustomer;
+                                existingCustomer.aiCustomer_CategoryCode = CategoryCodeCustomer;
+                                existingCustomer.aiCustomer_CategoryCodeText = CategoryCodeTextCustomer;
+                                existingCustomer.aiCustomer_LifeCycleStatusCode = LifeCycleStatusCodeCustomer;
+                                existingCustomer.aiCustomer_LifeCycleStatusCodeText = LifeCycleStatusCodeTextCustomer;
+                                existingCustomer.aiCustomer_FormattedPartnerNameCustomer = FormattedPartnerNameCustomer;
+                                existingCustomer.aiCustomer_SortingFormattedName = SortingFormattedNameCustomer;
+                                existingCustomer.aiCustomer_OrganisationFirstLineName = OrganisationFirstLineNameCustomer;
+                                existingCustomer.aiCustomer_OrganisationSecondLineName = OrganisationSecondLineNameCustomer;
+                                existingCustomer.aiCustomer_CreationDateTime = CreationDateTimeCustomer;
+                                existingCustomer.aiCustomer_LastChangeDateTime = LastChangeDateTimeCustomer;
+                                existingCustomer.aiCustomer_BusinessPartnerFormattedName = BusinessPartnerNameCustomer;
+                                existingCustomer.aiPostalAddress_ObjectID = ObjectIDPostalAddress;
+                                existingCustomer.aiPostalAddress_ParentObjectID = ParentObjectIDPostalAddress;
+                                existingCustomer.aiPostalAddress_CountryCode = CountryCodePostalAddress;
+                                existingCustomer.aiPostalAddress_CountryCodeText = CountryCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_CareOfName = CareOfNamePostalAddress;
+                                existingCustomer.aiPostalAddress_StreetPostalCode = StreetPostalCodePostalAddress;
+                                existingCustomer.aiPostalAddress_StreetPrefixName = StreetPrefixNamePostalAddress;
+                                existingCustomer.aiPostalAddress_StreetName = StreetNamePostalAddress;
+                                existingCustomer.aiPostalAddress_StreetSuffixName = StreetSuffixNamePostalAddress;
+                                existingCustomer.aiPostalAddress_HouseID = HouseIDPostalAddress;
+                                existingCustomer.aiPostalAddress_CityName = CityNamePostalAddress;
+                                existingCustomer.aiPostalAddress_DifferentCityName = DifferentCityNamePostalAddress;
+                                existingCustomer.aiPostalAddress_RegionCode = RegionCodePostalAddress;
+                                existingCustomer.aiPostalAddress_RegionCodeText = RegionCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_CountyName = CountyNamePostalAddress;
+                                existingCustomer.aiPostalAddress_DistrictName = DistrictNamePostalAddress;
+                                existingCustomer.aiPostalAddress_TaxJurisdictionCode = TaxJurisdictionCodePostalAddress;
+                                existingCustomer.aiPostalAddress_TaxJurisdictionCodeText = TaxJurisdictionCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_TimeZoneCode = TimeZoneCodePostalAddress;
+                                existingCustomer.aiPostalAddress_TimeZoneCodeText = TimeZoneCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_CompanyPostalCode = CompanyPostalCodePostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxID = POBoxIDPostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxPostalCode = POBoxPostalCodePostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxDeviatingCountryCode = POBoxDeviatingCountryCodePostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxDeviatingCountryCodeText = POBoxDeviatingCountryCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxDeviatingRegionCode = POBoxDeviatingRegionCodePostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxDeviatingRegionCodeText = POBoxDeviatingRegionCodeTextPostalAddress;
+                                existingCustomer.aiPostalAddress_POBoxDeviatingCityName = POBoxDeviatingCityNamePostalAddress;
+                                existingCustomer.tn_ObjectID = ObjectIDTaxNumber;
+                                existingCustomer.tn_ParentObjectID = ParentObjectIDTaxNumber;
+                                existingCustomer.tn_CountryCode = CountryCodeTaxNumber;
+                                existingCustomer.tn_CountryCodeText = CountryCodeTaxNumber;
+                                existingCustomer.tn_TaxNumberTypeCode = TaxNumberTypeCodeTaxNumber;
+                                existingCustomer.tn_TaxNumberTypeCodeText = TaxNumberTypeCodeTextTaxNumber;
+                                existingCustomer.tn_TaxNumberID = TaxNumberIDTaxNumber;
+                                existingCustomer.bd_ObjectID = ObjectIDBankDetail;
+                                existingCustomer.bd_ParentObjectID = ParentObjectIDBankDetail;
+                                existingCustomer.bd_ID = IDBankDetail;
+                                existingCustomer.bd_BankInternalID = BankInternalIDBankDetail;
+                                existingCustomer.bd_BankAccountIDCheckDigitValue = BankAccountIDCheckDigitValueBankDetail;
+                                existingCustomer.bd_BankAccountTypeCode = BankAccountTypeCodeBankDetail;
+                                existingCustomer.bd_BankAccountTypeCodeText = BankAccountTypeCodeTextBankDetail;
+                                existingCustomer.bd_BankAccountHolderName = BankAccountHolderNameBankDetail;
+                                existingCustomer.bd_BankAccountStandardID = BankAccountStandardIDBankDetail;
+                                existingCustomer.bd_StartDate = StartDateBankDetail;
+                                existingCustomer.bd_EndDate = EndDateBankDetail;
+                                existingCustomer.bd_BankDirectoryEntryUUID = BankDirectoryEntryUUIDBankDetail;
+                                existingCustomer.bd_BankGroupCode = BankGroupCodeBankDetail;
+                                existingCustomer.bd_BankGroupCodeText = BankGroupCodeTextBankDetail;
+                                existingCustomer.bd_BankFormattedName = BankFormattedNameBankDetail;
+                                existingCustomer.bd_BankStandardID = BankStandardIDBankDetail;
+                                existingCustomer.bd_BankCityName = BankCityNameBankDetail;
+                                existingCustomer.bd_BankCountryCode = BankCountryCodeBankDetail;
+                                existingCustomer.bd_BankCountryCodeText = BankCountryCodeTextBankDetail;
+                                existingCustomer.common_ObjectID = ObjectIDCommon;
+                                existingCustomer.common_ParentObjectID = ParentObjectIDCommon;
+                                existingCustomer.common_VerbalCommunicationLanguageCode = VerbalCommunicationLanguageCodeCommon;
+                                existingCustomer.common_VerbalCommunicationLanguageCodeText = VerbalCommunicationLanguageCodeTextCommon;
+                                existingCustomer.common_ContactAllowedCode = ContactAllowedCodeCommon;
+                                existingCustomer.common_ContactAllowedCodeText = ContactAllowedCodeTextCommon;
+                                existingCustomer.common_BusinessPartnerFormattedName = BusinessPartnerFormattedNameCommon;
+                                existingCustomer.common_SortingFormattedName = SortingFormattedNameCommon;
+                                existingCustomer.common_BusinessPartnerFormattedName = BusinessPartnerFormattedNameCommon;
+                                existingCustomer.common_LegalCompetenceIndicator = LegalCompetenceIndicatorCommon;
+                                existingCustomer.common_ScriptCode = ScriptCodeCommon;
+                                existingCustomer.common_ScriptCodeText = ScriptCodeTextCommon;
+                                existingCustomer.common_FormOfAddressCode = FormOfAddressCodeCommon;
+                                existingCustomer.common_FormOfAddressCodeText = FormOfAddressCodeTextCommon;
+                                existingCustomer.common_NickName = NickNameCommon;
+                                existingCustomer.common_NameFormatCountryCode = NameFormatCountryCodeCommon;
+                                existingCustomer.common_NameFormatCountryCodeText = NameFormatCountryCodeTextCommon;
+                                existingCustomer.common_MiddleName = MiddleNameCommon;
+                                existingCustomer.common_GivenName = GivenNameCommon;
+                                existingCustomer.common_FamilyName = FamilyNameCommon;
+                                existingCustomer.common_BirthName = BirthNameCommon;
+                                existingCustomer.common_AcademicTitleCode = AcademicTitleCodeCommon;
+                                existingCustomer.common_AcademicTitleCodeText = AcademicTitleCodeTextCommon;
+                                existingCustomer.common_BirthDate = BirthDateCommon;
+                                existingCustomer.common_GenderCode = GenderCodeCommon;
+                                existingCustomer.common_GenderCodeText = GenderCodeTextCommon;
+                                existingCustomer.common_CompanyLegalFormCode = CompanyLegalFormCodeCommon;
+                                existingCustomer.common_CompanyLegalFormCodeText = CompanyLegalFormCodeTextCommon;
+                                existingCustomer.common_SecondLineName = SecondLineNameCommon;
+                                existingCustomer.common_FirstLineName = FirstLineNameCommon;
+                                existingCustomer.sa_CashDiscountTermsCode = PaymentTermCode;
+                                existingCustomer.sa_CashDiscountTermsCodeText = PaymentTermText;
+                                existingCustomer.aiConventionalPhone_NormalisedNumberDescription = contactPerson;
+                                existingCustomer.aiConventionalPhone_FormattedNumberDescription = FormattedcontactPerson;
+                                existingCustomer.aiFacsimile_NormalisedNumberDescription = Facsimile;
+                                existingCustomer.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
+                                existingCustomer.aiEmail_NormalisedURI = NormalisedURIEmail;
+                                existingCustomer.aiEmail_URI = URI;
+
+                                taxcontext.CustMaster.Update(existingCustomer);
+                                incNumber++;
+                            }
+                        }
+                        else
+                        {
+                            customermaster.ObjectID = ObjectID;
+                            customermaster.UUID = UUID;
+                            customermaster.InternalID = InternalID;
+                            Random random = new Random();
+                            int? randomNumber = random.Next(1, 5); // 1 is inclusive, 5 is exclusive, so it generates between 1 and 4.
+                            customermaster.Bank_Code = randomNumber;
+                            customermaster.CategoryCode = CategoryCode;
+                            customermaster.CategoryCodeText = CategoryCodeText;
+                            customermaster.LifeCycleStatusCode = LifeCycleStatusCode;
+                            customermaster.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                            customermaster.ABCClassificationCode = ABCClassificationCode;
+                            customermaster.ABCClassificationCodeText = ABCClassificationCodeText;
+                            customermaster.IndustrialSectorCode = IndustrialSectorCode;
+                            customermaster.IndustrialSectorCodeText = IndustrialSectorCodeText;
+                            customermaster.NielsenID = NielsenID;
+                            customermaster.NielsenIDText = NielsenIDText;
+                            customermaster.OrderBlockingReasonCode = OrderBlockingReasonCode;
+                            customermaster.OrderBlockingReasonCodeText = OrderBlockingReasonCodeText;
+                            customermaster.FulfilmentBlockingReasonCode = FulfilmentBlockingReasonCode;
+                            customermaster.FulfilmentBlockingReasonCodeText = FulfilmentBlockingReasonCodeText;
+                            customermaster.InvoicingBlockingReasonCode = InvoicingBlockingReasonCode;
+                            customermaster.InvoicingBlockingReasonCodeText = InvoicingBlockingReasonCodeText;
+                            customermaster.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                            customermaster.SortingFormattedName = SortingFormattedName;
+                            customermaster.ContactAllowedCode = ContactAllowedCode;
+                            customermaster.ContactAllowedCodeText = ContactAllowedCodeText;
+                            customermaster.LegalCompetenceIndicator = LegalCompetenceIndicator;
+                            customermaster.CompanyLegalFormCode = CompanyLegalFormCode;
+                            customermaster.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                            customermaster.OrganisationFirstLineName = OrganisationFirstLineName;
+                            customermaster.OrganisationSecondLineName = OrganisationSecondLineName;
+                            customermaster.PersonFormOfAddressCode = PersonFormOfAddressCode;
+                            customermaster.PersonFormOfAddressCodeText = PersonFormOfAddressCodeText;
+                            customermaster.PersonAcademicTitleCode = PersonAcademicTitleCode;
+                            customermaster.PersonAcademicTitleCodeText = PersonAcademicTitleCodeText;
+                            customermaster.PersonGivenName = PersonGivenName;
+                            customermaster.PersonMiddleName = PersonMiddleName;
+                            customermaster.PersonFamilyName = PersonFamilyName;
+                            customermaster.PersonBirthName = PersonBirthName;
+                            customermaster.PersonNickName = PersonNickName;
+                            customermaster.PersonGenderCode = PersonGenderCode;
+                            customermaster.PersonGenderCodeText = PersonGenderCodeText;
+                            customermaster.PersonBirthDate = PersonBirthDate;
+                            customermaster.PersonProfessionCode = PersonProfessionCode;
+                            customermaster.PersonProfessionCodeText = PersonProfessionCodeText;
+                            customermaster.PersonCommunicationLanguageCode = PersonCommunicationLanguageCode;
+                            customermaster.PersonCommunicationLanguageCodeText = PersonCommunicationLanguageCodeText;
+                            customermaster.CreationDateTime = CreationDateTime;
+                            customermaster.LastchangeDate = ChangeDate;
+                            customermaster.VerbalCommunicationLanguageCode = VerbalCommunicationLanguageCode;
+                            customermaster.VerbalCommunicationLanguageCodeText = VerbalCommunicationLanguageCodeText;
+                            customermaster.BusinessPartnerName = BusinessPartnerName;
+                            customermaster.ai_ObjectID = ObjectIDAddress;
+                            customermaster.ai_ParentObjectID = ParentObjectIDAddress;
+                            customermaster.aiAddressUsage_ObjectID = ObjectIDAddressUsage;
+                            customermaster.aiAddressUsage_ParentObjectID = ParentObjectIDAddressUsage;
+                            customermaster.aiAddressUsage_AddressUsageCode = AddressUsageCodeAddressUsage;
+                            customermaster.aiCustomer_PersonFormOfAddressCodeText = AddressUsageCodeTextAddressUsage;
+                            customermaster.aiCustomer_ObjectID = ObjectIDCustomer;
+                            customermaster.aiCustomer_UUID = UUIDCustomer;
+                            customermaster.aiCustomer_InternalID = InternalIDCustomer;
+                            customermaster.aiCustomer_CategoryCode = CategoryCodeCustomer;
+                            customermaster.aiCustomer_CategoryCodeText = CategoryCodeTextCustomer;
+                            customermaster.aiCustomer_LifeCycleStatusCode = LifeCycleStatusCodeCustomer;
+                            customermaster.aiCustomer_LifeCycleStatusCodeText = LifeCycleStatusCodeTextCustomer;
+                            customermaster.aiCustomer_FormattedPartnerNameCustomer = FormattedPartnerNameCustomer;
+                            customermaster.aiCustomer_SortingFormattedName = SortingFormattedNameCustomer;
+                            customermaster.aiCustomer_OrganisationFirstLineName = OrganisationFirstLineNameCustomer;
+                            customermaster.aiCustomer_OrganisationSecondLineName = OrganisationSecondLineNameCustomer;
+                            customermaster.aiCustomer_CreationDateTime = CreationDateTimeCustomer;
+                            customermaster.aiCustomer_LastChangeDateTime = LastChangeDateTimeCustomer;
+                            customermaster.aiCustomer_BusinessPartnerFormattedName = BusinessPartnerNameCustomer;
+                            customermaster.aiPostalAddress_ObjectID = ObjectIDPostalAddress;
+                            customermaster.aiPostalAddress_ParentObjectID = ParentObjectIDPostalAddress;
+                            customermaster.aiPostalAddress_CountryCode = CountryCodePostalAddress;
+                            customermaster.aiPostalAddress_CountryCodeText = CountryCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_CareOfName = CareOfNamePostalAddress;
+                            customermaster.aiPostalAddress_StreetPostalCode = StreetPostalCodePostalAddress;
+                            customermaster.aiPostalAddress_StreetPrefixName = StreetPrefixNamePostalAddress;
+                            customermaster.aiPostalAddress_StreetName = StreetNamePostalAddress;
+                            customermaster.aiPostalAddress_StreetSuffixName = StreetSuffixNamePostalAddress;
+                            customermaster.aiPostalAddress_HouseID = HouseIDPostalAddress;
+                            customermaster.aiPostalAddress_CityName = CityNamePostalAddress;
+                            customermaster.aiPostalAddress_DifferentCityName = DifferentCityNamePostalAddress;
+                            customermaster.aiPostalAddress_RegionCode = RegionCodePostalAddress;
+                            customermaster.aiPostalAddress_RegionCodeText = RegionCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_CountyName = CountyNamePostalAddress;
+                            customermaster.aiPostalAddress_DistrictName = DistrictNamePostalAddress;
+                            customermaster.aiPostalAddress_TaxJurisdictionCode = TaxJurisdictionCodePostalAddress;
+                            customermaster.aiPostalAddress_TaxJurisdictionCodeText = TaxJurisdictionCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_TimeZoneCode = TimeZoneCodePostalAddress;
+                            customermaster.aiPostalAddress_TimeZoneCodeText = TimeZoneCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_CompanyPostalCode = CompanyPostalCodePostalAddress;
+                            customermaster.aiPostalAddress_POBoxID = POBoxIDPostalAddress;
+                            customermaster.aiPostalAddress_POBoxPostalCode = POBoxPostalCodePostalAddress;
+                            customermaster.aiPostalAddress_POBoxDeviatingCountryCode = POBoxDeviatingCountryCodePostalAddress;
+                            customermaster.aiPostalAddress_POBoxDeviatingCountryCodeText = POBoxDeviatingCountryCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_POBoxDeviatingRegionCode = POBoxDeviatingRegionCodePostalAddress;
+                            customermaster.aiPostalAddress_POBoxDeviatingRegionCodeText = POBoxDeviatingRegionCodeTextPostalAddress;
+                            customermaster.aiPostalAddress_POBoxDeviatingCityName = POBoxDeviatingCityNamePostalAddress;
+                            customermaster.tn_ObjectID = ObjectIDTaxNumber;
+                            customermaster.tn_ParentObjectID = ParentObjectIDTaxNumber;
+                            customermaster.tn_CountryCode = CountryCodeTaxNumber;
+                            customermaster.tn_CountryCodeText = CountryCodeTaxNumber;
+                            customermaster.tn_TaxNumberTypeCode = TaxNumberTypeCodeTaxNumber;
+                            customermaster.tn_TaxNumberTypeCodeText = TaxNumberTypeCodeTextTaxNumber;
+                            if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length <2)
+                            {
+                                TaxNumberIDTaxNumber = "00.000.000.0-000.000";
+                            }
+                            customermaster.tn_TaxNumberID = TaxNumberIDTaxNumber;
+                            customermaster.bd_ObjectID = ObjectIDBankDetail;
+                            customermaster.bd_ParentObjectID = ParentObjectIDBankDetail;
+                            customermaster.bd_ID = IDBankDetail;
+                            if (BankFormattedNameBankDetail == "" || BankFormattedNameBankDetail == null || BankFormattedNameBankDetail.Length <2)
+                            {
+                                BankFormattedNameBankDetail = "BTPN";
+                            }
+                            customermaster.bd_BankFormattedName = BankFormattedNameBankDetail;
+                            if (BankAccountID == "" || BankAccountID == null || BankAccountID.Length <2)
+                            {
+                                BankAccountID = "99999999";
+                            }
+                            customermaster.bd_BankAccountID = BankAccountID;
+                            if (BankInternalIDBankDetail == "" || BankInternalIDBankDetail == null || BankInternalIDBankDetail.Length<2)
+                            {
+                                BankInternalIDBankDetail = "1";
+                            }
+                            customermaster.bd_BankInternalID = BankInternalIDBankDetail;
+                            customermaster.bd_BankAccountIDCheckDigitValue = BankAccountIDCheckDigitValueBankDetail;
+                            customermaster.bd_BankAccountTypeCode = BankAccountTypeCodeBankDetail;
+                            customermaster.bd_BankAccountTypeCodeText = BankAccountTypeCodeTextBankDetail;
+                            customermaster.bd_BankAccountHolderName = BankAccountHolderNameBankDetail;
+                            customermaster.bd_BankAccountStandardID = BankAccountStandardIDBankDetail;
+                            customermaster.bd_StartDate = StartDateBankDetail;
+                            customermaster.bd_EndDate = EndDateBankDetail;
+                            customermaster.bd_BankDirectoryEntryUUID = BankDirectoryEntryUUIDBankDetail;
+                            customermaster.bd_BankGroupCode = BankGroupCodeBankDetail;
+                            customermaster.bd_BankGroupCodeText = BankGroupCodeTextBankDetail;
+                            customermaster.bd_BankFormattedName = BankFormattedNameBankDetail;
+                            customermaster.bd_BankStandardID = BankStandardIDBankDetail;
+                            customermaster.bd_BankCityName = BankCityNameBankDetail;
+                            customermaster.bd_BankCountryCode = BankCountryCodeBankDetail;
+                            customermaster.bd_BankCountryCodeText = BankCountryCodeTextBankDetail;
+                            customermaster.common_ObjectID = ObjectIDCommon;
+                            customermaster.common_ParentObjectID = ParentObjectIDCommon;
+                            customermaster.common_VerbalCommunicationLanguageCode = VerbalCommunicationLanguageCodeCommon;
+                            customermaster.common_VerbalCommunicationLanguageCodeText = VerbalCommunicationLanguageCodeTextCommon;
+                            customermaster.common_ContactAllowedCode = ContactAllowedCodeCommon;
+                            customermaster.common_ContactAllowedCodeText = ContactAllowedCodeTextCommon;
+                            customermaster.common_BusinessPartnerFormattedName = BusinessPartnerFormattedNameCommon;
+                            customermaster.common_SortingFormattedName = SortingFormattedNameCommon;
+                            customermaster.common_BusinessPartnerFormattedName = BusinessPartnerFormattedNameCommon;
+                            customermaster.common_LegalCompetenceIndicator = LegalCompetenceIndicatorCommon;
+                            customermaster.common_ScriptCode = ScriptCodeCommon;
+                            customermaster.common_ScriptCodeText = ScriptCodeTextCommon;
+                            customermaster.common_FormOfAddressCode = FormOfAddressCodeCommon;
+                            customermaster.common_FormOfAddressCodeText = FormOfAddressCodeTextCommon;
+                            customermaster.common_NickName = NickNameCommon;
+                            customermaster.common_NameFormatCountryCode = NameFormatCountryCodeCommon;
+                            customermaster.common_NameFormatCountryCodeText = NameFormatCountryCodeTextCommon;
+                            customermaster.common_MiddleName = MiddleNameCommon;
+                            customermaster.common_GivenName = GivenNameCommon;
+                            customermaster.common_FamilyName = FamilyNameCommon;
+                            customermaster.common_BirthName = BirthNameCommon;
+                            customermaster.common_AcademicTitleCode = AcademicTitleCodeCommon;
+                            customermaster.common_AcademicTitleCodeText = AcademicTitleCodeTextCommon;
+                            customermaster.common_BirthDate = BirthDateCommon;
+                            customermaster.common_GenderCode = GenderCodeCommon;
+                            customermaster.common_GenderCodeText = GenderCodeTextCommon;
+                            customermaster.common_CompanyLegalFormCode = CompanyLegalFormCodeCommon;
+                            customermaster.common_CompanyLegalFormCodeText = CompanyLegalFormCodeTextCommon;
+                            customermaster.common_SecondLineName = SecondLineNameCommon;
+                            customermaster.common_FirstLineName = FirstLineNameCommon;
+                            customermaster.sa_CashDiscountTermsCode = PaymentTermCode;
+                            customermaster.sa_CashDiscountTermsCodeText = PaymentTermText;
+                            customermaster.aiConventionalPhone_NormalisedNumberDescription = contactPerson;
+                            customermaster.aiConventionalPhone_FormattedNumberDescription = FormattedcontactPerson;
+                            customermaster.aiFacsimile_NormalisedNumberDescription = Facsimile;
+                            customermaster.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
+                            customermaster.aiEmail_NormalisedURI = NormalisedURIEmail;
+                            customermaster.aiEmail_URI = URI;
+
+                            taxcontext.CustMaster.Add(customermaster);
+                            incNumber++;
+                        }
+                    }
+                    skip += top;
+                }
+
+                taxcontext.SaveChanges();
+
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+            }
+
+            return cntData;
+        }
+
+        public string UpdateCustomerInvoice(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+        {
+            int incNumber = 0;
+            //int n = 0;
+            string cntData = "";
+
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            using (var client = new HttpClient())
+            {
+                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                int top = 100; // Number of records to retrieve in each request
+                int skip = 0; // Number of records to skip
+
+                bool moreRecords = true;
+                DateTime date = DateTime.MinValue;
+                DateTime CurrentDate = DateTime.Now;
+
+
+                List<CustInvoice> db = new List<CustInvoice>();
+                //List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+
+                while (moreRecords)
+                {
+                    string filter = String.Format("&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference," +
+                        "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference," +
+                        "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,CustomerInvoiceTextContent" +
+                        "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}", 
+                        top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+                    string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
+
+                    var responseTask = client.GetAsync(uriTarget);
+                    responseTask.Wait();
+
+                    var result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    var message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                    if (jsonEnumerableData.Count == 0)
+                    {
+                        moreRecords = false;
+                        continue;
+                    }
+
+                    foreach (JObject data in jsonEnumerableData)
+                    {
+                        CustInvoice customerinvoice = new CustInvoice();
+                        //CustInvoiceItem customerinvoiceitem = new CustInvoiceItem();
+                        List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+                        string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                        DateTime Date = data.Value<DateTime>("Date");
+                        string Date_String = Date.ToString("yyyy-MM-dd");
+                        //int Date_day = Date.Day;
+                        //int Date_month = Date.Month;
+                        //int Date_year = Date.Year;
+                        //DateTime NewDate = new DateTime(Date_year, Date_month, Date_day)
+
+                        string? ID = data.Value<JToken>("ID")?.ToString();
+                        string? ReferenceBusinessTransactionDocumentID = data.Value<JToken>("ReferenceBusinessTransactionDocumentID")?.ToString();
+                        string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
+                        string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
+                        string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
+                        string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
+                        string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
+                        DateTime? DeviatingPostingDate = data.Value<DateTime?>("DeviatingPostingDate") ?? DateTime.MinValue;
+                        DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
+                        string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
+                        string? ConsistencyStatusCodeText = data.Value<JToken>("ConsistencyStatusCodeText")?.ToString();
+                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                        string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+                        string? ApprovalStatusCode = data.Value<JToken>("ApprovalStatusCode")?.ToString();
+                        string? ApprovalStatusCodeText = data.Value<JToken>("ApprovalStatusCodeText")?.ToString();
+                        decimal? TotalGrossAmount = (decimal?)(data.Value<JToken>("TotalGrossAmount") ?? 0);
+                        string? TotalGrossAmountCurrencyCode = data.Value<JToken>("TotalGrossAmountCurrencyCode")?.ToString();
+                        string? TotalGrossAmountCurrencyCodeText = data.Value<JToken>("TotalGrossAmountCurrencyCodeText")?.ToString();
+                        decimal? TotalNetAmount = (decimal?)(data.Value<JToken>("TotalNetAmount") ?? 0);
+                        string? TotalNetAmountCurrencyCode = data.Value<JToken>("TotalNetAmountCurrencyCode")?.ToString();
+                        string? TotalNetAmountCurrencyCodeText = data.Value<JToken>("TotalNetAmountCurrencyCodeText")?.ToString();
+                        decimal? TotalTaxAmount = (decimal?)(data.Value<JToken>("TotalTaxAmount") ?? 0);
+                        string? TotalTaxAmountCurrencyCode = data.Value<JToken>("TotalTaxAmountCurrencyCode")?.ToString();
+                        string? TotalTaxAmountCurrencyCodeText = data.Value<JToken>("TotalTaxAmountCurrencyCodeText")?.ToString();
+                        string? TextExistsIndicator = data.Value<JToken>("TextExistsIndicator")?.ToString();
+                        string? UUID = data.Value<JToken>("UUID")?.ToString();
+                        string? LegalID = data.Value<JToken>("LegalID")?.ToString();
+                        string? AccountsReceivableDueItemTypeCode = data.Value<JToken>("AccountsReceivableDueItemTypeCode")?.ToString();
+                        string? AccountsReceivableDueItemTypeCodeText = data.Value<JToken>("AccountsReceivableDueItemTypeCodeText")?.ToString();
+                        DateTime? LastChangeDateTime = data.Value<DateTime?>("LastChangeDateTime") ?? DateTime.MinValue;
+                        string? TransferLocationName = data.Value<JToken>("TransferLocationName")?.ToString();
+                        string? ClassificationCode = data.Value<JToken>("ClassificationCode")?.ToString();
+                        string? ClassificationCodeText = data.Value<JToken>("ClassificationCodeText")?.ToString();
+                        string? CurrencyCode = data.Value<JToken>("CurrencyCode")?.ToString();
+                        string? CurrencyCodeText = data.Value<JToken>("CurrencyCodeText")?.ToString();
+
+                        DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
+                        //Get Day,Month,Year
+                        int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
+                        int? LastModifiedMonth = data.Value<DateTime?>("LastChangeDateTime")?.Month;
+                        int? LastModifiedYear = data.Value<DateTime?>("LastChangeDateTime")?.Year;
+
+                        //Payment Control
+                        JToken PC = data.Value<JToken>("PaymentControl");
+                        string? ObjectID_PaymentControl = PC.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? ParentObjectID_PaymentControl = PC.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                        string? PaymentReferenceID_PaymentControl = PC.Value<JToken>("PaymentReferenceID")?.ToString() ?? " ";
+                        string? PaymentReferenceTypeCode_PaymentControl = PC.Value<JToken>("PaymentReferenceID")?.ToString() ?? " ";
+                        string? PaymentReferenceTypeCodeText_PaymentControl = PC.Value<JToken>("PaymentReferenceTypeCodeText")?.ToString() ?? " ";
+                        string? PaymentFormCode_PaymentControl = PC.Value<JToken>("PaymentFormCode")?.ToString() ?? " ";
+                        string? PaymentFormCodeText_PaymentControl = PC.Value<JToken>("PaymentFormCodeText")?.ToString() ?? " ";
+
+                        //Buyer Party
+                        JToken BP = data.Value<JToken>("BuyerParty");
+                        string? ObjectID_BuyerParty = BP.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? ParentObjectID_BuyerParty = BP.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                        string? PartyID_BuyerParty = BP.Value<JToken>("PartyID")?.ToString() ?? " ";
+                        JToken BPName = BP.Value<JToken>("BuyerPartyName");
+                        string? ObjectID_BPName = BPName.FirstOrDefault().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? FormattedName_BPName = BPName.FirstOrDefault().Value<JToken>("FormattedName")?.ToString() ?? " ";
+                        JToken BPFormatAddress = BP.Value<JToken>("BuyerPartyFormattedAddress");
+                        string? ObjectID_BPFormattedAddress = BPFormatAddress.FirstOrDefault().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? FormattedPostalAddressDescription_BPFormattedAddress = BPFormatAddress.FirstOrDefault().Value<JToken>("FormattedPostalAddressDescription")?.ToString() ?? " ";
+
+                        //Involved Party
+                        JToken IP = data.Value<JToken>("InvolvedParty");
+                        string[] ObjectID_IP = new string[5];
+                        string[] ParentObjectID_IP = new string[5];
+                        string[] PartyID_IP = new string[5];
+                        string[] PartyTypeCode_IP = new string[5];
+                        string[] PartyTypeCodeText_IP = new string[5];
+                        string[] RoleCode_IP = new string[5];
+                        string[] RoleCodeText_IP = new string[5];
+                        string[] ObjectID_IPName = new string[5];
+                        string[] FormattedName_IPName = new string[5];
+                        string[] ObjectID_IPAddress = new string[5];
+                        string[] FormattedPostalAddressDescription_IPAddress = new string[5];
+                        int i = 0;
+                        foreach (JObject data2 in IP)
+                        {
+                            ObjectID_IP[i] = data2.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectID_IP[i] = data2.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            PartyID_IP[i] = data2.Value<JToken>("PartyID")?.ToString() ?? " ";
+                            PartyTypeCode_IP[i] = data2.Value<JToken>("PartyTypeCode")?.ToString() ?? " ";
+                            PartyTypeCodeText_IP[i] = data2.Value<JToken>("PartyTypeCodeText")?.ToString() ?? " ";
+                            RoleCode_IP[i] = data2.Value<JToken>("RoleCode")?.ToString() ?? " ";
+                            RoleCodeText_IP[i] = data2.Value<JToken>("RoleCodeText")?.ToString() ?? " ";
+                            JToken IPName = data2.Value<JToken>("InvolvedPartyDisplayName");
+                            ObjectID_IPAddress[i] = IPName?.First().Value<JToken>("ObjectID").ToString() ?? " ";
+                            FormattedName_IPName[i] = IPName?.First().Value<JToken>("FormattedName").ToString() ?? " ";
+                            JToken IPFormattedAddress = data2.Value<JToken>("InvolvedPartyFormattedAddress");
+                            ObjectID_IPAddress[i] = IPFormattedAddress?.First().Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            FormattedPostalAddressDescription_IPAddress[i] = IPFormattedAddress?.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString() ?? " ";
+                            i += 1;
+                        }
+
+                        //Cash Discount Term
+                        JToken CDT = data.Value<JToken>("CashDiscountTerms");
+                        string? ObjectID_CDT = " ";
+                        string? ParentObjectID_CDT = " ";
+                        string? PaymentTermsCode_CDT = " ";
+                        string? PaymentTermsCodeText_CDT = "Immediately";
+                        DateTime? FullPaymentEndDate_CDT = DateTime.MinValue;
+                        DateTime? PaymentBaselineDate_CDT = DateTime.MinValue;
+                        if ( CDT.Count() > 1)
+                        {
+                            ObjectID_CDT = CDT.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectID_CDT = CDT.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            PaymentTermsCode_CDT = CDT.Value<JToken>("PaymentTermsCode")?.ToString() ?? " ";
+                            PaymentTermsCodeText_CDT = CDT.Value<JToken>("PaymentTermsCodeText")?.ToString() ?? "Immediately";
+                            if (PaymentTermsCodeText_CDT.Length == 0)
+                            {
+                                PaymentTermsCodeText_CDT = "Immediately";
+                            }
+                            FullPaymentEndDate_CDT = CDT.Value<DateTime?>("FullPaymentEndDate") ?? DateTime.MinValue;
+                            PaymentBaselineDate_CDT = CDT.Value<DateTime?>("PaymentBaselineDate") ?? DateTime.MinValue;
+                        }
+
+                        //Price and Tax Calculation
+                        JToken PATC = data.Value<JToken>("PriceAndTaxCalculation");
+                        string? ObjectID_PATC = " ";
+                        string? ParentObjectID_PATC = " ";
+                        string? CurrencyCode_PATC = " ";
+                        string? CurrencyCodeText_PATC = " ";
+                        string? PricingProcedureCode_PATC = " ";
+                        string? PricingProcedureCodeText_PATC = " ";
+                        if ( PATC.Count() > 1)
+                        {
+                            ObjectID_PATC = PATC.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            ParentObjectID_PATC = PATC.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            CurrencyCode_PATC = PATC.Value<JToken>("CurrencyCode")?.ToString() ?? " ";
+                            CurrencyCodeText_PATC = PATC.Value<JToken>("CurrencyCodeText")?.ToString() ?? " ";
+                            PricingProcedureCode_PATC = PATC.Value<JToken>("PricingProcedureCode")?.ToString() ?? " ";
+                            PricingProcedureCodeText_PATC = PATC.Value<JToken>("PricingProcedureCodeText")?.ToString() ?? " ";
+                        }
+
+
+                        int n = 0;
+
+                        JToken Item = data.Value<JToken>("Item");
+                        foreach (JObject data3 in Item)
+                        {
+                            List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
+                            
+                            var itemData = new Dictionary<string, object>
+                            {
+                                { "ObjectID_Item", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                { "ParentObjectID_Item", data3.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                { "ID_Item", data3.Value<JToken>("ID")?.ToString() ?? " " },
+                                { "InvID_Item", data.Value<JToken>("ID")?.ToString() ?? " "},
+                                { "ProcessingTypeCode_Item", data3.Value<JToken>("ProcessingTypeCode")?.ToString() ?? " " },
+                                { "ProcessingTypeCodeText_Item", data3.Value<JToken>("ProcessingTypeCodeText")?.ToString() ?? " " },
+                                { "ProductID_Item", data3.Value<JToken>("ProductID")?.ToString() ?? " " },
+                                { "ProductTypeCode_Item", data3.Value<JToken>("ProductTypeCode")?.ToString() ?? " " },
+                                { "ProductTypeCodeText_Item", data3.Value<JToken>("ProductTypeCodeText")?.ToString() ?? " " },
+                                { "CashDiscountDeductibleIndicator_Item", data3.Value<JToken>("CashDiscountDeductibleIndicator")?.ToString() ?? " " },
+                                { "Description_Item", data3.Value<JToken>("Description")?.ToString() ?? " " },
+                                { "Quantity_Item", (decimal?)(data3.Value<JToken>("Quantity") ?? 0) },
+                                { "QuantityUnitCode_Item", data3.Value<JToken>("QuantityUnitCode")?.ToString() ?? " " },
+                                { "QuantityUnitCodeText_Item", data3.Value<JToken>("QuantityUnitCodeText")?.ToString() ?? " " },
+                                { "GrossAmount_Item", (decimal?)(data3.Value<JToken>("GrossAmount") ?? 0) },
+                                { "GrossAmountCurrencyCode_Item", data3.Value<JToken>("GrossAmountCurrencyCode")?.ToString() ?? " " },
+                                { "GrossAmountCurrencyCodeText_Item", data3.Value<JToken>("GrossAmountCurrencyCodeText")?.ToString() ?? " " },
+                                { "NetAmount_Item", (decimal?)(data3.Value<JToken>("NetAmount") ?? 0) },
+                                { "NetAmountCurrencyCode_Item", data3.Value<JToken>("NetAmountCurrencyCode")?.ToString() ?? " " },
+                                { "NetAmountCurrencyCodeText_Item", data3.Value<JToken>("NetAmountCurrencyCodeText")?.ToString() ?? " " },
+                                { "TaxAmount_Item", (decimal?)(data3.Value<JToken>("TaxAmount") ?? 0) },
+                                { "TaxAmountCurrencyCode_Item", data3.Value<JToken>("TaxAmountCurrencyCode")?.ToString() ?? " " },
+                                { "TaxAmountCurrencyCodeText_Item", data3.Value<JToken>("TaxAmountCurrencyCodeText")?.ToString() ?? " " },
+                                { "ProvisionStartDate_Item", data3.Value<DateTime?>("ProvisionStartDate") ?? DateTime.MinValue },
+                                { "ProvisionDate_Item", data3.Value<DateTime?>("ProvisionDate") ?? DateTime.MinValue },
+                                { "SalesOrganisationID_Item", data3.Value<JToken>("SalesOrganisationID")?.ToString() ?? " " },
+                                { "DistributionChannelCode_Item", data3.Value<JToken>("DistributionChannelCode")?.ToString() ?? " " },
+                                { "DistributionChannelCodeText_Item", data3.Value<JToken>("DistributionChannelCodeText")?.ToString() ?? " " },
+                                { "SalesOrganisationUUID_Item", data3.Value<JToken>("SalesOrganisationUUID")?.ToString() ?? " " },
+                                { "PartyID_Item", data3.Value<JToken>("PartyID")?.ToString() ?? " " },
+                                { "PartyUUID_Item", data3.Value<JToken>("PartyUUID")?.ToString() ?? " " },
+                                { "RoleCategoryCode_Item", data3.Value<JToken>("RoleCategoryCode")?.ToString() ?? " " },
+                                { "RoleCategoryCodeText_Item", data3.Value<JToken>("RoleCategoryCodeText")?.ToString() ?? " " },
+                                { "RoleCode_Item", data3.Value<JToken>("RoleCode")?.ToString() ?? " " },
+                                { "RoleCodeText_Item", data3.Value<JToken>("RoleCodeText")?.ToString() ?? " " },
+                                { "PartyID1_Item", data3.Value<JToken>("PartyID1")?.ToString() ?? " " },
+                                { "PartyUUID1_Item", data3.Value<JToken>("PartyUUID1")?.ToString() ?? " " },
+                                { "RoleCategoryCode1Text_Item", data3.Value<JToken>("RoleCategoryCode1Text")?.ToString() ?? " " },
+                                { "RoleCode1_Item", data3.Value<JToken>("RoleCode1")?.ToString() ?? " " },
+                                { "RoleCode1Text_Item", data3.Value<JToken>("RoleCode1Text")?.ToString() ?? " " }
+                            };
+                            itemsData.Add(itemData);
+
+                            JToken IPTC = data3.Value<JToken>("ItemPriceAndTaxCalculation");
+                            var itemData2 = new Dictionary<string, object>
+                            {
+                                { "ObjectID_Item", IPTC.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                { "ParentObjectID_Item", IPTC.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                { "CountryCode_Item", IPTC.Value<JToken>("CountryCode")?.ToString() ?? " " },
+                                { "CountryCodeText_Item", IPTC.Value<JToken>("CountryCodeText")?.ToString() ?? " " },
+                                { "TaxJurisdictionCode_Item", IPTC.Value<JToken>("TaxJurisdictionCode")?.ToString() ?? " " },
+                                { "TaxJurisdictionCodeText_Item", IPTC.Value<JToken>("TaxJurisdictionCodeText")?.ToString() ?? " " },
+                                { "RegisterDateTime_Item", IPTC.Value<DateTime?>("RegisterDateTime") ?? DateTime.MinValue },
+                                { "TaxationCharacteristicsCode_Item", IPTC.Value<JToken>("TaxationCharacteristicsCode")?.ToString() ?? " " },
+                                { "TaxationCharacteristicsCodeText_Item", IPTC.Value<JToken>("TaxationCharacteristicsCodeText")?.ToString() ?? " " },
+                                { "WithholdingTaxationCharacteristicsCode_Item", IPTC.Value<JToken>("WithholdingTaxationCharacteristicsCode")?.ToString() ?? " " },
+                                { "WithholdingTaxationCharacteristicsCodeText_Item", IPTC.Value<JToken>("WithholdingTaxationCharacteristicsCodeText")?.ToString() ?? " " },
+                            };
+                            itemsData.Add(itemData2);
+
+                            JToken Reference = data3.Value<JToken>("ItemBusinessTransactionDocumentReference");
+                            string error = "";
+                            foreach (JObject data4 in Reference)
+                            {
+                                string typecode = data4.Value<JToken>("TypeCode")?.ToString();
+                                if (typecode != "001")
+                                    continue;
+                                var itemData3 = new Dictionary<string, object>
+                                {
+                                    { "ObjectID", data4.Value<JToken>("ObjectUD")?.ToString() ?? " " },
+                                    { "ParentObjectID", data4.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                    { "RelationshipRoleCode", data4.Value<JToken>("RelationshipRoleCode")?.ToString() ?? " " },
+                                    { "RelationshipRoleCodeText", data4.Value<JToken>("RelationshipRoleCodeText")?.ToString() ?? " " },
+                                    { "ID", data4.Value<JToken>("ID")?.ToString() ?? " " },
+                                    { "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
+                                    { "ItemTypeCode", data4.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
+                                    { "ItemTypeCodeText", data4.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
+                                    { "TypeCode", data4.Value<JToken>("TypeCode")?.ToString() ?? " " },
+                                    { "TypeCodeText", data4.Value<JToken>("TypeCodeText")?.ToString() ?? " " },
+                                };
+                                if (itemData3 == null)
+                                {
+                                    error = "HIT";
+                                }
+                                itemsData.Add(itemData3);
+                            }
+
+                            JToken MP = IPTC.Value<JToken>("ItemMainPrice");
+                            var itemData4 = new Dictionary<string, object>
+                            {
+                                { "ObjectID", MP.Value<JToken>("ObjectUD")?.ToString() ?? " " },
+                                { "ParentObjectID", MP.Value<JToken>("ParentObjectUD")?.ToString() ?? " " },
+                                { "CalculatedAmount", (decimal?)(MP.Value<JToken>("CalculatedAmount") ?? 0 )},
+                                { "CurrencyCode", MP.Value<JToken>("CurrencyCode")?.ToString() ?? " " },
+                                { "CurrencyCodeText", MP.Value<JToken>("CurrencyCodeText")?.ToString() ?? " " },
+                                { "Amount", (decimal?)(MP.Value<JToken>("Amount") ?? 0 )},
+                                { "CurrencyCode1", MP.Value<JToken>("CurrencyCode1")?.ToString() ?? " " },
+                                { "CurrencyCodeText1", MP.Value<JToken>("CurrencyCodeText1")?.ToString() ?? " " },
+                                { "Quantity", (decimal?)(MP.Value<JToken>("Quantity") ?? 0 )},
+                                { "unitCode", MP.Value<JToken>("unitCode")?.ToString() ?? " " },
+                                { "unitCodeText", MP.Value<JToken>("unitCodeText")?.ToString() ?? " " },
+                                { "Description", MP.Value<JToken>("Description")?.ToString() ?? " " },
+                                { "EffectiveIndicator", MP.Value<JToken>("EffectiveIndicator")?.ToString() ?? " " },
+                                { "InactivityReasonCode", MP.Value<JToken>("InactivityReasonCode")?.ToString() ?? " " },
+                                { "InactivityReasonCodeText", MP.Value<JToken>("InactivityReasonCodeText")?.ToString() ?? " " },
+                                { "ManuallyChangedIndicator", MP.Value<JToken>("ManuallyChangedIndicator")?.ToString() ?? " " },
+                                { "BaseDecimalValue", (decimal?)(MP.Value<JToken>("BaseDecimalValue") ?? 0 )},
+                                { "BaseMeasureUnitCode", MP.Value<JToken>("BaseMeasureUnitCode")?.ToString() ?? " " },
+                                { "BaseMeasureUnitCodeText", MP.Value<JToken>("BaseMeasureUnitCodeText")?.ToString() ?? " " },
+                                { "DecimalValue", (decimal?)(MP.Value<JToken>("DecimalValue") ?? 0 )},
+                                { "TypeCode", MP.Value<JToken>("TypeCode")?.ToString() ?? " " },
+                                { "TypeCodeText", MP.Value<JToken>("TypeCodeText")?.ToString() ?? " " }
+                            };
+
+                            itemsData.Add(itemData4);
+                            itemArray[n] = itemsData;
+                            n++;
+                        }
+                        //var test5 = "";
+                        //if (itemArray[1] != null)
+                        //{
+                        //    var a = 0;
+                        //    foreach (var item in itemArray)
+                        //    {
+                        //        var firstitem = item[0];
+                        //        test5 = firstitem["InvID_Item"].ToString();
+                        //    }
+                        //}
+
+                        // Access the dictionary in the list
+                        //var firstItemData = itemsData[0];
+                        Dictionary<string, object>? secondItemData = null;
+                        Dictionary<string, object>? thirdItemData = null;
+                        Dictionary<string, object>? fourthItemData = null;
+
+                        //Bill From Party
+                        JToken BFP = data.Value<JToken>("BillFromParty");
+                        string? ObjectID_BFP = BFP.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? ParentObjectID_BFP = BFP.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                        string? PartyTypeCode_BFP = BFP.Value<JToken>("PartyTypeCode")?.ToString() ?? " ";
+                        string? PartyTypeCodeText_BFP = BFP.Value<JToken>("PartyTypeCodeText")?.ToString() ?? " ";
+                        string? PartyID_BFP = BFP.Value<JToken>("PartyID")?.ToString() ?? " ";
+                        string? PartyUUID_BFP = BFP.Value<JToken>("PartyUUID")?.ToString() ?? " ";
+                        string? RoleCategoryCode_BFP = BFP.Value<JToken>("RoleCategoryCode")?.ToString() ?? " ";
+                        string? RoleCategoryCodeText_BFP = BFP.Value<JToken>("RoleCategoryCodeText")?.ToString() ?? " ";
+                        string? RoleCode_BFP = BFP.Value<JToken>("RoleCode")?.ToString() ?? " ";
+                        string? RoleCodeText_BFP = BFP.Value<JToken>("RoleCodeText")?.ToString() ?? " ";
+                        string? AddressHostTypeCode_BFP = BFP.Value<JToken>("AddressHostTypeCode")?.ToString() ?? " ";
+                        string? AddressHostTypeCodeText_BFP = BFP.Value<JToken>("AddressHostTypeCodeText")?.ToString() ?? " ";
+                        string? AddressHostUUID_BFP = BFP.Value<JToken>("AddressHostUUID")?.ToString() ?? " ";
+
+                        //Bill To Party
+                        JToken BTP = data.Value<JToken>("BillToParty");
+                        string? ObjectID_BTP = BTP.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                        string? ParentObjectID_BTP = BTP.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                        string? PartyUUID_BTP = BTP.Value<JToken>("PartyUUID")?.ToString() ?? " ";
+                        string? RoleCategoryCode_BTP = BTP.Value<JToken>("RoleCategoryCode")?.ToString() ?? " ";
+                        string? RoleCategoryCodeText_BTP = BTP.Value<JToken>("RoleCategoryCodeText")?.ToString() ?? " ";
+                        string? RoleCode_BTP = BTP.Value<JToken>("RoleCode")?.ToString() ?? " ";
+                        string? RoleCodeText_BTP = BTP.Value<JToken>("RoleCodeText")?.ToString() ?? " ";
+                        string? PartyTypeCode_BTP = BTP.Value<JToken>("PartyTypeCode")?.ToString() ?? " ";
+                        string? PartyTypeCodeText_BTP = BTP.Value<JToken>("PartyTypeCodeText")?.ToString() ?? " ";
+                        string? PartyID_BTP = BTP.Value<JToken>("PartyID")?.ToString() ?? " ";
+                        string? AddressHostUUID_BTP = BTP.Value<JToken>("AddressHostUUID")?.ToString() ?? " ";
+                        string? AddressHostTypeCode_BTP = BTP.Value<JToken>("AddressHostTypeCode")?.ToString() ?? " ";
+                        string? AddressHostTypeCodeText_BTP = BTP.Value<JToken>("AddressHostTypeCodeText")?.ToString() ?? " ";
+
+                        var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
+                        //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
+
+                        int CurrentDay = CurrentDate.Day;
+                        int CurrentMonth = CurrentDate.Month;
+                        int CurrentYear = CurrentDate.Year;
+
+
+                        var UpdateFlag = 0;
+                        var m = 0;
+                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
+                            UpdateFlag = 1;
+
+                        if (existingInvoice != null)
+                        {
+                            if (UpdateFlag == 1)
+                            {
+                                existingInvoice.ObjectID = ObjectID;
+                                existingInvoice.Date = Date_String;
+                                existingInvoice.InvID = ID;
+                                existingInvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
+                                existingInvoice.ProcessingTypeCode = ProcessingTypeCode;
+                                existingInvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                                existingInvoice.TypeCode = TypeCode;
+                                existingInvoice.TypeCodeText = TypeCodeText;
+                                existingInvoice.CancellationDocumentIndicator = CancellationDocumentIndicator;
+                                existingInvoice.DeviatingPostingDate = DeviatingPostingDate;
+                                existingInvoice.CreationDateTime = CreationDateTime;
+                                existingInvoice.ConsistencyStatusCode = ConsistencyStatusCode;
+                                existingInvoice.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                                existingInvoice.ReleaseStatusCode = ReleaseStatusCode;
+                                existingInvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                                existingInvoice.ApprovalStatusCode = ApprovalStatusCode;
+                                existingInvoice.ApprovalStatusCodeText = ApprovalStatusCodeText;
+                                existingInvoice.TotalGrossAmount = TotalGrossAmount;
+                                existingInvoice.TotalGrossAmountCurrencyCode = TotalGrossAmountCurrencyCode;
+                                existingInvoice.TotalGrossAmountCurrencyCodeText = TotalGrossAmountCurrencyCodeText;
+                                existingInvoice.TotalNetAmount = TotalNetAmount;
+                                existingInvoice.TotalNetAmountCurrencyCode = TotalNetAmountCurrencyCode;
+                                existingInvoice.TotalNetAmountCurrencyCodeText = TotalNetAmountCurrencyCodeText;
+                                existingInvoice.TotalTaxAmount = TotalTaxAmount;
+                                existingInvoice.TotalTaxAmountCurrencyCode = TotalTaxAmountCurrencyCode;
+                                existingInvoice.TotalTaxAmountCurrencyCodeText = TotalTaxAmountCurrencyCodeText;
+                                existingInvoice.TextExistsIndicator = TextExistsIndicator;
+                                existingInvoice.UUID = UUID;
+                                existingInvoice.LegalID = LegalID;
+                                existingInvoice.AccountsReceivableDueItemTypeCode = AccountsReceivableDueItemTypeCode;
+                                existingInvoice.AccountsReceivableDueItemTypeCodeText = AccountsReceivableDueItemTypeCodeText;
+                                existingInvoice.LastChangeDateTime = LastChangeDateTime;
+                                existingInvoice.TransferLocationName = TransferLocationName;
+                                existingInvoice.ClassificationCode = ClassificationCode;
+                                existingInvoice.ClassificationCodeText = ClassificationCodeText;
+                                existingInvoice.CurrencyCode = CurrencyCode;
+                                existingInvoice.CurrencyCodeText = CurrencyCodeText;
+                                existingInvoice.LastChangeDateTime = LastChangeDateTime;
+                                existingInvoice.pc_ObjectID = ObjectID_PaymentControl;
+                                existingInvoice.pc_ParentObjectID = ParentObjectID_PaymentControl;
+                                existingInvoice.pc_PaymentReferenceID = PaymentReferenceID_PaymentControl;
+                                existingInvoice.pc_PaymentReferenceTypeCode = PaymentReferenceTypeCode_PaymentControl;
+                                existingInvoice.pc_PaymentReferenceTypeCodeText = PaymentReferenceTypeCodeText_PaymentControl;
+                                existingInvoice.pc_PaymentFormCode = PaymentFormCode_PaymentControl;
+                                existingInvoice.pc_PaymentFormCodeText = PaymentFormCodeText_PaymentControl;
+                                existingInvoice.bp_ObjectID = ObjectID_BuyerParty;
+                                existingInvoice.bp_ParentObjectID = ParentObjectID_BuyerParty;
+                                existingInvoice.bp_PartyID = PartyID_BuyerParty;
+                                existingInvoice.bp_FormattedName = FormattedName_BPName;
+                                existingInvoice.bp_FormattedPostalAddressDescription = FormattedPostalAddressDescription_BPFormattedAddress;
+                                //IP 1
+                                existingInvoice.ip_ObjectID = ObjectID_IP[0];
+                                existingInvoice.ip_ParentObjectID = ParentObjectID_IP[0];
+                                existingInvoice.ip_PartyID = PartyID_IP[0];
+                                existingInvoice.ip_PartyTypeCode = PartyTypeCode_IP[0];
+                                existingInvoice.ip_PartyTypeCodeText = PartyTypeCodeText_IP[0];
+                                existingInvoice.ip_RoleCode = RoleCode_IP[0];
+                                existingInvoice.ip_RoleCodeText = RoleCodeText_IP[0];
+                                existingInvoice.ip_FormattedName = FormattedName_IPName[0];
+                                existingInvoice.ip_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[0];
+                                //IP 2
+                                if (ObjectID_IP[1] != null)
+                                {
+                                    existingInvoice.ip2_ObjectID = ObjectID_IP[1];
+                                    existingInvoice.ip2_ParentObjectID = ParentObjectID_IP[1];
+                                    existingInvoice.ip2_PartyID = PartyID_IP[1];
+                                    existingInvoice.ip2_PartyTypeCode = PartyTypeCode_IP[1];
+                                    existingInvoice.ip2_PartyTypeCodeText = PartyTypeCodeText_IP[1];
+                                    existingInvoice.ip2_RoleCode = RoleCode_IP[1];
+                                    existingInvoice.ip2_RoleCodeText = RoleCodeText_IP[1];
+                                    existingInvoice.ip2_FormattedName = FormattedName_IPName[1];
+                                    existingInvoice.ip2_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[1];
+                                }
+                                //IP 3
+                                if (ObjectID_IP[2] != null)
+                                {
+                                    existingInvoice.ip3_ObjectID = ObjectID_IP[2];
+                                    existingInvoice.ip3_ParentObjectID = ParentObjectID_IP[2];
+                                    existingInvoice.ip3_PartyID = PartyID_IP[2];
+                                    existingInvoice.ip3_PartyTypeCode = PartyTypeCode_IP[2];
+                                    existingInvoice.ip3_PartyTypeCodeText = PartyTypeCodeText_IP[2];
+                                    existingInvoice.ip3_RoleCode = RoleCode_IP[2];
+                                    existingInvoice.ip3_RoleCodeText = RoleCodeText_IP[2];
+                                    existingInvoice.ip3_FormattedName = FormattedName_IPName[2];
+                                    existingInvoice.ip3_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[2];
+                                }
+                                //IP 4
+                                if (ObjectID_IP[3] != null)
+                                {
+                                    existingInvoice.ip4_ObjectID = ObjectID_IP[3];
+                                    existingInvoice.ip4_ParentObjectID = ParentObjectID_IP[3];
+                                    existingInvoice.ip4_PartyID = PartyID_IP[3];
+                                    existingInvoice.ip4_PartyTypeCode = PartyTypeCode_IP[3];
+                                    existingInvoice.ip4_PartyTypeCodeText = PartyTypeCodeText_IP[3];
+                                    existingInvoice.ip4_RoleCode = RoleCode_IP[3];
+                                    existingInvoice.ip4_RoleCodeText = RoleCodeText_IP[3];
+                                    existingInvoice.ip4_FormattedName = FormattedName_IPName[3];
+                                    existingInvoice.ip4_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[3];
+                                }
+                                existingInvoice.cdt_ObjectID = ObjectID_CDT;
+                                existingInvoice.cdt_ParentObjectID = ParentObjectID_CDT;
+                                existingInvoice.cdt_PaymentTermsCode = PaymentTermsCode_CDT;
+                                existingInvoice.cdt_PaymentTermsCodeText = PaymentTermsCodeText_CDT;
+                                existingInvoice.cdt_FullPaymentEndDate = FullPaymentEndDate_CDT;
+                                existingInvoice.cdt_PaymentBaselineDate = PaymentBaselineDate_CDT;
+                                existingInvoice.patc_ObjectID = ObjectID_PATC;
+                                existingInvoice.patc_ParentObjectID = ParentObjectID_PATC;
+                                existingInvoice.patc_CurrencyCode = CurrencyCode_PATC;
+                                existingInvoice.patc_CurrencyCodeText = CurrencyCodeText_PATC;
+                                existingInvoice.patc_PricingProcedureCode = PricingProcedureCode_PATC;
+                                existingInvoice.patc_PricingProcedureCodeText = PricingProcedureCodeText_PATC;
+                                existingInvoice.bfp_ObjectID = ObjectID_BFP;
+                                existingInvoice.bfp_ParentObjectID = ParentObjectID_BFP;
+                                existingInvoice.bfp_PartyTypeCode = PartyTypeCode_BFP;
+                                existingInvoice.bfp_PartyTypeCodeText = PartyTypeCodeText_BFP;
+                                existingInvoice.bfp_PartyID = PartyID_BFP;
+                                existingInvoice.bfp_PartyUUID = PartyUUID_BFP;
+                                existingInvoice.bfp_RoleCategoryCode = RoleCategoryCode_BFP;
+                                existingInvoice.bfp_RoleCategoryCodeText = RoleCategoryCodeText_BFP;
+                                existingInvoice.bfp_RoleCode = RoleCode_BFP;
+                                existingInvoice.bfp_RoleCodeText = RoleCodeText_BFP;
+                                existingInvoice.bfp_AddressHostTypeCode = AddressHostTypeCode_BFP;
+                                existingInvoice.bfp_AddressHostTypeCodeText = AddressHostTypeCodeText_BFP;
+                                existingInvoice.bfp_AddressHostUUID = AddressHostUUID_BFP;
+                                existingInvoice.btp_ObjectID = ObjectID_BTP;
+                                existingInvoice.btp_ParentObjectID = ParentObjectID_BTP;
+                                existingInvoice.btp_PartyUUID = PartyID_BTP;
+                                existingInvoice.btp_RoleCategoryCode = RoleCategoryCode_BTP;
+                                existingInvoice.btp_RoleCategoryCodeText = RoleCategoryCodeText_BTP;
+                                existingInvoice.btp_RoleCode = RoleCode_BTP;
+                                existingInvoice.btp_RoleCodeText = RoleCodeText_BTP;
+                                existingInvoice.btp_PartyTypeCode = PartyTypeCode_BTP;
+                                existingInvoice.btp_PartyTypeCodeText = PartyTypeCodeText_BTP;
+                                existingInvoice.btp_PartyID = PartyID_BTP;
+                                existingInvoice.btp_AddressHostUUID = AddressHostUUID_BTP;
+                                existingInvoice.btp_AddressHostTypeCode = AddressHostTypeCode_BTP;
+                                existingInvoice.btp_AddressHostTypeCodeText = AddressHostTypeCodeText_BTP;
+                                foreach (var item in itemArray)
+                                {
+                                    CustInvoiceItem existingcustomerinvoiceitem = new CustInvoiceItem();
+                                    if (item == null)
+                                    {
+                                        break;
+                                    }
+                                    var firstItemData = item[0];
+                                    if (item.Count > 1)
+                                    {
+                                        secondItemData = item[1];
+                                    }
+
+                                    if (item.Count > 2)
+                                    {
+                                        thirdItemData = item[2];
+                                    }
+                                    if (item.Count > 3)
+                                    {
+                                        fourthItemData = item[3];
+                                    }
+                                    existingcustomerinvoiceitem.Item_ObjectID = firstItemData["ObjectID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ParentObjectID = firstItemData["ParentObjectID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ID = firstItemData["ID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_InvID = firstItemData["InvID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProcessingTypeCode = firstItemData["ProcessingTypeCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProcessingTypeCodeText = firstItemData["ProcessingTypeCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProductID = firstItemData["ProductID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProductTypeCode = firstItemData["ProductTypeCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProductTypeCodeText = firstItemData["ProductTypeCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_CashDiscountDeductibleIndicator = firstItemData["CashDiscountDeductibleIndicator_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_Description = firstItemData["Description_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_Quantity = (decimal?)(firstItemData["Quantity_Item"]);
+                                    existingcustomerinvoiceitem.Item_QuantityUnitCode = firstItemData["QuantityUnitCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_QuantityUnitCodeText = firstItemData["QuantityUnitCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_GrossAmount = (decimal?)(firstItemData["GrossAmount_Item"]);
+                                    existingcustomerinvoiceitem.Item_GrossAmountCurrencyCode = firstItemData["GrossAmountCurrencyCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_GrossAmountCurrencyCodeText = firstItemData["GrossAmountCurrencyCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_NetAmount = (decimal?)(firstItemData["NetAmount_Item"]);
+                                    existingcustomerinvoiceitem.Item_NetAmountCurrencyCode = firstItemData["NetAmountCurrencyCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_NetAmountCurrencyCodeText = firstItemData["NetAmountCurrencyCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_TaxAmount = (decimal?)(firstItemData["TaxAmount_Item"]);
+                                    existingcustomerinvoiceitem.Item_TaxAmountCurrencyCode = firstItemData["TaxAmountCurrencyCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_TaxAmountCurrencyCodeText = firstItemData["TaxAmountCurrencyCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_ProvisionStartDate = (DateTime?)(firstItemData["ProvisionStartDate_Item"]);
+                                    existingcustomerinvoiceitem.Item_ProvisionDate = (DateTime?)(firstItemData["ProvisionDate_Item"]);
+                                    existingcustomerinvoiceitem.Item_SalesOrganisationID = firstItemData["SalesOrganisationID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_DistributionChannelCode = firstItemData["DistributionChannelCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_DistributionChannelCodeText = firstItemData["DistributionChannelCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_SalesOrganisationUUID = firstItemData["SalesOrganisationUUID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_PartyID = firstItemData["PartyID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_PartyUUID = firstItemData["PartyUUID_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCategoryCode = firstItemData["RoleCategoryCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCategoryCodeText = firstItemData["RoleCategoryCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCode = firstItemData["RoleCode_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCodeText_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_PartyID1 = firstItemData["PartyID1_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_PartyUUID1 = firstItemData["PartyUUID1_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCategoryCode1Text = firstItemData["RoleCategoryCode1Text_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCode1 = firstItemData["RoleCode1_Item"].ToString();
+                                    existingcustomerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCode1Text_Item"].ToString();
+
+                                    if (secondItemData != null)
+                                    {
+                                        existingcustomerinvoiceitem.ItemPATC_ObjectID = secondItemData["ObjectID_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_ParentObjectID = secondItemData["ParentObjectID_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_CountryCode = secondItemData["CountryCode_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_CountryCodeText = secondItemData["CountryCodeText_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_TaxJurisdictionCode = secondItemData["TaxJurisdictionCode_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_TaxJurisdictionCodeText = secondItemData["TaxJurisdictionCodeText_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_RegisterDateTime = (DateTime?)(secondItemData["RegisterDateTime_Item"]);
+                                        existingcustomerinvoiceitem.ItemPATC_TaxationCharacteristicsCode = secondItemData["TaxationCharacteristicsCode_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_TaxationCharacteristicsCodeText = secondItemData["TaxationCharacteristicsCodeText_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = secondItemData["WithholdingTaxationCharacteristicsCode_Item"].ToString();
+                                        existingcustomerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = secondItemData["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
+                                    }
+
+                                    if (thirdItemData != null)
+                                    {
+                                        existingcustomerinvoiceitem.ItemBTDR_ObjectID = thirdItemData["ObjectID"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_ParentObjectID = thirdItemData["ParentObjectID"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_RelationshipRoleCode = thirdItemData["RelationshipRoleCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = thirdItemData["RelationshipRoleCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_ID = thirdItemData["ID"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_ItemID = thirdItemData["ItemID"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_ItemTypeCode = thirdItemData["ItemTypeCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_ItemTypeCodeText = thirdItemData["ItemTypeCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_TypeCode = thirdItemData["TypeCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemBTDR_TypeCodeText = thirdItemData["TypeCodeText"].ToString();
+                                    }
+
+                                    if (fourthItemData != null)
+                                    {
+                                        existingcustomerinvoiceitem.ItemMP_ObjectID = fourthItemData["ObjectID"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_ParentObjectID = fourthItemData["ParentObjectID"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_CalculatedAmount = (decimal?)(fourthItemData["CalculatedAmount"]);
+                                        existingcustomerinvoiceitem.ItemMP_CurrencyCode = fourthItemData["CurrencyCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_CurrencyCodeText = fourthItemData["CurrencyCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_Amount = (decimal?)(fourthItemData["Amount"]);
+                                        existingcustomerinvoiceitem.ItemMP_currencyCode1 = fourthItemData["CurrencyCode1"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_currencyCode1Text = fourthItemData["CurrencyCodeText1"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_Quantity = (decimal?)(fourthItemData["Quantity"]);
+                                        existingcustomerinvoiceitem.ItemMP_unitCode = fourthItemData["unitCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_unitCodeText = fourthItemData["unitCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_Description = fourthItemData["Description"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_EffectiveIndicator = fourthItemData["EffectiveIndicator"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_InactivityReasonCode = fourthItemData["InactivityReasonCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_InactivityReasonCodeText = fourthItemData["InactivityReasonCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_ManuallyChangedIndicator = fourthItemData["ManuallyChangedIndicator"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_BaseDecimalValue = (decimal?)(fourthItemData["BaseDecimalValue"]);
+                                        existingcustomerinvoiceitem.ItemMP_BaseMeasureUnitCode = fourthItemData["BaseMeasureUnitCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_BaseMeasureUnitCodeText = fourthItemData["BaseMeasureUnitCodeText"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_DecimalValue = (decimal?)(fourthItemData["DecimalValue"]);
+                                        existingcustomerinvoiceitem.ItemMP_TypeCode = fourthItemData["TypeCode"].ToString();
+                                        existingcustomerinvoiceitem.ItemMP_TypeCodeText = fourthItemData["TypeCodeText"].ToString();
+                                    }
+                                    taxcontext.CustInvoiceItem.Add(existingcustomerinvoiceitem);
+                                }
+
+
+                                taxcontext.CustInvoice.Update(existingInvoice);
+                                incNumber++;
+                            }
+                        }
+                        else
+                        {
+                            customerinvoice.ObjectID = ObjectID;
+                            customerinvoice.Date = Date_String;
+                            customerinvoice.InvID = ID;
+                            customerinvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
+                            customerinvoice.ProcessingTypeCode = ProcessingTypeCode;
+                            customerinvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                            customerinvoice.TypeCode = TypeCode;
+                            customerinvoice.TypeCodeText = TypeCodeText;
+                            customerinvoice.CancellationDocumentIndicator = CancellationDocumentIndicator;
+                            customerinvoice.DeviatingPostingDate = DeviatingPostingDate;
+                            customerinvoice.CreationDateTime = CreationDateTime;
+                            customerinvoice.ConsistencyStatusCode = ConsistencyStatusCode;
+                            customerinvoice.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                            customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
+                            customerinvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                            customerinvoice.ApprovalStatusCode = ApprovalStatusCode;
+                            customerinvoice.ApprovalStatusCodeText = ApprovalStatusCodeText;
+                            customerinvoice.TotalGrossAmount = TotalGrossAmount;
+                            customerinvoice.TotalGrossAmountCurrencyCode = TotalGrossAmountCurrencyCode;
+                            customerinvoice.TotalGrossAmountCurrencyCodeText = TotalGrossAmountCurrencyCodeText;
+                            customerinvoice.TotalNetAmount = TotalNetAmount;
+                            customerinvoice.TotalNetAmountCurrencyCode = TotalNetAmountCurrencyCode;
+                            customerinvoice.TotalNetAmountCurrencyCodeText = TotalNetAmountCurrencyCodeText;
+                            customerinvoice.TotalTaxAmount = TotalTaxAmount;
+                            customerinvoice.TotalTaxAmountCurrencyCode = TotalTaxAmountCurrencyCode;
+                            customerinvoice.TotalTaxAmountCurrencyCodeText = TotalTaxAmountCurrencyCodeText;
+                            customerinvoice.TextExistsIndicator = TextExistsIndicator;
+                            customerinvoice.UUID = UUID;
+                            customerinvoice.LegalID = LegalID;
+                            customerinvoice.AccountsReceivableDueItemTypeCode = AccountsReceivableDueItemTypeCode;
+                            customerinvoice.AccountsReceivableDueItemTypeCodeText = AccountsReceivableDueItemTypeCodeText;
+                            customerinvoice.LastChangeDateTime = LastChangeDateTime;
+                            customerinvoice.TransferLocationName = TransferLocationName;
+                            customerinvoice.ClassificationCode = ClassificationCode;
+                            customerinvoice.ClassificationCodeText = ClassificationCodeText;
+                            customerinvoice.CurrencyCode = CurrencyCode;
+                            customerinvoice.CurrencyCodeText = CurrencyCodeText;
+                            customerinvoice.LastChangeDateTime = LastChangeDateTime;
+                            customerinvoice.pc_ObjectID = ObjectID_PaymentControl;
+                            customerinvoice.pc_ParentObjectID = ParentObjectID_PaymentControl;
+                            customerinvoice.pc_PaymentReferenceID = PaymentReferenceID_PaymentControl;
+                            customerinvoice.pc_PaymentReferenceTypeCode = PaymentReferenceTypeCode_PaymentControl;
+                            customerinvoice.pc_PaymentReferenceTypeCodeText = PaymentReferenceTypeCodeText_PaymentControl;
+                            customerinvoice.pc_PaymentFormCode = PaymentFormCode_PaymentControl;
+                            customerinvoice.pc_PaymentFormCodeText = PaymentFormCodeText_PaymentControl;
+                            customerinvoice.bp_ObjectID = ObjectID_BuyerParty;
+                            customerinvoice.bp_ParentObjectID = ParentObjectID_BuyerParty;
+                            customerinvoice.bp_PartyID = PartyID_BuyerParty;
+                            customerinvoice.bp_FormattedName = FormattedName_BPName;
+                            customerinvoice.bp_FormattedPostalAddressDescription = FormattedPostalAddressDescription_BPFormattedAddress;
+                            //IP 1
+                            customerinvoice.ip_ObjectID = ObjectID_IP[0];
+                            customerinvoice.ip_ParentObjectID = ParentObjectID_IP[0];
+                            customerinvoice.ip_PartyID = PartyID_IP[0];
+                            customerinvoice.ip_PartyTypeCode = PartyTypeCode_IP[0];
+                            customerinvoice.ip_PartyTypeCodeText = PartyTypeCodeText_IP[0];
+                            customerinvoice.ip_RoleCode = RoleCode_IP[0];
+                            customerinvoice.ip_RoleCodeText = RoleCodeText_IP[0];
+                            customerinvoice.ip_FormattedName = FormattedName_IPName[0];
+                            customerinvoice.ip_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[0];
+                            //IP 2
+                            if (ObjectID_IP[1] != null)
+                            {
+                                customerinvoice.ip2_ObjectID = ObjectID_IP[1];
+                                customerinvoice.ip2_ParentObjectID = ParentObjectID_IP[1];
+                                customerinvoice.ip2_PartyID = PartyID_IP[1];
+                                customerinvoice.ip2_PartyTypeCode = PartyTypeCode_IP[1];
+                                customerinvoice.ip2_PartyTypeCodeText = PartyTypeCodeText_IP[1];
+                                customerinvoice.ip2_RoleCode = RoleCode_IP[1];
+                                customerinvoice.ip2_RoleCodeText = RoleCodeText_IP[1];
+                                customerinvoice.ip2_FormattedName = FormattedName_IPName[1];
+                                customerinvoice.ip2_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[1];
+                            }
+                            //IP 3
+                            if (ObjectID_IP[2] != null)
+                            {
+                                customerinvoice.ip3_ObjectID = ObjectID_IP[2];
+                                customerinvoice.ip3_ParentObjectID = ParentObjectID_IP[2];
+                                customerinvoice.ip3_PartyID = PartyID_IP[2];
+                                customerinvoice.ip3_PartyTypeCode = PartyTypeCode_IP[2];
+                                customerinvoice.ip3_PartyTypeCodeText = PartyTypeCodeText_IP[2];
+                                customerinvoice.ip3_RoleCode = RoleCode_IP[2];
+                                customerinvoice.ip3_RoleCodeText = RoleCodeText_IP[2];
+                                customerinvoice.ip3_FormattedName = FormattedName_IPName[2];
+                                customerinvoice.ip3_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[2];
+                            }
+                            //IP 4
+                            if (ObjectID_IP[3] != null)
+                            {
+                                customerinvoice.ip4_ObjectID = ObjectID_IP[3];
+                                customerinvoice.ip4_ParentObjectID = ParentObjectID_IP[3];
+                                customerinvoice.ip4_PartyID = PartyID_IP[3];
+                                customerinvoice.ip4_PartyTypeCode = PartyTypeCode_IP[3];
+                                customerinvoice.ip4_PartyTypeCodeText = PartyTypeCodeText_IP[3];
+                                customerinvoice.ip4_RoleCode = RoleCode_IP[3];
+                                customerinvoice.ip4_RoleCodeText = RoleCodeText_IP[3];
+                                customerinvoice.ip4_FormattedName = FormattedName_IPName[3];
+                                customerinvoice.ip4_FormattedPostalAddressDescription = FormattedPostalAddressDescription_IPAddress[3];
+                            }
+                            customerinvoice.cdt_ObjectID = ObjectID_CDT;
+                            customerinvoice.cdt_ParentObjectID = ParentObjectID_CDT;
+                            customerinvoice.cdt_PaymentTermsCode = PaymentTermsCode_CDT;
+                            customerinvoice.cdt_PaymentTermsCodeText = PaymentTermsCodeText_CDT;
+                            customerinvoice.cdt_FullPaymentEndDate = FullPaymentEndDate_CDT;
+                            customerinvoice.cdt_PaymentBaselineDate = PaymentBaselineDate_CDT;
+                            customerinvoice.patc_ObjectID = ObjectID_PATC;
+                            customerinvoice.patc_ParentObjectID = ParentObjectID_PATC;
+                            customerinvoice.patc_CurrencyCode = CurrencyCode_PATC;
+                            customerinvoice.patc_CurrencyCodeText = CurrencyCodeText_PATC;
+                            customerinvoice.patc_PricingProcedureCode = PricingProcedureCode_PATC;
+                            customerinvoice.patc_PricingProcedureCodeText = PricingProcedureCodeText_PATC;
+                            customerinvoice.bfp_ObjectID = ObjectID_BFP;
+                            customerinvoice.bfp_ParentObjectID = ParentObjectID_BFP;
+                            customerinvoice.bfp_PartyTypeCode = PartyTypeCode_BFP;
+                            customerinvoice.bfp_PartyTypeCodeText = PartyTypeCodeText_BFP;
+                            customerinvoice.bfp_PartyID = PartyID_BFP;
+                            customerinvoice.bfp_PartyUUID = PartyUUID_BFP;
+                            customerinvoice.bfp_RoleCategoryCode = RoleCategoryCode_BFP;
+                            customerinvoice.bfp_RoleCategoryCodeText = RoleCategoryCodeText_BFP;
+                            customerinvoice.bfp_RoleCode = RoleCode_BFP;
+                            customerinvoice.bfp_RoleCodeText = RoleCodeText_BFP;
+                            customerinvoice.bfp_AddressHostTypeCode = AddressHostTypeCode_BFP;
+                            customerinvoice.bfp_AddressHostTypeCodeText = AddressHostTypeCodeText_BFP;
+                            customerinvoice.bfp_AddressHostUUID = AddressHostUUID_BFP;
+                            customerinvoice.btp_ObjectID = ObjectID_BTP;
+                            customerinvoice.btp_ParentObjectID = ParentObjectID_BTP;
+                            customerinvoice.btp_PartyUUID = PartyID_BTP;
+                            customerinvoice.btp_RoleCategoryCode = RoleCategoryCode_BTP;
+                            customerinvoice.btp_RoleCategoryCodeText = RoleCategoryCodeText_BTP;
+                            customerinvoice.btp_RoleCode = RoleCode_BTP;
+                            customerinvoice.btp_RoleCodeText = RoleCodeText_BTP;
+                            customerinvoice.btp_PartyTypeCode = PartyTypeCode_BTP;
+                            customerinvoice.btp_PartyTypeCodeText = PartyTypeCodeText_BTP;
+                            customerinvoice.btp_PartyID = PartyID_BTP;
+                            customerinvoice.btp_AddressHostUUID = AddressHostUUID_BTP;
+                            customerinvoice.btp_AddressHostTypeCode = AddressHostTypeCode_BTP;
+                            customerinvoice.btp_AddressHostTypeCodeText = AddressHostTypeCodeText_BTP;
+                            foreach (var item in itemArray)
+                            {
+                                CustInvoiceItem customerinvoiceitem = new CustInvoiceItem();
+                                if (item == null)
+                                {
+                                    break;
+                                }
+                                var firstItemData = item[0];
+                                if (item.Count > 1)
+                                {
+                                    secondItemData = item[1];
+                                }
+
+                                if (item.Count > 2)
+                                {
+                                    thirdItemData = item[2];
+                                }
+                                if (item.Count > 3)
+                                {
+                                    fourthItemData = item[3];
+                                }
+                                customerinvoiceitem.Item_ObjectID = firstItemData["ObjectID_Item"].ToString();
+                                customerinvoiceitem.Item_ParentObjectID = firstItemData["ParentObjectID_Item"].ToString();
+                                customerinvoiceitem.Item_ID = firstItemData["ID_Item"].ToString();
+                                customerinvoiceitem.Item_InvID = firstItemData["InvID_Item"].ToString();
+                                customerinvoiceitem.Item_ProcessingTypeCode = firstItemData["ProcessingTypeCode_Item"].ToString();
+                                customerinvoiceitem.Item_ProcessingTypeCodeText = firstItemData["ProcessingTypeCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_ProductID = firstItemData["ProductID_Item"].ToString();
+                                customerinvoiceitem.Item_ProductTypeCode = firstItemData["ProductTypeCode_Item"].ToString();
+                                customerinvoiceitem.Item_ProductTypeCodeText = firstItemData["ProductTypeCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_CashDiscountDeductibleIndicator = firstItemData["CashDiscountDeductibleIndicator_Item"].ToString();
+                                customerinvoiceitem.Item_Description = firstItemData["Description_Item"].ToString();
+                                customerinvoiceitem.Item_Quantity = (decimal?)(firstItemData["Quantity_Item"]);
+                                customerinvoiceitem.Item_QuantityUnitCode = firstItemData["QuantityUnitCode_Item"].ToString();
+                                customerinvoiceitem.Item_QuantityUnitCodeText = firstItemData["QuantityUnitCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_GrossAmount = (decimal?)(firstItemData["GrossAmount_Item"]);
+                                customerinvoiceitem.Item_GrossAmountCurrencyCode = firstItemData["GrossAmountCurrencyCode_Item"].ToString();
+                                customerinvoiceitem.Item_GrossAmountCurrencyCodeText = firstItemData["GrossAmountCurrencyCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_NetAmount = (decimal?)(firstItemData["NetAmount_Item"]);
+                                customerinvoiceitem.Item_NetAmountCurrencyCode = firstItemData["NetAmountCurrencyCode_Item"].ToString();
+                                customerinvoiceitem.Item_NetAmountCurrencyCodeText = firstItemData["NetAmountCurrencyCode_Item"].ToString();
+                                customerinvoiceitem.Item_TaxAmount = (decimal?)(firstItemData["TaxAmount_Item"]);
+                                customerinvoiceitem.Item_TaxAmountCurrencyCode = firstItemData["TaxAmountCurrencyCode_Item"].ToString();
+                                customerinvoiceitem.Item_TaxAmountCurrencyCodeText = firstItemData["TaxAmountCurrencyCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_ProvisionStartDate = (DateTime?)(firstItemData["ProvisionStartDate_Item"]);
+                                customerinvoiceitem.Item_ProvisionDate = (DateTime?)(firstItemData["ProvisionDate_Item"]);
+                                customerinvoiceitem.Item_SalesOrganisationID = firstItemData["SalesOrganisationID_Item"].ToString();
+                                customerinvoiceitem.Item_DistributionChannelCode = firstItemData["DistributionChannelCode_Item"].ToString();
+                                customerinvoiceitem.Item_DistributionChannelCodeText = firstItemData["DistributionChannelCode_Item"].ToString();
+                                customerinvoiceitem.Item_SalesOrganisationUUID = firstItemData["SalesOrganisationUUID_Item"].ToString();
+                                customerinvoiceitem.Item_PartyID = firstItemData["PartyID_Item"].ToString();
+                                customerinvoiceitem.Item_PartyUUID = firstItemData["PartyUUID_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCategoryCode = firstItemData["RoleCategoryCode_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCategoryCodeText = firstItemData["RoleCategoryCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCode = firstItemData["RoleCode_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCodeText_Item"].ToString();
+                                customerinvoiceitem.Item_PartyID1 = firstItemData["PartyID1_Item"].ToString();
+                                customerinvoiceitem.Item_PartyUUID1 = firstItemData["PartyUUID1_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCategoryCode1Text = firstItemData["RoleCategoryCode1Text_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCode1 = firstItemData["RoleCode1_Item"].ToString();
+                                customerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCode1Text_Item"].ToString();
+
+                                if (secondItemData != null)
+                                {
+                                    customerinvoiceitem.ItemPATC_ObjectID = secondItemData["ObjectID_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_ParentObjectID = secondItemData["ParentObjectID_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_CountryCode = secondItemData["CountryCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_CountryCodeText = secondItemData["CountryCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCode = secondItemData["TaxJurisdictionCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCodeText = secondItemData["TaxJurisdictionCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_RegisterDateTime = (DateTime?)(secondItemData["RegisterDateTime_Item"]);
+                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCode = secondItemData["TaxationCharacteristicsCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCodeText = secondItemData["TaxationCharacteristicsCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = secondItemData["WithholdingTaxationCharacteristicsCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = secondItemData["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
+                                }
+
+                                if (thirdItemData != null)
+                                {
+                                    customerinvoiceitem.ItemBTDR_ObjectID = thirdItemData["ObjectID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ParentObjectID = thirdItemData["ParentObjectID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCode = thirdItemData["RelationshipRoleCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = thirdItemData["RelationshipRoleCodeText"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ID = thirdItemData["ID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemID = thirdItemData["ItemID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemTypeCode = thirdItemData["ItemTypeCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemTypeCodeText = thirdItemData["ItemTypeCodeText"].ToString();
+                                    customerinvoiceitem.ItemBTDR_TypeCode = thirdItemData["TypeCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_TypeCodeText = thirdItemData["TypeCodeText"].ToString();
+                                }
+
+                                if (fourthItemData != null)
+                                {
+                                    customerinvoiceitem.ItemMP_ObjectID = fourthItemData["ObjectID"].ToString();
+                                    customerinvoiceitem.ItemMP_ParentObjectID = fourthItemData["ParentObjectID"].ToString();
+                                    customerinvoiceitem.ItemMP_CalculatedAmount = (decimal?)(fourthItemData["CalculatedAmount"]);
+                                    customerinvoiceitem.ItemMP_CurrencyCode = fourthItemData["CurrencyCode"].ToString();
+                                    customerinvoiceitem.ItemMP_CurrencyCodeText = fourthItemData["CurrencyCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_Amount = (decimal?)(fourthItemData["Amount"]);
+                                    customerinvoiceitem.ItemMP_currencyCode1 = fourthItemData["CurrencyCode1"].ToString();
+                                    customerinvoiceitem.ItemMP_currencyCode1Text = fourthItemData["CurrencyCodeText1"].ToString();
+                                    customerinvoiceitem.ItemMP_Quantity = (decimal?)(fourthItemData["Quantity"]);
+                                    customerinvoiceitem.ItemMP_unitCode = fourthItemData["unitCode"].ToString();
+                                    customerinvoiceitem.ItemMP_unitCodeText = fourthItemData["unitCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_Description = fourthItemData["Description"].ToString();
+                                    customerinvoiceitem.ItemMP_EffectiveIndicator = fourthItemData["EffectiveIndicator"].ToString();
+                                    customerinvoiceitem.ItemMP_InactivityReasonCode = fourthItemData["InactivityReasonCode"].ToString();
+                                    customerinvoiceitem.ItemMP_InactivityReasonCodeText = fourthItemData["InactivityReasonCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_ManuallyChangedIndicator = fourthItemData["ManuallyChangedIndicator"].ToString();
+                                    customerinvoiceitem.ItemMP_BaseDecimalValue = (decimal?)(fourthItemData["BaseDecimalValue"]);
+                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCode = fourthItemData["BaseMeasureUnitCode"].ToString();
+                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCodeText = fourthItemData["BaseMeasureUnitCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_DecimalValue = (decimal?)(fourthItemData["DecimalValue"]);
+                                    customerinvoiceitem.ItemMP_TypeCode = fourthItemData["TypeCode"].ToString();
+                                    customerinvoiceitem.ItemMP_TypeCodeText = fourthItemData["TypeCodeText"].ToString();
+                                }
+                                taxcontext.CustInvoiceItem.Add(customerinvoiceitem);
+                            }
+
+                            taxcontext.CustInvoice.Add(customerinvoice);
+                            incNumber++;
+                        }
+                    }
+                    skip += top;
+                }
+
+                taxcontext.SaveChanges();
+
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+            }
+
+            return cntData;
+        }
+
+        public string UpdateDeliveryNote(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+        {
+            int incNumber = 0;
+            //int n = 0;
+            string cntData = "";
+
+            Parameters param = new Parameters();
+            Utils utils = new Utils();
+
+            using (var client = new HttpClient())
+            {
+                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+                int top = 100; // Number of records to retrieve in each request
+                int skip = 0; // Number of records to skip
+
+                bool moreRecords = true;
+                DateTime date = DateTime.MinValue;
+                DateTime CurrentDate = DateTime.Now;
+
+
+                List<CustInvoice> db = new List<CustInvoice>();
+                //List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+
+                while (moreRecords)
+                {
+                    string filter = String.Format("&$expand=LogisticPackage,GoodsTagAssignment,ProductRecipientParty,FreightForwarderParty,ShipToLocation,VendorParty,ShippingPeriod,ArrivalPeriod,ShipFromLocation," +
+                        "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
+                        "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
+                        "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
+                        "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity" +
+                        "&$filter=ShippingPeriod/StartDateTime ge datetimeoffset'{2}' and ShippingPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
+                        top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"));
+                    string uriTarget = param.uriAPI["DeliveryNote"] + filter;
+
+                    var responseTask = client.GetAsync(uriTarget);
+                    responseTask.Wait();
+
+                    var result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    var message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                    if (jsonEnumerableData.Count == 0)
+                    {
+                        moreRecords = false;
+                        continue;
+                    }
+
+                    foreach (JObject data in jsonEnumerableData)
+                    {
+                        DeliveryNote deliverynote = new DeliveryNote();
+                        //CustInvoiceItem customerinvoiceitem = new CustInvoiceItem();
+                        //List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+                        string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                        string? ID = data.Value<JToken>("ID")?.ToString();
+                        string? DataOriginTypeCode = data.Value<JToken>("DataOriginTypeCode")?.ToString();
+                        string? DataOriginTypeCodeText = data.Value<JToken>("DataOriginTypeCodeText")?.ToString();
+                        string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
+                        string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText")?.ToString();
+                        string? CancellationStatusCode = data.Value<JToken>("CancellationStatusCode")?.ToString();
+                        string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
+                        string? ConsistencyStatusCodeText = data.Value<JToken>("ConsistencyStatusCodeText")?.ToString();
+                        string? DeliveryProcessingStatusCode = data.Value<JToken>("DeliveryProcessingStatusCode")?.ToString();
+                        string? DeliveryProcessingStatusCodeText = data.Value<JToken>("DeliveryProcessingStatusCodeText")?.ToString();
+                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                        string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+                        DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
+
+                        DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
+                        //Get Day,Month,Year
+                        int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
+                        int? LastModifiedMonth = data.Value<DateTime?>("LastChangeDateTime")?.Month;
+                        int? LastModifiedYear = data.Value<DateTime?>("LastChangeDateTime")?.Year;
+
+                        string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
+                        string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
+                        string? TextExistsIndicator = data.Value<JToken>("TextExistsIndicator")?.ToString();
+                        string? UUID = data.Value<JToken>("UUID")?.ToString();
+                        string? BusinessTransactionDocumentRelationshipRoleCode = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCode")?.ToString();
+                        string? BusinessTransactionDocumentRelationshipRoleCodeText = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCodeText")?.ToString();
+                        string? ID5 = data.Value<JToken>("ID5")?.ToString();
+                        string? TypeCode2 = data.Value<JToken>("TypeCode2")?.ToString();
+                        string? TypeCode2Text = data.Value<JToken>("TypeCode2Text")?.ToString();
+                        string? ID6 = data.Value<JToken>("ID6")?.ToString();
+                        string? ClassificationCode = data.Value<JToken>("ClassificationCode")?.ToString();
+                        string? ClassificationCodeText = data.Value<JToken>("ClassificationCodeText")?.ToString();
+                        string? TransferLocationName = data.Value<JToken>("TransferLocationName")?.ToString();
+                        string? PickupIndicator = data.Value<JToken>("PickupIndicator")?.ToString();
+                        string? ID7 = data.Value<JToken>("ID7")?.ToString();
+                        string? InternalID = data.Value<JToken>("InternalID")?.ToString();
+                        string? CategoryCode = data.Value<JToken>("CategoryCode")?.ToString();
+                        string? CategoryCodeText = data.Value<JToken>("CategoryCodeText")?.ToString();
+                        string? ActsAsOrganisationalCentreIndicator = data.Value<JToken>("ActsAsOrganisationalCentreIndicator")?.ToString();
+                        string? CreatedFromOrganisationalCentreIndicator = data.Value<JToken>("CreatedFromOrganisationalCentreIndicator")?.ToString();
+                        string? LifeCycleStatusCode = data.Value<JToken>("LifeCycleStatusCode")?.ToString();
+                        string? LifeCycleStatusCodeText = data.Value<JToken?>("LifeCycleStatusCodeText")?.ToString();
+                        DateTime? LastChangeDateTime1 = data.Value<DateTime?>("LastChangeDateTime1");
+                        DateTime? CreationDateTime1 = data.Value<DateTime?>("CreationDateTime1");
+                        string? BusinessPartnerName = data.Value<JToken>("BusinessPartnerName")?.ToString();
+                        string? ContactAllowedCode = data.Value<JToken>("ContactAllowedCode")?.ToString();
+                        string? ContactAllowedCodeText = data.Value<JToken>("ContactAllowedCodeText")?.ToString();
+                        string? BusinessPartnerFormattedName = data.Value<JToken>("BusinessPartnerFormattedName")?.ToString();
+                        string? SortingFormattedName = data.Value<JToken>("SortingFormattedName")?.ToString();
+                        string? BirthName = data.Value<JToken>("BirthName")?.ToString();
+                        string? FamilyName = data.Value<JToken>("FamilyName")?.ToString();
+                        string? FormOfAddressCode = data.Value<JToken>("FormOfAddressCode")?.ToString();
+                        string? FormOfAddressCodeText = data.Value<JToken>("FormOfAddressCodeText")?.ToString();
+                        string? NickName = data.Value<JToken>("NickName")?.ToString();
+                        string? MiddleName = data.Value<JToken>("MiddleName")?.ToString();
+                        string? GivenName = data.Value<JToken>("GivenName")?.ToString();
+                        string? GenderCode = data.Value<JToken>("GenderCode")?.ToString();
+                        string? GenderCodeText = data.Value<JToken>("GenderCodeText")?.ToString();
+                        DateTime? BirthDate = data.Value<DateTime?>("BirthDate");
+                        string? MaritalStatusCode = data.Value<JToken>("MaritalStatusCode")?.ToString();
+                        string? MaritalStatusCodeText = data.Value<JToken>("MaritalStatusCodeText")?.ToString();
+                        string? CompanyLegalFormCode = data.Value<JToken>("CompanyLegalFormCode")?.ToString();
+                        string? CompanyLegalFormCodeText = data.Value<JToken>("CompanyLegalFormCodeText")?.ToString();
+                        string? SecondLineName = data.Value<JToken>("SecondLineName")?.ToString();
+                        string? FirstLineName = data.Value<JToken>("FirstLineName")?.ToString();
+                        string? ID8 = data.Value<JToken>("ID8")?.ToString();
+                        string? WebURI = data.Value<JToken>("WebURI")?.ToString();
+
+                        //ProductRecipientParty = PRP
+                        JToken PRP = data.Value<JToken>("ProductRecipientParty");
+                        string? PRP_ObjectID = "";
+                        string? PRP_ParentObjectID = "";
+                        string? PRP_MainIndicator = "";
+                        string? PRP_RoleCategoryCode = "";
+                        string? PRP_RoleCategoryCodeText = "";
+                        string? PRP_PartyID = "";
+                        string? PRP_Name = "";
+                        string? PRP_languageCode = "";
+                        string? PRP_languageCodeText = "";
+                        string? PRP_UUID = "";
+                        //ProductRecipientParty = PRPname
+                        string? PRPName_ObjectID = "";
+                        string? PRPName_FormattedName = "";
+                        string? PRPName_languageCode = "";
+                        string? PRPName_languageCodeText = "";
+                        if (PRP.Count() > 1)
+                        {
+                            PRP_ObjectID = PRP.Value<JToken>("ObjectID")?.ToString();
+                            PRP_ParentObjectID = PRP.Value<JToken>("ParentObjectID")?.ToString();
+                            PRP_MainIndicator = PRP.Value<JToken>("MainIndicator")?.ToString();
+                            PRP_RoleCategoryCode = PRP.Value<JToken>("RoleCategoryCode")?.ToString();
+                            PRP_RoleCategoryCodeText = PRP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                            PRP_PartyID = PRP.Value<JToken>("PartyID")?.ToString();
+                            PRP_Name = PRP.Value<JToken>("Name")?.ToString();
+                            PRP_languageCode = PRP.Value<JToken>("languageCode")?.ToString();
+                            PRP_languageCodeText = PRP.Value<JToken>("languageCodeText")?.ToString();
+                            PRP_UUID = PRP.Value<JToken>("UUID")?.ToString();
+                            //ProductRecipientParty = PRPname
+                            JToken PRPName = PRP.Value<JToken>("PRPDisplayName");
+                            PRPName_ObjectID = PRPName.First().Value<JToken>("ObjectID")?.ToString();
+                            PRPName_FormattedName = PRPName.First().Value<JToken>("FormattedName")?.ToString();
+                            PRPName_languageCode = PRPName.First().Value<JToken>("languageCode")?.ToString();
+                            PRPName_languageCodeText = PRPName.First().Value<JToken>("languageCodeText")?.ToString();
+                        }
+                        
+
+                        //FreightForwarderParty = FFP
+                        JToken FFP = data.Value<JToken>("FreightForwarderParty");
+                        string? FFP_ObjectID = "";
+                        string? FFP_ParentObjectID = "";
+                        string? FFP_MainIndicator = "";
+                        string? FFP_Name = "";
+                        string? FFP_languageCode = "";
+                        string? FFP_languageCodeText = "";
+                        string? FFP_PartyID = "";
+                        string? FFP_RoleCategoryCode = "";
+                        string? FFP_RoleCategoryCodeText = "";
+                        string? FFP_UUID = "";
+                        //FFPName
+                        string? FFPName_ObjectID = "";
+                        string? FFPName_FormattedName = "";
+                        string? FFPName_languageCode = "";
+                        string? FFPName_languageCodeText = "";
+                        if (FFP.Count() > 1)
+                        {
+                             FFP_ObjectID = FFP.Value<JToken>("ObjectID")?.ToString();
+                             FFP_ParentObjectID = FFP.Value<JToken>("ParentObjectID")?.ToString();
+                             FFP_MainIndicator = FFP.Value<JToken>("MainIndicator")?.ToString();
+                             FFP_Name = FFP.Value<JToken>("Name")?.ToString();
+                             FFP_languageCode = FFP.Value<JToken>("languageCode")?.ToString();
+                             FFP_languageCodeText = FFP.Value<JToken>("languageCodeText")?.ToString();
+                             FFP_PartyID = FFP.Value<JToken>("PartyID")?.ToString();
+                             FFP_RoleCategoryCode = FFP.Value<JToken>("RoleCategoryCode")?.ToString();
+                             FFP_RoleCategoryCodeText = FFP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                             FFP_UUID = FFP.Value<JToken>("UUID")?.ToString();
+                            //FFPName
+                            JToken FFPName = FFP.Value<JToken>("FFPDisplayName");
+                             FFPName_ObjectID = FFPName.First().Value<JToken>("ObjectID")?.ToString();
+                             FFPName_FormattedName = FFPName.First().Value<JToken>("FormattedName")?.ToString();
+                             FFPName_languageCode = FFPName.First().Value<JToken>("languageCode")?.ToString();
+                             FFPName_languageCodeText = FFPName.First().Value<JToken>("languageCodeText")?.ToString();
+                        }
+
+                        //STL = Ship To Location
+                        JToken STL = data.Value<JToken>("ShipToLocation");
+                        string? STL_ObjectID = "";
+                        string? STL_ParentObjectID = "";
+                        string? STL_PartyID = "";
+                        string? STL_LocationID= "";
+                        string? STL_RoleCategoryCode = "";
+                        string? STL_RoleCategoryCodeText = "";
+                        string? STL_UUID = "";
+                        //STLAddress
+                        string? STLAddress_ObjectID = "";
+                        string? STLAddress_FormattedPostalAddressDescription = "";
+                        if (STL.Count() > 1)
+                        {
+                            STL_ObjectID = STL.Value<JToken>("ObjectID")?.ToString();
+                            STL_ParentObjectID = STL.Value<JToken>("ParentObjectID")?.ToString();
+                            STL_PartyID = STL.Value<JToken>("PartyID")?.ToString();
+                            STL_LocationID = STL.Value<JToken>("LocationID")?.ToString();
+                            STL_RoleCategoryCode = STL.Value<JToken>("RoleCategoryCode")?.ToString();
+                            STL_RoleCategoryCodeText = STL.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                            STL_UUID = STL.Value<JToken>("UUID")?.ToString();
+                            //STLAddress
+                            JToken STLAddress = STL.Value<JToken>("STLFormattedAddress");
+                            STLAddress_ObjectID = STLAddress.First().Value<JToken>("ObjectID")?.ToString();
+                            STLAddress_FormattedPostalAddressDescription = STLAddress.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+                        }
+
+                        //VP = Vendor Party
+                        JToken VP = data.Value<JToken>("VendorParty");
+                        string? VP_ObjectID = "";
+                        string? VP_ParentObjectID = "";
+                        string? VP_MainIndicator= "";
+                        string? VP_LanguageCode = "";
+                        string? VP_LanguageCodeText = "";
+                        string? VP_RoleCategoryCode = "";
+                        string? VP_RoleCategoryCodeText = "";
+                        string? VP_PartyID= "";
+                        string? VP_UUID= "";
+                        //VPDisplayName
+                        string? VPName_ObjectID = "";
+                        string? VPName_FormattedName = "";
+                        string? VPName_languageCode = "";
+                        string? VPName_languageCodeText = "";
+                        if (VP.Count() > 1)
+                        {
+                             VP_ObjectID = VP.Value<JToken>("ObjectID")?.ToString();
+                             VP_ParentObjectID = VP.Value<JToken>("ParentObjectID")?.ToString();
+                             VP_MainIndicator = VP.Value<JToken>("MainIndicator")?.ToString();
+                             VP_LanguageCode = VP.Value<JToken>("languageCode")?.ToString();
+                             VP_LanguageCodeText = VP.Value<JToken>("languageCodeText")?.ToString();
+                             VP_RoleCategoryCode = VP.Value<JToken>("RoleCategoryCode")?.ToString();
+                             VP_RoleCategoryCodeText = VP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                             VP_PartyID = VP.Value<JToken>("PartyID")?.ToString();
+                             VP_UUID = VP.Value<JToken>("UUID")?.ToString();
+                            //VPDisplayName
+                            JToken VPName = VP.Value<JToken>("VPDisplayName");
+                             VPName_ObjectID = VPName.First().Value<JToken>("ObjectID")?.ToString();
+                             VPName_FormattedName = VPName.First().Value<JToken>("FormattedName")?.ToString();
+                             VPName_languageCode = VPName.First().Value<JToken>("languageCode")?.ToString();
+                             VPName_languageCodeText = VPName.First().Value<JToken>("languageCodeText")?.ToString();
+                        }
+
+                        //SP = ShippingPeriod
+                        JToken SP = data.Value<JToken>("ShippingPeriod");
+                        string? SP_ObjectID = "";
+                        string? SP_ParentObjectID = "";
+                        string? SP_timeZoneCode = "";
+                        string? SP_timeZoneCodeText = "";
+                        DateTime? SP_StartDateTime = DateTime.MinValue;
+                        DateTime? SP_EndDateTime = DateTime.MinValue;
+                        string? SP_timeZoneCode1 = "";
+                        string? SP_timeZoneCode1Text = "";
+                        if (SP.Count() > 1)
+                        {
+                            SP_ObjectID = SP.Value<JToken>("ObjectID")?.ToString();
+                            SP_ParentObjectID = SP.Value<JToken>("ParentObjectID")?.ToString();
+                            SP_timeZoneCode = SP.Value<JToken>("timeZoneCode")?.ToString();
+                            SP_timeZoneCodeText = SP.Value<JToken>("timeZoneCodeText")?.ToString();
+                            SP_StartDateTime = SP.Value<DateTime?>("StartDateTime");
+                            SP_EndDateTime = SP.Value<DateTime?>("EndDateTime");
+                            SP_timeZoneCode1 = SP.Value<JToken>("timeZoneCode1").ToString();
+                            SP_timeZoneCode1Text = SP.Value<JToken>("timeZoneCode1Text").ToString();
+                        }
+
+                        //AP = ArrivalPeriod
+                        JToken AP = data.Value<JToken>("ArrivalPeriod");
+                        string? AP_ObjectID = "";
+                        string? AP_ParentObjectID = "";
+                        string? AP_timeZoneCode = "";
+                        string? AP_timeZoneCodeText = "";
+                        DateTime? AP_StartDateTime = DateTime.MinValue;
+                        string? AP_timeZoneCode2 = "";
+                        string? AP_timeZoneCode2Text = "";
+                        DateTime? AP_EndDateTime = DateTime.MinValue;
+                        if (AP.Count() > 1)
+                        {
+                            AP_ObjectID = AP.Value<JToken>("ObjectID").ToString();
+                            AP_ParentObjectID = AP.Value<JToken>("ParentObjectID").ToString();
+                            AP_timeZoneCode = AP.Value<JToken>("timeZoneCode").ToString();
+                            AP_timeZoneCodeText = AP.Value<JToken>("timeZoneCodeText").ToString();
+                            AP_StartDateTime = AP.Value<DateTime?>("StartDateTime");
+                            AP_timeZoneCode2 = AP.Value<JToken>("timeZoneCode2").ToString();
+                            AP_timeZoneCode2Text = AP.Value<JToken>("timeZoneCode2Text").ToString();
+                            AP_EndDateTime = AP.Value<DateTime?>("EndDateTime");
+                        }
+
+                        //SFL = ShipFromLocation
+                        JToken SFL = data.Value<JToken>("ShipFromLocation");
+                        string? SFL_ObjectID = "";
+                        string? SFL_ParentObjectID = "";
+                        string? SFL_PartyID = "";
+                        string? SFL_LocationID = "";
+                        string? SFL_RoleCategoryCode = "";
+                        string? SFL_RoleCategoryCodeText = "";
+                        string? SFL_UUID = "";
+                        string? SFLName_ObjectID = "";
+                        string? SFLName_FormattedName = "";
+                        string? SFLName_languageCode = "";
+                        string? SFLName_languageCodeText = "";
+                        if (SFL.Count() > 1)
+                        {
+                            SFL_ObjectID = SFL.Value<JToken>("ObjectID")?.ToString();
+                            SFL_ParentObjectID = SFL.Value<JToken>("ParentObjectID")?.ToString();
+                            SFL_PartyID = SFL.Value<JToken>("PartyID")?.ToString();
+                            SFL_LocationID = SFL.Value<JToken>("LocationID")?.ToString();
+                            SFL_RoleCategoryCode = SFL.Value<JToken>("RoleCategoryCode")?.ToString();
+                            SFL_RoleCategoryCodeText = SFL.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                            SFL_UUID = SFL.Value<JToken>("UUID")?.ToString();
+                            JToken SFLName = SFL.Value<JToken>("SFLDisplayName");
+                            SFLName_ObjectID = SFLName.First().Value<JToken>("ObjectID")?.ToString();
+                            SFLName_FormattedName = SFLName.First().Value<JToken>("FormattedName")?.ToString();
+                            SFLName_languageCode = SFLName.First().Value<JToken>("languageCode")?.ToString();
+                            SFLName_languageCodeText = SFLName.First().Value<JToken>("languageCodeText")?.ToString();
+                        }
+
+                        //BP = Buyer Party
+                        JToken BP = data.Value<JToken>("BuyerParty");
+                        string? BP_ObjectID = "";
+                        string? BP_ParentObjectID = "";
+                        string? BP_Name= "";
+                        string? BP_UUID= "";
+                        //BPPostal
+                        string? BPPostal_ObjectID = "";
+                        string? BPPostal_AdditionalCityName = "";
+                        string? BPPostal_AdditionalStreetSuffixName = "";
+                        string? BPPostal_AdditionalStreetPrefixName = "";
+                        string? BPPostal_AddressRepresentationCode = "";
+                        string? BPPostal_AddressRepresentationCodeText = "";
+                        string? BPPostal_BuildingID = "";
+                        string? BPPostal_CareOfName = "";
+                        string? BPPostal_CityName = "";
+                        string? BPPostal_CompanyPostalCode = "";
+                        string? BPPostal_CountryCode = "";
+                        string? BPPostal_CountryCodeText = "";
+                        string? BPPostal_DistrictName = "";
+                        string? BPPostal_CountyName = "";
+                        string? BPPostal_FloorID = "";
+                        string? BPPostal_HouseID = "";
+                        string? BPPostal_StreetName = "";
+                        string? BPPostal_StreetPostalCode = "";
+                        string? BPPostal_StreetPrefixName = "";
+                        string? BPPostal_StreetSuffixName = "";
+                        string? BPPostal_RegionCode = "";
+                        string? BPPostal_RegionCodeText = "";
+                        //BPFormatted
+                        string? BPFormatted_ObjectID = "";
+                        string? BPFormatted_Address = "";
+                        if (BP.Count() > 1)
+                        {
+                            BP_ObjectID = BP.Value<JToken>("ObjectID")?.ToString();
+                            BP_ParentObjectID = BP.Value<JToken>("ParentObjectID")?.ToString();
+                            BP_Name = BP.Value<JToken>("Name")?.ToString();
+                            BP_UUID = BP.Value<JToken>("UUID")?.ToString();
+                            //BPPostal
+                            JToken BPPostal = BP.Value<JToken>("BuyerPartyPostalAddress");
+                            BPPostal_ObjectID = BPPostal.First().Value<JToken>("ObjectID")?.ToString();
+                            BPPostal_AdditionalCityName = BPPostal.First().Value<JToken>("AdditionalCityName")?.ToString();
+                            BPPostal_AdditionalStreetSuffixName = BPPostal.First().Value<JToken>("AdditionalStreetSuffixName")?.ToString();
+                            BPPostal_AdditionalStreetPrefixName = BPPostal.First().Value<JToken>("AdditionalStreetPrefixName")?.ToString();
+                            BPPostal_AddressRepresentationCode = BPPostal.First().Value<JToken>("AddressRepresentationCode")?.ToString();
+                            BPPostal_AddressRepresentationCodeText = BPPostal.First().Value<JToken>("AddressRepresentationCodeText")?.ToString();
+                            BPPostal_BuildingID = BPPostal.First().Value<JToken>("BuildingID")?.ToString();
+                            BPPostal_CareOfName = BPPostal.First().Value<JToken>("CareOfName")?.ToString();
+                            BPPostal_CityName = BPPostal.First().Value<JToken>("CityName")?.ToString();
+                            BPPostal_CompanyPostalCode = BPPostal.First().Value<JToken>("CompanyPostalCode")?.ToString();
+                            BPPostal_CountryCode = BPPostal.First().Value<JToken>("CountryCode")?.ToString();
+                            BPPostal_CountryCodeText = BPPostal.First().Value<JToken>("CountryCodeText")?.ToString();
+                            BPPostal_DistrictName = BPPostal.First().Value<JToken>("DistrictName")?.ToString();
+                            BPPostal_CountyName = BPPostal.First().Value<JToken>("CountyName")?.ToString();
+                            BPPostal_FloorID = BPPostal.First().Value<JToken>("FloorID")?.ToString();
+                            BPPostal_HouseID = BPPostal.First().Value<JToken>("HouseID")?.ToString();
+                            BPPostal_StreetName = BPPostal.First().Value<JToken>("StreetName")?.ToString();
+                            BPPostal_StreetPostalCode = BPPostal.First().Value<JToken>("StreetPostalCode")?.ToString();
+                            BPPostal_StreetPrefixName = BPPostal.First().Value<JToken>("StreetPrefixName")?.ToString();
+                            BPPostal_StreetSuffixName = BPPostal.First().Value<JToken>("StreetSuffixName")?.ToString();
+                            BPPostal_RegionCode = BPPostal.First().Value<JToken>("RegionCode")?.ToString();
+                            BPPostal_RegionCodeText = BPPostal.First().Value<JToken>("RegionCodeText")?.ToString();
+                            //BPFormatted
+                            JToken BPFormatted = BP.Value<JToken>("BuyerPartyFormattedAddress");
+                            BPFormatted_ObjectID = BPFormatted.First().Value<JToken>("ObjectID")?.ToString();
+                            BPFormatted_Address = BPFormatted.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+                        }
+
+
+                        var existingDelivNote = taxcontext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
+                        //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
+
+                        int CurrentDay = CurrentDate.Day;
+                        int CurrentMonth = CurrentDate.Month;
+                        int CurrentYear = CurrentDate.Year;
+
+
+                        var UpdateFlag = 0;
+                        var m = 0;
+                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
+                            UpdateFlag = 1;
+
+                        if (existingDelivNote != null)
+                        {
+                            if (UpdateFlag == 1)
+                            {
+                                existingDelivNote.Object_ID = ObjectID;
+                                existingDelivNote.ID = ID;
+                                existingDelivNote.DataOriginTypeCode = DataOriginTypeCode;
+                                existingDelivNote.DataOriginTypeCodeText = DataOriginTypeCodeText;
+                                existingDelivNote.ProcessingTypeCode = ProcessingTypeCode;
+                                existingDelivNote.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                                existingDelivNote.CancellationStatusCode = CancellationStatusCode;
+                                existingDelivNote.ConsistencyStatusCode = ConsistencyStatusCode;
+                                existingDelivNote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                                existingDelivNote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
+                                existingDelivNote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
+                                existingDelivNote.ReleaseStatusCode = ReleaseStatusCode;
+                                existingDelivNote.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                                existingDelivNote.CreationDateTime = CreationDateTime;
+                                existingDelivNote.LastChangeDateTime = ChangeDate;
+                                existingDelivNote.TypeCode = TypeCode;
+                                existingDelivNote.TypeCodeText = TypeCodeText;
+                                existingDelivNote.TextExistsIndicator = TextExistsIndicator;
+                                existingDelivNote.UUID = UUID;
+                                existingDelivNote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
+                                existingDelivNote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
+                                existingDelivNote.ID5 = ID5;
+                                existingDelivNote.TypeCode2 = TypeCode2;
+                                existingDelivNote.TypeCode2Text = TypeCode2Text;
+                                existingDelivNote.ID6 = ID6;
+                                existingDelivNote.ClassificationCode = ClassificationCode;
+                                existingDelivNote.ClassificationCodeText = ClassificationCodeText;
+                                existingDelivNote.TransferLocationName = TransferLocationName;
+                                existingDelivNote.PickupIndicator = PickupIndicator;
+                                existingDelivNote.ID7 = ID7;
+                                existingDelivNote.InternalID = InternalID;
+                                existingDelivNote.CategoryCode = CategoryCode;
+                                existingDelivNote.CategoryCodeText = CategoryCodeText;
+                                existingDelivNote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
+                                existingDelivNote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
+                                existingDelivNote.LifeCycleStatusCode = LifeCycleStatusCode;
+                                existingDelivNote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                                existingDelivNote.LastChangeDateTime1 = LastChangeDateTime1;
+                                existingDelivNote.CreationDateTime1 = CreationDateTime1;
+                                existingDelivNote.BusinessPartnerName = BusinessPartnerName;
+                                existingDelivNote.ContactAllowedCode = ContactAllowedCode;
+                                existingDelivNote.ContactAllowedCodeText = ContactAllowedCodeText;
+                                existingDelivNote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                                existingDelivNote.SortingFormattedName = SortingFormattedName;
+                                existingDelivNote.BirthName = BirthName;
+                                existingDelivNote.FamilyName = FamilyName;
+                                existingDelivNote.FormOfAddressCode = FormOfAddressCode;
+                                existingDelivNote.FormOfAddressCodeText = FormOfAddressCodeText;
+                                existingDelivNote.NickName = NickName;
+                                existingDelivNote.MiddleName = MiddleName;
+                                existingDelivNote.GivenName = GivenName;
+                                existingDelivNote.GenderCode = GenderCode;
+                                existingDelivNote.GenderCodeText = GenderCodeText;
+                                existingDelivNote.BirthDate = BirthDate;
+                                existingDelivNote.MaritalStatusCode = MaritalStatusCode;
+                                existingDelivNote.MaritalStatusCodeText = MaritalStatusCodeText;
+                                existingDelivNote.CompanyLegalFormCode = CompanyLegalFormCode;
+                                existingDelivNote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                                existingDelivNote.SecondLineName = SecondLineName;
+                                existingDelivNote.FirstLineName = FirstLineName;
+                                existingDelivNote.ID8 = ID8;
+                                existingDelivNote.WebURI = WebURI;
+                                if (PRPName_ObjectID != null || PRPName_ObjectID != "")
+                                {
+                                    existingDelivNote.PRP_ObjectID = PRP_ObjectID;
+                                    existingDelivNote.PRP_ParentObjectID = PRP_ParentObjectID;
+                                    existingDelivNote.PRP_MainIndicator = PRP_MainIndicator;
+                                    existingDelivNote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
+                                    existingDelivNote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
+                                    existingDelivNote.PRP_PartyID = PRP_PartyID;
+                                    existingDelivNote.PRP_Name = PRP_Name;
+                                    existingDelivNote.PRP_LanguageCode = PRP_languageCode;
+                                    existingDelivNote.PRP_LanguageCodeText = PRP_languageCodeText;
+                                    existingDelivNote.PRP_UUID = PRP_UUID;
+                                    existingDelivNote.PRPName_ObjectID = PRPName_ObjectID;
+                                    existingDelivNote.PRPName_FormattedName = PRPName_FormattedName;
+                                    existingDelivNote.PRPName_LanguageCode = PRPName_languageCode;
+                                    existingDelivNote.PRPName_LanguageCodeText = PRPName_languageCodeText;
+                                }
+                                if (FFPName_ObjectID != null || FFPName_ObjectID != "")
+                                {
+                                    existingDelivNote.FFP_ObjectID = FFP_ObjectID;
+                                    existingDelivNote.FFP_ParentObjectID = FFP_ParentObjectID;
+                                    existingDelivNote.FFP_MainIndicator = FFP_MainIndicator;
+                                    existingDelivNote.FFP_Name = FFP_Name;
+                                    existingDelivNote.FFP_LanguageCode = FFP_languageCode;
+                                    existingDelivNote.FFP_LanguageCodeText = FFP_languageCodeText;
+                                    existingDelivNote.FFP_PartyID = FFP_PartyID;
+                                    existingDelivNote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
+                                    existingDelivNote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
+                                    existingDelivNote.FFP_UUID = FFP_UUID;
+                                    existingDelivNote.FFPName_ObjectID = FFPName_ObjectID;
+                                    existingDelivNote.FFPName_FormattedName = FFPName_FormattedName;
+                                    existingDelivNote.FFPName_LanguageCode = FFPName_languageCode;
+                                    existingDelivNote.FFPName_LanguageCodeText = FFPName_languageCodeText;
+                                }
+                                if (STL_ObjectID != null || STL_ObjectID != "")
+                                {
+                                    existingDelivNote.STL_ObjectID = STL_ObjectID;
+                                    existingDelivNote.STL_ParentObjectID = STL_ParentObjectID;
+                                    existingDelivNote.STL_PartyID = STL_PartyID;
+                                    existingDelivNote.STL_LocationID = STL_LocationID;
+                                    existingDelivNote.STL_RoleCategoryCode = STL_RoleCategoryCode;
+                                    existingDelivNote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
+                                    existingDelivNote.STL_UUID = STL_UUID;
+                                }
+                                if (VP_ObjectID != null | VP_ObjectID != "")
+                                {
+                                    existingDelivNote.VP_ObjectID = VP_ObjectID;
+                                    existingDelivNote.VP_ParentObjectID = VP_ParentObjectID;
+                                    existingDelivNote.VP_MainIndicator = VP_MainIndicator;
+                                    existingDelivNote.VP_LanguageCode = VP_LanguageCode;
+                                    existingDelivNote.VP_LanguageCodeText = VP_LanguageCodeText;
+                                    existingDelivNote.VP_RoleCategoryCode = VP_RoleCategoryCode;
+                                    existingDelivNote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
+                                    existingDelivNote.VP_PartyID = VP_PartyID;
+                                    existingDelivNote.VP_UUID = VP_UUID;
+                                    existingDelivNote.VPName_ObjectID = VPName_ObjectID;
+                                    existingDelivNote.VPName_FormattedName = VPName_FormattedName;
+                                    existingDelivNote.VPName_LanguageCode = VPName_languageCode;
+                                    existingDelivNote.VPName_LanguageCodeText = VPName_languageCodeText;
+
+                                }
+                                if (SP_ObjectID != null || SP_ObjectID != "")
+                                {
+                                    existingDelivNote.SP_ObjectID = SP_ObjectID;
+                                    existingDelivNote.SP_ParentObjectID = SP_ParentObjectID;
+                                    existingDelivNote.SP_TimeZoneCode = SP_timeZoneCode;
+                                    existingDelivNote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
+                                    existingDelivNote.SP_StartDateTime = SP_StartDateTime;
+                                    existingDelivNote.SP_EndDateTime = SP_EndDateTime;
+                                    existingDelivNote.SP_timeZoneCode1 = SP_timeZoneCode1;
+                                    existingDelivNote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
+                                }
+                                if (AP_ObjectID != null || AP_ObjectID != "")
+                                {
+                                    existingDelivNote.AP_ObjectID = AP_ObjectID;
+                                    existingDelivNote.AP_ParentObjectID = AP_ParentObjectID;
+                                    existingDelivNote.AP_TimeZoneCode = AP_timeZoneCode;
+                                    existingDelivNote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
+                                    existingDelivNote.AP_StartDateTime = AP_StartDateTime;
+                                    existingDelivNote.AP_timeZoneCode2 = AP_timeZoneCode2;
+                                    existingDelivNote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
+                                }
+                                if (SFL_ObjectID != null || SFL_ObjectID != "")
+                                {
+                                    existingDelivNote.SFL_ObjectID = SFL_ObjectID;
+                                    existingDelivNote.SFL_ParentObjectID = SFL_ParentObjectID;
+                                    existingDelivNote.SFL_PartyID = SFL_PartyID;
+                                    existingDelivNote.SFL_LocationID = SFL_LocationID;
+                                    existingDelivNote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
+                                    existingDelivNote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
+                                    existingDelivNote.SFLName_ObjectID = SFLName_ObjectID;
+                                    existingDelivNote.SFLName_FormattedName = SFLName_FormattedName;
+                                    existingDelivNote.SFLName_LanguageCode = SFLName_languageCode;
+                                    existingDelivNote.SFLName_LanguageCodeText = SFLName_languageCodeText;
+                                }
+                                if (BP_ObjectID != null || BP_ObjectID != "")
+                                {
+                                    existingDelivNote.BP_ObjectID = BP_ObjectID;
+                                    existingDelivNote.BP_ParentObjectID = BP_ParentObjectID;
+                                    existingDelivNote.BP_Name = BP_Name;
+                                    existingDelivNote.BP_UUID = BP_UUID;
+                                    existingDelivNote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
+                                    existingDelivNote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
+                                    existingDelivNote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
+                                    existingDelivNote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
+                                    existingDelivNote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
+                                    existingDelivNote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
+                                    existingDelivNote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
+                                    existingDelivNote.BPPostalAddress_CareofName = BPPostal_CareOfName;
+                                    existingDelivNote.BPPostalAddress_CityName = BPPostal_CityName;
+                                    existingDelivNote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
+                                    existingDelivNote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
+                                    existingDelivNote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
+                                    existingDelivNote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
+                                    existingDelivNote.BPPostalAddress_CountyName = BPPostal_CountyName;
+                                    existingDelivNote.BPPostalAddress_FloorID = BPPostal_FloorID;
+                                    existingDelivNote.BPPostalAddress_HouseID = BPPostal_HouseID;
+                                    existingDelivNote.BPPostalAddress_StreetName = BPPostal_StreetName;
+                                    existingDelivNote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
+                                    existingDelivNote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
+                                    existingDelivNote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
+                                    existingDelivNote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
+                                    existingDelivNote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
+                                    existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
+                                    existingDelivNote.BusinessPartnerFormattedName = BPFormatted_Address;
+                                }
+
+                                taxcontext.DeliveryNote.Update(existingDelivNote);
+                                incNumber++;
+                            }
+                        }
+                        else
+                        {
+                            deliverynote.Object_ID = ObjectID;
+                            deliverynote.ID = ID;
+                            deliverynote.DataOriginTypeCode = DataOriginTypeCode;
+                            deliverynote.DataOriginTypeCodeText = DataOriginTypeCodeText;
+                            deliverynote.ProcessingTypeCode = ProcessingTypeCode;
+                            deliverynote.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                            deliverynote.CancellationStatusCode = CancellationStatusCode;
+                            deliverynote.ConsistencyStatusCode = ConsistencyStatusCode;
+                            deliverynote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                            deliverynote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
+                            deliverynote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
+                            deliverynote.ReleaseStatusCode = ReleaseStatusCode;
+                            deliverynote.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                            deliverynote.CreationDateTime = CreationDateTime;
+                            deliverynote.LastChangeDateTime = ChangeDate;
+                            deliverynote.TypeCode = TypeCode;
+                            deliverynote.TypeCodeText = TypeCodeText;
+                            deliverynote.TextExistsIndicator = TextExistsIndicator;
+                            deliverynote.UUID = UUID;
+                            deliverynote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
+                            deliverynote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
+                            deliverynote.ID5 = ID5;
+                            deliverynote.TypeCode2 = TypeCode2;
+                            deliverynote.TypeCode2Text = TypeCode2Text;
+                            deliverynote.ID6 = ID6;
+                            deliverynote.ClassificationCode = ClassificationCode;
+                            deliverynote.ClassificationCodeText = ClassificationCodeText;
+                            deliverynote.TransferLocationName = TransferLocationName;
+                            deliverynote.PickupIndicator = PickupIndicator;
+                            deliverynote.ID7 = ID7;
+                            deliverynote.InternalID = InternalID;
+                            deliverynote.CategoryCode = CategoryCode;
+                            deliverynote.CategoryCodeText = CategoryCodeText;
+                            deliverynote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
+                            deliverynote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
+                            deliverynote.LifeCycleStatusCode = LifeCycleStatusCode;
+                            deliverynote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                            deliverynote.LastChangeDateTime1 = LastChangeDateTime1;
+                            deliverynote.CreationDateTime1 = CreationDateTime1;
+                            deliverynote.BusinessPartnerName = BusinessPartnerName;
+                            deliverynote.ContactAllowedCode = ContactAllowedCode;
+                            deliverynote.ContactAllowedCodeText = ContactAllowedCodeText;
+                            deliverynote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                            deliverynote.SortingFormattedName = SortingFormattedName;
+                            deliverynote.BirthName = BirthName;
+                            deliverynote.FamilyName = FamilyName;
+                            deliverynote.FormOfAddressCode = FormOfAddressCode;
+                            deliverynote.FormOfAddressCodeText = FormOfAddressCodeText;
+                            deliverynote.NickName = NickName;
+                            deliverynote.MiddleName = MiddleName;
+                            deliverynote.GivenName = GivenName;
+                            deliverynote.GenderCode = GenderCode;
+                            deliverynote.GenderCodeText = GenderCodeText;
+                            deliverynote.BirthDate = BirthDate;
+                            deliverynote.MaritalStatusCode = MaritalStatusCode;
+                            deliverynote.MaritalStatusCodeText = MaritalStatusCodeText;
+                            deliverynote.CompanyLegalFormCode = CompanyLegalFormCode;
+                            deliverynote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                            deliverynote.SecondLineName = SecondLineName;
+                            deliverynote.FirstLineName = FirstLineName;
+                            deliverynote.ID8 = ID8;
+                            deliverynote.WebURI = WebURI;
+                            if (PRPName_ObjectID != null || PRPName_ObjectID != "")
+                            {
+                                deliverynote.PRP_ObjectID = PRP_ObjectID;
+                                deliverynote.PRP_ParentObjectID = PRP_ParentObjectID;
+                                deliverynote.PRP_MainIndicator = PRP_MainIndicator;
+                                deliverynote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
+                                deliverynote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
+                                deliverynote.PRP_PartyID = PRP_PartyID;
+                                deliverynote.PRP_Name = PRP_Name;
+                                deliverynote.PRP_LanguageCode = PRP_languageCode;
+                                deliverynote.PRP_LanguageCodeText = PRP_languageCodeText;
+                                deliverynote.PRP_UUID = PRP_UUID;
+                                deliverynote.PRPName_ObjectID = PRPName_ObjectID;
+                                deliverynote.PRPName_FormattedName = PRPName_FormattedName;
+                                deliverynote.PRPName_LanguageCode = PRPName_languageCode;
+                                deliverynote.PRPName_LanguageCodeText = PRPName_languageCodeText;
+                            }
+                            if (FFPName_ObjectID != null || FFPName_ObjectID != "")
+                            {
+                                deliverynote.FFP_ObjectID = FFP_ObjectID;
+                                deliverynote.FFP_ParentObjectID = FFP_ParentObjectID;
+                                deliverynote.FFP_MainIndicator = FFP_MainIndicator;
+                                deliverynote.FFP_Name = FFP_Name;
+                                deliverynote.FFP_LanguageCode = FFP_languageCode;
+                                deliverynote.FFP_LanguageCodeText = FFP_languageCodeText;
+                                deliverynote.FFP_PartyID = FFP_PartyID;
+                                deliverynote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
+                                deliverynote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
+                                deliverynote.FFP_UUID = FFP_UUID;
+                                deliverynote.FFPName_ObjectID = FFPName_ObjectID;
+                                deliverynote.FFPName_FormattedName = FFPName_FormattedName;
+                                deliverynote.FFPName_LanguageCode = FFPName_languageCode;
+                                deliverynote.FFPName_LanguageCodeText = FFPName_languageCodeText;
+                            }
+                            if (STL_ObjectID != null || STL_ObjectID != "")
+                            {
+                                deliverynote.STL_ObjectID = STL_ObjectID;
+                                deliverynote.STL_ParentObjectID = STL_ParentObjectID;
+                                deliverynote.STL_PartyID = STL_PartyID;
+                                deliverynote.STL_LocationID = STL_LocationID;
+                                deliverynote.STL_RoleCategoryCode = STL_RoleCategoryCode;
+                                deliverynote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
+                                deliverynote.STL_UUID = STL_UUID;
+                            }
+                            if (VP_ObjectID != null | VP_ObjectID != "")
+                            {
+                                deliverynote.VP_ObjectID = VP_ObjectID;
+                                deliverynote.VP_ParentObjectID = VP_ParentObjectID;
+                                deliverynote.VP_MainIndicator = VP_MainIndicator;
+                                deliverynote.VP_LanguageCode = VP_LanguageCode;
+                                deliverynote.VP_LanguageCodeText = VP_LanguageCodeText;
+                                deliverynote.VP_RoleCategoryCode = VP_RoleCategoryCode;
+                                deliverynote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
+                                deliverynote.VP_PartyID = VP_PartyID;
+                                deliverynote.VP_UUID = VP_UUID;
+                                deliverynote.VPName_ObjectID = VPName_ObjectID;
+                                deliverynote.VPName_FormattedName = VPName_FormattedName;
+                                deliverynote.VPName_LanguageCode = VPName_languageCode;
+                                deliverynote.VPName_LanguageCodeText = VPName_languageCodeText;
+
+                            }
+                            if (SP_ObjectID != null || SP_ObjectID != "")
+                            {
+                                deliverynote.SP_ObjectID = SP_ObjectID;
+                                deliverynote.SP_ParentObjectID = SP_ParentObjectID;
+                                deliverynote.SP_TimeZoneCode = SP_timeZoneCode;
+                                deliverynote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
+                                deliverynote.SP_StartDateTime = SP_StartDateTime;
+                                deliverynote.SP_EndDateTime = SP_EndDateTime;
+                                deliverynote.SP_timeZoneCode1 = SP_timeZoneCode1;
+                                deliverynote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
+                            }
+                            if (AP_ObjectID != null || AP_ObjectID != "")
+                            {
+                                deliverynote.AP_ObjectID = AP_ObjectID;
+                                deliverynote.AP_ParentObjectID = AP_ParentObjectID;
+                                deliverynote.AP_TimeZoneCode = AP_timeZoneCode;
+                                deliverynote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
+                                deliverynote.AP_StartDateTime = AP_StartDateTime;
+                                deliverynote.AP_timeZoneCode2 = AP_timeZoneCode2;
+                                deliverynote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
+                            }
+                            if (SFL_ObjectID != null || SFL_ObjectID != "")
+                            {
+                                deliverynote.SFL_ObjectID = SFL_ObjectID;
+                                deliverynote.SFL_ParentObjectID = SFL_ParentObjectID;
+                                deliverynote.SFL_PartyID = SFL_PartyID;
+                                deliverynote.SFL_LocationID = SFL_LocationID;
+                                deliverynote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
+                                deliverynote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
+                                deliverynote.SFLName_ObjectID = SFLName_ObjectID;
+                                deliverynote.SFLName_FormattedName = SFLName_FormattedName;
+                                deliverynote.SFLName_LanguageCode = SFLName_languageCode;
+                                deliverynote.SFLName_LanguageCodeText = SFLName_languageCodeText;
+                            }
+                            if (BP_ObjectID != null || BP_ObjectID != "")
+                            {
+                                deliverynote.BP_ObjectID = BP_ObjectID;
+                                deliverynote.BP_ParentObjectID = BP_ParentObjectID;
+                                deliverynote.BP_Name = BP_Name;
+                                deliverynote.BP_UUID = BP_UUID;
+                                deliverynote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
+                                deliverynote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
+                                deliverynote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
+                                deliverynote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
+                                deliverynote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
+                                deliverynote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
+                                deliverynote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
+                                deliverynote.BPPostalAddress_CareofName = BPPostal_CareOfName;
+                                deliverynote.BPPostalAddress_CityName = BPPostal_CityName;
+                                deliverynote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
+                                deliverynote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
+                                deliverynote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
+                                deliverynote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
+                                deliverynote.BPPostalAddress_CountyName = BPPostal_CountyName;
+                                deliverynote.BPPostalAddress_FloorID = BPPostal_FloorID;
+                                deliverynote.BPPostalAddress_HouseID = BPPostal_HouseID;
+                                deliverynote.BPPostalAddress_StreetName = BPPostal_StreetName;
+                                deliverynote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
+                                deliverynote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
+                                deliverynote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
+                                deliverynote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
+                                deliverynote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
+                                deliverynote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
+                                deliverynote.BusinessPartnerFormattedName = BPFormatted_Address;
+                            }
+
+                            taxcontext.DeliveryNote.Add(deliverynote);
+                            incNumber++;
+                        }
+                    }
+                    skip += top;
+                }
+
+                taxcontext.SaveChanges();
+
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+            }
+            return cntData;
+        }
+
+        public string? getCustomerEmail(HttpClient client, Parameters param, Utils utils, string ObjectID)
+        {
+            string? email = "";
+
+            string endpointAddress = param.uriAPI["EmailCustomer"] + String.Format("&$filter=ParentObjectID eq '{0}'", ObjectID);
+
+            var responseCustomer = client.GetAsync(endpointAddress);
+            responseCustomer.Wait();
+
+            var resultCustomer = responseCustomer.Result;
+            string? jsonRawCustomer;
+            JArray? jsonArrayCustomer = null;
+
+            if (resultCustomer.IsSuccessStatusCode)
+            {
+                var messageResponseSupplier = resultCustomer.Content.ReadAsStringAsync();
+                messageResponseSupplier.Wait();
+
+                jsonRawCustomer = messageResponseSupplier.Result;
+                jsonArrayCustomer = utils.parseJson(jsonRawCustomer);
+            }
+
+            if (jsonArrayCustomer?.Count > 0)
+            {
+                email = jsonArrayCustomer?.First()?.Value<JToken>("URI")?.ToString() ?? "Empty";
+            }
+            return email;
+        }
+    }
+}

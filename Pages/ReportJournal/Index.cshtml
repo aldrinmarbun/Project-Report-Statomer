@@ -1,0 +1,429 @@
+﻿@page
+@model Report.Pages.ReportJournal.IndexModel
+
+@{
+    ViewData["Title"] = "Report Profit And Loss";
+}
+
+<h1>Report Profit And Loss</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+</style>
+
+@* @if (Model.ActionResultMessageText == string.Empty)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@Model.ActionResultErrorMessageText");
+        };
+    </script>
+} *@
+
+<form asp-page-handler="Data" method="post">
+    <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+             <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Get GL Account</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        @* <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal" name="dariTanggal" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal" name="sampaiTanggal" type="date" /></td>
+            </div>
+            </tr> *@
+            <tr> 
+                <div class="form-group">
+                <td><label>GL Account Number</label></td>
+                <td>:</td>
+                <td><input id="GLNumber" name="GLNumber" type="number" value="" /></td>
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">Get Data</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Generate CSV Customer Invoice</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal2" name="dariTanggal2" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal2" name="sampaiTanggal2" type="date" /></td>
+            </div>
+            </tr>
+            <tr>
+                <div class="form-group">
+                <td><label>NPWP</label></td>
+                <td>:</td>
+                <td><input id="kodeCustomer2" name="kodeCustomer2" type="text" value="" /></td>
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+        @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Generate CSV</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+
+    <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Filter Generate CSV Customer Invoice (EFaktur)</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                            <div class="form-group">
+                            <td><label>Dari Tanggal</label></td>
+                            <td>:</td>
+                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
+                </div>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Sampai Tanggal</label></td>
+                    <td>:</td>
+                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
+            </div>
+            </tr>
+            <tr>
+                <div class="form-group">
+                <td><label>Kode Customer</label></td>
+                <td>:</td>
+                <td><input id="kodeCustomer3" name="kodeCustomer3" type="text" value="" /></td>
+        </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Generate CSV</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+</form>
+
+<p>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Get Data</button>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCode)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCodeText)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PLContainer[0].Currency)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.PLContainer[0].LocalCurrencyAmount)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.PLContainer != null)
+        {
+            @foreach (var item in Model.PLContainer)
+            {
+                <tr>
+@*                     @if (@item.NOMOR_FAKTUR != null)
+                    {
+                        <td>
+                            <div class="col-3">
+                                <div>
+                                    <a asp-page="/EFakturOut/Edit" asp-route-ID="@item.ID">Edit</a>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (@item.IsChecked == true && @item.IsChecked2 == true)
+                            {
+                                <label>&#10003;</label>
+                            }
+                        </td>
+                    }
+                    @if (@item.NOMOR_FAKTUR == null)
+                    {
+                        <td>
+                            <div class="col-3">
+                                <div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                        </td>
+                    } *@
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ChartOfAccountsItemCode)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.ChartOfAccountsItemCodeText)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.Currency)
+                    </td>
+                    <td>
+                        @Html.DisplayFor(modelItem => item.LocalCurrencyAmount)
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+<!-- Section for ChartOfAccountItemCode starting with '4218' -->
+@* <div class="accordion accordion-flush" id="accordionPanelsStayOpenExample">
+    @{
+        var groupedData1 = Model.PLContainer.Where(x => x.ChartOfAccountsItemCode.StartsWith("4218")).GroupBy(x => x.ChartOfAccountsItemCode);
+    }
+    @foreach (var group in groupedData1)
+    {
+        var totalLocalCurrencyAmount = group.Sum(x => x.LocalCurrencyAmount);
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading@group.Key">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapse1" aria-expanded="false" aria-controls="panelsStayOpen-collapse1">
+                    <div class="d-flex">
+                        <span>@group.Key</span>
+                        <span>Total: @totalLocalCurrencyAmount</span>
+                    </div>
+                </button>
+            </h2>
+            <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCode)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCodeText)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].Currency)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].LocalCurrencyAmount)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in group)
+                            {
+                                <tr>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCode)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCodeText)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Currency)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.LocalCurrencyAmount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+ *@
+<!-- Section for ChartOfAccountItemCode starting with '4213' -->
+@* <div class="accordion accordion-flush" id="accordionPanelsStayOpenExample">
+    @{
+        var groupedData2 = Model.PLContainer.Where(x => x.ChartOfAccountsItemCode.StartsWith("4213")).GroupBy(x => x.ChartOfAccountsItemCode);
+    }
+    @foreach (var group in groupedData2)
+    {
+        var totalLocalCurrencyAmount = group.Sum(x => x.LocalCurrencyAmount);
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading@group.Key">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse@group.Key" aria-expanded="true" aria-controls="collapse@group.Key">
+                    <div class="d-flex">
+                        <span>@group.Key</span>
+                        <span>Total: @totalLocalCurrencyAmount</span>
+                    </div>
+                </button>
+            </h2>
+            <div id="collapse@group.Key" class="accordion-collapse collapse" aria-labelledby="heading@group.Key">
+                <div class="accordion-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCode)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCodeText)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].Currency)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].LocalCurrencyAmount)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in group)
+                            {
+                                <tr>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCode)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCodeText)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Currency)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.LocalCurrencyAmount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+ *@
+<div class="accordion accordion-flush" id="accordionPanelsStayOpenExample">
+    <div class="accordion-item">
+        @{
+            var groupedDataNew2 = Model.PLContainer.Where(x => x.ChartOfAccountsItemCode.StartsWith("4213")).GroupBy(x => x.ChartOfAccountsItemCode);
+        }
+        @foreach (var group in groupedDataNew2)
+        {
+            var totalLocalCurrencyAmount = group.Sum(x => x.LocalCurrencyAmount);
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseOne" aria-expanded="false" aria-controls="panelsStayOpen-collapseOne">
+                <div class="d-flex">
+                    @* <span>@group.Key</span> *@
+                     <strong>Beginning with '4213'</strong>
+                    <strong>
+                        <span>Total: @totalLocalCurrencyAmount</span>
+                    </strong>
+                </div>
+            </h2>
+            <div id="panelsStayOpen-collapseOne" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCode)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCodeText)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].Currency)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].LocalCurrencyAmount)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in group)
+                            {
+                                <tr>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCode)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCodeText)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Currency)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.LocalCurrencyAmount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+    <div class="accordion-item">
+        @{
+            var groupedDataNew3 = Model.PLContainer.Where(x => x.ChartOfAccountsItemCode.StartsWith("4218")).GroupBy(x => x.ChartOfAccountsItemCode);
+        }
+        @foreach (var group in groupedDataNew3)
+        {
+            var totalLocalCurrencyAmount = group.Sum(x => x.LocalCurrencyAmount);
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#panelsStayOpen-collapseTwo" aria-expanded="false" aria-controls="panelsStayOpen-collapseTwo">
+                    <div class="d-flex">
+                        @* <span>@group.Key</span> *@
+                        <strong>Beginning with '4218'</strong>
+                        <strong>
+                            <span>Total: @totalLocalCurrencyAmount</span>
+                        </strong>
+                    </div>
+            </h2>
+            <div id="panelsStayOpen-collapseTwo" class="accordion-collapse collapse">
+                <div class="accordion-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCode)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].ChartOfAccountsItemCodeText)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].Currency)</th>
+                                <th>@Html.DisplayNameFor(model => model.PLContainer[0].LocalCurrencyAmount)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in group)
+                            {
+                                <tr>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCode)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.ChartOfAccountsItemCodeText)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.Currency)</td>
+                                    <td>@Html.DisplayFor(modelItem => item.LocalCurrencyAmount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+
+    </div>
+</div>

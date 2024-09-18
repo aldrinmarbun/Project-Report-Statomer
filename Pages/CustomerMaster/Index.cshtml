@@ -1,0 +1,99 @@
+﻿@page
+@model Report.Pages.CustomerMaster.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Master";
+}
+
+<h1>Customer Master</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+</style>
+
+@* @if (Model.ActionResultMessageText == string.Empty)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@Model.ActionResultErrorMessageText");
+        };
+    </script>
+} *@
+
+<form asp-page-handler="Data" method="post">
+    <p>
+        @* <button type="submit" class="btn btn-primary" name="action" value="GetData">Get Data</button> *@
+        <button type="submit" class="btn btn-primary" name="action" value="UpdateData">Update Data</button>
+    </p>
+</form>
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+@* <h2>K65 Group</h2>
+@if (Model.K65Data != null)
+{
+    var totalamount = Model.K65Data.Sum(a => a.AmountUSD);
+    <p>Amount for this Group = @totalamount</p>
+} *@
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Customer ID
+            </th>
+            <th>
+                Name
+            </th>
+            <th>
+                Address
+            </th>
+            <th>
+                Payment Terms
+            </th>
+            <th>
+                Email
+            </th>
+            <th>
+                Contact Person
+            </th>
+            <th>
+                NPWP
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+@*         @foreach (var group in Model.CustMasters)
+        {
+            <td>
+                @Html.DisplayFor(group => group.)
+            </td>
+        } *@
+    </tbody>
+</table>
