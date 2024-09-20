@@ -67,8 +67,12 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "@Statomer9!";
 
             //Untuk Testing
-            securityWorkcenter["Username"] = "ariel.gwyn@bravura.co.id";
-            securityWorkcenter["Password"] = "Arielgwyn110697";
+            //securityWorkcenter["Username"] = "ariel.gwyn@bravura.co.id";
+            //securityWorkcenter["Password"] = "H3ndr4Tj04";
+
+            //Untuk Production
+            securityWorkcenter["Username"] = "aldrin@bravura.co.id";
+            securityWorkcenter["Password"] = "Banmotor@00";
         }
     }
 }

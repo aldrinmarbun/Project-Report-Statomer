@@ -1041,9 +1041,9 @@ namespace Report.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int? id { get; set; }
+        public int? ID { get; set; }
         public string? Object_ID { get; set; }
-        public string? ID { get; set; }
+        public string? NoteID { get; set; }
         public string? DataOriginTypeCode { get; set; }
         public string? DataOriginTypeCodeText { get; set; }
         public string? ProcessingTypeCode { get; set; }
@@ -1227,7 +1227,8 @@ namespace Report.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? Item_ID { get; set; }
-        public string? Item_DeliveryNoteID {  get; set; }
+        public string? Item_NoteID {  get; set; }
+        public string? Item_LineItemID { get; set; }
         public string? Item_ObjectID { get; set; }
         public string? Item_ParentObjectID {  get; set; }
         public string? Item_Indicator {  get; set; }
@@ -1303,7 +1304,8 @@ namespace Report.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public string? Material_ID { get; set; }
+        public int? Material_ID { get; set; }
+        public string? Material_NoteID { get; set; }
         public string? Material_ObjectID {  get; set; }
         public string? Material_IdentifiedStockID {  get; set; }
         public string? Material_IdentifiedStockTypeCode {  get; set; }

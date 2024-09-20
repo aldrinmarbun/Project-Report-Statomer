@@ -50,13 +50,13 @@ namespace Report.Pages.ReportDeliveryNote
             _context = context;
         }
 
-        public IList<CustInvoice> CustInvoice{ get;set; } = default!;
+        public IList<DeliveryNote> DeliveryNote{ get;set; } = default!;
 
         public async Task OnGetAsync()
         {
-            if (_context.CustInvoice != null)
+            if (_context.DeliveryNote != null)
             {
-                CustInvoice = await _context.CustInvoice.ToListAsync();
+                DeliveryNote = await _context.DeliveryNote.ToListAsync();
             }
         }
 
@@ -99,7 +99,7 @@ namespace Report.Pages.ReportDeliveryNote
                 //    return null;
                 //}
             }
-            return LocalRedirect("/ReportCustomerInvoice");
+            return LocalRedirect("/ReportDeliveryNote");
         }
     }
 
