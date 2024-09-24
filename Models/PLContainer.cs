@@ -585,7 +585,7 @@ namespace Report.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
         public string? ObjectID { get; set; }
-        public string? Date { get; set; }
+        public DateTime? Date { get; set; }
         public string? InvID { get; set; }
         public string? ReferenceBusinessTransactionDocumentID { get; set; }
         public string? ProcessingTypeCode { get; set; }

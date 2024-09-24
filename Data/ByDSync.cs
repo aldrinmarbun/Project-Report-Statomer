@@ -2404,7 +2404,7 @@ namespace Report.Data
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
-                        string Date_String = Date.ToString("yyyy-MM-dd");
+                        //string Date_String = Date.ToString("yyyy-MM-dd");
                         //int Date_day = Date.Day;
                         //int Date_month = Date.Month;
                         //int Date_year = Date.Year;
@@ -2741,7 +2741,7 @@ namespace Report.Data
                             if (UpdateFlag == 1)
                             {
                                 existingInvoice.ObjectID = ObjectID;
-                                existingInvoice.Date = Date_String;
+                                existingInvoice.Date = Date;
                                 existingInvoice.InvID = ID;
                                 existingInvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                                 existingInvoice.ProcessingTypeCode = ProcessingTypeCode;
@@ -3004,7 +3004,7 @@ namespace Report.Data
                         else
                         {
                             customerinvoice.ObjectID = ObjectID;
-                            customerinvoice.Date = Date_String;
+                            customerinvoice.Date = Date;
                             customerinvoice.InvID = ID;
                             customerinvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                             customerinvoice.ProcessingTypeCode = ProcessingTypeCode;
@@ -3148,19 +3148,34 @@ namespace Report.Data
                                     break;
                                 }
                                 var firstItemData = item[0];
-                                if (item.Count > 1)
+                                foreach (var arr in item)
                                 {
-                                    secondItemData = item[1];
+                                    if (arr.Count == 11)
+                                    {
+                                        secondItemData = arr;
+                                    }
+                                    if (arr.Count == 10)
+                                    {
+                                        thirdItemData = arr;
+                                    }
+                                    if (arr.Count == 22)
+                                    {
+                                        fourthItemData = arr;
+                                    }
                                 }
+                                //if (item.Count == 11)
+                                //{
+                                //    secondItemData = item[1];
+                                //}
 
-                                if (item.Count > 2)
-                                {
-                                    thirdItemData = item[2];
-                                }
-                                if (item.Count > 3)
-                                {
-                                    fourthItemData = item[3];
-                                }
+                                //if (item.Count == 10)
+                                //{
+                                //    thirdItemData = item[2];
+                                //}
+                                //if (item.Count == 22)
+                                //{
+                                //    fourthItemData = item[3];
+                                //}
                                 customerinvoiceitem.Item_ObjectID = firstItemData["ObjectID_Item"].ToString();
                                 customerinvoiceitem.Item_ParentObjectID = firstItemData["ParentObjectID_Item"].ToString();
                                 customerinvoiceitem.Item_ID = firstItemData["ID_Item"].ToString();
@@ -3824,24 +3839,30 @@ namespace Report.Data
                                 itemsData.Add(itemData6);
 
                                 JToken Material = item.Value<JToken>("ItemMaterial");
-                                JToken MaterialQuantity = Material.Value<JToken>("ItemMaterialDeliveryQuantity");
                                 foreach (var data3 in Material)
                                 {
                                     var itemData7 = new Dictionary<string, object>
                                     {
                                         { "ItemID", NoteID + " - " + LineItemID },
-                                        { "ObjectID", Material.Value<JToken>("ObjectID")?.ToString() ?? " " },
-                                        { "ID", Material.Value<JToken>("ID")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCode", Material.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCodeText", Material.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
-                                        { "ProductID", Material.Value<JToken>("ProductID")?.ToString() ?? " " },
-                                        { "RequirementSpecificationID", Material.Value<JToken>("RequirementSpecificationID")?.ToString() ?? " " },
-                                        { "Description", Material.Value<JToken>("Description")?.ToString() ?? " " },
-                                        { "IdentifiedStockID", Material.Value<JToken>("IdentifiedStockID")?.ToString() ?? " " },
-                                        { "ExpirationDateTime", (DateTime?)(Material.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue) },
-                                        { "IdentifiedStockTypeCode1", Material.Value<JToken>("IdentifiedStockTypeCode1")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCode1Text", Material.Value<JToken>("IdentifiedStockTypeCode1Text")?.ToString() ?? " " },
-                                        { "IdentifiedStockPartyID", Material.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
+                                        { "ObjectID", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                        { "ID", data3.Value<JToken>("ID")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCode", data3.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCodeText", data3.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
+                                        { "ProductID", data3.Value<JToken>("ProductID")?.ToString() ?? " " },
+                                        { "RequirementSpecificationID", data3.Value<JToken>("RequirementSpecificationID")?.ToString() ?? " " },
+                                        { "Description", data3.Value<JToken>("Description")?.ToString() ?? " " },
+                                        { "IdentifiedStockID", data3.Value<JToken>("IdentifiedStockID")?.ToString() ?? " " },
+                                        { "ExpirationDateTime", (DateTime?)(data3.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue) },
+                                        { "IdentifiedStockTypeCode1", data3.Value<JToken>("IdentifiedStockTypeCode1")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCode1Text", data3.Value<JToken>("IdentifiedStockTypeCode1Text")?.ToString() ?? " " },
+                                        { "IdentifiedStockPartyID", data3.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
+                                    };
+
+
+                                    JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
+                                    var ItemData8 = new Dictionary<string, object>
+                                    {
+                                        { "ObjectID",MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " " }
                                     };
 
                                     materialData.Add(itemData7);
@@ -4292,7 +4313,8 @@ namespace Report.Data
                                 var GeneralItem = item[0];
                                 deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
                                 deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
-                                deliverynoteitem.Item_NoteID = NoteID;
+                                deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
+                                deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
                                 deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
                                 deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
                                 deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
