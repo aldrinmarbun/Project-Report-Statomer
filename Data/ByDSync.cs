@@ -54,8 +54,8 @@ namespace Report.Data
             if (!optionsBuilder.IsConfigured)
             {
                 //optionsBuilder.UseSqlServer("Data Source=127.0.0.1\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                //optionsBuilder.UseSqlServer("Data Source=STM-SAPBYD\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
+                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
         }
 
