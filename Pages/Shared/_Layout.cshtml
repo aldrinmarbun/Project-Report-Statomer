@@ -7,58 +7,65 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Report.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 </head>
+<style>
+    .navbar-toggler {
+        background-color: white;
+        border-color: black;
+        margin-left: 40px;
+    }
+    .navbar {
+        justify-content: left;
+    }
+
+    .nav-link {
+        margin-left: 15px;
+    }
+</style>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <img src="~/Image/logo-STM.png" alt="Logo" style="width: 50px; height: auto;" class="justify-content-between" />
-                @* <a class="navbar-brand" asp-area="" asp-page="/Index">Report</a> *@
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportJournal/Index">Report P&L</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportSales/Index">Report Sales</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportSalesDetail/Index">Report Sales Details Invoice</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportCustomerInvoice/Index">Report Customer Invoice</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportDeliveryNote/Index">Report Delivery Note</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/ReportBalanceRawMat/Index">Report Balance of Raw Material</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/CustomerMaster/Index">Customer Master</a>
-                        </li>
-                        @* <li class="nav-item">
-                            <a class="popout" href="#">E-Faktur Setup</a>
-                            <ul class="level2 dropdown-menu">
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-page="/ReferensiNoEFaktur/Index">Referensi No E-Faktur</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark" asp-area="" asp-page="/AlamatEFaktur/Index">Alamat Efaktur</a>
-                                </li>
-                             </ul>
-                        </li> *@
-                    </ul>
+        <div class="pos-f-t">
+            <div class="collapse" id="navbarToggleExternalContent">
+                <div class="bg-white p-2">
+                    <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                        <ul class="navbar-nav flex-grow-1">
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportJournal/Index">Report P&L</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportSales/Index">Report Sales</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportSalesDetail/Index">Report Sales Details Invoice</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportCustomerInvoice/Index">Report Customer Invoice</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportDeliveryNote/Index">Report Delivery Note</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/ReportBalanceRawMat/Index">Report Balance of Raw Material</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-page="/CustomerMaster/Index">Customer Master</a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </nav>
+            <nav class="navbar navbar-light bg-white border-top border-bottom box-shadow">
+                <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <i class="bi bi-list" style="font-size: 2rem; color: darkgray;"></i>
+                </button>
+
+                <img src="~/Image/logo-STM.png" alt="Logo" style="width: 50px; height: auto; margin-left: 15px;" class="justify-content-between" />
+            </nav>
+        </div>
     </header>
     <div class="container">
         <main role="main" class="pb-3">
