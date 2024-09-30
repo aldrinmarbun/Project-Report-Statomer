@@ -165,13 +165,13 @@ Hover menu
   min-width: 160px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
   z-index: 1;
-  right: 0 ;
-  left: auto ;
+  right: -9rem ;
+  top: -5rem ;
 }
 
 /* Links inside the dropdown */
 .dropdown-content a {
-  color: white;
+  color: black;
   padding: 12px 16px;
   text-decoration: none;
   display: block;
@@ -181,14 +181,23 @@ Hover menu
 .dropdown-content a:hover {background-color: #ddd;}
 
 /* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {display: block;}
+.dropdown:hover .dropdown-content {display: block; }
 
 /* Change the background color of the dropdown button when the dropdown content is shown */
 .dropdown:hover .dropbtn  {
 	background-color: #ffffff;
-	color: #000000;}
+	color: #000000;
+	}
 	
 .dropdown:hover .drop-span {
 	background-color: #ffffff;
 	color: #000000;
+	
+}
+
+
+/* Dropdown item */
+
+.dropdown-item{
+	color: #000000 !important;
 }
