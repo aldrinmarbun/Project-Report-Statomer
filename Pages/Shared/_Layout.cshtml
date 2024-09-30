@@ -25,6 +25,24 @@
     .nav-link {
         margin-left: 15px;
     }
+	
+	/* Show the dropdown menu on hover */
+	.dropmenu:hover .dropdown-content {display: block;}
+
+
+	.dropdown-content {
+	display: none;
+	position: absolute;
+	background-color: #f1f1f1;
+	min-width: 160px;
+	box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+	z-index: 1;
+	
+	.dropdown {
+	position: relative;
+	display: inline-block;
+	}
+	
 </style>
 <body>
     <div class="sidebar">
@@ -44,39 +62,67 @@
         </div>
         <ul style="padding-left: 0rem;">
             <li>
-                <a href="#">
+                <a asp-area="" asp-page="/Index">
                     <i class="bx bxs-grid-alt"></i>
-                    <span class="nav-item">Dashboard</span>
-                </a>
-                <span class="tooltip">Dashboard</span>
+                    <span class="nav-item">Dashboard [Home]</span>
+				</a>
+                <span class="tooltip">Dashboard [Home]</span>
             </li>
+			<li> 
+				<a asp-area="" asp-page="/ReportJournal/Index">
+				<i class="bx bxs-grid-alt"></i>
+				<span class="nav-item">Report Journal</span>
+				</a>
+			
+			</li>
             <li>
-                <a href="#">
+                <a asp-area="" asp-page="/ReportSales/Index" >
                     <i class="bx bx-shopping-bag"></i>
-                    <span class="nav-item">Products</span>
+                    <span class="nav-item">Report Sales</span>
                 </a>
-                <span class="tooltip">Products</span>
+                <span class="tooltip">Report Sales</span>
             </li>
             <li>
-                <a href="#">
+                <a asp-area="" asp-page="/ReportSalesDetail/Index">
                     <i class="bx bx-list-check"></i>
-                    <span class="nav-item">Categories</span>
+                    <span class="nav-item">Report Sales Details Invoice</span>
                 </a>
-                <span class="tooltip">Categories</span>
+                <span class="tooltip">Report Sales Details Invoice</span>
             </li>
             <li>
+                <a asp-area="" asp-page="/ReportCustomerInvoice/Index">
+                    <i class="bx bxs-food-menu"></i>
+                    <span class="nav-item">Report Customer Invoice</span>
+                </a>
+                <span class="tooltip">Report Customer Invoice</span>
+            </li>
+			<li>
+                <a asp-area="" asp-page="/ReportDeliveryNote/Index">
+                    <i class="bx bxs-food-menu"></i>
+                    <span class="nav-item">Report Delivery Note</span>
+                </a>
+                <span class="tooltip">Report Delivery Note</span>
+            </li>
+			<li>
+                <a asp-area="" asp-page="/ReportBalanceRawMat/Index">
+                    <i class="bx bxs-food-menu"></i>
+                    <span class="nav-item">Report Balance of Raw Material</span>
+                </a>
+                <span class="tooltip">Report Balance of Raw Material</span>
+            </li>
+			<li>
                 <a href="#">
                     <i class="bx bxs-food-menu"></i>
-                    <span class="nav-item">Orders</span>
+                    <span class="nav-item">Hover Test</span>
                 </a>
-                <span class="tooltip">Orders</span>
+                <span class="tooltip">Hover Test</span>
             </li>
             <li>
-                <a href="#">
+                <a asp-area="" asp-page="/CustomerMaster/Index" >
                     <i class="bx bx-body"></i>
-                    <span class="nav-item">Customers</span>
+                    <span class="nav-item">Customer Master</span>
                 </a>
-                <span class="tooltip">Customers</span>
+                <span class="tooltip">Customer Master</span>
             </li>
             <li>
                 <a href="#">
