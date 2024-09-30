@@ -44,71 +44,28 @@
                 <p>Admin</p>
             </div>
         </div>
-        <ul style="padding-left: 0rem;">
+        <ul class="ham-menu" style="padding-left: 0rem;">
             <li>
                 <a asp-area="" asp-page="/Index">
                     <i class="bx bxs-grid-alt"></i>
-                    <span class="nav-item">Dashboard [Home]</span>
+                    <span class="nav-item">Home</span>
 				</a>
-                <span class="tooltip">Dashboard [Home]</span>
             </li>
-			<li> 
-				<a asp-area="" asp-page="/ReportJournal/Index">
-				<i class="bx bxs-grid-alt"></i>
-				<span class="nav-item">Report Journal</span>
-				</a>
-			
-			</li>
-            <li>
-                <a asp-area="" asp-page="/ReportSales/Index" >
-                    <i class="bx bx-shopping-bag"></i>
-                    <span class="nav-item">Report Sales</span>
-                </a>
-                <span class="tooltip">Report Sales</span>
-            </li>
-            <li>
-                <a asp-area="" asp-page="/ReportSalesDetail/Index">
-                    <i class="bx bx-list-check"></i>
-                    <span class="nav-item">Report Sales Details Invoice</span>
-                </a>
-                <span class="tooltip">Report Sales Details Invoice</span>
-            </li>
-            <li>
-                <a asp-area="" asp-page="/ReportCustomerInvoice/Index">
-                    <i class="bx bxs-food-menu"></i>
-                    <span class="nav-item">Report Customer Invoice</span>
-                </a>
-                <span class="tooltip">Report Customer Invoice</span>
-            </li>
-			<li>
-                <a asp-area="" asp-page="/ReportDeliveryNote/Index">
-                    <i class="bx bxs-food-menu"></i>
-                    <span class="nav-item">Report Delivery Note</span>
-                </a>
-                <span class="tooltip">Report Delivery Note</span>
-            </li>
-			<li>
-					<a asp-area="" asp-page="/ReportBalanceRawMat/Index">
-						<i class="bx bxs-food-menu"></i>
-						<span class="nav-item">Report Balance of Raw Material</span>
-					</a>
-					<span class="tooltip">Report Balance of Raw Material</span>
-			</li>
-
 			<li>
 			 <div class="dropdown"> 
-			    <a class= "drop-span">
+			    <div class= "drop-span">
                     <i class="bx bxs-food-menu"></i>
-                    <span class="nav-item dropbtn">Hover Test</span>
+                    <span class="nav-item dropbtn">Reports</span>
 					<div class="dropdown-content">
-						<a> item1 </a>
-						<a> item2 </a>
+						<a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
+						<a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
+						<a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details Invoice </a>
+						<a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
+						<a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
 						<a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
 					</div>
-                </a>
+                </div>
 			 </div>
-
-                <span class="tooltip">Hover Test</span>
             </li>
             <li>
                 <a asp-area="" asp-page="/CustomerMaster/Index" >
@@ -171,10 +128,16 @@
 <script>
     let btn = document.querySelector('#btn')
     let sidebar = document.querySelector('.sidebar')
-
+	let hammenu = document.querySelector('.ham-menu')
+	let dropdown = document.querySelector('.dropdown')
+	
     btn.onclick = function () {
         sidebar.classList.toggle('active')
+		dropdown.classList.toggle('active')
+		hammenu.classList.toggle('active')
     };
+	
+	
 </script>
 
 </html>
