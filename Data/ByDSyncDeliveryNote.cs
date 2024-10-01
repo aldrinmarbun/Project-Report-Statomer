@@ -141,21 +141,27 @@ namespace Report.Data
 
                     DeliveryNote currentDeliveryNote = reportContext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
 
-                    if (currentDeliveryNote == null)
-                    {
+
+                    // Check whether it is a new entry or updating
+                    // existing entry
+                    bool newEntry = false;
+                    if (currentDeliveryNote == null) {
                         currentDeliveryNote = new DeliveryNote();
-                        currentDeliveryNote.Object_ID = 
-
+                        newEntry = true;
                     }
 
-                    // Existing Data in DB -> Update
-                    else if (change)
-                    {
-                        // Update Value
-                        //currentDeliveryNote 
+
+                    // Update or Input new Data into
+                    // currentDeliveryNote -> Data Exist and Not Change -|-> Skip
+                    // New Data -> Input , Parse n Add using Context
+                    if (newEntry || change) {
+                        string? NoteID = currentData.Value<JToken>("ID")?.ToString();
+                        string? DataOriginTypeCode = currentData.Value<JToken>("DataOriginTypeCode")?.ToString();
 
 
+                    
                     }
+
 
 
                 }
