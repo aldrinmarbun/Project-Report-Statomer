@@ -3858,14 +3858,16 @@ namespace Report.Data
                                         { "IdentifiedStockPartyID", data3.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
                                     };
 
-
+                                    materialData.Add(itemData7);
                                     JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
                                     var ItemData8 = new Dictionary<string, object>
                                     {
-                                        { "ObjectID",MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " " }
+                                        { "ObjectID",MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                        { "ParentObjectID",MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                        { "Quantity",MaterialQuantity.Value<JToken>("Quantity")?.ToString() ?? " " }
                                     };
 
-                                    materialData.Add(itemData7);
+                                    materialData.Add(ItemData8);
                                 }
 
                                 itemArray[n] = itemsData;
