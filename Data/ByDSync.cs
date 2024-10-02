@@ -3296,7 +3296,7 @@ namespace Report.Data
             string cntData = "";
 
             Parameters param = new Parameters();
-            // Utils utils = new Utils(); // Not Used
+            Utils utils = new Utils();
 
             using (var client = new HttpClient())
             {
@@ -3307,7 +3307,7 @@ namespace Report.Data
                 int skip = 0; // Number of records to skip
 
                 bool moreRecords = true;
-                // DateTime date = DateTime.MinValue; // Not - USED
+                DateTime date = DateTime.MinValue;
                 DateTime CurrentDate = DateTime.Now;
 
 
@@ -3351,13 +3351,7 @@ namespace Report.Data
                     foreach (JObject data in jsonEnumerableData)
                     {
                         DeliveryNote deliverynote = new DeliveryNote();
-                        // Container DeliveryNoteItem && DeliveryNoteMaterialDetail
-						// This ones are for each deliveryNote Occurance
-						List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
-						List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
-						
-						
-						// Get Data from Json Object -> using Key
+                        List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         string? NoteID = data.Value<JToken>("ID")?.ToString();
                         string? DataOriginTypeCode = data.Value<JToken>("DataOriginTypeCode")?.ToString();
@@ -3707,8 +3701,6 @@ namespace Report.Data
                         }
 
                         //Item
-						// Parsing Array Data with key "Item" from Json Object
-						// Array in Json
                         int n = 0;
                         JToken Item = data.Value<JToken>("Item");
                         string? Item_ObjectID = "";
@@ -3733,16 +3725,11 @@ namespace Report.Data
                         {
                             foreach (var item in Item)
                             {
-								
-								// Container for the afformentioned item
-								// Each item will have its own Container
                                 List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
                                 List<Dictionary<string, object>> materialData = new List<Dictionary<string, object>>();
 
                                 string? LineItemID = item.Value<JToken>("ID")?.ToString() ?? " ";
-								
-								// Basic ItemData -> Will Always Exist
-								// Item[n].keys -> basic info
+
                                 var itemData = new Dictionary<string, object>
                                 {
                                     { "ObjectID_Item", item.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -3758,16 +3745,14 @@ namespace Report.Data
                                     { "Item_ConsistencyStatusCode", item.Value<JToken>("ConsistencyStatusCode")?.ToString() ?? " " },
                                     { "Item_ConsistencyStatusCodeText", item.Value<JToken>("ConsistencyStatusCodeText")?.ToString() ?? " " },
                                     { "Item_Identified_Stock_ID", item.Value<JToken>("Identified_Stock_ID")?.ToString() ?? " " },
-                                    { "Item_ExpirationDateTime", item.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue },  // Might be Null
+                                    { "Item_ExpirationDateTime", item.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue },
                                 };
                                 itemsData.Add(itemData);
 
 
-								
-								
-								// ItemDeliveryQuantity -> part of Item in DeliveryNote json
+
                                 JToken Quantity = item.Value<JToken>("ItemDeliveryQuantity");
-                                var itemData2 = new Dictionary<string, object>				// alias itemData2 => Item[n].ItemDeliveryQuantity form Json data
+                                var itemData2 = new Dictionary<string, object>
                                 {
                                     { "ObjectID", Quantity.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                     { "ParentObjectID", Quantity.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
@@ -3777,10 +3762,7 @@ namespace Report.Data
                                 };
                                 itemsData.Add(itemData2);
 
-								// ItemBusinessTransactionDocumentReference -> part of Item in ItemBusinessTransactionDocumentReference
-								// A whole json section -> with its own kv-pair inside
-								// Usually two entry Sales Order n Outbound Delivery Request
-                                JToken Reference = item.Value<JToken>("ItemBusinessTransactionDocumentReference"); 
+                                JToken Reference = item.Value<JToken>("ItemBusinessTransactionDocumentReference");
                                 foreach (var data3 in Reference)
                                 {
                                     string? TypeCode_Reference = data3.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
@@ -3804,10 +3786,6 @@ namespace Report.Data
                                     itemsData.Add(itemData3);
                                 };
 
-								// ItemSellerParty -> part of Item in ItemSellerParty
-								// Contain Basic Info && A Json with kv-pair in ItemSellerPartyName
-								// Item[n].ItemSellerParty.ItemSellerPartyName -> ItemSellerPartyName [Contain Name & usual ID etc]
-								// Saved to Item4 the whole ItemSellerParty Part
                                 JToken Seller = item.Value<JToken>("ItemSellerParty");
                                 JToken SellerName = Seller.Value<JToken>("ItemSellerPartyName");
                                 var itemData4 = new Dictionary<string, object>
@@ -3826,11 +3804,6 @@ namespace Report.Data
                                 };
                                 itemsData.Add(itemData4);
 
-
-								// ItemBuyerParty -> part of Item in ItemBuyerParty
-								// Contain Basic Info && A Json with kv-pair in ItemBuyerPartyName
-								// Item[n].ItemBuyerParty.ItemBuyerPartyName -> ItemBuyerPartyName [Contain Name & usual ID + langguage etc]
-								// Saved to Item5 the whole ItemBuyerParty Part
                                 JToken Buyer = item.Value<JToken>("ItemBuyerParty");
                                 JToken BuyerName = Buyer.Value<JToken>("ItemBuyerPartyName");
                                 var itemData5 = new Dictionary<string, object>
@@ -3848,11 +3821,6 @@ namespace Report.Data
                                 };
                                 itemsData.Add(itemData5);
 
-
-								// ItemLogisticsRequestResponsibleParty -> part of Item in ItemLogisticsRequestResponsibleParty
-								// Contain Basic Info && A Json with kv-pair in ItemLogisticRequestDisplayName
-								// Item[n].ItemLogisticsRequestResponsibleParty.ItemLogisticRequestDisplayName -> ItemLogisticRequestDisplayName [Contain Name & usual ID + langguage etc]
-								// Saved to Item6 the whole ItemLogisticsRequestResponsibleParty Part
                                 JToken Responsible = item.Value<JToken>("ItemLogisticsRequestResponsibleParty");
                                 JToken RequestName = Responsible.Value<JToken>("ItemLogisticRequestDisplayName");
                                 var itemData6 = new Dictionary<string, object>
@@ -3869,31 +3837,25 @@ namespace Report.Data
                                     { "languageCodeText_Name", RequestName.First().Value<JToken>("languageCodeText")?.ToString() ?? " " }
                                 };
                                 itemsData.Add(itemData6);
-								
-								
-								// ItemMaterial -> part of item in ItemMaterial[Might be empty?]
-								// is An Array which might contain more than one data
-								// In which consist of basic data and ItemMaterialDeliveryQuantity
-								// Item[n].ItemMaterial[m].keys -> Basic Info
-								// Item[n].ItemMaterial[m].ItemMaterialDeliveryQuantity -> a Json
+
                                 JToken Material = item.Value<JToken>("ItemMaterial");
-                                foreach (var jsonMaterialInfo in Material)
+                                foreach (var data3 in Material)
                                 {
                                     var itemData7 = new Dictionary<string, object>
                                     {
                                         { "ItemID", NoteID + " - " + LineItemID },
-                                        { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
-                                        { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCode", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCodeText", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
-                                        { "ProductID", jsonMaterialInfo.Value<JToken>("ProductID")?.ToString() ?? " " },
-                                        { "RequirementSpecificationID", jsonMaterialInfo.Value<JToken>("RequirementSpecificationID")?.ToString() ?? " " },
-                                        { "Description", jsonMaterialInfo.Value<JToken>("Description")?.ToString() ?? " " },
-                                        { "IdentifiedStockID", jsonMaterialInfo.Value<JToken>("IdentifiedStockID")?.ToString() ?? " " },
-                                        { "ExpirationDateTime", (DateTime?)(jsonMaterialInfo.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue) },
-                                        { "IdentifiedStockTypeCode1", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode1")?.ToString() ?? " " },
-                                        { "IdentifiedStockTypeCode1Text", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode1Text")?.ToString() ?? " " },
-                                        { "IdentifiedStockPartyID", jsonMaterialInfo.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
+                                        { "ObjectID", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                        { "ID", data3.Value<JToken>("ID")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCode", data3.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCodeText", data3.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
+                                        { "ProductID", data3.Value<JToken>("ProductID")?.ToString() ?? " " },
+                                        { "RequirementSpecificationID", data3.Value<JToken>("RequirementSpecificationID")?.ToString() ?? " " },
+                                        { "Description", data3.Value<JToken>("Description")?.ToString() ?? " " },
+                                        { "IdentifiedStockID", data3.Value<JToken>("IdentifiedStockID")?.ToString() ?? " " },
+                                        { "ExpirationDateTime", (DateTime?)(data3.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue) },
+                                        { "IdentifiedStockTypeCode1", data3.Value<JToken>("IdentifiedStockTypeCode1")?.ToString() ?? " " },
+                                        { "IdentifiedStockTypeCode1Text", data3.Value<JToken>("IdentifiedStockTypeCode1Text")?.ToString() ?? " " },
+                                        { "IdentifiedStockPartyID", data3.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
                                     };
 
                                     materialData.Add(itemData7);
@@ -3912,29 +3874,22 @@ namespace Report.Data
                                 n++;
                             }
                         }
-						
-						// Find existing record of the occurance in database 
-						// with this filter dbo.DeliveryNote.Object_ID = ObjectID
+
                         var existingDelivNote = taxcontext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
-						
-						
-						// TO check whether data should updated
+
                         int CurrentDay = CurrentDate.Day;
                         int CurrentMonth = CurrentDate.Month;
                         int CurrentYear = CurrentDate.Year;
 
-						// flag for update condition
+
                         var UpdateFlag = 0;
                         var m = 0;
                         if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
                             UpdateFlag = 1;
-						
-						
-						// Update or Addition
-                        if (existingDelivNote != null ) // Fold the procedding if statement to this one ??
+
+                        if (existingDelivNote != null)
                         {
-							//
                             if (UpdateFlag == 1)
                             {
                                 existingDelivNote.Object_ID = ObjectID;
@@ -4126,9 +4081,7 @@ namespace Report.Data
                                     existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
                                     existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                                 }
-								
-								
-								// Loop on each Item
+
                                 foreach (var item in itemArray)
                                 {
                                     DeliveryNoteItem existingdeliverynoteitem = new DeliveryNoteItem();
@@ -4154,9 +4107,6 @@ namespace Report.Data
 
                                     taxcontext.DeliveryNoteItem.Add(existingdeliverynoteitem);
                                 }
-								
-								// Loop on Each ItemMaterial pls
-								foreach (var matData in materialDataArray) {}
 
                                 taxcontext.DeliveryNote.Update(existingDelivNote);
                                 incNumber++;
