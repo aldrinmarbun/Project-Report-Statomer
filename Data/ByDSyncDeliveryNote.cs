@@ -138,15 +138,26 @@ namespace Report.Data
                     change = change && (ChangeDate.Value.Month == currentDate.Month);
                     change = change && (ChangeDate.Value.Year == currentDate.Year);
                     change = !change;
-
+					
+					
+					// DeliveryNoteItem -> (Item [] > 0 & < 3 -> ItemMaterial > 0 & < 10)
+					// Impementation -> currentDeliveryNote 			| instance for ORM
+					//     			 -> deliveryNoteItemArray 			| Array of DeliveryNoteItem -> form currentData [Connected by Line-ID DeliveryNote ID + Item ID] [currentDeliveryNote is The parent]
+					//				 -> deliveryNoteMaterialDetailArray	| Array of Material for DeliveryNoteItem -> [Connected by Line-ID DeliveryNote ID + Item ID] [an Item in deliveryNoteItemArray is the parent]
                     DeliveryNote currentDeliveryNote = reportContext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
-
-
+					List<DeliveryNoteItem> deliveryNoteItemArray = new List<DeliveryNoteItem>();
+					List<DeliveryNoteMaterialDetail> deliveryNoteMaterialDetailArray = new List<DeliveryNoteMaterialDetail>();
+					
+					
                     // Check whether it is a new entry or updating
                     // existing entry
                     bool newEntry = false;
                     if (currentDeliveryNote == null) {
                         currentDeliveryNote = new DeliveryNote();
+						
+						// Give ObjectID to A new Instance
+						currentDeliveryNote.Object_ID = ObjectID;
+						
                         newEntry = true;
                     }
 
@@ -155,9 +166,26 @@ namespace Report.Data
                     // currentDeliveryNote -> Data Exist and Not Change -|-> Skip
                     // New Data -> Input , Parse n Add using Context
                     if (newEntry || change) {
+						// Change LastChangeDateTime in DeliveryNote -> new or existing
+						currentDeliveryNote.LastChangeDateTime = ChangeDate;
+						// Change or Add NoteID attributes to DeliveryNote Instance
+						currentDeliveryNote.NoteID = currentData.Value<JToken>("ID")?.ToString();
+						// Change or Add DataOriginTypeCode to DeliveryNote Instance
+						currentDeliveryNote.DataOriginTypeCode = currentData.Value<JToken>("DataOriginTypeCode")?.ToString();
+						// Change or Add DataOriginTypeCodeText
+						currentDeliveryNote.DataOriginTypeCodeText = currentData.Value<JToken>("DataOriginTypeCodeText")?.ToString();
+						
+						
+						
+						
+						// etc etc -> done parsing basic info
+						// Parsing Item in currentData
+						
+						
+						
                         string? NoteID = currentData.Value<JToken>("ID")?.ToString();
                         string? DataOriginTypeCode = currentData.Value<JToken>("DataOriginTypeCode")?.ToString();
-
+						
 
                     
                     }
