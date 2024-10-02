@@ -3348,13 +3348,17 @@ namespace Report.Data
                         continue;
                     }
 
+                    // Iteration for each DeliveryNote
                     foreach (JObject data in jsonEnumerableData)
                     {
                         DeliveryNote deliverynote = new DeliveryNote();
                         // Container DeliveryNoteItem && DeliveryNoteMaterialDetail
 						// This ones are for each deliveryNote Occurance
 						List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
-						List<List<Dictionary<string, object>>> materialDataArray = new List<List<Dictionary<string, object>>>();
+						
+						// Contain all itemMaterial for this spesific DeliveryNote
+						// Regardless of item hierarchy
+						List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
 						
 						
 						// Get Data from Json Object -> using Key
@@ -3871,20 +3875,19 @@ namespace Report.Data
                                 };
                                 itemsData.Add(itemData6); // index -> 5
 								
-								
-								// ItemMaterial -> part of item in ItemMaterial[Might be empty?]
-								// is An Array which might contain more than one data
-								// In which consist of basic data and ItemMaterialDeliveryQuantity
-								// Item[n].ItemMaterial[m].keys -> Basic Info
-								// Item[n].ItemMaterial[m].ItemMaterialDeliveryQuantity -> a Json
+								// Fetch from Json with key "ItemMaterial"
                                 JToken Material = item.Value<JToken>("ItemMaterial");
+								
+
+								// Buffer itemMaterial into materialData
+                                // materialDataArray -> will contain all materialData of each item in DeliveryNote
                                 foreach (var jsonMaterialInfo in Material)
                                 {
-                                    var itemData7 = new Dictionary<string, object>
+                                    Dictionary<string, object> itemData7 = new Dictionary<string, object>
                                     {
                                         { "ItemID", NoteID + " - " + LineItemID },
                                         { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
-                                        { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " },
+                                        { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " }, // Double Check : Material_IdentifiedStockID ??
                                         { "IdentifiedStockTypeCode", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
                                         { "IdentifiedStockTypeCodeText", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
                                         { "ProductID", jsonMaterialInfo.Value<JToken>("ProductID")?.ToString() ?? " " },
@@ -3897,18 +3900,20 @@ namespace Report.Data
                                         { "IdentifiedStockPartyID", jsonMaterialInfo.Value<JToken>("IdentifiedStockPartyID")?.ToString() ?? " " }
                                     };
 
-                                    materialData.Add(itemData7);
+                                    
                                     JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
-                                    var ItemData8 = new Dictionary<string, object>
-                                    {
-                                        { "ObjectID",MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " " },
-                                        { "ParentObjectID",MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
-                                        { "Quantity",MaterialQuantity.Value<JToken>("Quantity")?.ToString() ?? " " }
-                                    };
+                                    itemData7.Add("MaterialQuantity_ObjectID", MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " ");
+                                    itemData7.Add("MaterialQuantity_ParentObjectID", MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " ");
+                                    itemData7.Add("MaterialQuantity_Quantity", MaterialQuantity.Value<JToken>("Quantity")?.ToString() ?? " ");
 
-                                    materialData.Add(ItemData8);
+                                    // not organized by item
+									// Contain All itemMaterial in DeliveryNote
+                                    materialDataArray.Add(itemData7);
                                 }
-                                materialDataArray.Add(materialData);
+								
+
+                                
+                                //materialDataArray.Add(materialData);
                                 itemArray[n] = itemsData;
                                 n++;
                             }
@@ -4156,19 +4161,121 @@ namespace Report.Data
 									// item2 in itemDataArray previously
 									// ItemQuantity
 									Dictionary<string, object> itemDeliveryQuantity = item[1];
-                                    existingdeliverynoteitem.ItemQuantity_ObjectID = itemDeliveryQuantity["ObjectID"].ToString();
-                                    existingdeliverynoteitem.ItemQuantity_ParentObjectID = itemDeliveryQuantity["ParentObjectID"].ToString();
-                                    existingdeliverynoteitem.ItemQuantity_unitCode = itemDeliveryQuantity["UnitCode"].ToString();
-                                    existingdeliverynoteitem.ItemQuantity_unitCodeText = itemDeliveryQuantity["UnitCodeText"].ToString();
-                                    existingdeliverynoteitem.ItemQuantity_Quantity = itemDeliveryQuantity["Quantity"].ToString();
+									existingdeliverynoteitem.ItemQuantity_ObjectID = itemDeliveryQuantity["ObjectID"].ToString();
+									existingdeliverynoteitem.ItemQuantity_ParentObjectID = itemDeliveryQuantity["ParentObjectID"].ToString();
+									existingdeliverynoteitem.ItemQuantity_unitCode = itemDeliveryQuantity["UnitCode"].ToString();
+									existingdeliverynoteitem.ItemQuantity_unitCodeText = itemDeliveryQuantity["UnitCodeText"].ToString();
+									existingdeliverynoteitem.ItemQuantity_Quantity = itemDeliveryQuantity["Quantity"].ToString();
 
-                                    // item3 alias ItemBusinessTransactionDocumentReference
-                                    // A.S refference
+
+									// item3 in itemDataArray [index -> 2]
+									// ItemRefference
+									Dictionary<string, object> itemRefferences = item[2];
+									existingdeliverynoteitem.ItemReference_ObjectID = itemRefferences["ObjectID"].ToString();
+									existingdeliverynoteitem.ItemReference_ParentObjectID = itemRefferences["ParentObjectID"].ToString();
+									existingdeliverynoteitem.ItemReference_DocumentRelationshipRoleCode = itemRefferences["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+									existingdeliverynoteitemexistingdeliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = itemRefferences["BusinessTransactionDocumentRelationshipRoleCodeText"].ToString();
+									existingdeliverynoteitem.ItemReference_ID = itemRefferences["ID"].ToString(); // >>??<< Double check
+									existingdeliverynoteitem.ItemReference_ItemID = itemRefferences["ItemID"].ToString();
+									existingdeliverynoteitem.ItemReference_ItemTypeCode = itemRefferences["ItemTypeCode"].ToString();
+									existingdeliverynoteitem.ItemReference_ItemTypeCodeText = itemRefferences["ItemTypeCodeText"].ToString();
+									existingdeliverynoteitem.ItemReference_TypeCode = itemRefferences["TypeCode"].ToString();
+									existingdeliverynoteitem.ItemReference_TypeCodeText = itemRefferences["TypeCodeText"].ToString();
+
+									// item4 in itemDataArray [index -> 3]
+									// ItemSellerParty & ItemSellerPartyName
+									// in Item[n].ItemSellerParty
+									// && Item[n].ItemSellerParty.ItemSellerPartyName
+									Dictionary<string, object> itemSellerParty = item[3];
+									existingdeliverynoteitem.ItemSP_ObjectID = itemSellerParty["ObjectID"].ToString();
+									existingdeliverynoteitem.ItemSP_ParentObjectID = itemSellerParty["ParentObjectID"].ToString();
+									existingdeliverynoteitem.ItemSP_PartyID = itemSellerParty["PartyID"].ToString();
+									existingdeliverynoteitem.ItemSP_PartyTypeCode = itemSellerParty["PartyTypeCode"].ToString();
+									existingdeliverynoteitem.ItemSP_PartyTypeCodeText = itemSellerParty["PartyTypeCodeText"].ToString();
+									existingdeliverynoteitem.ItemSP_UUID = itemSellerParty["UUID"].ToString();
+									existingdeliverynoteitem.ItemSPName_ObjectID = itemSellerParty["Name_ObjectID"].ToString();
+									existingdeliverynoteitem.ItemSPName_FirstLineName = itemSellerParty["Name_FirstLineName"].ToString();
+									existingdeliverynoteitem.ItemSPName_SecondLineName = itemSellerParty["Name_SecondLineName"].ToString();
+									existingdeliverynoteitem.ItemSPName_ThirdLineName = itemSellerParty["Name_ThirdLineName"].ToString();
+									existingdeliverynoteitem.ItemSPName_FourthLineName = itemSellerParty["Name_FourthLineName"].ToString();
+
+
+									// item5 in itemDataArray [index -> 4]
+									// ItemBuyerParty & ItemBuyerPartyName
+									// in Item[n].ItemBuyerParty
+									// && Item[n].ItemBuyerParty.ItemBuyerPartyName
+									Dictionary<string, object> itemBuyerParty = item[4];
+									existingdeliverynoteitem.ItemBP_ObjectID = itemBuyerParty["ObjectID"].ToString();
+									existingdeliverynoteitem.ItemBP_ParentObjectID = itemBuyerParty["ParentObjectID"].ToString();
+									existingdeliverynoteitem.ItemBP_PartyID = itemBuyerParty["PartyID"].ToString();
+									existingdeliverynoteitem.ItemBP_PartyTypeCode = itemBuyerParty["PartyTypeCode"].ToString();
+									existingdeliverynoteitem.ItemBP_PartyTypeCodeText = itemBuyerParty["PartyTypeCodeText"].ToString();
+									existingdeliverynoteitem.ItemBP_UUID = itemBuyerParty["UUID"].ToString();
+									existingdeliverynoteitem.ItemBPName_ObjectID = itemBuyerParty["ObjectID_Name"].ToString();
+									existingdeliverynoteitem.ItemBPName_FormattedName = itemBuyerParty["FormattedName_Name"].ToString();
+									existingdeliverynoteitem.ItemBPName_LanguageCode = itemBuyerParty["languageCode"].ToString();
+									existingdeliverynoteitem.ItemBPName_LanguageCodeText = itemBuyerParty["languageCodeText"].ToString();
+
+
+									// item6 in itemDataArray -> itemData in itemArray obj
+									// index -> 5
+									// ItemLogisticsRequestResponsibleParty
+									// RP -> requestParty
+									Dictionary<string, object> requestParty = item[5];
+									existingdeliverynoteitem.ItemRP_ObjectID = requestParty["ObjectID"].ToString();
+									existingdeliverynoteitem.ItemRP_ParentObjectID = requestParty["ParentObjectID"].ToString();
+									existingdeliverynoteitem.ItemRP_PartyID = requestParty["PartyID"].ToString();
+									existingdeliverynoteitem.ItemRP_PartyTypeCode = requestParty["PartyTypeCode"].ToString();
+									existingdeliverynoteitem.ItemRP_PartyTypeCodeText = requestParty["PartyTypeCodeText"].ToString();
+									existingdeliverynoteitem.ItemRP_UUID = requestParty["UUID"].ToString();
+									existingdeliverynoteitem.ItemRPName_ObjectID = requestParty["ObjectID_Name"].ToString();
+									existingdeliverynoteitem.ItemRPName_FormattedName = requestParty["FormattedName_Name"].ToString();
+									existingdeliverynoteitem.ItemRPName_languageCode = requestParty["languageCode_Name"].ToString();
+									existingdeliverynoteitem.ItemRPName_languageCodeText = requestParty["languageCodeText_Name"].ToString();
 
 
 
 
                                     taxcontext.DeliveryNoteItem.Add(existingdeliverynoteitem);
+									
+									// ItemMaterial for this DeliveryNote
+									// Using materialDataArray -> List<Dictionary <string, object>>
+
+									// DeliveryNoteMaterialDetail
+									foreach(Dictionary<string, object> itemMaterialDetail in materialDataArray) {
+										// itemMaterialDetail contain data necesarry to 
+										// construct DeliveryNoteMaterialDetail object
+										DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
+										materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+										materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+										materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+										materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+										materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+										materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+										
+										// Need to be casted into DateTime?
+										// from object type
+										materialDetail.Material_ExpirationDateTime = (DateTime?) itemMaterialDetail["ExpirationDateTime"];
+										
+										materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+										
+										materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+										materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+										materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+										materialDetail.MaterialQuantity_Quantity = itemMaterialDetail["MaterialQuantity_Quantity"].ToString();
+										
+										// Using DbContext from ByDSync class
+										// to add new DeliveryNoteMaterialDetail
+										// into localDb
+										this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);						
+										
+										
+									}
+									
+									
                                 }
 								
 								// Loop on Each ItemMaterial pls
@@ -4470,10 +4577,49 @@ namespace Report.Data
                                 deliverynoteitem.ItemRPName_languageCodeText = requestParty["languageCodeText_Name"].ToString();
 
 
-                                // item7 
+								taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
+
+                                // ItemMaterial for this DeliveryNote
+                                // Using materialDataArray -> List<Dictionary <string, object>>
+
+								// DeliveryNoteMaterialDetail
+								foreach(Dictionary<string, object> itemMaterialDetail in materialDataArray) {
+									// itemMaterialDetail contain data necesarry to 
+									// construct DeliveryNoteMaterialDetail object
+									DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
+									materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+									materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+									materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+									materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+									materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+									materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+									materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+									materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+									
+									// Need to be casted into DateTime?
+									// from object type
+									materialDetail.Material_ExpirationDateTime = (DateTime?) itemMaterialDetail["ExpirationDateTime"];
+									
+									materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+									materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+									
+									materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+									materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+									materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+									materialDetail.MaterialQuantity_Quantity = itemMaterialDetail["MaterialQuantity_Quantity"].ToString();
+									
+									// Using DbContext from ByDSync class
+									// to add new DeliveryNoteMaterialDetail
+									// into localDb
+                                    this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);						
+									
+									
+								}
+  
+
+                                
 
 
-                                taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
                             }
 
                             taxcontext.DeliveryNote.Add(deliverynote);
