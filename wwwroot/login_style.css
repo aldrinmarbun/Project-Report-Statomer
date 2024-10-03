@@ -81,10 +81,11 @@
 .label-column {
 	/*! display: flex; */
 	display: flex;
-	min-width: 15%;m
-	ax-width: 30%;
-	ustify-content: center;
+	min-width: 15%;
+	max-width: 30%;
+	justify-content: center;
 	align-content: center;
+
 	
 }
 
