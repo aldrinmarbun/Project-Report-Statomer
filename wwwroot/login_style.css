@@ -39,10 +39,10 @@
 }
 
 .cont {
-	min-height : 30%;
+	min-height : 50%;
 	min-width : 25%;
 	display: flex;
-	position:relative;
+	position:fixed;
 	align-items: center;
 	background-color: rgba(125, 125, 125, 1);
 	
@@ -51,6 +51,7 @@
 	
 	display: flex;
 	justify-content: center;
+	max-height: 70%;
 }
 
 
