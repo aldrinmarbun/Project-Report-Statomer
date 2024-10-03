@@ -1,0 +1,25 @@
+﻿<!DOCTYPE html>
+
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>@ViewBag.Title</title>
+	<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+	<link rel="stylesheet" href="~/login_style.css" asp-append-version="true"/>
+</head>
+<body class="login-body">
+	
+	<div class="grid background-layer">
+	<div class="cont row-2 col-2">
+			@RenderBody()
+	</div>
+
+	<footer class="botom-position footer text-muted">
+        <div class="container">
+            &copy; 2024 - Report - <a asp-area="" asp-page="/Privacy">Privacy</a>
+        </div>
+    </footer>
+	
+	
+</body>
+</html>

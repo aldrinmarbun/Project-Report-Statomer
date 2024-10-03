@@ -1,0 +1,102 @@
+.login-body {
+	height: 100%;
+	width: 100%;
+	margin: 0px;
+	position: fixed;
+	
+}
+
+.background-layer {
+	/*box-shadow: .5rem .5rem .5rem rgba(0, 0, 0, .4);*/
+	min-height: 100% ; /* minimum height = screen height */
+	min-width: 100%;
+	position:absolute;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	margin: 0px;
+	
+	/*Test Color*/
+	background-color: rgba(125, 0, 0, .5);
+	/* opacity: .3; */
+	background-image: "";
+	
+
+	
+}
+
+.login-text {
+	padding: 1rem;
+	justify-content: center;
+	align-items: center;
+	
+}
+
+.botom-position {
+	position: absolute;
+	bottom: .5rem;
+	left: 1rem;
+}
+
+.cont {
+	min-height : 30%;
+	min-width : 25%;
+	display: flex;
+	position:relative;
+	align-items: center;
+	background-color: rgba(125, 125, 125, 1);
+	
+	border-radius : 20px;
+	border-radius : 10px 70px 10px;
+	
+	display: flex;
+	justify-content: center;
+}
+
+
+.form-label {
+	padding-left: 1rem;
+	/*! padding-top: 1rem; *//*! padding-right: 1rem; */
+	max-width: 30%;
+	min-width: 15%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-family: "Arial";
+	font-size: 1.5rem;
+}   
+
+.form-input {
+	/* padding-left: 1rem; */
+	/*! padding-top: 1rem; *//*! padding-right: 1rem; */
+	max-width: 30%;
+	min-width: 15%;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	font-size: 1.5rem;
+}
+
+.label-column {
+	/*! display: flex; */
+	display: flex;
+	min-width: 15%;m
+	ax-width: 30%;
+	ustify-content: center;
+	align-content: center;
+	
+}
+
+.input-column {
+	display: flex;
+	min-width: 50%;
+	max-width: 70%;
+	align-content: center;
+	justify-content: center;	
+}
+
+input[type=text], [type=password] {
+	min-width: 70%;
+	border-radius: 8px;
+	font-family: "Arial";
+}

@@ -1,0 +1,30 @@
+﻿@page
+@model Report.Pages.Login.LoginModel
+@{
+	ViewData["Title"] = "Login - Statomer Report";
+	// Do not show Sidebar on login page
+	Layout = "Shared/_LoginLayout.cshtml";
+}
+
+<form method="post" style="width: 100%; height:100%;">
+	<div class="row" style="display: flex;justify-content: center;"> 
+		<h1> Login Page</h1>
+	
+	</div>
+	<div class="row" style="display: flex;justify-content: center; margin-bottom: 1rem;"> 
+		<div class="column label-column"><label asp-for="Username" class="form-label"> </label></div>
+		<div class="column input-column" ><input class="form-input" type="text" asp-for="Username" /></div>
+	</div> 
+	
+	<div class="row" style="display: flex;justify-content: center; margin-bottom: 1rem;"> 
+		<div class="column label-column"><label asp-for="Password" class="form-label"> </label></div>
+		<div class="column input-column"><input class="form-input" type="password" asp-for="Password" /></div>
+	</div> 
+	
+	<div class="row" style="display: flex;justify-content: right; padding-right:10%"> 
+		<input class="form-input" type="submit" name="LoginBtn" value="Login" />
+	</div> <br>
+	
+	
+</form>
+
