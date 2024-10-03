@@ -2554,6 +2554,8 @@ namespace Report.Data
                         {
                             List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
                             
+							
+							// Basic info -> Depth:0
                             var itemData = new Dictionary<string, object>
                             {
                                 { "ObjectID_Item", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -2669,9 +2671,10 @@ namespace Report.Data
                                 { "TypeCode", MP.Value<JToken>("TypeCode")?.ToString() ?? " " },
                                 { "TypeCodeText", MP.Value<JToken>("TypeCodeText")?.ToString() ?? " " }
                             };
-
+							
+							// List [Array]
                             itemsData.Add(itemData4);
-                            itemArray[n] = itemsData;
+                            itemArray[n] = itemsData;  // ?? : List<List<Dictionary<string, object>>>
                             n++;
                         }
                         //var test5 = "";
@@ -2723,6 +2726,14 @@ namespace Report.Data
                         string? AddressHostTypeCode_BTP = BTP.Value<JToken>("AddressHostTypeCode")?.ToString() ?? " ";
                         string? AddressHostTypeCodeText_BTP = BTP.Value<JToken>("AddressHostTypeCodeText")?.ToString() ?? " ";
 
+
+						// OriginCustomerInvoiceReference
+						// OCIR -> OData Not Configured Yet
+						
+						// TaxReportingUnitParty
+						// TRUP -> OData Not Configured Yet
+						
+						
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
