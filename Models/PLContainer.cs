@@ -686,135 +686,6 @@ namespace Report.Models
         public string? patc_CurrencyCodeText { get; set; }
         public string? patc_PricingProcedureCode { get; set; }
         public string? patc_PricingProcedureCodeText { get; set; }
-        //Item
-        public string? Item_ObjectID { get; set; }
-        public string? Item_ParentObjectID { get; set; }
-        public string? Item_ID { get; set; }
-        public string? Item_ProcessingTypeCode { get; set; }
-        public string? Item_ProcessingTypeCodeText { get; set; }
-        public string? Item_ProductID { get; set; }
-        public string? Item_ProductTypeCode { get; set; }
-        public string? Item_ProductTypeCodeText { get; set; }
-        public string? Item_CashDiscountDeductibleIndicator { get; set; }
-        public string? Item_Description { get; set; }
-        public decimal? Item_Quantity { get; set; }
-        public string? Item_QuantityUnitCode { get; set; }
-        public string? Item_QuantityUnitCodeText { get; set; }
-        public decimal? Item_GrossAmount { get; set; }
-        public string? Item_GrossAmountCurrencyCode { get; set; }
-        public string? Item_GrossAmountCurrencyCodeText { get; set; }
-        public decimal? Item_NetAmount { get; set; }
-        public string? Item_NetAmountCurrencyCode { get; set; }
-        public string? Item_NetAmountCurrencyCodeText { get; set; }
-        public decimal? Item_TaxAmount { get; set; }
-        public string? Item_TaxAmountCurrencyCode { get; set; }
-        public string? Item_TaxAmountCurrencyCodeText { get; set; }
-        public DateTime? Item_ProvisionStartDate { get; set; }
-        public DateTime? Item_ProvisionDate { get; set; }
-        public string? Item_SalesOrganisationID { get; set; }
-        public string? Item_DistributionChannelCode { get; set; }
-        public string? Item_DistributionChannelCodeText { get; set; }
-        public string? Item_SalesOrganisationUUID { get; set; }
-        public string? Item_PartyID { get; set; }
-        public string? Item_PartyUUID { get; set; }
-        public string? Item_RoleCategoryCode { get; set; }
-        public string? Item_RoleCategoryCodeText { get; set; }
-        public string? Item_RoleCode { get; set; }
-        public string? Item_RoleCodeText { get; set; }
-        public string? Item_PartyID1 { get; set; }
-        public string? Item_PartyUUID1 { get; set; }
-        public string? Item_RoleCategoryCode1 { get; set; }
-        public string? Item_RoleCategoryCode1Text { get; set; }
-        public string? Item_RoleCode1 { get; set; }
-        public string? Item_RoleCode1Text { get; set; }
-        //PATC = Price and Tax Calculation
-        public string? ItemPATC_ObjectID { get; set; }
-        public string? ItemPATC_ParentObjectID { get; set; }
-        public string? ItemPATC_CountryCode { get; set; }
-        public string? ItemPATC_CountryCodeText { get; set; }
-        public string? ItemPATC_TaxJurisdictionCode { get; set; }
-        public string? ItemPATC_TaxJurisdictionCodeText { get; set; }
-        public DateTime? ItemPATC_RegisterDateTime { get; set; }
-        public string? ItemPATC_TaxationCharacteristicsCode { get; set; }
-        public string? ItemPATC_TaxationCharacteristicsCodeText { get; set; }
-        public string? ItemPATC_WTaxationCharacteristicsCode { get; set; }
-        public string? ItemPATC_WTaxationCharacteristicsCodeText { get; set; }
-        //MP = Main Price
-        public string? ItemMP_ObjectID {  get; set; }
-        public string? ItemMP_ParentObjectID { get; set; }
-        public decimal? ItemMP_CalculatedAmount {  get; set; }
-        public decimal? ItemMP_Amount {  get; set; }
-        public string? ItemMP_currencyCode1 {  get; set; }
-        public string? ItemMP_currencyCode1Text {  get; set; }
-        public decimal? ItemMP_Quantity {  get; set; }
-        public string? ItemMP_unitCode {  get; set; }
-        public string? ItemMP_unitCodeText {  get; set; }
-        public string? ItemMP_Description {  get; set; }
-        public string? ItemMP_EffectiveIndicator {  get; set; }
-        public string? ItemMP_InactivityReasonCode {  get; set; }
-        public string? ItemMP_InactivityReasonCodeText {  get; set; }
-        public string? ItemMP_ManuallyChangedIndicator {  get; set; }
-        public decimal? ItemMP_BaseDecimalValue {  get; set; }
-        public string? ItemMP_BaseMeasureUnitCode {  get; set; }
-        public string? ItemMP_BaseMeasureUnitCodeText {  get; set; }
-        public string? ItemMP_CurrencyCode {  get; set; }
-        public string? ItemMP_CurrencyCodeText {  get; set; }
-        public decimal? ItemMP_DecimalValue {  get; set; }
-        public string? ItemMP_TypeCode {  get; set; }
-        public string? ItemMP_TypeCodeText {  get; set; }
-        //BTDR = Business Transaction Document Reference
-        public string? ItemBTDR_ObjectID { get; set; }
-        public string? ItemBTDR_ParentObjectID { get; set; }
-        public string? ItemBTDR_RelationshipRoleCode { get; set; }
-        public string? ItemBTDR_RelationshipRoleCodeText { get; set; }
-        public string? ItemBTDR_ID { get; set; }
-        public string? ItemBTDR_ItemID { get; set; }
-        public string? ItemBTDR_ItemTypeCode { get; set; }
-        public string? ItemBTDR_ItemTypeCodeText { get; set; }
-        public string? ItemBTDR_TypeCode { get; set; }
-        public string? ItemBTDR_TypeCodeText { get; set; }
-        //p = Party
-        public string? ItemP1_ObjectID { get; set; }
-        public string? ItemP1_ParentObjectID { get; set; }
-        public string? ItemP1_PartyID { get; set; }
-        public string? ItemP1_PartyUUID { get; set; }
-        public string? ItemP1_RoleCategoryCode { get; set; }
-        public string? ItemP1_RoleCategoryCodeText { get; set; }
-        public string? ItemP1_RoleCode { get; set; }
-        public string? ItemP1_RoleCodeText { get; set; }
-        public string? ItemP2_ObjectID { get; set; }
-        public string? ItemP2_ParentObjectID { get; set; }
-        public string? ItemP2_PartyID { get; set; }
-        public string? ItemP2_PartyUUID { get; set; }
-        public string? ItemP2_RoleCategoryCode { get; set; }
-        public string? ItemP2_RoleCategoryCodeText { get; set; }
-        public string? ItemP2_RoleCode { get; set; }
-        public string? ItemP2_RoleCodeText { get; set; }
-        public string? ItemP3_ObjectID { get; set; }
-        public string? ItemP3_ParentObjectID { get; set; }
-        public string? ItemP3_PartyID { get; set; }
-        public string? ItemP3_PartyUUID { get; set; }
-        public string? ItemP3_RoleCategoryCode { get; set; }
-        public string? ItemP3_RoleCategoryCodeText { get; set; }
-        public string? ItemP3_RoleCode { get; set; }
-        public string? ItemP3_RoleCodeText { get; set; }
-        public string? ItemP4_ObjectID { get; set; }
-        public string? ItemP4_ParentObjectID { get; set; }
-        public string? ItemP4_PartyID { get; set; }
-        public string? ItemP4_PartyUUID { get; set; }
-        public string? ItemP4_RoleCategoryCode { get; set; }
-        public string? ItemP4_RoleCategoryCodeText { get; set; }
-        public string? ItemP4_RoleCode { get; set; }
-        public string? ItemP4_RoleCodeText { get; set; }
-        //SUIP = Sales Unit Item Perty
-        public string? ItemSUIP_ObjectID { get; set; }
-        public string? ItemSUIP_ParentObjectID { get; set; }
-        public string? ItemSUIP_PartyID { get; set; }
-        public string? ItemSUIP_PartyUUID { get; set; }
-        public string? ItemSUIP_RoleCategoryCode { get; set; }
-        public string? ItemSUIP_RoleCategoryCodeText { get; set; }
-        public string? ItemSUIP_RoleCode { get; set; }
-        public string? ItemSUIP_RoleCodeText { get; set; }
         //bfp = Bill from Party
         public string? bfp_ObjectID { get; set; }
         public string? bfp_ParentObjectID { get; set; }
@@ -871,6 +742,11 @@ namespace Report.Models
         public string? trup_AddressHostTypeCode { get; set; }
         public string? trup_AddressHostTypeCodeText { get; set; }
         public string? trup_AddressHostUUID { get; set; }
+        public string? text_ObjectID { get; set; }
+        public string? text_ParentObjectID { get; set; }
+        public string? text_Content { get; set; }
+        public string? text_TypeCode { get; set; }
+        public string? text_TypeCodeText { get; set; }
     }
 
     public class CustInvoiceItem
@@ -1008,6 +884,20 @@ namespace Report.Models
         public string? ItemSUIP_RoleCategoryCodeText { get; set; }
         public string? ItemSUIP_RoleCode { get; set; }
         public string? ItemSUIP_RoleCodeText { get; set; }
+        public string? ItemText_ObjectID {  get; set; }
+        public string? ItemText_ParentObjectID { get; set; }
+        public string? ItemText_Content { get; set; }
+        public string? ItemText_LanguageCode { get; set; }
+        public string? ItemText_LanguageCodeText { get; set; }
+        public string? ItemText_TypeCode { get; set; }
+        public string? ItemText_TypeCodeText { get; set; }
+        public string? ItemText_AuthorUUID { get; set; }
+        public string? ItemText_AuthorName { get; set; }
+        public DateTime? ItemText_CreatedOn { get; set; }
+        public string? ItemText_CreatedBy { get; set; }
+        public DateTime? ItemText_UpdatedOn { get; set; }
+        public string? ItemText_LastUpdatedBy { get; set; }
+        public string? ItemText_FormattedText { get; set; }
     }
 
     public class Signature

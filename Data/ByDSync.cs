@@ -2369,7 +2369,7 @@ namespace Report.Data
                 {
                     string filter = String.Format("&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference," +
                         "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference," +
-                        "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,CustomerInvoiceTextContent" +
+                        "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent" +
                         "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
@@ -2671,22 +2671,37 @@ namespace Report.Data
                             };
 
                             itemsData.Add(itemData4);
+
+                            JToken IText = data3.Value<JToken>("ItemText");
+                            foreach (JObject itext in IText)
+                            {
+                                string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                                if (ItemText_TypeCode != "10024")
+                                    continue;
+                                var itemData5 = new Dictionary<string, object>
+                                {
+                                    { "ObjectID", itext.Value<JToken>("ObjectID")?.ToString() ?? " "},
+                                    { "ParentObjectID", itext.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                    { "Text", itext.Value<JToken>("Text")?.ToString() ?? " " },
+                                    { "LanguageCode", itext.Value<JToken>("LanguageCode")?.ToString() ?? " " },
+                                    { "LanguageCodeText", itext.Value<JToken>("LanguageCodeText")?.ToString() ?? " " },
+                                    { "TypeCode", itext.Value<JToken>("TypeCode")?.ToString() ?? " " },
+                                    { "TypeCodeText", itext.Value<JToken>("TypeCodeText")?.ToString() ?? " " },
+                                    { "AuthorUUID", itext.Value<JToken>("AuthorUUID")?.ToString() ?? " " },
+                                    { "AuthorName", itext.Value<JToken>("AuthorName")?.ToString() ?? " " },
+                                    { "CreatedOn", (DateTime?)itext.Value<DateTime?>("CreatedOn") ?? DateTime.MinValue },
+                                    { "CreatedBy", itext.Value<JToken>("CreatedBy")?.ToString() ?? " " },
+                                    { "UpdatedOn", (DateTime?)itext.Value<DateTime?>("UpdatedOn") ?? DateTime.MinValue },
+                                    { "LastUpdatedBy", itext.Value<JToken>("LastUpdatedBy")?.ToString() ?? " " },
+                                    { "FormattedText", itext.Value<JToken>("FormattedText")?.ToString() ?? " " }
+                                };
+                            }
+
+                            itemsData.Add(itemData5);
+
                             itemArray[n] = itemsData;
                             n++;
                         }
-                        //var test5 = "";
-                        //if (itemArray[1] != null)
-                        //{
-                        //    var a = 0;
-                        //    foreach (var item in itemArray)
-                        //    {
-                        //        var firstitem = item[0];
-                        //        test5 = firstitem["InvID_Item"].ToString();
-                        //    }
-                        //}
-
-                        // Access the dictionary in the list
-                        //var firstItemData = itemsData[0];
                         Dictionary<string, object>? secondItemData = null;
                         Dictionary<string, object>? thirdItemData = null;
                         Dictionary<string, object>? fourthItemData = null;
@@ -2722,6 +2737,18 @@ namespace Report.Data
                         string? AddressHostUUID_BTP = BTP.Value<JToken>("AddressHostUUID")?.ToString() ?? " ";
                         string? AddressHostTypeCode_BTP = BTP.Value<JToken>("AddressHostTypeCode")?.ToString() ?? " ";
                         string? AddressHostTypeCodeText_BTP = BTP.Value<JToken>("AddressHostTypeCodeText")?.ToString() ?? " ";
+
+                        JToken text = data.Value<JToken>("TextContent");
+                        foreach (JObject text2 in text)
+                        {
+                            string? Text_TypeCode = text2.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                            if (Text_TypeCode != "10024")
+                                continue;
+                            string? Text_ObjectID = text2.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                            string? Text_ParentObjectID = text2.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                            string? Text_Content = text2.Value<JToken>("Text")?.ToString() ?? " ";
+                            string? Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                        }
 
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
@@ -4262,7 +4289,7 @@ namespace Report.Data
 										// itemMaterialDetail contain data necesarry to 
 										// construct DeliveryNoteMaterialDetail object
 										// DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
-										DeliveryNoteMaterialDetail materialDetail = this.taxcontext.SingleOrDefault(c => c.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+										DeliveryNoteMaterialDetail materialDetail = this.taxcontext.DeliveryNoteMaterialDetail.SingleOrDefault(c => c.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
 										
 										materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
 										materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
