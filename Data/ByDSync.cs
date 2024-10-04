@@ -1674,7 +1674,7 @@ namespace Report.Data
                         string? PersonCommunicationLanguageCode = data.Value<JToken>("PersonCommunicationLanguageCode")?.ToString();
                         string? PersonCommunicationLanguageCodeText = data.Value<JToken>("PersonCommunicationLanguageCodeText")?.ToString();
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
-                        
+
                         DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
                         //Get Day,Month,Year
                         int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
@@ -1788,7 +1788,7 @@ namespace Report.Data
                             if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length < 2)
                                 TaxNumberIDTaxNumber = "00.000.000.0-000.000";
                         }
-                        
+
 
                         //Tax Exemption -> Emang kosong
 
@@ -1814,7 +1814,7 @@ namespace Report.Data
                         string? BankCityNameBankDetail = " ";
                         string? BankCountryCodeBankDetail = " ";
                         string? BankCountryCodeTextBankDetail = " ";
-                    
+
                         if (BankDetail.Count > 0)
                         {
                             ObjectIDBankDetail = BankDetail?.First().Value<JToken>("ObjectID")?.ToString() ?? " ";
@@ -1838,7 +1838,7 @@ namespace Report.Data
                             BankCountryCodeBankDetail = BankDetail?.First().Value<JToken>("BankCountryCode")?.ToString();
                             BankCountryCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankCountryCodeText")?.ToString();
                         }
-                        
+
 
                         //EmployeeResponsible -> Kosong
 
@@ -1915,7 +1915,7 @@ namespace Report.Data
                         //SalesArrangementSalesArrangement
                         JArray SalesArrangement = data.Value<JArray>("SalesArrangementSalesArrangement");
                         string test = "";
-                        string? PaymentTermText= "";
+                        string? PaymentTermText = "";
                         string? PaymentTermCode = "";
                         JToken salesarrangement = data.Value<JToken>("SalesArrangementSalesArrangement");
                         if (salesarrangement.Count() > 0)
@@ -2249,7 +2249,7 @@ namespace Report.Data
                             customermaster.tn_CountryCodeText = CountryCodeTaxNumber;
                             customermaster.tn_TaxNumberTypeCode = TaxNumberTypeCodeTaxNumber;
                             customermaster.tn_TaxNumberTypeCodeText = TaxNumberTypeCodeTextTaxNumber;
-                            if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length <2)
+                            if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length < 2)
                             {
                                 TaxNumberIDTaxNumber = "00.000.000.0-000.000";
                             }
@@ -2257,17 +2257,17 @@ namespace Report.Data
                             customermaster.bd_ObjectID = ObjectIDBankDetail;
                             customermaster.bd_ParentObjectID = ParentObjectIDBankDetail;
                             customermaster.bd_ID = IDBankDetail;
-                            if (BankFormattedNameBankDetail == "" || BankFormattedNameBankDetail == null || BankFormattedNameBankDetail.Length <2)
+                            if (BankFormattedNameBankDetail == "" || BankFormattedNameBankDetail == null || BankFormattedNameBankDetail.Length < 2)
                             {
                                 BankFormattedNameBankDetail = "BTPN";
                             }
                             customermaster.bd_BankFormattedName = BankFormattedNameBankDetail;
-                            if (BankAccountID == "" || BankAccountID == null || BankAccountID.Length <2)
+                            if (BankAccountID == "" || BankAccountID == null || BankAccountID.Length < 2)
                             {
                                 BankAccountID = "99999999";
                             }
                             customermaster.bd_BankAccountID = BankAccountID;
-                            if (BankInternalIDBankDetail == "" || BankInternalIDBankDetail == null || BankInternalIDBankDetail.Length<2)
+                            if (BankInternalIDBankDetail == "" || BankInternalIDBankDetail == null || BankInternalIDBankDetail.Length < 2)
                             {
                                 BankInternalIDBankDetail = "1";
                             }
@@ -2370,7 +2370,7 @@ namespace Report.Data
                     string filter = String.Format("&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference," +
                         "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference," +
                         "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,CustomerInvoiceTextContent" +
-                        "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}", 
+                        "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
 
@@ -2514,7 +2514,7 @@ namespace Report.Data
                         string? PaymentTermsCodeText_CDT = "Immediately";
                         DateTime? FullPaymentEndDate_CDT = DateTime.MinValue;
                         DateTime? PaymentBaselineDate_CDT = DateTime.MinValue;
-                        if ( CDT.Count() > 1)
+                        if (CDT.Count() > 1)
                         {
                             ObjectID_CDT = CDT.Value<JToken>("ObjectID")?.ToString() ?? " ";
                             ParentObjectID_CDT = CDT.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
@@ -2536,7 +2536,7 @@ namespace Report.Data
                         string? CurrencyCodeText_PATC = " ";
                         string? PricingProcedureCode_PATC = " ";
                         string? PricingProcedureCodeText_PATC = " ";
-                        if ( PATC.Count() > 1)
+                        if (PATC.Count() > 1)
                         {
                             ObjectID_PATC = PATC.Value<JToken>("ObjectID")?.ToString() ?? " ";
                             ParentObjectID_PATC = PATC.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
@@ -2553,7 +2553,7 @@ namespace Report.Data
                         foreach (JObject data3 in Item)
                         {
                             List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
-                            
+
                             var itemData = new Dictionary<string, object>
                             {
                                 { "ObjectID_Item", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -3459,7 +3459,7 @@ namespace Report.Data
                             PRPName_languageCode = PRPName.First().Value<JToken>("languageCode")?.ToString();
                             PRPName_languageCodeText = PRPName.First().Value<JToken>("languageCodeText")?.ToString();
                         }
-                        
+
 
                         //FreightForwarderParty = FFP
                         JToken FFP = data.Value<JToken>("FreightForwarderParty");
@@ -3480,22 +3480,22 @@ namespace Report.Data
                         string? FFPName_languageCodeText = "";
                         if (FFP.Count() > 1)
                         {
-                             FFP_ObjectID = FFP.Value<JToken>("ObjectID")?.ToString();
-                             FFP_ParentObjectID = FFP.Value<JToken>("ParentObjectID")?.ToString();
-                             FFP_MainIndicator = FFP.Value<JToken>("MainIndicator")?.ToString();
-                             FFP_Name = FFP.Value<JToken>("Name")?.ToString();
-                             FFP_languageCode = FFP.Value<JToken>("languageCode")?.ToString();
-                             FFP_languageCodeText = FFP.Value<JToken>("languageCodeText")?.ToString();
-                             FFP_PartyID = FFP.Value<JToken>("PartyID")?.ToString();
-                             FFP_RoleCategoryCode = FFP.Value<JToken>("RoleCategoryCode")?.ToString();
-                             FFP_RoleCategoryCodeText = FFP.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                             FFP_UUID = FFP.Value<JToken>("UUID")?.ToString();
+                            FFP_ObjectID = FFP.Value<JToken>("ObjectID")?.ToString();
+                            FFP_ParentObjectID = FFP.Value<JToken>("ParentObjectID")?.ToString();
+                            FFP_MainIndicator = FFP.Value<JToken>("MainIndicator")?.ToString();
+                            FFP_Name = FFP.Value<JToken>("Name")?.ToString();
+                            FFP_languageCode = FFP.Value<JToken>("languageCode")?.ToString();
+                            FFP_languageCodeText = FFP.Value<JToken>("languageCodeText")?.ToString();
+                            FFP_PartyID = FFP.Value<JToken>("PartyID")?.ToString();
+                            FFP_RoleCategoryCode = FFP.Value<JToken>("RoleCategoryCode")?.ToString();
+                            FFP_RoleCategoryCodeText = FFP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                            FFP_UUID = FFP.Value<JToken>("UUID")?.ToString();
                             //FFPName
                             JToken FFPName = FFP.Value<JToken>("FFPDisplayName");
-                             FFPName_ObjectID = FFPName.First().Value<JToken>("ObjectID")?.ToString();
-                             FFPName_FormattedName = FFPName.First().Value<JToken>("FormattedName")?.ToString();
-                             FFPName_languageCode = FFPName.First().Value<JToken>("languageCode")?.ToString();
-                             FFPName_languageCodeText = FFPName.First().Value<JToken>("languageCodeText")?.ToString();
+                            FFPName_ObjectID = FFPName.First().Value<JToken>("ObjectID")?.ToString();
+                            FFPName_FormattedName = FFPName.First().Value<JToken>("FormattedName")?.ToString();
+                            FFPName_languageCode = FFPName.First().Value<JToken>("languageCode")?.ToString();
+                            FFPName_languageCodeText = FFPName.First().Value<JToken>("languageCodeText")?.ToString();
                         }
 
                         //STL = Ship To Location
@@ -3503,7 +3503,7 @@ namespace Report.Data
                         string? STL_ObjectID = "";
                         string? STL_ParentObjectID = "";
                         string? STL_PartyID = "";
-                        string? STL_LocationID= "";
+                        string? STL_LocationID = "";
                         string? STL_RoleCategoryCode = "";
                         string? STL_RoleCategoryCodeText = "";
                         string? STL_UUID = "";
@@ -3529,13 +3529,13 @@ namespace Report.Data
                         JToken VP = data.Value<JToken>("VendorParty");
                         string? VP_ObjectID = "";
                         string? VP_ParentObjectID = "";
-                        string? VP_MainIndicator= "";
+                        string? VP_MainIndicator = "";
                         string? VP_LanguageCode = "";
                         string? VP_LanguageCodeText = "";
                         string? VP_RoleCategoryCode = "";
                         string? VP_RoleCategoryCodeText = "";
-                        string? VP_PartyID= "";
-                        string? VP_UUID= "";
+                        string? VP_PartyID = "";
+                        string? VP_UUID = "";
                         //VPDisplayName
                         string? VPName_ObjectID = "";
                         string? VPName_FormattedName = "";
@@ -3543,21 +3543,21 @@ namespace Report.Data
                         string? VPName_languageCodeText = "";
                         if (VP.Count() > 1)
                         {
-                             VP_ObjectID = VP.Value<JToken>("ObjectID")?.ToString();
-                             VP_ParentObjectID = VP.Value<JToken>("ParentObjectID")?.ToString();
-                             VP_MainIndicator = VP.Value<JToken>("MainIndicator")?.ToString();
-                             VP_LanguageCode = VP.Value<JToken>("languageCode")?.ToString();
-                             VP_LanguageCodeText = VP.Value<JToken>("languageCodeText")?.ToString();
-                             VP_RoleCategoryCode = VP.Value<JToken>("RoleCategoryCode")?.ToString();
-                             VP_RoleCategoryCodeText = VP.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                             VP_PartyID = VP.Value<JToken>("PartyID")?.ToString();
-                             VP_UUID = VP.Value<JToken>("UUID")?.ToString();
+                            VP_ObjectID = VP.Value<JToken>("ObjectID")?.ToString();
+                            VP_ParentObjectID = VP.Value<JToken>("ParentObjectID")?.ToString();
+                            VP_MainIndicator = VP.Value<JToken>("MainIndicator")?.ToString();
+                            VP_LanguageCode = VP.Value<JToken>("languageCode")?.ToString();
+                            VP_LanguageCodeText = VP.Value<JToken>("languageCodeText")?.ToString();
+                            VP_RoleCategoryCode = VP.Value<JToken>("RoleCategoryCode")?.ToString();
+                            VP_RoleCategoryCodeText = VP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                            VP_PartyID = VP.Value<JToken>("PartyID")?.ToString();
+                            VP_UUID = VP.Value<JToken>("UUID")?.ToString();
                             //VPDisplayName
                             JToken VPName = VP.Value<JToken>("VPDisplayName");
-                             VPName_ObjectID = VPName.First().Value<JToken>("ObjectID")?.ToString();
-                             VPName_FormattedName = VPName.First().Value<JToken>("FormattedName")?.ToString();
-                             VPName_languageCode = VPName.First().Value<JToken>("languageCode")?.ToString();
-                             VPName_languageCodeText = VPName.First().Value<JToken>("languageCodeText")?.ToString();
+                            VPName_ObjectID = VPName.First().Value<JToken>("ObjectID")?.ToString();
+                            VPName_FormattedName = VPName.First().Value<JToken>("FormattedName")?.ToString();
+                            VPName_languageCode = VPName.First().Value<JToken>("languageCode")?.ToString();
+                            VPName_languageCodeText = VPName.First().Value<JToken>("languageCodeText")?.ToString();
                         }
 
                         //SP = ShippingPeriod
@@ -3637,8 +3637,8 @@ namespace Report.Data
                         JToken BP = data.Value<JToken>("BuyerParty");
                         string? BP_ObjectID = "";
                         string? BP_ParentObjectID = "";
-                        string? BP_Name= "";
-                        string? BP_UUID= "";
+                        string? BP_Name = "";
+                        string? BP_UUID = "";
                         //BPPostal
                         string? BPPostal_ObjectID = "";
                         string? BPPostal_AdditionalCityName = "";
@@ -4316,23 +4316,23 @@ namespace Report.Data
                             foreach (var item in itemArray)
                             {
                                 DeliveryNoteItem deliverynoteitem = new DeliveryNoteItem();
-                                if (item == null )
+                                if (item == null)
                                 {
                                     break;
                                 }
 
-                                var GeneralItem = new Dictionary <string,object>();
+                                var GeneralItem = new Dictionary<string, object>();
 
                                 bool stop = false;
                                 for (int i = 0; i < item.Count() && !stop; i++)
                                 {
-                                    if ( item[i]["Type"] == "General" )
+                                    if (item[i]["Type"] == "General")
                                     {
                                         GeneralItem = item[i];
                                         stop = true;
                                     }
                                 }
-                                if ( GeneralItem != null )
+                                if (GeneralItem != null)
                                 {
                                     deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
                                     deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
