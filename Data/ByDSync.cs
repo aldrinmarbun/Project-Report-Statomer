@@ -4091,31 +4091,207 @@ namespace Report.Data
                                     existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                                 }
 
-                                foreach (var item in itemArray)
-                                {
-                                    DeliveryNoteItem existingdeliverynoteitem = new DeliveryNoteItem();
-                                    if (item == null)
-                                    {
-                                        break;
-                                    }
+								foreach (var item in itemArray)
+								{
+									
+									if (item == null)
+									{
+										break;
+									}
+									
 
-                                    var GeneralItem = item[0];
-                                    existingdeliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
-                                    existingdeliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
-                                    existingdeliverynoteitem.Item_NoteID = NoteID;
-                                    existingdeliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
-                                    existingdeliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
-                                    existingdeliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
-                                    existingdeliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
-                                    existingdeliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
-                                    existingdeliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
-                                    existingdeliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
-                                    existingdeliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
-                                    existingdeliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
-                                    existingdeliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
+									
+									var GeneralItem = new Dictionary<string, object>();
+									bool stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "General")
+										{
+											GeneralItem = item[i];
+											stop = true;
+										}
+									}
+									
+									// Created only after ObjectID exist
+									DeliveryNoteItem deliverynoteitem = this.taxcontext.DeliveryNoteItem.SingleOrDefault (c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
+									if (GeneralItem != null)
+									{
+										deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
+										deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
+										deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
+										deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
+										deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
+										deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
+										deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
+										deliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
+										deliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
+										deliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
+										deliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
+										deliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
+										deliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
+										deliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
+									}
 
-                                    taxcontext.DeliveryNoteItem.Add(existingdeliverynoteitem);
-                                }
+									var Quantity = new Dictionary<string, object>();
+
+									stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "Quantity")
+										{
+											Quantity = item[i];
+											stop = true;
+										}
+									}
+
+									if (Quantity != null)
+									{
+										deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
+										deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
+										deliverynoteitem.ItemQuantity_unitCode = Quantity["UnitCode"].ToString();
+										deliverynoteitem.ItemQuantity_unitCodeText = Quantity["UnitCode"].ToString();
+										deliverynoteitem.ItemQuantity_Quantity = Quantity["Quantity"].ToString();
+									}
+
+									var Reference = new Dictionary<string, object>();
+
+									stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "Reference")
+										{
+											Reference = item[i];
+											stop = true;
+										}
+									}
+
+									if (Reference != null)
+									{
+										deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
+										deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
+										deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+										deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+										deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
+										deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
+										deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
+										deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
+										deliverynoteitem.ItemReference_TypeCode = Reference["TypeCode"].ToString();
+										deliverynoteitem.ItemReference_TypeCodeText = Reference["TypeCodeText"].ToString();
+									}
+
+									var Seller = new Dictionary<string, object>();
+
+									stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "Seller")
+										{
+											Seller = item[i];
+											stop = true;
+										}
+									}
+
+									if (Seller != null)
+									{
+										deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
+										deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
+										deliverynoteitem.ItemSP_PartyID = Seller["PartyID"].ToString();
+										deliverynoteitem.ItemSP_PartyTypeCode = Seller["PartyTypeCode"].ToString();
+										deliverynoteitem.ItemSP_PartyTypeCodeText = Seller["PartyTypeCodeText"].ToString();
+										deliverynoteitem.ItemSP_UUID = Seller["UUID"].ToString();
+										deliverynoteitem.ItemSPName_ObjectID = Seller["Name_ObjectID"].ToString();
+										deliverynoteitem.ItemSPName_FirstLineName = Seller["Name_FirstLineName"].ToString();
+										deliverynoteitem.ItemSPName_FourthLineName = Seller["Name_FourthLineName"].ToString();
+										deliverynoteitem.ItemSPName_SecondLineName = Seller["Name_SecondLineName"].ToString();
+										deliverynoteitem.ItemSPName_ThirdLineName = Seller["Name_ThirdLineName"].ToString();
+									}
+
+									var Buyer = new Dictionary<string, object>();
+
+									stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "Buyer")
+										{
+											Buyer = item[i];
+											stop = true;
+										}
+									}
+
+									if (Buyer != null)
+									{
+										deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
+										deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
+										deliverynoteitem.ItemBP_PartyID = Buyer["PartyID"].ToString();
+										deliverynoteitem.ItemBP_PartyTypeCode = Buyer["PartyTypeCode"].ToString();
+										deliverynoteitem.ItemBP_PartyTypeCodeText = Buyer["PartyTypeCodeText"].ToString();
+										deliverynoteitem.ItemBP_UUID = Buyer["UUID"].ToString();
+										deliverynoteitem.ItemBPName_ObjectID = Buyer["ObjectID_Name"].ToString();
+										deliverynoteitem.ItemBPName_FormattedName = Buyer["FormattedName_Name"].ToString();
+										deliverynoteitem.ItemBPName_LanguageCode = Buyer["languageCode"].ToString();
+										deliverynoteitem.ItemBPName_LanguageCodeText = Buyer["languageCodeText"].ToString();
+									}
+
+									var Responsible = new Dictionary<string, object>();
+
+									stop = false;
+									for (int i = 0; i < item.Count() && !stop; i++)
+									{
+										if (item[i]["Type"] == "Responsible")
+										{
+											Responsible = item[i];
+											stop = true;
+										}
+									}
+
+									if (Responsible != null)
+									{
+										deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
+										deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
+										deliverynoteitem.ItemRP_PartyID = Responsible["PartyID"].ToString();
+										deliverynoteitem.ItemRP_PartyTypeCode = Responsible["PartyTypeCode"].ToString();
+										deliverynoteitem.ItemRP_PartyTypeCodeText = Responsible["PartyTypeCodeText"].ToString();
+										deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
+										deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
+										deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
+									}
+
+									// DeliveryNoteMaterialDetail
+									foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
+									{
+										// itemMaterialDetail contain data necesarry to 
+										// construct DeliveryNoteMaterialDetail object
+										// DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
+										DeliveryNoteMaterialDetail materialDetail = this.taxcontext.SingleOrDefault(c => c.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+										
+										materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+										materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+										materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+										materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+										materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+										materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+
+										// Need to be casted into DateTime?
+										// from object type
+										materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
+										materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+										materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+
+										materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+										materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+										materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+										materialDetail.MaterialQuantity_Quantity = itemMaterialDetail["MaterialQuantity_Quantity"].ToString();
+
+										// Using DbContext from ByDSync class
+										// to add new DeliveryNoteMaterialDetail
+										// into localDb
+										this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+									}
+
+									taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
+								}
 
                                 taxcontext.DeliveryNote.Update(existingDelivNote);
                                 incNumber++;
