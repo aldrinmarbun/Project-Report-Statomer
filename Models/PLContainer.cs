@@ -1118,8 +1118,12 @@ namespace Report.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? ID { get; set; }
+		
+		[Required]
         public string? SAP_UOM {  get; set; }
+		[Required]
         public string? SAP_Description {  get; set; }
+		[Required]
         public string? USER_UOM { get; set; }
     }
 

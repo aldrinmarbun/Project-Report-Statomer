@@ -56,6 +56,7 @@ namespace Report.Data
 
                 // Configure other properties as needed
             });
+			
 
             modelBuilder.Entity<GroupMapping>().ToTable("GroupMapping");
 
@@ -78,6 +79,10 @@ namespace Report.Data
             modelBuilder.Entity<DeliveryNoteMaterialDetail>().ToTable("DeliveryNoteMaterialDetail");
 
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
+			
+			 //modelBuilder.Entity<uomMapping>.HasIndex(u => u.SAP_UOM).IsUnique();
+			
+			
         }
     }
 }
