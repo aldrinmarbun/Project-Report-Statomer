@@ -2400,20 +2400,15 @@ namespace Report.Data
                     foreach (JObject data in jsonEnumerableData)
                     {
                         CustInvoice customerinvoice = new CustInvoice();
-                        //CustInvoiceItem customerinvoiceitem = new CustInvoiceItem();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+                        string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
+                        if (!(ProcessingTypeCodeText.Equals("Invoice")))
+                            continue;
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
-                        //string Date_String = Date.ToString("yyyy-MM-dd");
-                        //int Date_day = Date.Day;
-                        //int Date_month = Date.Month;
-                        //int Date_year = Date.Year;
-                        //DateTime NewDate = new DateTime(Date_year, Date_month, Date_day)
-
                         string? ID = data.Value<JToken>("ID")?.ToString();
                         string? ReferenceBusinessTransactionDocumentID = data.Value<JToken>("ReferenceBusinessTransactionDocumentID")?.ToString();
                         string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
-                        string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
                         string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
                         string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
                         string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
