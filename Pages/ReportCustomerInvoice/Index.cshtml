@@ -166,9 +166,9 @@
 </form>
 
 <p>
-    @*     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Get Data</button>
-    *@    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
-    @*    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">Generate CSV for EFaktur</button>
-    *@
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    <form asp-page-handler="Data" method="post">
+        <button type="submit" class="btn btn-primary" name="action" value="UpdateData">Get UoM</button>
+    </form>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>

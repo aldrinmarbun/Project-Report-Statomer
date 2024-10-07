@@ -4808,7 +4808,75 @@ namespace Report.Data
             return email;
         }
 
-		public async void getUOMfromSAP()
+        public async Task getUOMfromSAP2()
+        {
+            // Get param
+            Parameters param = new Parameters();
+
+            // Create HttpClient
+            HttpClient client = new HttpClient();
+            byte[] byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+
+            // Dispose param object
+            param = null;
+
+            string uriTarget = "https://my432668.businessbydesign.cloud.sap/sap/byd" +
+                               "/odata/cust/v1/khcustomerinvoice" +
+                               "/ItemMainPriceMeasureUnitCodeCollection?$format=json";
+
+            Task<HttpResponseMessage> responseMessage = client.GetAsync(uriTarget);
+            responseMessage.Wait();
+
+            HttpResponseMessage re = responseMessage.Result;
+            if (!re.IsSuccessStatusCode)
+            {
+
+                throw new Exception("Failed Fethcing SAP : Unit of Measurement Data. \nCheck Internet Cnnection.");
+
+            }
+
+            Task<string> j = re.Content.ReadAsStringAsync();
+            j.Wait();
+            string jsonRaw = j.Result;
+            JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
+
+            // Now handle database operations with a valid context instance.
+            foreach (JObject UOMEntry in jsonEnumerableData)
+            {
+                //uomMapping nMap = this.taxcontext.uomMapping
+                //                    .FirstOrDefault(c => UOMEntry.Value<JToken>("Code")?.ToString() == c.SAP_UOM);
+
+                uomMapping nMap = null;
+
+                if (nMap != null)
+                {
+                    nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+                    nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
+                    nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+
+                    this.taxcontext.uomMapping.Update(nMap);
+                }
+                else
+                {
+                    nMap = new uomMapping
+                    {
+                        SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString(),
+                        SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString(),
+                        USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString()
+                    };
+                    this.taxcontext.uomMapping.Add(nMap);
+                }
+            }
+
+            // Ensure changes are saved after processing all data
+            taxcontext.SaveChanges();
+
+            client.Dispose();
+        }
+
+
+        public async void getUOMfromSAP()
 		{
 
             // Get param
@@ -4859,10 +4927,6 @@ namespace Report.Data
 			}
 			
 			taxcontext.SaveChanges();
-			
-			
-
-
             client.Dispose();
 		}
 
