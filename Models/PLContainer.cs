@@ -1113,6 +1113,16 @@ namespace Report.Models
         public string? BPFormattedAddress_FormattedPostalAddressDescription { get; set; }
     }
 
+    public class uomMapping
+    {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int? ID { get; set; }
+        public string? SAP_UOM {  get; set; }
+        public string? SAP_Description {  get; set; }
+        public string? USER_UOM { get; set; }
+    }
+
     public class DeliveryNoteItem
     {
         [Key]
