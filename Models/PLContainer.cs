@@ -742,6 +742,7 @@ namespace Report.Models
         public string? trup_AddressHostTypeCode { get; set; }
         public string? trup_AddressHostTypeCodeText { get; set; }
         public string? trup_AddressHostUUID { get; set; }
+        //Text Collection
         public string? text_ObjectID { get; set; }
         public string? text_ParentObjectID { get; set; }
         public string? text_Content { get; set; }

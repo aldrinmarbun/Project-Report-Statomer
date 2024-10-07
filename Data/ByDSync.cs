@@ -2554,8 +2554,11 @@ namespace Report.Data
                         {
                             List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
 
+                            JToken meta = data3.Value<JToken>("__metadata");
+
                             var itemData = new Dictionary<string, object>
                             {
+                                { "Type", meta.Value<JToken>("type")?.ToString() ?? " " },
                                 { "ObjectID_Item", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                 { "ParentObjectID_Item", data3.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
                                 { "ID_Item", data3.Value<JToken>("ID")?.ToString() ?? " " },
@@ -2600,8 +2603,10 @@ namespace Report.Data
                             itemsData.Add(itemData);
 
                             JToken IPTC = data3.Value<JToken>("ItemPriceAndTaxCalculation");
+                            JToken IPTC_Meta = IPTC.Value<JToken>("__metadata");
                             var itemData2 = new Dictionary<string, object>
                             {
+                                { "Type", IPTC_Meta.Value<JToken>("type")?.ToString() ?? " " },
                                 { "ObjectID_Item", IPTC.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                 { "ParentObjectID_Item", IPTC.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
                                 { "CountryCode_Item", IPTC.Value<JToken>("CountryCode")?.ToString() ?? " " },
@@ -2623,8 +2628,11 @@ namespace Report.Data
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
                                 if (typecode != "001")
                                     continue;
+
+                                JToken Reference_Meta = data4.Value<JToken>("__metadata");
                                 var itemData3 = new Dictionary<string, object>
                                 {
+                                    { "Type", Reference_Meta.Value<JToken>("type")?.ToString() ?? " " },
                                     { "ObjectID", data4.Value<JToken>("ObjectUD")?.ToString() ?? " " },
                                     { "ParentObjectID", data4.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
                                     { "RelationshipRoleCode", data4.Value<JToken>("RelationshipRoleCode")?.ToString() ?? " " },
@@ -2644,8 +2652,10 @@ namespace Report.Data
                             }
 
                             JToken MP = IPTC.Value<JToken>("ItemMainPrice");
+                            JToken MP_Meta = MP.Value<JToken>("__metadata");
                             var itemData4 = new Dictionary<string, object>
                             {
+                                { "Type", MP_Meta.Value<JToken>("type")?.ToString() ?? " " },
                                 { "ObjectID", MP.Value<JToken>("ObjectUD")?.ToString() ?? " " },
                                 { "ParentObjectID", MP.Value<JToken>("ParentObjectUD")?.ToString() ?? " " },
                                 { "CalculatedAmount", (decimal?)(MP.Value<JToken>("CalculatedAmount") ?? 0 )},
@@ -2673,31 +2683,35 @@ namespace Report.Data
                             itemsData.Add(itemData4);
 
                             JToken IText = data3.Value<JToken>("ItemText");
-                            foreach (JObject itext in IText)
+                            if ( IText.Count() > 0 )
                             {
-                                string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
-                                if (ItemText_TypeCode != "10024")
-                                    continue;
-                                var itemData5 = new Dictionary<string, object>
+                                foreach (JObject itext in IText)
                                 {
-                                    { "ObjectID", itext.Value<JToken>("ObjectID")?.ToString() ?? " "},
-                                    { "ParentObjectID", itext.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
-                                    { "Text", itext.Value<JToken>("Text")?.ToString() ?? " " },
-                                    { "LanguageCode", itext.Value<JToken>("LanguageCode")?.ToString() ?? " " },
-                                    { "LanguageCodeText", itext.Value<JToken>("LanguageCodeText")?.ToString() ?? " " },
-                                    { "TypeCode", itext.Value<JToken>("TypeCode")?.ToString() ?? " " },
-                                    { "TypeCodeText", itext.Value<JToken>("TypeCodeText")?.ToString() ?? " " },
-                                    { "AuthorUUID", itext.Value<JToken>("AuthorUUID")?.ToString() ?? " " },
-                                    { "AuthorName", itext.Value<JToken>("AuthorName")?.ToString() ?? " " },
-                                    { "CreatedOn", (DateTime?)itext.Value<DateTime?>("CreatedOn") ?? DateTime.MinValue },
-                                    { "CreatedBy", itext.Value<JToken>("CreatedBy")?.ToString() ?? " " },
-                                    { "UpdatedOn", (DateTime?)itext.Value<DateTime?>("UpdatedOn") ?? DateTime.MinValue },
-                                    { "LastUpdatedBy", itext.Value<JToken>("LastUpdatedBy")?.ToString() ?? " " },
-                                    { "FormattedText", itext.Value<JToken>("FormattedText")?.ToString() ?? " " }
-                                };
+                                    string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                                    if (ItemText_TypeCode != "10024")
+                                        continue;
+                                    JToken IText_Meta = itext.Value<JToken>("__metadata");
+                                    var itemData5 = new Dictionary<string, object>
+                                    {
+                                        { "Type", IText_Meta.Value<JToken>("type")?.ToString() ?? " " },
+                                        { "ObjectID", itext.Value<JToken>("ObjectID")?.ToString() ?? " "},
+                                        { "ParentObjectID", itext.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                        { "Text", itext.Value<JToken>("Text")?.ToString() ?? " " },
+                                        { "LanguageCode", itext.Value<JToken>("LanguageCode")?.ToString() ?? " " },
+                                        { "LanguageCodeText", itext.Value<JToken>("LanguageCodeText")?.ToString() ?? " " },
+                                        { "TypeCode", itext.Value<JToken>("TypeCode")?.ToString() ?? " " },
+                                        { "TypeCodeText", itext.Value<JToken>("TypeCodeText")?.ToString() ?? " " },
+                                        { "AuthorUUID", itext.Value<JToken>("AuthorUUID")?.ToString() ?? " " },
+                                        { "AuthorName", itext.Value<JToken>("AuthorName")?.ToString() ?? " " },
+                                        { "CreatedOn", (DateTime?)itext.Value<DateTime?>("CreatedOn") ?? DateTime.MinValue },
+                                        { "CreatedBy", itext.Value<JToken>("CreatedBy")?.ToString() ?? " " },
+                                        { "UpdatedOn", (DateTime?)itext.Value<DateTime?>("UpdatedOn") ?? DateTime.MinValue },
+                                        { "LastUpdatedBy", itext.Value<JToken>("LastUpdatedBy")?.ToString() ?? " " },
+                                        { "FormattedText", itext.Value<JToken>("FormattedText")?.ToString() ?? " " }
+                                    };
+                                    itemsData.Add(itemData5);
+                                }
                             }
-
-                            itemsData.Add(itemData5);
 
                             itemArray[n] = itemsData;
                             n++;
@@ -2739,15 +2753,23 @@ namespace Report.Data
                         string? AddressHostTypeCodeText_BTP = BTP.Value<JToken>("AddressHostTypeCodeText")?.ToString() ?? " ";
 
                         JToken text = data.Value<JToken>("TextContent");
-                        foreach (JObject text2 in text)
+                        string? Text_TypeCode = " ";
+                        string? Text_ObjectID = " ";
+                        string? Text_ParentObjectID = " ";
+                        string? Text_Content = " ";
+                        string? Text_TypeCodeText = " ";
+                        if (text.Count() > 0)
                         {
-                            string? Text_TypeCode = text2.Value<JToken>("TypeCode")?.ToString() ?? " ";
-                            if (Text_TypeCode != "10024")
-                                continue;
-                            string? Text_ObjectID = text2.Value<JToken>("ObjectID")?.ToString() ?? " ";
-                            string? Text_ParentObjectID = text2.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
-                            string? Text_Content = text2.Value<JToken>("Text")?.ToString() ?? " ";
-                            string? Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                            foreach (JObject text2 in text)
+                            {
+                                Text_TypeCode = text2.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                                if (Text_TypeCode != "10024")
+                                    continue;
+                                Text_ObjectID = text2.Value<JToken>("ObjectID")?.ToString() ?? " ";
+                                Text_ParentObjectID = text2.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
+                                Text_Content = text2.Value<JToken>("Text")?.ToString() ?? " ";
+                                Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                            }
                         }
 
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
@@ -3167,6 +3189,11 @@ namespace Report.Data
                             customerinvoice.btp_AddressHostUUID = AddressHostUUID_BTP;
                             customerinvoice.btp_AddressHostTypeCode = AddressHostTypeCode_BTP;
                             customerinvoice.btp_AddressHostTypeCodeText = AddressHostTypeCodeText_BTP;
+                            customerinvoice.text_ObjectID = Text_ObjectID;
+                            customerinvoice.text_ParentObjectID = Text_ParentObjectID;
+                            customerinvoice.text_Content = Text_Content;
+                            customerinvoice.text_TypeCode = Text_TypeCode;
+                            customerinvoice.text_TypeCodeText = Text_TypeCodeText;
                             foreach (var item in itemArray)
                             {
                                 CustInvoiceItem customerinvoiceitem = new CustInvoiceItem();
@@ -3174,130 +3201,163 @@ namespace Report.Data
                                 {
                                     break;
                                 }
-                                var firstItemData = item[0];
-                                foreach (var arr in item)
+
+                                var GeneralItem = new Dictionary<string, object>();
+                                var Calculation = new Dictionary<string, object>();
+                                var Reference = new Dictionary<string, object>();
+                                var MainPrice = new Dictionary<string, object>();
+                                var Text = new Dictionary<string, object>();
+
+                                foreach (var entry in item)
                                 {
-                                    if (arr.Count == 11)
+                                    if (entry["Type"].Equals("cust.Item"))
                                     {
-                                        secondItemData = arr;
+                                        GeneralItem = entry;
+                                        continue;
                                     }
-                                    if (arr.Count == 10)
+
+                                    if (entry["Type"].Equals("cust.ItemPriceAndTaxCalculation"))
                                     {
-                                        thirdItemData = arr;
+                                        Calculation = entry;
+                                        continue;
                                     }
-                                    if (arr.Count == 22)
+
+                                    if (entry["Type"].Equals("cust.ItemBusinessTransactionDocumentReference"))
                                     {
-                                        fourthItemData = arr;
+                                        Reference = entry;
+                                        continue;
+                                    }
+
+                                    if (entry["Type"].Equals("cust.ItemMainPrice"))
+                                    {
+                                        MainPrice = entry;
+                                        continue;
+                                    }
+
+                                    if (entry["Type"].Equals("cust.ItemText"))
+                                    {
+                                        Text = entry;
+                                        continue;
                                     }
                                 }
-                                //if (item.Count == 11)
-                                //{
-                                //    secondItemData = item[1];
-                                //}
 
-                                //if (item.Count == 10)
-                                //{
-                                //    thirdItemData = item[2];
-                                //}
-                                //if (item.Count == 22)
-                                //{
-                                //    fourthItemData = item[3];
-                                //}
-                                customerinvoiceitem.Item_ObjectID = firstItemData["ObjectID_Item"].ToString();
-                                customerinvoiceitem.Item_ParentObjectID = firstItemData["ParentObjectID_Item"].ToString();
-                                customerinvoiceitem.Item_ID = firstItemData["ID_Item"].ToString();
-                                customerinvoiceitem.Item_InvID = firstItemData["InvID_Item"].ToString();
-                                customerinvoiceitem.Item_ProcessingTypeCode = firstItemData["ProcessingTypeCode_Item"].ToString();
-                                customerinvoiceitem.Item_ProcessingTypeCodeText = firstItemData["ProcessingTypeCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_ProductID = firstItemData["ProductID_Item"].ToString();
-                                customerinvoiceitem.Item_ProductTypeCode = firstItemData["ProductTypeCode_Item"].ToString();
-                                customerinvoiceitem.Item_ProductTypeCodeText = firstItemData["ProductTypeCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_CashDiscountDeductibleIndicator = firstItemData["CashDiscountDeductibleIndicator_Item"].ToString();
-                                customerinvoiceitem.Item_Description = firstItemData["Description_Item"].ToString();
-                                customerinvoiceitem.Item_Quantity = (decimal?)(firstItemData["Quantity_Item"]);
-                                customerinvoiceitem.Item_QuantityUnitCode = firstItemData["QuantityUnitCode_Item"].ToString();
-                                customerinvoiceitem.Item_QuantityUnitCodeText = firstItemData["QuantityUnitCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_GrossAmount = (decimal?)(firstItemData["GrossAmount_Item"]);
-                                customerinvoiceitem.Item_GrossAmountCurrencyCode = firstItemData["GrossAmountCurrencyCode_Item"].ToString();
-                                customerinvoiceitem.Item_GrossAmountCurrencyCodeText = firstItemData["GrossAmountCurrencyCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_NetAmount = (decimal?)(firstItemData["NetAmount_Item"]);
-                                customerinvoiceitem.Item_NetAmountCurrencyCode = firstItemData["NetAmountCurrencyCode_Item"].ToString();
-                                customerinvoiceitem.Item_NetAmountCurrencyCodeText = firstItemData["NetAmountCurrencyCode_Item"].ToString();
-                                customerinvoiceitem.Item_TaxAmount = (decimal?)(firstItemData["TaxAmount_Item"]);
-                                customerinvoiceitem.Item_TaxAmountCurrencyCode = firstItemData["TaxAmountCurrencyCode_Item"].ToString();
-                                customerinvoiceitem.Item_TaxAmountCurrencyCodeText = firstItemData["TaxAmountCurrencyCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_ProvisionStartDate = (DateTime?)(firstItemData["ProvisionStartDate_Item"]);
-                                customerinvoiceitem.Item_ProvisionDate = (DateTime?)(firstItemData["ProvisionDate_Item"]);
-                                customerinvoiceitem.Item_SalesOrganisationID = firstItemData["SalesOrganisationID_Item"].ToString();
-                                customerinvoiceitem.Item_DistributionChannelCode = firstItemData["DistributionChannelCode_Item"].ToString();
-                                customerinvoiceitem.Item_DistributionChannelCodeText = firstItemData["DistributionChannelCode_Item"].ToString();
-                                customerinvoiceitem.Item_SalesOrganisationUUID = firstItemData["SalesOrganisationUUID_Item"].ToString();
-                                customerinvoiceitem.Item_PartyID = firstItemData["PartyID_Item"].ToString();
-                                customerinvoiceitem.Item_PartyUUID = firstItemData["PartyUUID_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCategoryCode = firstItemData["RoleCategoryCode_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCategoryCodeText = firstItemData["RoleCategoryCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCode = firstItemData["RoleCode_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCodeText_Item"].ToString();
-                                customerinvoiceitem.Item_PartyID1 = firstItemData["PartyID1_Item"].ToString();
-                                customerinvoiceitem.Item_PartyUUID1 = firstItemData["PartyUUID1_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCategoryCode1Text = firstItemData["RoleCategoryCode1Text_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCode1 = firstItemData["RoleCode1_Item"].ToString();
-                                customerinvoiceitem.Item_RoleCode1Text = firstItemData["RoleCode1Text_Item"].ToString();
-
-                                if (secondItemData != null)
+                                if (GeneralItem.Count() > 0)
                                 {
-                                    customerinvoiceitem.ItemPATC_ObjectID = secondItemData["ObjectID_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_ParentObjectID = secondItemData["ParentObjectID_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_CountryCode = secondItemData["CountryCode_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_CountryCodeText = secondItemData["CountryCodeText_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCode = secondItemData["TaxJurisdictionCode_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCodeText = secondItemData["TaxJurisdictionCodeText_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_RegisterDateTime = (DateTime?)(secondItemData["RegisterDateTime_Item"]);
-                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCode = secondItemData["TaxationCharacteristicsCode_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCodeText = secondItemData["TaxationCharacteristicsCodeText_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = secondItemData["WithholdingTaxationCharacteristicsCode_Item"].ToString();
-                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = secondItemData["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
+                                    customerinvoiceitem.Item_ParentObjectID = GeneralItem["ParentObjectID_Item"].ToString();
+                                    customerinvoiceitem.Item_ID = GeneralItem["ID_Item"].ToString();
+                                    customerinvoiceitem.Item_InvID = GeneralItem["InvID_Item"].ToString();
+                                    customerinvoiceitem.Item_ProcessingTypeCode = GeneralItem["ProcessingTypeCode_Item"].ToString();
+                                    customerinvoiceitem.Item_ProcessingTypeCodeText = GeneralItem["ProcessingTypeCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_ProductID = GeneralItem["ProductID_Item"].ToString();
+                                    customerinvoiceitem.Item_ProductTypeCode = GeneralItem["ProductTypeCode_Item"].ToString();
+                                    customerinvoiceitem.Item_ProductTypeCodeText = GeneralItem["ProductTypeCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_CashDiscountDeductibleIndicator = GeneralItem["CashDiscountDeductibleIndicator_Item"].ToString();
+                                    customerinvoiceitem.Item_Description = GeneralItem["Description_Item"].ToString();
+                                    customerinvoiceitem.Item_Quantity = (decimal?)(GeneralItem["Quantity_Item"]);
+                                    customerinvoiceitem.Item_QuantityUnitCode = GeneralItem["QuantityUnitCode_Item"].ToString();
+                                    customerinvoiceitem.Item_QuantityUnitCodeText = GeneralItem["QuantityUnitCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_GrossAmount = (decimal?)(GeneralItem["GrossAmount_Item"]);
+                                    customerinvoiceitem.Item_GrossAmountCurrencyCode = GeneralItem["GrossAmountCurrencyCode_Item"].ToString();
+                                    customerinvoiceitem.Item_GrossAmountCurrencyCodeText = GeneralItem["GrossAmountCurrencyCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_NetAmount = (decimal?)(GeneralItem["NetAmount_Item"]);
+                                    customerinvoiceitem.Item_NetAmountCurrencyCode = GeneralItem["NetAmountCurrencyCode_Item"].ToString();
+                                    customerinvoiceitem.Item_NetAmountCurrencyCodeText = GeneralItem["NetAmountCurrencyCode_Item"].ToString();
+                                    customerinvoiceitem.Item_TaxAmount = (decimal?)(GeneralItem["TaxAmount_Item"]);
+                                    customerinvoiceitem.Item_TaxAmountCurrencyCode = GeneralItem["TaxAmountCurrencyCode_Item"].ToString();
+                                    customerinvoiceitem.Item_TaxAmountCurrencyCodeText = GeneralItem["TaxAmountCurrencyCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_ProvisionStartDate = (DateTime?)(GeneralItem["ProvisionStartDate_Item"]);
+                                    customerinvoiceitem.Item_ProvisionDate = (DateTime?)(GeneralItem["ProvisionDate_Item"]);
+                                    customerinvoiceitem.Item_SalesOrganisationID = GeneralItem["SalesOrganisationID_Item"].ToString();
+                                    customerinvoiceitem.Item_DistributionChannelCode = GeneralItem["DistributionChannelCode_Item"].ToString();
+                                    customerinvoiceitem.Item_DistributionChannelCodeText = GeneralItem["DistributionChannelCode_Item"].ToString();
+                                    customerinvoiceitem.Item_SalesOrganisationUUID = GeneralItem["SalesOrganisationUUID_Item"].ToString();
+                                    customerinvoiceitem.Item_PartyID = GeneralItem["PartyID_Item"].ToString();
+                                    customerinvoiceitem.Item_PartyUUID = GeneralItem["PartyUUID_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCategoryCode = GeneralItem["RoleCategoryCode_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCategoryCodeText = GeneralItem["RoleCategoryCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCode = GeneralItem["RoleCode_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCode1Text = GeneralItem["RoleCodeText_Item"].ToString();
+                                    customerinvoiceitem.Item_PartyID1 = GeneralItem["PartyID1_Item"].ToString();
+                                    customerinvoiceitem.Item_PartyUUID1 = GeneralItem["PartyUUID1_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCategoryCode1Text = GeneralItem["RoleCategoryCode1Text_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCode1 = GeneralItem["RoleCode1_Item"].ToString();
+                                    customerinvoiceitem.Item_RoleCode1Text = GeneralItem["RoleCode1Text_Item"].ToString();
                                 }
 
-                                if (thirdItemData != null)
+                                if (Calculation.Count() > 0)
                                 {
-                                    customerinvoiceitem.ItemBTDR_ObjectID = thirdItemData["ObjectID"].ToString();
-                                    customerinvoiceitem.ItemBTDR_ParentObjectID = thirdItemData["ParentObjectID"].ToString();
-                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCode = thirdItemData["RelationshipRoleCode"].ToString();
-                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = thirdItemData["RelationshipRoleCodeText"].ToString();
-                                    customerinvoiceitem.ItemBTDR_ID = thirdItemData["ID"].ToString();
-                                    customerinvoiceitem.ItemBTDR_ItemID = thirdItemData["ItemID"].ToString();
-                                    customerinvoiceitem.ItemBTDR_ItemTypeCode = thirdItemData["ItemTypeCode"].ToString();
-                                    customerinvoiceitem.ItemBTDR_ItemTypeCodeText = thirdItemData["ItemTypeCodeText"].ToString();
-                                    customerinvoiceitem.ItemBTDR_TypeCode = thirdItemData["TypeCode"].ToString();
-                                    customerinvoiceitem.ItemBTDR_TypeCodeText = thirdItemData["TypeCodeText"].ToString();
+                                    customerinvoiceitem.ItemPATC_ObjectID = Calculation["ObjectID_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_ParentObjectID = Calculation["ParentObjectID_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_CountryCode = Calculation["CountryCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_CountryCodeText = Calculation["CountryCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCode = Calculation["TaxJurisdictionCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxJurisdictionCodeText = Calculation["TaxJurisdictionCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_RegisterDateTime = (DateTime?)(Calculation["RegisterDateTime_Item"]);
+                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCode = Calculation["TaxationCharacteristicsCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_TaxationCharacteristicsCodeText = Calculation["TaxationCharacteristicsCodeText_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = Calculation["WithholdingTaxationCharacteristicsCode_Item"].ToString();
+                                    customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = Calculation["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
                                 }
 
-                                if (fourthItemData != null)
+                                if (Reference.Count() > 0)
                                 {
-                                    customerinvoiceitem.ItemMP_ObjectID = fourthItemData["ObjectID"].ToString();
-                                    customerinvoiceitem.ItemMP_ParentObjectID = fourthItemData["ParentObjectID"].ToString();
-                                    customerinvoiceitem.ItemMP_CalculatedAmount = (decimal?)(fourthItemData["CalculatedAmount"]);
-                                    customerinvoiceitem.ItemMP_CurrencyCode = fourthItemData["CurrencyCode"].ToString();
-                                    customerinvoiceitem.ItemMP_CurrencyCodeText = fourthItemData["CurrencyCodeText"].ToString();
-                                    customerinvoiceitem.ItemMP_Amount = (decimal?)(fourthItemData["Amount"]);
-                                    customerinvoiceitem.ItemMP_currencyCode1 = fourthItemData["CurrencyCode1"].ToString();
-                                    customerinvoiceitem.ItemMP_currencyCode1Text = fourthItemData["CurrencyCodeText1"].ToString();
-                                    customerinvoiceitem.ItemMP_Quantity = (decimal?)(fourthItemData["Quantity"]);
-                                    customerinvoiceitem.ItemMP_unitCode = fourthItemData["unitCode"].ToString();
-                                    customerinvoiceitem.ItemMP_unitCodeText = fourthItemData["unitCodeText"].ToString();
-                                    customerinvoiceitem.ItemMP_Description = fourthItemData["Description"].ToString();
-                                    customerinvoiceitem.ItemMP_EffectiveIndicator = fourthItemData["EffectiveIndicator"].ToString();
-                                    customerinvoiceitem.ItemMP_InactivityReasonCode = fourthItemData["InactivityReasonCode"].ToString();
-                                    customerinvoiceitem.ItemMP_InactivityReasonCodeText = fourthItemData["InactivityReasonCodeText"].ToString();
-                                    customerinvoiceitem.ItemMP_ManuallyChangedIndicator = fourthItemData["ManuallyChangedIndicator"].ToString();
-                                    customerinvoiceitem.ItemMP_BaseDecimalValue = (decimal?)(fourthItemData["BaseDecimalValue"]);
-                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCode = fourthItemData["BaseMeasureUnitCode"].ToString();
-                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCodeText = fourthItemData["BaseMeasureUnitCodeText"].ToString();
-                                    customerinvoiceitem.ItemMP_DecimalValue = (decimal?)(fourthItemData["DecimalValue"]);
-                                    customerinvoiceitem.ItemMP_TypeCode = fourthItemData["TypeCode"].ToString();
-                                    customerinvoiceitem.ItemMP_TypeCodeText = fourthItemData["TypeCodeText"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ObjectID = Reference["ObjectID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ParentObjectID = Reference["ParentObjectID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCode = Reference["RelationshipRoleCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = Reference["RelationshipRoleCodeText"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ID = Reference["ID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemID = Reference["ItemID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemTypeCode = Reference["ItemTypeCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
+                                    customerinvoiceitem.ItemBTDR_TypeCode = Reference["TypeCode"].ToString();
+                                    customerinvoiceitem.ItemBTDR_TypeCodeText = Reference["TypeCodeText"].ToString();
                                 }
+
+                                if (MainPrice.Count() > 0)
+                                {
+                                    customerinvoiceitem.ItemMP_ObjectID = MainPrice["ObjectID"].ToString();
+                                    customerinvoiceitem.ItemMP_ParentObjectID = MainPrice["ParentObjectID"].ToString();
+                                    customerinvoiceitem.ItemMP_CalculatedAmount = (decimal?)(MainPrice["CalculatedAmount"]);
+                                    customerinvoiceitem.ItemMP_CurrencyCode = MainPrice["CurrencyCode"].ToString();
+                                    customerinvoiceitem.ItemMP_CurrencyCodeText = MainPrice["CurrencyCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_Amount = (decimal?)(MainPrice["Amount"]);
+                                    customerinvoiceitem.ItemMP_currencyCode1 = MainPrice["CurrencyCode1"].ToString();
+                                    customerinvoiceitem.ItemMP_currencyCode1Text = MainPrice["CurrencyCodeText1"].ToString();
+                                    customerinvoiceitem.ItemMP_Quantity = (decimal?)(MainPrice["Quantity"]);
+                                    customerinvoiceitem.ItemMP_unitCode = MainPrice["unitCode"].ToString();
+                                    customerinvoiceitem.ItemMP_unitCodeText = MainPrice["unitCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_Description = MainPrice["Description"].ToString();
+                                    customerinvoiceitem.ItemMP_EffectiveIndicator = MainPrice["EffectiveIndicator"].ToString();
+                                    customerinvoiceitem.ItemMP_InactivityReasonCode = MainPrice["InactivityReasonCode"].ToString();
+                                    customerinvoiceitem.ItemMP_InactivityReasonCodeText = MainPrice["InactivityReasonCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_ManuallyChangedIndicator = MainPrice["ManuallyChangedIndicator"].ToString();
+                                    customerinvoiceitem.ItemMP_BaseDecimalValue = (decimal?)(MainPrice["BaseDecimalValue"]);
+                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCode = MainPrice["BaseMeasureUnitCode"].ToString();
+                                    customerinvoiceitem.ItemMP_BaseMeasureUnitCodeText = MainPrice["BaseMeasureUnitCodeText"].ToString();
+                                    customerinvoiceitem.ItemMP_DecimalValue = (decimal?)(MainPrice["DecimalValue"]);
+                                    customerinvoiceitem.ItemMP_TypeCode = MainPrice["TypeCode"].ToString();
+                                    customerinvoiceitem.ItemMP_TypeCodeText = MainPrice["TypeCodeText"].ToString();
+                                }
+
+                                if (Text.Count() > 0)
+                                {
+                                    customerinvoiceitem.ItemText_ObjectID = Text["ObjectID"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_ParentObjectID = Text["ParentObjectID"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_Content = Text["Text"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_LanguageCode = Text["LanguageCode"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_LanguageCodeText = Text["LanguageCodeText"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_TypeCode = Text["TypeCode"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_TypeCodeText = Text["TypeCodeText"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_AuthorUUID = Text["AuthorUUID"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_AuthorName = Text["AuthorName"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_CreatedOn = (DateTime?)Text["CreatedOn"] ?? DateTime.MinValue;
+                                    customerinvoiceitem.ItemText_CreatedBy = Text["CreatedBy"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_UpdatedOn = (DateTime?)Text["UpdatedOn"] ?? DateTime.MinValue;
+                                    customerinvoiceitem.ItemText_LastUpdatedBy = Text["LastUpdatedBy"]?.ToString() ?? " ";
+                                    customerinvoiceitem.ItemText_FormattedText = Text["FormattedText"]?.ToString() ?? " ";
+                                }
+
                                 taxcontext.CustInvoiceItem.Add(customerinvoiceitem);
                             }
 
@@ -4125,8 +4185,6 @@ namespace Report.Data
 									{
 										break;
 									}
-									
-
 									
 									var GeneralItem = new Dictionary<string, object>();
 									bool stop = false;
