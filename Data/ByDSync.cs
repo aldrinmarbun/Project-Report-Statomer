@@ -4876,7 +4876,7 @@ namespace Report.Data
         }
 
 
-        public async void getUOMfromSAP()
+        public async Task getUOMfromSAP()
 		{
 
             // Get param
@@ -4911,7 +4911,7 @@ namespace Report.Data
 			
 			DateTime currTime = DateTime.Now;
 			foreach (JObject UOMEntry in jsonEnumerableData) {				
-				uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c => c.nMap.HasValue() ? UOMEntry.Value<JToken>("Code").ToString().Equals(c.SAP_UOM.Value) : false) ?? null;
+				uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c =>  UOMEntry.Value<JToken>("Code").ToString().Equals(c.SAP_UOM)) ?? null;
 				if (nMap == null) {
 					nMap = new uomMapping();
 					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
