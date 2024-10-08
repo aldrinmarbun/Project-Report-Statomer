@@ -1125,6 +1125,8 @@ namespace Report.Models
         public string? SAP_Description {  get; set; }
 		[Required]
         public string? USER_UOM { get; set; }
+		[Required]
+		public DateTime? Last_Modified {get; set;}
     }
 
     public class DeliveryNoteItem

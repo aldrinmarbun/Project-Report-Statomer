@@ -4891,42 +4891,45 @@ namespace Report.Data
 			// Dispose param object
 			param = null;
 
+            // UnitCodeCollection
             string uriTarget = "https://my432668.businessbydesign.cloud.sap/sap/byd" +
                                "/odata/cust/v1/khcustomerinvoice" + 
                                "/ItemMainPriceMeasureUnitCodeCollection?$format=json";
 
+            // await the result
             HttpResponseMessage responseMessage = await client.GetAsync(uriTarget);
 			
+
+            // if Success
 			if (!responseMessage.IsSuccessStatusCode) {
-
                 throw new Exception("Failed Fethcing SAP : Unit of Measurement Data. \nCheck Internet Cnnection.");
-				
 			}
-
+			
+            // Change httpResponseMessage to string
 			string jsonRaw =  await responseMessage.Content.ReadAsStringAsync();
 			JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
 			
-			foreach (JObject UOMEntry in jsonEnumerableData) {
-				
-				uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c => (UOMEntry.Value<JToken>("Code").ToString() == c.SAP_UOM)) ?? null;
-				if (nMap != null) {
-					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
-					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					
-					this.taxcontext.uomMapping.Update(nMap);
-				} else {
-					
+			DateTime currTime = DateTime.Now;
+			foreach (JObject UOMEntry in jsonEnumerableData) {				
+				uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c => c.nMap.HasValue() ? UOMEntry.Value<JToken>("Code").ToString().Equals(c.SAP_UOM.Value) : false) ?? null;
+				if (nMap == null) {
 					nMap = new uomMapping();
 					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
 					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
 					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+					nMap.Last_Modified =  currTime;
 					this.taxcontext.uomMapping.Add(nMap);
-					
+				} else {
+					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
+					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+					nMap.Last_Modified =  currTime;
+
+					this.taxcontext.uomMapping.Update(nMap);				
 				}
 			}
 			
-			taxcontext.SaveChanges();
+			this.taxcontext.SaveChanges();
             client.Dispose();
 		}
 
