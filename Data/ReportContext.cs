@@ -80,6 +80,12 @@ namespace Report.Data
 
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
 			
+			// Add Properties to SAP_UOM -> Unique
+			modelBuilder.Entity<uomMapping>(entity => 
+				
+				entity.Property(e => e.SAP_UOM).IsUnique();
+			
+			);
 			 //modelBuilder.Entity<uomMapping>.HasIndex(u => u.SAP_UOM).IsUnique();
 			
 			

@@ -25,6 +25,7 @@ namespace Report.Models
         public string? JournalID { get; set; }
         public string? ObjectID { get; set; }
         public string? SetofBooks { get; set; }
+		public bool? CancellationDocumentIndicator {get; set;}
         public string? TypeCode { get; set; }
         public string? TypeCodeText { get; set; }
         public DateTime? PostingDate { get; set; }
@@ -48,299 +49,75 @@ namespace Report.Models
         public DateTime? LastChangeDateTime { get; set; }
         public string? UUID { get; set; }
         public string? OriginalEntryDocumentCreationIdentityUUID { get; set; }
-        public string? Item_ObjectID { get; set; }
-        public string? Item_ParentObjectID { get; set; }
-        public string? Item_ChartOfAccountsCode { get; set; }
-        public string? Item_CancelledIndicator { get; set; }
-        public string? Item_ID { get; set; }
-        public string? Item_FormattedID { get; set; }
-        public string? Item_ObjectTypeCode { get; set; }
-        public string? Item_ObjectTypeCodeText { get; set; }
-        public string? Item_ChartOfAccountsItemCode { get; set; }
-        public decimal? Item_ValuationQuantity { get; set; }
-        public string? Item_unitCode { get; set; }
-        public string? Item_unitCodeText { get; set; }
-        public decimal? Item_LineItemCurrencyAmount { get; set; }
-        public string? Item_currencyCode { get; set; }
-        public string? Item_currencyCodeText { get; set; }
-        public string? Item_currencyCode1 { get; set; }
-        public string? Item_currencyCode1Text { get; set; }
-        public decimal? Item_LocalCurrencyAmount { get; set; }
-        public string? Item_InternalID { get; set; }
-        public string? Item_Description { get; set; }
-        public string? Item_InternalID1 { get; set; }
-        public string? Item_OriginalEntryDocumentContainingObjectItemID { get; set; }
-        public string? Item_OriginalEntryDocumentItemTypeCode { get; set; }
-        public string? Item_OriginalEntryDocumentItemTypeCodeText { get; set; }
-        public string? Item_Description1 { get; set; }
-        public string? Item_ID1 { get; set; }
-        public string? Item_CancellationAccountingDocumentUUID { get; set; }
-        public string? Item_CreditorBusinessPartnerUUID { get; set; }
-        public string? Item_CustomCode1 { get; set; }
-        public string? Item_CustomCode1Text { get; set; }
-        public string? Item_CustomCode2 { get; set; }
-        public string? Item_CustomCode2Text { get; set; }
-        public string? Item_CustomCode3 { get; set; }
-        public string? Item_CustomCode3Text { get; set; }
-        public string? Item_CustomText1 { get; set; }
-        public string? Item_DebtorBusinessPartnerUUID { get; set; }
-        public string? Item_DebitCreditCode { get; set; }
-        public string? Item_DebitCreditCodeText { get; set; }
-        public string? Item_EmployeeUUID { get; set; }
-        public string? Item_ExpenseClassificationFunctionalAreaCode { get; set; }
-        public string? Item_ExpenseClassificationFunctionalAreaCodeText { get; set; }
-        public string? Item_FinancialAccountingViewOfProjectTaskUUID { get; set; }
-        public string? Item_FinancialsViewOfContractUUID { get; set; }
-        public string? Item_FunctionUUID { get; set; }
-        public string? Item_FundUUID { get; set; }
-        public string? Item_GeneralLedgerMovementTypeCode { get; set; }
-        public string? Item_GeneralLedgerMovementTypeCodeText { get; set; }
-        public string? Item_GrantUUID { get; set; }
-        public string? Item_GeneralLedgerExcludedIndicator { get; set; }
-        public string? Item_LeaseContractItemUUID { get; set; }
-        public string? Item_LeaseContractUUID { get; set; }
-        public string? Item_languageCode { get; set; }
-        public string? Item_languageCodeText { get; set; }
-        public string? Item_Note { get; set; }
-        public string? Item_PartnerCompanyUUID { get; set; }
-        public string? Item_ProfitCentreUUID { get; set; }
-        public DateTime? Item_StartDate { get; set; }
-        public string? Item_SegmentUUID { get; set; }
-        public string? Item_SubledgerAccountLineItemTypeCode { get; set; }
-        public string? Item_SubledgerAccountLineItemTypeCodeText { get; set; }
-        public string? Item_SubledgerAccountTypeCode { get; set; }
-        public string? Item_SubledgerAccountTypeCodeText { get; set; }
-        public string? Item_UUID { get; set; }
-        public string? Item_ValuationQuantityTypeCode { get; set; }
-        public string? Item_ValuationQuantityTypeCodeText { get; set; }
-        public string? Item_AccountsReceivablePayableLedgerAccountDueItemUUID { get; set; }
-        public string? Item_AccountsReceivablePayableLedgerAccountUUID { get; set; }
-        public string? Item_AccountsCreditorExternalID { get; set; }
-        public string? Item_AccountsDebtorExternalID { get; set; }
-        public string? Item_AccountDeterminationCreditorGroupCode { get; set; }
-        public string? Item_AccountDeterminationCreditorGroupCodeText { get; set; }
-        public string? Item_AccountDeterminationDebtorGroupCode { get; set; }
-        public string? Item_AccountDeterminationDebtorGroupCodeText { get; set; }
-        public string? Item_BusinessPartnerUUID { get; set; }
-        public string? Item_CompanyUUID { get; set; }
-        public string? Item_BusinessPartnerUUID1 { get; set; }
-        public string? Item_CompanyUUID2 { get; set; }
-        public string? Item_PartyRoleCategoryCode { get; set; }
-        public string? Item_PartyRoleCategoryCodeText { get; set; }
-        public string? Item_UUID2 { get; set; }
-        public string? Item_PartyRoleCategoryCode1 { get; set; }
-        public string? Item_PartyRoleCategoryCode1Text { get; set; }
-        public string? Item_ActsAsOrganisationalCentreIndicator { get; set; }
-        public string? Item_CategoryCode { get; set; }
-        public string? Item_CategoryCodeText { get; set; }
-        public string? Item_CreatedFromOrganisationalCentreIndicator { get; set; }
-        public string? Item_InternalID2 { get; set; }
-        public string? Item_LifeCycleStatusCode { get; set; }
-        public string? Item_LifeCycleStatusCodeText { get; set; }
-        public string? Item_UUID3 { get; set; }
-        public string? Item_AccountAssignmentProductTypeCode { get; set; }
-        public string? Item_AccountAssignmentProductTypeCodeText { get; set; }
-        public string? Item_AccountAssignmentProductUUID { get; set; }
-        public string? Item_CashDiscountDeductibleIndicator { get; set; }
-        public string? Item_CostRevenueElementChartCode { get; set; }
-        public string? Item_CostRevenueElementChartCodeText { get; set; }
-        public string? Item_CostRevenueElementCode { get; set; }
-        public string? Item_CostRevenueElementCodeText { get; set; }
-        public string? Item_CostRevenueElementGeneralLedgerAccountCategoryCode { get; set; }
-        public string? Item_CostRevenueElementGeneralLedgerAccountCategoryCodeText { get; set; }
-        public decimal? Item_EntryQuantity { get; set; }
-        public string? Item_unitCode1 { get; set; }
-        public string? Item_unitCode1Text { get; set; }
-        public string? Item_EntryQuantityTypeCode { get; set; }
-        public string? Item_EntryQuantityTypeCodeText { get; set; }
-        public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentItemUUID { get; set; }
-        public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUnitOfAccountingUUID { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCode { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCodeText { get; set; }
-        public string? Item_OffsettingSubledgerAccountUUID { get; set; }
-        public string? Item_unitCode2 { get; set; }
-        public string? Item_unitCode2Text { get; set; }
-        public decimal? Item_OrderQuantity { get; set; }
-        public string? Item_OrderQuantityTypeCode { get; set; }
-        public string? Item_OrderQuantityTypeCodeText { get; set; }
-        public string? Item_PriceSpecificationElementCategoryCode { get; set; }
-        public string? Item_PriceSpecificationElementCategoryCodeText { get; set; }
-        public string? Item_PriceSpecificationElementPurposeGroupCode { get; set; }
-        public string? Item_PriceSpecificationElementPurposeGroupCodeText { get; set; }
-        public string? Item_ProductCategoryUUID { get; set; }
-        public string? Item_ProductRequirementSpecificationVersionUUID { get; set; }
-        public string? Item_ProductTypeCode { get; set; }
-        public string? Item_ProductTypeCodeText { get; set; }
-        public string? Item_ProductUUID { get; set; }
-        public string? Item_unitCode3 { get; set; }
-        public string? Item_unitCode3Text { get; set; }
-        public string? Item_ReferenceQuantityTypeCode { get; set; }
-        public string? Item_ReferenceQuantityTypeCodeText { get; set; }
-        public string? Item_unitCode4 { get; set; }
-        public string? Item_unitCode4Text { get; set; }
-        public decimal? Item_ResourceQuantity { get; set; }
-        public decimal? Item_ReferenceQuantity { get; set; }
-        public string? Item_ResourceQuantityTypeCode { get; set; }
-        public string? Item_ResourceQuantityTypeCodeText { get; set; }
-        public string? Item_SalesLedgerAccountUUID { get; set; }
-        public string? Item_SalesLedgerAccountLineItemUUID { get; set; }
-        public string? Item_SubledgerAccountChargeTypeCode { get; set; }
-        public string? Item_SubledgerAccountChargeTypeCodeText { get; set; }
-        public string? Item_TaxGroupID { get; set; }
-        public string? Item_InternalID3 { get; set; }
-        public string? Item_UUID4 { get; set; }
-        public DateTime? Item_CreationDateTime { get; set; }
-        public string? Item_CreationIdentityUUID { get; set; }
-        public DateTime? Item_LastChangeDateTime { get; set; }
-        public string? Item_LastChangeIdentityUUID { get; set; }
-        public string? Item_ProductCategoryInternalID { get; set; }
-        public string? Item_currencyCode3 { get; set; }
-        public string? Item_currencyCode3Text { get; set; }
-        public decimal? Item_BusinessTransactionCurrencyAmount { get; set; }
-        public string? Item_ProductInternalID { get; set; }
-        public string? Item_UUID5 { get; set; }
-        public DateTime? Item_CreationDateTime1 { get; set; }
-        public string? Item_CreationIdentityUUID1 { get; set; }
-        public DateTime? Item_LastChangeDateTime1 { get; set; }
-        public string? Item_LastChangeIdentityUUID1 { get; set; }
-        public string? Item_ID3 { get; set; }
-        public string? Item_BusinessPartnerUUID2 { get; set; }
-        public string? Item_UUID6 { get; set; }
-        public string? Item_CompanyUUID3 { get; set; }
-        public string? Item_CompanyUUID4 { get; set; }
-        public string? Item_FinancialAccountingViewOfCostObjectUUID { get; set; }
-        public string? Item_FinancialAccountingViewOfCostObjectUUID1 { get; set; }
-        public string? Item_FinancialAccountingViewOfProjectTaskUUID1 { get; set; }
-        public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUUID { get; set; }
-        public string? Item_CompanyUUID5 { get; set; }
-        public string? Item_FinancialAccountingViewOfProjectTaskUUID2 { get; set; }
-        public string? Item_CompanyUUID6 { get; set; }
-        public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUUID1 { get; set; }
-        public DateTime? Item_CreationDateTime2 { get; set; }
-        public string? Item_CreationIdentityUUID2 { get; set; }
-        public DateTime? Item_LastChangeDateTime2 { get; set; }
-        public string? Item_LastChangeIdentityUUID2 { get; set; }
-        public string? Item_TypeCode { get; set; }
-        public string? Item_TypeCodeText { get; set; }
-        public string? Item_UUID7 { get; set; }
-        public string? Item_CreatedFromOrganisationalCentreIndicator1 { get; set; }
-        public string? Item_CategoryCode1 { get; set; }
-        public string? Item_CategoryCode1Text { get; set; }
-        public string? Item_ActsAsOrganisationalCentreIndicator1 { get; set; }
-        public string? Item_LifeCycleStatusCode1 { get; set; }
-        public string? Item_LifeCycleStatusCode1Text { get; set; }
-        public DateTime? Item_CreationDateTime3 { get; set; }
-        public string? Item_LastChangeIdentityUUID3 { get; set; }
-        public DateTime? Item_LastChangeDateTime3 { get; set; }
-        public string? Item_CreationIdentityUUID3 { get; set; }
-        public string? Item_UUID8 { get; set; }
-        public string? Item_ID4 { get; set; }
-        public string? Item_UUID9 { get; set; }
-        public string? Item_EntryQuantityTypeCode1 { get; set; }
-        public string? Item_EntryQuantityTypeCode1Text { get; set; }
-        public string? Item_MaterialLedgerAccountUUID { get; set; }
-        public string? Item_MaterialLedgerAccountLineItemUUID { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCode1 { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCode1Text { get; set; }
-        public string? Item_OffsettingSubledgerAccountUUID1 { get; set; }
-        public string? Item_PropertyMovementDirectionCode { get; set; }
-        public string? Item_PropertyMovementDirectionCodeText { get; set; }
-        public string? Item_unitCode5 { get; set; }
-        public string? Item_unitCode5Text { get; set; }
-        public string? Item_EntryQuantity1 { get; set; }
-        public string? Item_ReferenceQuantityTypeCode1 { get; set; }
-        public string? Item_ReferenceQuantityTypeCode1Text { get; set; }
-        public string? Item_ReferenceQuantity1 { get; set; }
-        public string? Item_ProductUUID1 { get; set; }
-        public string? Item_ProductTypeCode1 { get; set; }
-        public string? Item_ProductTypeCode1Text { get; set; }
-        public string? Item_ProductCategoryUUID1 { get; set; }
-        public string? Item_ClearingObjectUUID { get; set; }
-        public string? Item_ID5 { get; set; }
-        public string? Item_UUID11 { get; set; }
-        public string? Item_CostRevenueElementChartCode1 { get; set; }
-        public string? Item_CostRevenueElementChartCode1Text { get; set; }
-        public string? Item_CostRevenueElementCode1 { get; set; }
-        public string? Item_CostRevenueElementCode1Text { get; set; }
-        public string? Item_EntryQuantityTypeCode2 { get; set; }
-        public string? Item_EntryQuantityTypeCode2Text { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCode2 { get; set; }
-        public string? Item_OffsettingSubledgerAccountTypeCode2Text { get; set; }
-        public string? Item_OffsettingSubledgerAccountUUID2 { get; set; }
-        public string? Item_OriginalOffsettingSubledgerAccountTypeCode { get; set; }
-        public string? Item_OriginalOffsettingSubledgerAccountTypeCodeText { get; set; }
-        public string? Item_ProductionLedgerAccountLineItemUUID { get; set; }
-        public string? Item_ProductionLedgerAccountUUID { get; set; }
-        public string? Item_ProductRequirementSpecificationVersionUUID1 { get; set; }
-        public string? Item_ResourceQuantityTypeCode1 { get; set; }
-        public string? Item_ResourceQuantityTypeCode1Text { get; set; }
-        public string? Item_ServiceProductBasedValuationIndicator { get; set; }
-        public string? Item_ResourceQuantity1 { get; set; }
-        public string? Item_unitCode6 { get; set; }
-        public string? Item_unitCode6Text { get; set; }
-        public decimal? Item_ServiceProductQuantity { get; set; }
-        public string? Item_unitCode7 { get; set; }
-        public string? Item_unitCode7Text { get; set; }
-        public string? Item_ServiceProductQuantityTypeCode { get; set; }
-        public string? Item_ServiceProductQuantityTypeCodeText { get; set; }
-        public string? Item_ServiceProductValuationDataUUID { get; set; }
-        public string? Item_SubledgerAccountChargeTypeCode1 { get; set; }
-        public string? Item_SubledgerAccountChargeTypeCode1Text { get; set; }
-        //BPTN = Business Partner Tax Number
-        public string? BPTN_ObjectID { get; set; }
-        public string? BPTN_TaxIdentificationNumberTypeCode { get; set; }
-        public string? BPTN_TaxIdentificationNumberTypeCodeText { get; set; }
-        public string? BPTN_CountryCode { get; set; }
-        public string? BPTN_CountryCodeText { get; set; }
-        public string? BPTN_PartyTaxID { get; set; }
-        //Address Snapshot
-        public string? AS_ObjectID { get; set; }
-        public string? AS_UUID { get; set; }
-        public string? AS_ObjectNodeTypeCode { get; set; }
-        public string? AS_ObjectNodeTypeCodeText { get; set; }
-        public string? AS_ObjectTypeCode { get; set; }
-        public string? AS_ObjectTypeCodeText { get; set; }
-        public string? AS_UUID10 { get; set; }
-        public DateTime? AS_EndDateTime { get; set; }
-        public DateTime? AS_StartDateTime { get; set; }
-        public string? AS_CorrespondenceLanguageCode { get; set; }
-        public string? AS_CorrespondenceLanguageCodeText { get; set; }
-        public string? AS_FormattedNumberDescription { get; set; }
-        public string? AS_NormalisedNumberDescription { get; set; }
-        public string? AS_NormalisedURI { get; set; }
-        public string? AS_URI { get; set; }
-        public string? AS_FormattedNumberDescription1 { get; set; }
-        public string? AS_NormalisedNumberDescription1 { get; set; }
-        public string? AS_FormattedNumberDescription2 { get; set; }
-        public string? AS_URI1 { get; set; }
-        public string? ASname_ObjectID { get; set; }
-        public string? ASname_ParentObjectID { get; set; }
-        public string? ASname_FormattedName { get; set; }
-        public string? ASname_languageCode { get; set; }
-        public string? ASname_languageCodeText { get; set; }
-        public string? ASaddress_ObjectID { get; set; }
-        public string? ASaddress_ParentObjectID { get; set; }
-        public string? ASaddress_FormattedPostalAddressDescription { get; set; }
-        public string? AStelephone_ObjectID { get; set; }
-        public string? AStelephone_ParentObjectID { get; set; }
-        public string? AStelephone_FormattedNumberDescription { get; set; }
-        public string? AStelephone_NormalisedNumberDescription { get; set; }
-        public string? ASemail_ObjectID { get; set; }
-        public string? ASemail_ParentObjectID { get; set; }
-        public string? ASemail_URI { get; set; }
-        public string? ASemail_NormalisedURI { get; set; }
-        public string? BPCommon_ObjectID { get; set; }
-        public string? BPCommon_BusinessPartnerName { get; set; }
-        public string? BPCommon_BusinessPartnerFormattedName { get; set; }
-        public string? ItemGroup { get; set; }
-        public decimal? AmountUSD { get; set; }
-        public decimal? AmountIDR { get; set; }
-        public decimal? VAT { get; set; }
-        public decimal? TotalAmountUSD { get; set; }
-        public decimal? TotalAmountIDR { get; set; }
-        public decimal? AverageTotalAmount { get; set; }
+
+        // //BPTN = Business Partner Tax Number
+        // public string? BPTN_ObjectID { get; set; }
+        // public string? BPTN_TaxIdentificationNumberTypeCode { get; set; }
+        // public string? BPTN_TaxIdentificationNumberTypeCodeText { get; set; }
+        // public string? BPTN_CountryCode { get; set; }
+        // public string? BPTN_CountryCodeText { get; set; }
+        // public string? BPTN_PartyTaxID { get; set; }
+        // //Address Snapshot
+        // public string? AS_ObjectID { get; set; }
+        // public string? AS_UUID { get; set; }
+        // public string? AS_ObjectNodeTypeCode { get; set; }
+        // public string? AS_ObjectNodeTypeCodeText { get; set; }
+        // public string? AS_ObjectTypeCode { get; set; }
+        // public string? AS_ObjectTypeCodeText { get; set; }
+        // public string? AS_UUID10 { get; set; }
+        // public DateTime? AS_EndDateTime { get; set; }
+        // public DateTime? AS_StartDateTime { get; set; }
+        // public string? AS_CorrespondenceLanguageCode { get; set; }
+        // public string? AS_CorrespondenceLanguageCodeText { get; set; }
+        // public string? AS_FormattedNumberDescription { get; set; }
+        // public string? AS_NormalisedNumberDescription { get; set; }
+        // public string? AS_NormalisedURI { get; set; }
+        // public string? AS_URI { get; set; }
+        // public string? AS_FormattedNumberDescription1 { get; set; }
+        // public string? AS_NormalisedNumberDescription1 { get; set; }
+        // public string? AS_FormattedNumberDescription2 { get; set; }
+        // public string? AS_URI1 { get; set; }
+        // public string? ASname_ObjectID { get; set; }
+        // public string? ASname_ParentObjectID { get; set; }
+        // public string? ASname_FormattedName { get; set; }
+        // public string? ASname_languageCode { get; set; }
+        // public string? ASname_languageCodeText { get; set; }
+        // public string? ASaddress_ObjectID { get; set; }
+        // public string? ASaddress_ParentObjectID { get; set; }
+        // public string? ASaddress_FormattedPostalAddressDescription { get; set; }
+        // public string? AStelephone_ObjectID { get; set; }
+        // public string? AStelephone_ParentObjectID { get; set; }
+        // public string? AStelephone_FormattedNumberDescription { get; set; }
+        // public string? AStelephone_NormalisedNumberDescription { get; set; }
+        // public string? ASemail_ObjectID { get; set; }
+        // public string? ASemail_ParentObjectID { get; set; }
+        // public string? ASemail_URI { get; set; }
+        // public string? ASemail_NormalisedURI { get; set; }
+        // public string? BPCommon_ObjectID { get; set; }
+        // public string? BPCommon_BusinessPartnerName { get; set; }
+        // public string? BPCommon_BusinessPartnerFormattedName { get; set; }
+        // public string? ItemGroup { get; set; }
+        // public decimal? AmountUSD { get; set; }
+        // public decimal? AmountIDR { get; set; }
+        // public decimal? VAT { get; set; }
+        // public decimal? TotalAmountUSD { get; set; }
+        // public decimal? TotalAmountIDR { get; set; }
+        // public decimal? AverageTotalAmount { get; set; }
     }
 
+	public class SalesItem {
+		
+		[Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+		public string? ObjectID { get; set; }
+		public string? ParentObjectID { get; set; }
+		
+		// Optional ??
+		public string? ChartOfAccountsCode { get; set; }
+		public string? ChartOfAccountsCodeText { get; set; }
+		
+	}
     public class GroupMapping
     {
         public int Id { get; set; }
@@ -1126,7 +903,16 @@ namespace Report.Models
 		[Required]
         public string? USER_UOM { get; set; }
 		[Required]
+		public string? edited_by {get; set;}
+		[Required]
 		public DateTime? Last_Modified { get; set; }
+		
+		
+		public bool Equals(uomMapping) {
+			
+			
+			
+		}
     }
 
     public class DeliveryNoteItem
@@ -1230,3 +1016,243 @@ namespace Report.Models
 
     }
 }
+
+
+        // public string? Item_ObjectID { get; set; }
+        // public string? Item_ParentObjectID { get; set; }
+        // public string? Item_ChartOfAccountsCode { get; set; }
+        // public string? Item_CancelledIndicator { get; set; }
+        // public string? Item_ID { get; set; }
+        // public string? Item_FormattedID { get; set; }
+        // public string? Item_ObjectTypeCode { get; set; }
+        // public string? Item_ObjectTypeCodeText { get; set; }
+        // public string? Item_ChartOfAccountsItemCode { get; set; }
+        // public decimal? Item_ValuationQuantity { get; set; }
+        // public string? Item_unitCode { get; set; }
+        // public string? Item_unitCodeText { get; set; }
+        // public decimal? Item_LineItemCurrencyAmount { get; set; }
+        // public string? Item_currencyCode { get; set; }
+        // public string? Item_currencyCodeText { get; set; }
+        // public string? Item_currencyCode1 { get; set; }
+        // public string? Item_currencyCode1Text { get; set; }
+        // public decimal? Item_LocalCurrencyAmount { get; set; }
+        // public string? Item_InternalID { get; set; }
+        // public string? Item_Description { get; set; }
+        // public string? Item_InternalID1 { get; set; }
+        // public string? Item_OriginalEntryDocumentContainingObjectItemID { get; set; }
+        // public string? Item_OriginalEntryDocumentItemTypeCode { get; set; }
+        // public string? Item_OriginalEntryDocumentItemTypeCodeText { get; set; }
+        // public string? Item_Description1 { get; set; }
+        // public string? Item_ID1 { get; set; }
+        // public string? Item_CancellationAccountingDocumentUUID { get; set; }
+        // public string? Item_CreditorBusinessPartnerUUID { get; set; }
+        // public string? Item_CustomCode1 { get; set; }
+        // public string? Item_CustomCode1Text { get; set; }
+        // public string? Item_CustomCode2 { get; set; }
+        // public string? Item_CustomCode2Text { get; set; }
+        // public string? Item_CustomCode3 { get; set; }
+        // public string? Item_CustomCode3Text { get; set; }
+        // public string? Item_CustomText1 { get; set; }
+        // public string? Item_DebtorBusinessPartnerUUID { get; set; }
+        // public string? Item_DebitCreditCode { get; set; }
+        // public string? Item_DebitCreditCodeText { get; set; }
+        // public string? Item_EmployeeUUID { get; set; }
+        // public string? Item_ExpenseClassificationFunctionalAreaCode { get; set; }
+        // public string? Item_ExpenseClassificationFunctionalAreaCodeText { get; set; }
+        // public string? Item_FinancialAccountingViewOfProjectTaskUUID { get; set; }
+        // public string? Item_FinancialsViewOfContractUUID { get; set; }
+        // public string? Item_FunctionUUID { get; set; }
+        // public string? Item_FundUUID { get; set; }
+        // public string? Item_GeneralLedgerMovementTypeCode { get; set; }
+        // public string? Item_GeneralLedgerMovementTypeCodeText { get; set; }
+        // public string? Item_GrantUUID { get; set; }
+        // public string? Item_GeneralLedgerExcludedIndicator { get; set; }
+        // public string? Item_LeaseContractItemUUID { get; set; }
+        // public string? Item_LeaseContractUUID { get; set; }
+        // public string? Item_languageCode { get; set; }
+        // public string? Item_languageCodeText { get; set; }
+        // public string? Item_Note { get; set; }
+        // public string? Item_PartnerCompanyUUID { get; set; }
+        // public string? Item_ProfitCentreUUID { get; set; }
+        // public DateTime? Item_StartDate { get; set; }
+        // public string? Item_SegmentUUID { get; set; }
+        // public string? Item_SubledgerAccountLineItemTypeCode { get; set; }
+        // public string? Item_SubledgerAccountLineItemTypeCodeText { get; set; }
+        // public string? Item_SubledgerAccountTypeCode { get; set; }
+        // public string? Item_SubledgerAccountTypeCodeText { get; set; }
+        // public string? Item_UUID { get; set; }
+        // public string? Item_ValuationQuantityTypeCode { get; set; }
+        // public string? Item_ValuationQuantityTypeCodeText { get; set; }
+        // public string? Item_AccountsReceivablePayableLedgerAccountDueItemUUID { get; set; }
+        // public string? Item_AccountsReceivablePayableLedgerAccountUUID { get; set; }
+        // public string? Item_AccountsCreditorExternalID { get; set; }
+        // public string? Item_AccountsDebtorExternalID { get; set; }
+        // public string? Item_AccountDeterminationCreditorGroupCode { get; set; }
+        // public string? Item_AccountDeterminationCreditorGroupCodeText { get; set; }
+        // public string? Item_AccountDeterminationDebtorGroupCode { get; set; }
+        // public string? Item_AccountDeterminationDebtorGroupCodeText { get; set; }
+        // public string? Item_BusinessPartnerUUID { get; set; }
+        // public string? Item_CompanyUUID { get; set; }
+        // public string? Item_BusinessPartnerUUID1 { get; set; }
+        // public string? Item_CompanyUUID2 { get; set; }
+        // public string? Item_PartyRoleCategoryCode { get; set; }
+        // public string? Item_PartyRoleCategoryCodeText { get; set; }
+        // public string? Item_UUID2 { get; set; }
+        // public string? Item_PartyRoleCategoryCode1 { get; set; }
+        // public string? Item_PartyRoleCategoryCode1Text { get; set; }
+        // public string? Item_ActsAsOrganisationalCentreIndicator { get; set; }
+        // public string? Item_CategoryCode { get; set; }
+        // public string? Item_CategoryCodeText { get; set; }
+        // public string? Item_CreatedFromOrganisationalCentreIndicator { get; set; }
+        // public string? Item_InternalID2 { get; set; }
+        // public string? Item_LifeCycleStatusCode { get; set; }
+        // public string? Item_LifeCycleStatusCodeText { get; set; }
+        // public string? Item_UUID3 { get; set; }
+        // public string? Item_AccountAssignmentProductTypeCode { get; set; }
+        // public string? Item_AccountAssignmentProductTypeCodeText { get; set; }
+        // public string? Item_AccountAssignmentProductUUID { get; set; }
+        // public string? Item_CashDiscountDeductibleIndicator { get; set; }
+        // public string? Item_CostRevenueElementChartCode { get; set; }
+        // public string? Item_CostRevenueElementChartCodeText { get; set; }
+        // public string? Item_CostRevenueElementCode { get; set; }
+        // public string? Item_CostRevenueElementCodeText { get; set; }
+        // public string? Item_CostRevenueElementGeneralLedgerAccountCategoryCode { get; set; }
+        // public string? Item_CostRevenueElementGeneralLedgerAccountCategoryCodeText { get; set; }
+        // public decimal? Item_EntryQuantity { get; set; }
+        // public string? Item_unitCode1 { get; set; }
+        // public string? Item_unitCode1Text { get; set; }
+        // public string? Item_EntryQuantityTypeCode { get; set; }
+        // public string? Item_EntryQuantityTypeCodeText { get; set; }
+        // public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentItemUUID { get; set; }
+        // public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUnitOfAccountingUUID { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCode { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCodeText { get; set; }
+        // public string? Item_OffsettingSubledgerAccountUUID { get; set; }
+        // public string? Item_unitCode2 { get; set; }
+        // public string? Item_unitCode2Text { get; set; }
+        // public decimal? Item_OrderQuantity { get; set; }
+        // public string? Item_OrderQuantityTypeCode { get; set; }
+        // public string? Item_OrderQuantityTypeCodeText { get; set; }
+        // public string? Item_PriceSpecificationElementCategoryCode { get; set; }
+        // public string? Item_PriceSpecificationElementCategoryCodeText { get; set; }
+        // public string? Item_PriceSpecificationElementPurposeGroupCode { get; set; }
+        // public string? Item_PriceSpecificationElementPurposeGroupCodeText { get; set; }
+        // public string? Item_ProductCategoryUUID { get; set; }
+        // public string? Item_ProductRequirementSpecificationVersionUUID { get; set; }
+        // public string? Item_ProductTypeCode { get; set; }
+        // public string? Item_ProductTypeCodeText { get; set; }
+        // public string? Item_ProductUUID { get; set; }
+        // public string? Item_unitCode3 { get; set; }
+        // public string? Item_unitCode3Text { get; set; }
+        // public string? Item_ReferenceQuantityTypeCode { get; set; }
+        // public string? Item_ReferenceQuantityTypeCodeText { get; set; }
+        // public string? Item_unitCode4 { get; set; }
+        // public string? Item_unitCode4Text { get; set; }
+        // public decimal? Item_ResourceQuantity { get; set; }
+        // public decimal? Item_ReferenceQuantity { get; set; }
+        // public string? Item_ResourceQuantityTypeCode { get; set; }
+        // public string? Item_ResourceQuantityTypeCodeText { get; set; }
+        // public string? Item_SalesLedgerAccountUUID { get; set; }
+        // public string? Item_SalesLedgerAccountLineItemUUID { get; set; }
+        // public string? Item_SubledgerAccountChargeTypeCode { get; set; }
+        // public string? Item_SubledgerAccountChargeTypeCodeText { get; set; }
+        // public string? Item_TaxGroupID { get; set; }
+        // public string? Item_InternalID3 { get; set; }
+        // public string? Item_UUID4 { get; set; }
+        // public DateTime? Item_CreationDateTime { get; set; }
+        // public string? Item_CreationIdentityUUID { get; set; }
+        // public DateTime? Item_LastChangeDateTime { get; set; }
+        // public string? Item_LastChangeIdentityUUID { get; set; }
+        // public string? Item_ProductCategoryInternalID { get; set; }
+        // public string? Item_currencyCode3 { get; set; }
+        // public string? Item_currencyCode3Text { get; set; }
+        // public decimal? Item_BusinessTransactionCurrencyAmount { get; set; }
+        // public string? Item_ProductInternalID { get; set; }
+        // public string? Item_UUID5 { get; set; }
+        // public DateTime? Item_CreationDateTime1 { get; set; }
+        // public string? Item_CreationIdentityUUID1 { get; set; }
+        // public DateTime? Item_LastChangeDateTime1 { get; set; }
+        // public string? Item_LastChangeIdentityUUID1 { get; set; }
+        // public string? Item_ID3 { get; set; }
+        // public string? Item_BusinessPartnerUUID2 { get; set; }
+        // public string? Item_UUID6 { get; set; }
+        // public string? Item_CompanyUUID3 { get; set; }
+        // public string? Item_CompanyUUID4 { get; set; }
+        // public string? Item_FinancialAccountingViewOfCostObjectUUID { get; set; }
+        // public string? Item_FinancialAccountingViewOfCostObjectUUID1 { get; set; }
+        // public string? Item_FinancialAccountingViewOfProjectTaskUUID1 { get; set; }
+        // public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUUID { get; set; }
+        // public string? Item_CompanyUUID5 { get; set; }
+        // public string? Item_FinancialAccountingViewOfProjectTaskUUID2 { get; set; }
+        // public string? Item_CompanyUUID6 { get; set; }
+        // public string? Item_FinancialAccountingViewOfSalesAndServiceDocumentUUID1 { get; set; }
+        // public DateTime? Item_CreationDateTime2 { get; set; }
+        // public string? Item_CreationIdentityUUID2 { get; set; }
+        // public DateTime? Item_LastChangeDateTime2 { get; set; }
+        // public string? Item_LastChangeIdentityUUID2 { get; set; }
+        // public string? Item_TypeCode { get; set; }
+        // public string? Item_TypeCodeText { get; set; }
+        // public string? Item_UUID7 { get; set; }
+        // public string? Item_CreatedFromOrganisationalCentreIndicator1 { get; set; }
+        // public string? Item_CategoryCode1 { get; set; }
+        // public string? Item_CategoryCode1Text { get; set; }
+        // public string? Item_ActsAsOrganisationalCentreIndicator1 { get; set; }
+        // public string? Item_LifeCycleStatusCode1 { get; set; }
+        // public string? Item_LifeCycleStatusCode1Text { get; set; }
+        // public DateTime? Item_CreationDateTime3 { get; set; }
+        // public string? Item_LastChangeIdentityUUID3 { get; set; }
+        // public DateTime? Item_LastChangeDateTime3 { get; set; }
+        // public string? Item_CreationIdentityUUID3 { get; set; }
+        // public string? Item_UUID8 { get; set; }
+        // public string? Item_ID4 { get; set; }
+        // public string? Item_UUID9 { get; set; }
+        // public string? Item_EntryQuantityTypeCode1 { get; set; }
+        // public string? Item_EntryQuantityTypeCode1Text { get; set; }
+        // public string? Item_MaterialLedgerAccountUUID { get; set; }
+        // public string? Item_MaterialLedgerAccountLineItemUUID { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCode1 { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCode1Text { get; set; }
+        // public string? Item_OffsettingSubledgerAccountUUID1 { get; set; }
+        // public string? Item_PropertyMovementDirectionCode { get; set; }
+        // public string? Item_PropertyMovementDirectionCodeText { get; set; }
+        // public string? Item_unitCode5 { get; set; }
+        // public string? Item_unitCode5Text { get; set; }
+        // public string? Item_EntryQuantity1 { get; set; }
+        // public string? Item_ReferenceQuantityTypeCode1 { get; set; }
+        // public string? Item_ReferenceQuantityTypeCode1Text { get; set; }
+        // public string? Item_ReferenceQuantity1 { get; set; }
+        // public string? Item_ProductUUID1 { get; set; }
+        // public string? Item_ProductTypeCode1 { get; set; }
+        // public string? Item_ProductTypeCode1Text { get; set; }
+        // public string? Item_ProductCategoryUUID1 { get; set; }
+        // public string? Item_ClearingObjectUUID { get; set; }
+        // public string? Item_ID5 { get; set; }
+        // public string? Item_UUID11 { get; set; }
+        // public string? Item_CostRevenueElementChartCode1 { get; set; }
+        // public string? Item_CostRevenueElementChartCode1Text { get; set; }
+        // public string? Item_CostRevenueElementCode1 { get; set; }
+        // public string? Item_CostRevenueElementCode1Text { get; set; }
+        // public string? Item_EntryQuantityTypeCode2 { get; set; }
+        // public string? Item_EntryQuantityTypeCode2Text { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCode2 { get; set; }
+        // public string? Item_OffsettingSubledgerAccountTypeCode2Text { get; set; }
+        // public string? Item_OffsettingSubledgerAccountUUID2 { get; set; }
+        // public string? Item_OriginalOffsettingSubledgerAccountTypeCode { get; set; }
+        // public string? Item_OriginalOffsettingSubledgerAccountTypeCodeText { get; set; }
+        // public string? Item_ProductionLedgerAccountLineItemUUID { get; set; }
+        // public string? Item_ProductionLedgerAccountUUID { get; set; }
+        // public string? Item_ProductRequirementSpecificationVersionUUID1 { get; set; }
+        // public string? Item_ResourceQuantityTypeCode1 { get; set; }
+        // public string? Item_ResourceQuantityTypeCode1Text { get; set; }
+        // public string? Item_ServiceProductBasedValuationIndicator { get; set; }
+        // public string? Item_ResourceQuantity1 { get; set; }
+        // public string? Item_unitCode6 { get; set; }
+        // public string? Item_unitCode6Text { get; set; }
+        // public decimal? Item_ServiceProductQuantity { get; set; }
+        // public string? Item_unitCode7 { get; set; }
+        // public string? Item_unitCode7Text { get; set; }
+        // public string? Item_ServiceProductQuantityTypeCode { get; set; }
+        // public string? Item_ServiceProductQuantityTypeCodeText { get; set; }
+        // public string? Item_ServiceProductValuationDataUUID { get; set; }
+        // public string? Item_SubledgerAccountChargeTypeCode1 { get; set; }
+        // public string? Item_SubledgerAccountChargeTypeCode1Text { get; set; }

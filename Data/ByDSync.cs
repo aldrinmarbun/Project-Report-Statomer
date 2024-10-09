@@ -1368,10 +1368,15 @@ namespace Report.Data
                 //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
                 //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
 
-                string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
-                    "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
-                    "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
-                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+                // string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
+                    // "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
+                    // "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
+                    // "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+                    // tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                    // tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+					
+                string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon" +
+                        "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
                     tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
                     tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 
@@ -1382,7 +1387,8 @@ namespace Report.Data
 
 
                 string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
-
+				
+				// Get HTTP
                 var responseTask = client.GetAsync(uriTarget);
                 responseTask.Wait();
 
@@ -1405,6 +1411,7 @@ namespace Report.Data
 
                 var custmaster = taxcontext.CustMaster.ToList();
 
+				// Enumerate - Each element of Journal Entry
                 foreach (JObject data in jsonEnumerableData)
                 {
                     SalesContainer salesContainer = new SalesContainer();
@@ -1567,7 +1574,198 @@ namespace Report.Data
             return cntData;
         }
 
-        private bool IsDataInDatabaseCustomer(ReportContext taxcontext, string? Name)
+		public async Task<string>  populateReportSales2 (DateTime tanggalDari, DateTime tanggalSampai) {
+			
+			// Result 
+			string result = "";
+			// Counter for Journal Entry
+			int itemCounter = 0; 
+			
+			// Generate - Parameter
+			Parameters param = new Parameters();
+			
+			// Create Auth
+			byte[] bAuth = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+			string autString = Convert.ToBase64String(bAuth) ;
+			
+			// Skip - > OData max 100 data
+			int skip = 0;
+			
+			
+			// uriApi -> API end point
+			string uriApi = param.uriAPI["JournalEntrySales"];
+			
+			// Filter -> Uri Expansion
+			string filter = "&$expand=Item" +
+							"&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice' " +
+							"&$top={2}&$skip={3}";
+			
+			
+			// stop -> condition
+			bool stop = false;
+			
+			// Invoke HttpCLient
+			HttpClient client = new HttpClient();
+			using(HttpClient client = new HttpClient()) {
+				// Set Client Auth
+				client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
+				
+				// loop until stop
+				while (!stop) {
+					// Uri Target
+					string uriTarget = uriApi + String.Format(filter, 
+														  tanggalDari.ToString("yyyy'-'MM'-'dd'T'00':'00':'00"),
+														  tanggalSampai.ToString("yyyy'-'MM'-'dd'T'23':'59':'59"),
+														  100, skip);
+					// Skip -> data amount
+					skip = skip + 100;
+					
+					HttpResponseMessage responseMessage = await client.GetAsync(uriTarget);
+					
+					if (!responseMessage.IsSuccessStatusCode) {
+						// Quit from function
+						// n dispose -> httpClient
+						throw new Exception("Failed to fetch data from OData service.");						
+					}
+					
+					// A success
+					string jsonRaw = await responseMessage.Content.ReadAsStringAsync();
+					// JsonEnumerable -> JArray
+					JArray? jsonEnumerableData = ((JArray)JObject.Parse(strMe)["d"]["results"]) ?? new JArray();
+					
+					// Inspect jsonEnumerableData len
+					// if len < 100
+					// no more data left to fetch
+					stop = jsonEnumerableData.Count >= 100;
+					
+					
+					foreach(JObject jData in jsonEnumerableData) {
+						
+						// Sales container
+						SalesContainer sc = this.taxcontext.SalesContainer.FirstOrDefault(c =>  jData.Value<JToken>("ObjectID").ToString().Equals(c.ObjectID))?? null;
+						bool addEntrySalesJournal = sc == null; // Condition add new Entry database using .Add
+						bool updateEntrySalesJournal = false;
+						
+						// if addEntrySalesJournal or updateEntrySalesJournal = True
+						// Start parsing
+						if (addEntrySalesJournal) {
+							// if true create new Sales Container Instance
+							sc = new SalesContainer();
+						} else {
+							// If exist check update
+							DateTime? lastChangeSAP  =  (jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.Now);
+							// Compare Date to LastChangeDate in DB
+							updateEntrySalesJournal = sc.LastChangeDateTime < lastChangeSAP;
+						}
+
+						if (addEntrySalesJournal || updateEntrySalesJournal) {
+							// Parsing
+							// ID's
+							sc.JournalID = jData.Value<string?>("ID") ?? "";
+							sc.ObjectID = jData.Value<string?>("ObjectID") ?? "";
+							
+							
+							sc.SetofBooks = jData.Value<string?>("SetOfBooksID") ?? "";
+							
+							// Confirmation to Functional Person
+							// Whether default should be assign true or false
+							sc.CancellationDocumentIndicator = jData.Value<bool?>("CancellationDocumentIndicator") ?? false;
+							
+							sc.TypeCode = jData.Value<string?>("TypeCode") ?? "";
+							sc.TypeCodeText = jData.Value<string?>("TypeCodeText") ?? "";
+							
+							sc.PostingDate = jData.Value<string?>("TypeCode") ?? DateTime.MinValue;
+							
+							
+							sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
+							sc.TaxRate = sc.ExRate;
+							
+							sc.ObjectNodeTypeCodeText =  jData.Value<string?>("ObjectNodeTypeCodeText") ?? "";
+							sc.AccountingClosingStepCodeText =  jData.Value<string?>("AccountingClosingStepCodeText") ?? "";
+							
+							sc.CompanyUUID =  jData.Value<string?>("CompanyUUID") ?? "";
+							sc.FiscalYearID =  jData.Value<string?>("FiscalYearID") ?? "";
+							
+							// Redundance ?? 
+							sc.FiscalYearID1 =  jData.Value<string?>("FiscalYearID1") ?? ""; // Redundance ?					
+							sc.ID2 =  jData.Value<string?>("ID2") ?? "";
+							
+							sc.Note =  jData.Value<string?>("Note") ?? "";
+							sc.OriginalEntryDocumentDate = jData.Value<DateTime?>("OriginalEntryDocumentDate") ?? DateTime.MinValue;
+							
+							sc.OriginalEntryDocumentLegalID = jData.Value<string?>("OriginalEntryDocumentLegalID") ?? "";
+							sc.OriginalEntryDocumentLegalIDTypeCode = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCode") ?? "";
+							sc.OriginalEntryDocumentLegalIDTypeCodeText = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCodeText") ?? "";
+							sc.OriginalEntryDocumentPartnerID = jData.Value<string?>("OriginalEntryDocumentPartnerID") ?? "";
+							
+							
+							sc.CreationDateTime = jData.Value<DateTime?>("CreationDateTime") ?? DateTime.MinValue;
+							sc.CreationIdentityUUID = jData.Value<string?>("CreationIdentityUUID") ?? "";
+							sc.LastChangeIdentityUUID = jData.Value<string?>("LastChangeIdentityUUID") ?? "";
+							
+							
+							sc.LastChangeDateTime = jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.MinValue;
+							sc.UUID = jData.Value<string?>("UUID") ?? "";
+							sc.OriginalEntryDocumentCreationIdentityUUID = jData.Value<string?>("OriginalEntryDocumentCreationIdentityUUID") ?? "";
+							
+							if (addEntrySalesJournal) {
+								this.taxcontext.SalesContainer.Add(sc);
+							} else if (updateEntrySalesJournal) {
+								this.taxcontext.SalesContainer.Update(sc);
+							}				
+							
+						}
+						
+						
+						bool checkItemUpdate = false;
+						// Item Parsing
+						JArray jItemArray = jData.Value<JArray>("Item") ?? new JArray();
+						
+						
+						foreach (JObject itemData in jItemArray) {
+							
+							
+						}
+						
+						
+						
+						
+						
+						
+						
+					}
+					
+
+				}
+
+				
+				
+				
+				
+			}
+
+			
+
+			
+			
+			
+			
+		
+			
+			
+			if (incNumber != 0) {
+				result = incNumber.ToString() + " new Sales Data has been downloaded.";
+            }
+            else
+            {
+                result = "No data downloaded.";
+            }
+
+
+			return result;
+		}
+       
+     	private bool IsDataInDatabaseCustomer(ReportContext taxcontext, string? Name)
         {
             return taxcontext.CustMaster.Any(pl => pl.BusinessPartnerName == Name);
         }
