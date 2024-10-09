@@ -30,6 +30,7 @@ namespace Report.Data
         public DbSet<Report.Models.DeliveryNoteItem> DeliveryNoteItem {  get; set; } = default!;
         public DbSet<Report.Models.DeliveryNoteMaterialDetail> DeliveryNoteMaterialDetail { get; set; } = default!;
         public DbSet<Report.Models.uomMapping> uomMapping { get; set; } = default!;
+		public DbSet<Report.Models.SalesItem> SalesItem { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,6 +57,8 @@ namespace Report.Data
 
                 // Configure other properties as needed
             });
+			
+			modelBuilder.Entity<SalesItem>().ToTable("SalesItem");
 			
 
             modelBuilder.Entity<GroupMapping>().ToTable("GroupMapping");

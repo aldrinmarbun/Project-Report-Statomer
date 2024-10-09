@@ -116,6 +116,29 @@ namespace Report.Models
 		// Optional ??
 		public string? ChartOfAccountsCode { get; set; }
 		public string? ChartOfAccountsCodeText { get; set; }
+
+		public string? ChartOfAccountsItemCode { get; set; }
+		public string? ChartOfAccountsItemCodeText { get; set; }
+
+		public string? ObjectTypeCode { get; set; }
+		public string? ObjectTypeCodeText { get; set; }
+		
+		public decimal? ValuationQuantity { get; set; }
+		
+		public string? unitCode { get; set; }
+		public string? unitCodeText { get; set; }
+		
+		public decimal? LineItemCurrencyAmount { get; set; }
+		public string? currencyCode { get; set; }
+		public string? currencyCodeText { get; set; }
+		public decimal? LocalCurrencyAmount { get; set; }
+		
+		public string? InternalID { get; set; }
+		public string? Description { get; set; }
+		
+		public string? DebitCreditCode { get; set; }
+		public string? DebitCreditCodeText { get; set; }
+		
 		
 	}
     public class GroupMapping

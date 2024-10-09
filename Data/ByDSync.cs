@@ -1659,7 +1659,7 @@ namespace Report.Data
 						}
 
 						if (addEntrySalesJournal || updateEntrySalesJournal) {
-							// Parsing
+							// Parsing.ToString()
 							// ID's
 							sc.JournalID = jData.Value<string?>("ID") ?? "";
 							sc.ObjectID = jData.Value<string?>("ObjectID") ?? "";
@@ -1678,7 +1678,7 @@ namespace Report.Data
 							
 							
 							sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
-							sc.TaxRate = sc.ExRate;
+							// sc.TaxRate = sc.ExRate;
 							
 							sc.ObjectNodeTypeCodeText =  jData.Value<string?>("ObjectNodeTypeCodeText") ?? "";
 							sc.AccountingClosingStepCodeText =  jData.Value<string?>("AccountingClosingStepCodeText") ?? "";
@@ -1717,7 +1717,7 @@ namespace Report.Data
 						}
 						
 						
-						bool checkItemUpdate = false;
+						// bool checkItemUpdate = false;
 						// Item Parsing
 						JArray jItemArray = jData.Value<JArray>("Item") ?? new JArray();
 						
