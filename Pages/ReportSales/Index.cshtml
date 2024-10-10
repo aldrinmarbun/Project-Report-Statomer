@@ -203,7 +203,7 @@
         </tr>
     </thead>
     <tbody>
-        @if (Model.SalesContainer != null)
+@*         @if (Model.SalesContainer != null)
         {
             var groupedData = Model.SalesContainer.GroupBy(item =>
             {
@@ -235,9 +235,9 @@
                 {
                     return "Other Item";
                 }
-            }).OrderBy(item => item.Key);
+            }).OrderBy(item => item.Key); *@
 
-            decimal? grandTotalQuantity = 0;
+@*             decimal? grandTotalQuantity = 0;
             decimal? grandTotalAmountUSD = 0;
 
             foreach (var group in groupedData)
@@ -254,16 +254,16 @@
                     <td>@totalQuantity KG</td>
                     <td>@totalAmountUSD</td>
                     <td>@averageUSD</td>
-                </tr>
+                </tr> *@
             }
 
-            var grandAverageUSD = grandTotalQuantity != 0 ? (grandTotalAmountUSD / (decimal)grandTotalQuantity) : 0;
+@*             var grandAverageUSD = grandTotalQuantity != 0 ? (grandTotalAmountUSD / (decimal)grandTotalQuantity) : 0;
             <tr>
                 <td style="font-size: 26px;">Total Domestic :</td>
                 <td style="vertical-align: middle;">@grandTotalQuantity KG</td>
                 <td style="vertical-align: middle;">@grandTotalAmountUSD</td>
                 <td style="vertical-align: middle;">@grandAverageUSD</td>
-            </tr>
+            </tr> *@
         }
     </tbody>
 </table>

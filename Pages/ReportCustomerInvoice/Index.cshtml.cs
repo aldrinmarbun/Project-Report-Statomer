@@ -75,7 +75,8 @@ namespace Report.Pages.ReportCustomerInvoice
 
             if (action == "UpdateData")
             {
-                byDSync.getUOMfromSAP().Wait();
+                Task tUom = byDSync.getUOMfromSAP();
+                tUom.Wait();
             }
             else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
             {

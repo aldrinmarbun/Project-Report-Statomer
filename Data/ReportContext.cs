@@ -49,8 +49,8 @@ namespace Report.Data
                 //entity.Property(e => e.TotalAmountUSD)
                 //    .HasColumnType("decimal(18, 2)");
 
-                entity.Property(e => e.TotalAmountIDR)
-                    .HasColumnType("decimal(18, 2)");
+                //entity.Property(e => e.TotalAmountIDR)
+                //    .HasColumnType("decimal(18, 2)");
 
                 //entity.Property(e => e.AverageTotalAmount)
                 //    .HasColumnType("decimal(18, 14)");
@@ -59,7 +59,6 @@ namespace Report.Data
             });
 			
 			modelBuilder.Entity<SalesItem>().ToTable("SalesItem");
-			
 
             modelBuilder.Entity<GroupMapping>().ToTable("GroupMapping");
 
@@ -84,11 +83,11 @@ namespace Report.Data
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
 			
 			// Add Properties to SAP_UOM -> Unique
-			modelBuilder.Entity<uomMapping>(entity => 
+			//modelBuilder.Entity<uomMapping>(entity => 
 				
-				entity.Property(e => e.SAP_UOM).IsUnique();
+			//	entity.Property(e => e.SAP_UOM).IsUnique();
 			
-			);
+			//);
 			 //modelBuilder.Entity<uomMapping>.HasIndex(u => u.SAP_UOM).IsUnique();
 			
 			

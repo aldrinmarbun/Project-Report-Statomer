@@ -176,7 +176,7 @@
         <tbody>
             @foreach (var group in Model.GroupedItems)
             {
-                <tr>
+@*                 <tr>
                     <td class="nowrap" rowspan="@group.Count()">@group.Key</td>
                     <td class="nowrap" rowspan="@group.Count()">@group.First().Item_AccountDeterminationCreditorGroupCodeText</td>
                     <td class="nowrap">SO number</td>
@@ -188,11 +188,11 @@
                     <td class="nowrap">@group.First().AmountUSD</td>
                     <td class="nowrap">VAT</td>
                     <td class="nowrap">@group.First().AverageTotalAmount</td>
-                </tr>
+                </tr> *@
                 @foreach (var item in group.Skip(1))
                 {
-                    <tr>
-                        @* <td class="nowrap">@item.PaymentTerm</td> *@
+@*                      <tr>
+                        <td class="nowrap">@item.PaymentTerm</td> 
                         <td class="nowrap">SO Number</td>
                         <td class="nowrap">@item.Item_InternalID</td>
                         <td class="nowrap">@item.PostingDate</td>
@@ -202,7 +202,7 @@
                         <td class="nowrap">@item.AmountUSD</td>
                         <td class="nowrap">VAT</td>
                         <td class="nowrap">@item.AverageTotalAmount</td>
-                    </tr>
+                    </tr>  *@
                 }
             }
         </tbody>

@@ -25,6 +25,9 @@ namespace Report.Models
         public string? JournalID { get; set; }
         public string? ObjectID { get; set; }
         public string? SetofBooks { get; set; }
+
+        // Not Ysed
+		public string? Item_FormattedID { get; set; }
 		public bool? CancellationDocumentIndicator {get; set;}
         public string? TypeCode { get; set; }
         public string? TypeCodeText { get; set; }
@@ -931,11 +934,6 @@ namespace Report.Models
 		public DateTime? Last_Modified { get; set; }
 		
 		
-		public bool Equals(uomMapping) {
-			
-			
-			
-		}
     }
 
     public class DeliveryNoteItem
@@ -1046,7 +1044,7 @@ namespace Report.Models
         // public string? Item_ChartOfAccountsCode { get; set; }
         // public string? Item_CancelledIndicator { get; set; }
         // public string? Item_ID { get; set; }
-        // public string? Item_FormattedID { get; set; }
+        
         // public string? Item_ObjectTypeCode { get; set; }
         // public string? Item_ObjectTypeCodeText { get; set; }
         // public string? Item_ChartOfAccountsItemCode { get; set; }

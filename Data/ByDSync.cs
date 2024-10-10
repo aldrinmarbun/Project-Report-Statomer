@@ -1251,7 +1251,8 @@ namespace Report.Data
 
         private bool IsDataInDatabaseSales(ReportContext taxcontext, string? ObjectID, string? invnum)
         {
-            return taxcontext.SalesContainer.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == invnum);
+            //return taxcontext.SalesContainer.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == invnum);
+            return false;
         }
 
         public string? populateReportPL(string GLAccString)
@@ -1348,231 +1349,231 @@ namespace Report.Data
             return cntData;
         }
 
-        public string? populateReportSales(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
-        {
-            int incNumber = 0;
-            string cntData = "";
+    //    public string? populateReportSales(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+    //    {
+    //        int incNumber = 0;
+    //        string cntData = "";
 
-            Parameters param = new Parameters();
-            Utils utils = new Utils();
+    //        Parameters param = new Parameters();
+    //        Utils utils = new Utils();
 
-            string tanggal;
-            DateTime date = DateTime.MinValue;
+    //        string tanggal;
+    //        DateTime date = DateTime.MinValue;
 
-            using (var client = new HttpClient())
-            {
-                var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
-                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+    //        using (var client = new HttpClient())
+    //        {
+    //            var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+    //            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
 
-                //string filter = String.Format("&$expand=Item,Item/MaterialIdentification&$filter=TypeCodeText eq 'Customer Invoice' and PostingDate ge datetime'{0}' and PostingDate le datetime'{1}'",
-                //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
-                //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
+    //            //string filter = String.Format("&$expand=Item,Item/MaterialIdentification&$filter=TypeCodeText eq 'Customer Invoice' and PostingDate ge datetime'{0}' and PostingDate le datetime'{1}'",
+    //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
+    //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
 
-                // string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
-                    // "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
-                    // "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
-                    // "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-                    // tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-                    // tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+    //            // string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
+    //                // "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
+    //                // "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
+    //                // "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+    //                // tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+    //                // tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 					
-                string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon" +
-                        "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-                    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-                    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+    //            string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon" +
+    //                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+    //                tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+    //                tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 
-                //string filter = String.Format("&$expand=CancelledDocument,Item,Item/EntitlementProductCustomerInformation,Item/BusinessPartnerCommon,Item/BusinessPartnerTaxNumber,Item/AddressSnapshot,Item/Item_TaxLedger" +
-                //    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-                //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-                //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+    //            //string filter = String.Format("&$expand=CancelledDocument,Item,Item/EntitlementProductCustomerInformation,Item/BusinessPartnerCommon,Item/BusinessPartnerTaxNumber,Item/AddressSnapshot,Item/Item_TaxLedger" +
+    //            //    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+    //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+    //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 
 
-                string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
+    //            string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
 				
-				// Get HTTP
-                var responseTask = client.GetAsync(uriTarget);
-                responseTask.Wait();
+				//// Get HTTP
+    //            var responseTask = client.GetAsync(uriTarget);
+    //            responseTask.Wait();
 
-                var result = responseTask.Result;
+    //            var result = responseTask.Result;
 
-                if (!result.IsSuccessStatusCode)
-                {
-                    throw new Exception();
-                }
+    //            if (!result.IsSuccessStatusCode)
+    //            {
+    //                throw new Exception();
+    //            }
 
-                var message = result.Content.ReadAsStringAsync();
-                message.Wait();
+    //            var message = result.Content.ReadAsStringAsync();
+    //            message.Wait();
 
-                string jsonRaw = message.Result;
-                JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+    //            string jsonRaw = message.Result;
+    //            JArray jsonEnumerableData = utils.parseJson(jsonRaw);
 
-                List<SalesContainer> db = new List<SalesContainer>();
+    //            List<SalesContainer> db = new List<SalesContainer>();
 
-                var groupMappings = taxcontext.GroupMapping.ToList();
+    //            var groupMappings = taxcontext.GroupMapping.ToList();
 
-                var custmaster = taxcontext.CustMaster.ToList();
+    //            var custmaster = taxcontext.CustMaster.ToList();
 
-				// Enumerate - Each element of Journal Entry
-                foreach (JObject data in jsonEnumerableData)
-                {
-                    SalesContainer salesContainer = new SalesContainer();
+				//// Enumerate - Each element of Journal Entry
+    //            foreach (JObject data in jsonEnumerableData)
+    //            {
+    //                SalesContainer salesContainer = new SalesContainer();
 
-                    string? ID = data.Value<JToken>("ID")?.ToString();
-                    string? PostingDate = data.Value<JToken>("PostingDate")?.ToString();
-                    if (PostingDate != "")
-                        date = DateTime.Parse(PostingDate);
-                    //date = DateTime.Parse(PostingDate.Substring(0, 10));
+    //                string? ID = data.Value<JToken>("ID")?.ToString();
+    //                string? PostingDate = data.Value<JToken>("PostingDate")?.ToString();
+    //                if (PostingDate != "")
+    //                    date = DateTime.Parse(PostingDate);
+    //                //date = DateTime.Parse(PostingDate.Substring(0, 10));
 
-                    string SetofBooks = data.Value<JToken>("SetOfBooksID")?.ToString();
-                    if (SetofBooks != "USD")
-                        continue;
+    //                string SetofBooks = data.Value<JToken>("SetOfBooksID")?.ToString();
+    //                if (SetofBooks != "USD")
+    //                    continue;
 
-                    decimal? rate = data.Value<decimal?>("Rate");
+    //                decimal? rate = data.Value<decimal?>("Rate");
 
-                    string? ObjectID = "";
-                    string? InvoiceNum = "";
-                    string? CodeDesc = "";
-                    decimal? AmountUSD = 0;
-                    decimal? AmountIDR = 0;
-                    decimal? VAT = 0;
-                    string? Group = "";
-                    string? term = "";
+    //                string? ObjectID = "";
+    //                string? InvoiceNum = "";
+    //                string? CodeDesc = "";
+    //                decimal? AmountUSD = 0;
+    //                decimal? AmountIDR = 0;
+    //                decimal? VAT = 0;
+    //                string? Group = "";
+    //                string? term = "";
 
-                    JArray? Items = data["Item"] as JArray;
-                    if (Items != null)
-                    {
-                        var filteredItems = Items.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101");
-                        foreach (JObject item in filteredItems)
-                        {
-                            ObjectID = item.Value<JToken>("ObjectID")?.ToString();
-                            InvoiceNum = item.Value<JToken>("FormattedID")?.ToString();
-                            CodeDesc = item.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
-                            if (CodeDesc != "311101")
-                                continue;
+    //                JArray? Items = data["Item"] as JArray;
+    //                if (Items != null)
+    //                {
+    //                    var filteredItems = Items.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101");
+    //                    foreach (JObject item in filteredItems)
+    //                    {
+    //                        ObjectID = item.Value<JToken>("ObjectID")?.ToString();
+    //                        InvoiceNum = item.Value<JToken>("FormattedID")?.ToString();
+    //                        CodeDesc = item.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+    //                        if (CodeDesc != "311101")
+    //                            continue;
 
-                            JToken? BusinessPartnerCommon = item?.Value<JToken>("BusinessPartnerCommon");
-                            string? BusinessPartnerName = BusinessPartnerCommon?.First().Value<JToken>("BusinessPartnerName").ToString();
-                            decimal? Quantity = (decimal?)item.Value<JToken>("ValuationQuantity");
-                            if (Quantity < 0)
-                                Quantity = Quantity * -1;
-                            string? CodeItem = item.Value<JToken>("InternalID")?.ToString();
-                            string? DescItem = item.Value<JToken>("Description")?.ToString();
-                            Group = groupMappings.FirstOrDefault(mapping => mapping.ItemDescription == DescItem)?.GroupType ?? "Other";
+    //                        JToken? BusinessPartnerCommon = item?.Value<JToken>("BusinessPartnerCommon");
+    //                        string? BusinessPartnerName = BusinessPartnerCommon?.First().Value<JToken>("BusinessPartnerName").ToString();
+    //                        decimal? Quantity = (decimal?)item.Value<JToken>("ValuationQuantity");
+    //                        if (Quantity < 0)
+    //                            Quantity = Quantity * -1;
+    //                        string? CodeItem = item.Value<JToken>("InternalID")?.ToString();
+    //                        string? DescItem = item.Value<JToken>("Description")?.ToString();
+    //                        Group = groupMappings.FirstOrDefault(mapping => mapping.ItemDescription == DescItem)?.GroupType ?? "Other";
 
-                            //term = custmaster.FirstOrDefault(x => x.Name == BusinessPartnerName)?.PaymentTerms ?? " ";
+    //                        //term = custmaster.FirstOrDefault(x => x.Name == BusinessPartnerName)?.PaymentTerms ?? " ";
 
-                            string? ItemText = CodeItem + " - " + DescItem;
-                            AmountUSD = (decimal?)item.Value<JToken>("LocalCurrencyAmount");
-                            if (AmountUSD < 0)
-                                AmountUSD = AmountUSD * -1;
-                            AmountIDR = (decimal?)item.Value<JToken>("LineItemCurrencyAmount");
-                            if (AmountIDR < 0)
-                                AmountIDR = AmountIDR * -1;
-                            //int? NormalAmountUSD = Convert.ToInt32(AmountUSD.Value);
-                            //int? NormalQuantity = Convert.ToInt32(Quantity.Value);
+    //                        string? ItemText = CodeItem + " - " + DescItem;
+    //                        AmountUSD = (decimal?)item.Value<JToken>("LocalCurrencyAmount");
+    //                        if (AmountUSD < 0)
+    //                            AmountUSD = AmountUSD * -1;
+    //                        AmountIDR = (decimal?)item.Value<JToken>("LineItemCurrencyAmount");
+    //                        if (AmountIDR < 0)
+    //                            AmountIDR = AmountIDR * -1;
+    //                        //int? NormalAmountUSD = Convert.ToInt32(AmountUSD.Value);
+    //                        //int? NormalQuantity = Convert.ToInt32(Quantity.Value);
 
-                            VAT = AmountUSD * 0.11m;
+    //                        VAT = AmountUSD * 0.11m;
 
-                            decimal? AverageTotalAmount = AmountUSD / Quantity;
-                            if (IsDataInDatabaseSales(taxcontext, ObjectID, InvoiceNum) == false)
-                            {
-                                if (salesContainer != null)
-                                {
-                                    SalesContainer newsalesContainer = new SalesContainer();
-                                    newsalesContainer.JournalID = ID;
-                                    newsalesContainer.ObjectID = ObjectID;
-                                    newsalesContainer.PostingDate = date;
-                                    newsalesContainer.Item_FormattedID = InvoiceNum;
-                                    newsalesContainer.TypeCode = CodeDesc;
-                                    newsalesContainer.ExRate = rate;
-                                    newsalesContainer.TaxRate = rate;
-                                    newsalesContainer.SetofBooks = SetofBooks;
-                                    newsalesContainer.Item_InternalID = CodeItem;
-                                    newsalesContainer.Item_Description = DescItem;
-                                    newsalesContainer.ItemGroup = Group;
-                                    newsalesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
-                                    newsalesContainer.Item_ValuationQuantity = Quantity;
-                                    newsalesContainer.AmountUSD = AmountUSD;
-                                    newsalesContainer.AmountIDR = AmountIDR;
-                                    newsalesContainer.VAT = VAT;
-                                    newsalesContainer.TotalAmountUSD = AmountUSD + VAT;
-                                    newsalesContainer.AverageTotalAmount = AverageTotalAmount;
+    //                        decimal? AverageTotalAmount = AmountUSD / Quantity;
+    //                        if (IsDataInDatabaseSales(taxcontext, ObjectID, InvoiceNum) == false)
+    //                        {
+    //                            if (salesContainer != null)
+    //                            {
+    //                                SalesContainer newsalesContainer = new SalesContainer();
+    //                                newsalesContainer.JournalID = ID;
+    //                                newsalesContainer.ObjectID = ObjectID;
+    //                                newsalesContainer.PostingDate = date;
+    //                                newsalesContainer.Item_FormattedID = InvoiceNum;
+    //                                newsalesContainer.TypeCode = CodeDesc;
+    //                                newsalesContainer.ExRate = rate;
+    //                                newsalesContainer.TaxRate = rate;
+    //                                newsalesContainer.SetofBooks = SetofBooks;
+    //                                newsalesContainer.Item_InternalID = CodeItem;
+    //                                newsalesContainer.Item_Description = DescItem;
+    //                                newsalesContainer.ItemGroup = Group;
+    //                                newsalesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+    //                                newsalesContainer.Item_ValuationQuantity = Quantity;
+    //                                newsalesContainer.AmountUSD = AmountUSD;
+    //                                newsalesContainer.AmountIDR = AmountIDR;
+    //                                newsalesContainer.VAT = VAT;
+    //                                newsalesContainer.TotalAmountUSD = AmountUSD + VAT;
+    //                                newsalesContainer.AverageTotalAmount = AverageTotalAmount;
 
-                                    bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
-                                    if (isDuplicate)
-                                    {
-                                        continue;
-                                    }
-                                    else
-                                    {
-                                        db.Add(newsalesContainer);
-                                    }
-                                }
-                                else
-                                {
-                                    salesContainer.JournalID = ID;
-                                    salesContainer.ObjectID = ObjectID;
-                                    salesContainer.PostingDate = date;
-                                    salesContainer.Item_FormattedID = InvoiceNum;
-                                    salesContainer.TypeCode = CodeDesc;
-                                    salesContainer.ExRate = rate;
-                                    salesContainer.TaxRate = rate;
-                                    salesContainer.SetofBooks = SetofBooks;
-                                    salesContainer.Item_InternalID = CodeItem;
-                                    salesContainer.Item_Description = DescItem;
-                                    salesContainer.ItemGroup = Group;
-                                    salesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
-                                    salesContainer.Item_ValuationQuantity = Quantity;
-                                    salesContainer.AmountUSD = AmountUSD;
-                                    salesContainer.AmountIDR = AmountIDR;
-                                    salesContainer.VAT = VAT;
-                                    salesContainer.TotalAmountUSD = AmountUSD + VAT;
-                                    salesContainer.AverageTotalAmount = AverageTotalAmount;
+    //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+    //                                if (isDuplicate)
+    //                                {
+    //                                    continue;
+    //                                }
+    //                                else
+    //                                {
+    //                                    db.Add(newsalesContainer);
+    //                                }
+    //                            }
+    //                            else
+    //                            {
+    //                                salesContainer.JournalID = ID;
+    //                                salesContainer.ObjectID = ObjectID;
+    //                                salesContainer.PostingDate = date;
+    //                                salesContainer.Item_FormattedID = InvoiceNum;
+    //                                salesContainer.TypeCode = CodeDesc;
+    //                                salesContainer.ExRate = rate;
+    //                                salesContainer.TaxRate = rate;
+    //                                salesContainer.SetofBooks = SetofBooks;
+    //                                salesContainer.Item_InternalID = CodeItem;
+    //                                salesContainer.Item_Description = DescItem;
+    //                                salesContainer.ItemGroup = Group;
+    //                                salesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+    //                                salesContainer.Item_ValuationQuantity = Quantity;
+    //                                salesContainer.AmountUSD = AmountUSD;
+    //                                salesContainer.AmountIDR = AmountIDR;
+    //                                salesContainer.VAT = VAT;
+    //                                salesContainer.TotalAmountUSD = AmountUSD + VAT;
+    //                                salesContainer.AverageTotalAmount = AverageTotalAmount;
 
-                                    bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
-                                    if (isDuplicate)
-                                    {
-                                        continue;
-                                    }
-                                    else
-                                    {
-                                        db.Add(salesContainer);
-                                    }
-                                }
+    //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+    //                                if (isDuplicate)
+    //                                {
+    //                                    continue;
+    //                                }
+    //                                else
+    //                                {
+    //                                    db.Add(salesContainer);
+    //                                }
+    //                            }
 
-                            }
-                        }
-                    }
-                    //if (!IsDataInDatabaseSales(taxcontext, ObjectID))
-                    //{
-                    //    salesContainer.ObjectID = ObjectID;
-                    //    salesContainer.PostingDate = date;
-                    //    salesContainer.InvoiceNum = InvoiceNum;
-                    //    salesContainer.TypeCode = CodeDesc;
-                    //    salesContainer.Item = ItemText;
-                    //    salesContainer.Quantity = Quantity;
-                    //    salesContainer.Amount = Amount;
-                    //    salesContainer.AverageTotalAmount = AverageTotalAmount;
+    //                        }
+    //                    }
+    //                }
+    //                //if (!IsDataInDatabaseSales(taxcontext, ObjectID))
+    //                //{
+    //                //    salesContainer.ObjectID = ObjectID;
+    //                //    salesContainer.PostingDate = date;
+    //                //    salesContainer.InvoiceNum = InvoiceNum;
+    //                //    salesContainer.TypeCode = CodeDesc;
+    //                //    salesContainer.Item = ItemText;
+    //                //    salesContainer.Quantity = Quantity;
+    //                //    salesContainer.Amount = Amount;
+    //                //    salesContainer.AverageTotalAmount = AverageTotalAmount;
 
-                    //    db.Add(salesContainer);
+    //                //    db.Add(salesContainer);
 
-                    //    incNumber++;
-                    //}
-                    incNumber = db.Count;
-                    if (incNumber != 0)
-                    {
-                        cntData = incNumber.ToString() + " new Sales Data has been downloaded.";
-                    }
-                    else
-                    {
-                        cntData = "No data downloaded.";
-                    }
-                }
-                taxcontext.SalesContainer.AddRange(db);
-                taxcontext.SaveChanges();
-            }
+    //                //    incNumber++;
+    //                //}
+    //                incNumber = db.Count;
+    //                if (incNumber != 0)
+    //                {
+    //                    cntData = incNumber.ToString() + " new Sales Data has been downloaded.";
+    //                }
+    //                else
+    //                {
+    //                    cntData = "No data downloaded.";
+    //                }
+    //            }
+    //            taxcontext.SalesContainer.AddRange(db);
+    //            taxcontext.SaveChanges();
+    //        }
 
-            return cntData;
-        }
+    //        return cntData;
+    //    }
 
 		public async Task<string>  populateReportSales2 (DateTime tanggalDari, DateTime tanggalSampai) {
 			
@@ -1586,7 +1587,7 @@ namespace Report.Data
 			
 			// Create Auth
 			byte[] bAuth = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
-			string autString = Convert.ToBase64String(bAuth) ;
+			string authString = Convert.ToBase64String(bAuth) ;
 			
 			// Skip - > OData max 100 data
 			int skip = 0;
@@ -1603,9 +1604,9 @@ namespace Report.Data
 			
 			// stop -> condition
 			bool stop = false;
-			
-			// Invoke HttpCLient
-			HttpClient client = new HttpClient();
+
+            // Invoke HttpCLient
+            int incNumber = 0;
 			using(HttpClient client = new HttpClient()) {
 				// Set Client Auth
 				client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
@@ -1631,7 +1632,7 @@ namespace Report.Data
 					// A success
 					string jsonRaw = await responseMessage.Content.ReadAsStringAsync();
 					// JsonEnumerable -> JArray
-					JArray? jsonEnumerableData = ((JArray)JObject.Parse(strMe)["d"]["results"]) ?? new JArray();
+					JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
 					
 					// Inspect jsonEnumerableData len
 					// if len < 100
@@ -1674,7 +1675,7 @@ namespace Report.Data
 							sc.TypeCode = jData.Value<string?>("TypeCode") ?? "";
 							sc.TypeCodeText = jData.Value<string?>("TypeCodeText") ?? "";
 							
-							sc.PostingDate = jData.Value<string?>("TypeCode") ?? DateTime.MinValue;
+							sc.PostingDate = jData.Value<DateTime?>("TypeCode") ?? DateTime.MinValue;
 							
 							
 							sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
@@ -5115,6 +5116,7 @@ namespace Report.Data
 					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
 					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
 					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+					nMap.edited_by = "Admin@Bravura";
 					nMap.Last_Modified =  currTime;
 					this.taxcontext.uomMapping.Add(nMap);
 				} else {
@@ -5122,6 +5124,7 @@ namespace Report.Data
 					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
 					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
 					nMap.Last_Modified =  currTime;
+					nMap.edited_by = "Admin@Bravura";
 
 					this.taxcontext.uomMapping.Update(nMap);				
 				}
