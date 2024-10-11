@@ -26,6 +26,9 @@ SELECT	dci.ID AS "ID",
 		dci.ip2_FormattedName AS "custName",
 		dci.ip2_FormattedPostalAddressDescription AS "custAdress",
 		dcm.tn_TaxNumberID AS "NPWP",
+		dci.TotalNetAmount AS "TotalInvoice",
+		dci.TotalTaxAmount AS "VAT",
+		dci.TotalGrossAmount AS "GrandTotal",
 		dci.cdt_PaymentTermsCode AS "paymentTermCode",
 		dci.cdt_PaymentTermsCodeText AS "paymentTerm",
 		dci.ip3_FormattedName AS "PLTKINGName",
@@ -33,10 +36,9 @@ SELECT	dci.ID AS "ID",
 		dci.ip_FormattedName AS "PLFinalDestName",
 		dci.ip_FormattedPostalAddressDescription AS "PLFinalDestAdress"
 
-
 FROM	dbo.CustInvoice as dci
-JOIN    dbo.CustMaster as dcm 
-ON		(dci.ip_PartyID = dcm.aiCustomer_InternalID);
+RIGHT JOIN    dbo.CustMaster as dcm 
+ON		(dci.ip_PartyID = dcm.InternalID);
 
 GO
 select * from V_Invoice ORDER BY "InvoiceDate" DESC;
@@ -64,6 +66,7 @@ SELECT
 	dcii.Item_Quantity AS "Quantity",
 	dcii.Item_QuantityUnitCode AS "UnitMeasurement",
 	dcii.ItemMP_DecimalValue AS "unitPrice",
+	dcii.ItemMP_CalculatedAmount AS "totalPrice"
 
 
 FROM		dbo.CustInvoiceItem AS dcii
@@ -77,6 +80,82 @@ select * from V_InvoiceItem;
 
 GO
 
-
+Select *
+FROM dbo.tbCompany;
 
 		
+
+
+go
+
+SELECT	dci.ID AS "ID",
+		CONVERT(int, dci.InvID) AS "InvoiceID",
+		dci.Date AS "InvoiceDate",
+		dci.ip2_FormattedName AS "custName",
+		dci.ip2_FormattedPostalAddressDescription AS "custAdress",
+		dci.TotalNetAmount AS "TotalInvoice",
+		dci.TotalTaxAmount AS "VAT",
+		dci.TotalGrossAmount AS "GrandTotal",
+		dci.cdt_PaymentTermsCode AS "paymentTermCode",
+		dci.cdt_PaymentTermsCodeText AS "paymentTerm",
+		dci.ip3_FormattedName AS "PLTKINGName",
+		dci.ip3_FormattedPostalAddressDescription AS "PPLTKINGAdress",
+		dci.ip_FormattedName AS "PLFinalDestName",
+		dci.ip_FormattedPostalAddressDescription AS "PLFinalDestAdress"
+
+FROM	dbo.CustInvoice AS dci
+LEFT JOIN (	SELECT	dcm2.InternalID, dcm2.tn_TaxNumberID 
+			FROM	dbo.CustMaster as dcm2 
+			WHERE   (ip_PartyID = dcm2.InternalID)) AS dcm
+ON			(dcm.InternalID = dci.ip_PartyID);
+
+GO
+;
+SELECT * from CustMaster WHERE ObjectID = ObjectID;
+go
+CREATE OR ALTER VIEW V_CustMaster_Slim AS
+SELECT 
+			dcm.ID AS "ID",
+			dcm.InternalID AS "CompanyCode",
+			dcm.BusinessPartnerFormattedName AS "Company Name",
+			dcm.tn_TaxNumberID AS "NPWP",
+			CASE 
+				WHEN (dcm.LifeCycleStatusCode = '2') THEN 1
+				WHEN (dcm.LifeCycleStatusCode = '4') THEN 0
+				ELSE 999
+			END AS "FgActive",
+			dcm.aiPostalAddress_StreetName + ' ' +
+			CASE
+				WHEN (dcm.aiPostalAddress_StreetSuffixName = '-') THEN ''
+				ELSE  dcm.aiPostalAddress_StreetSuffixName
+			END + ', ' +
+			dcm.aiPostalAddress_StreetPostalCode + ', ' +
+			dcm.aiPostalAddress_CityName AS "Address",
+			
+			dcm.aiConventionalPhone_FormattedNumberDescription AS "PhoneNumber1",
+			dcm.aiFacsimile_FormattedNumberDescription AS "PhoneNumber2",
+			dcm.aiEmail_NormalisedURI AS "Email",
+			dcm.sa_CashDiscountTermsCode AS "DiscountTerm",
+			dcm.sa_CashDiscountTermsCodeText AS "DiscountText",
+
+			dcm.CreationDateTime AS "CreationDate",
+			dcm.LastchangeDate AS "DateModified"
+
+FROM		dbo.CustMaster AS dcm
+
+;
+
+
+
+GO
+
+
+select * from V_CustMaster_Slim;
+
+go
+
+SELECT * 
+FROM   INFORMATION_SCHEMA.COLUMNS
+WHERE  INFORMATION_SCHEMA.COLUMNS.TABLE_NAME = 'CustMaster';
+
+go

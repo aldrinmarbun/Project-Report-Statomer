@@ -2030,7 +2030,7 @@ namespace Report.Data
                             EndDateBankDetail = BankDetail?.First().Value<DateTime?>("EndDate");
                             BankDirectoryEntryUUIDBankDetail = BankDetail?.First().Value<JToken>("BankDirectoryEntryUUID")?.ToString();
                             BankGroupCodeBankDetail = BankDetail?.First().Value<JToken>("BankGroupCode")?.ToString();
-                            BankGroupCodeTextBankDetail = BankDetail?.First().Values<JToken>("BankGroupCodeText")?.ToString();
+                            BankGroupCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankGroupCodeText")?.ToString(); // Error CHECK AGAIN
                             BankFormattedNameBankDetail = BankDetail?.First().Value<JToken>("BankFormattedName")?.ToString();
                             BankStandardIDBankDetail = BankDetail?.First().Value<JToken>("BankStandardID")?.ToString();
                             BankCityNameBankDetail = BankDetail?.First().Value<JToken>("BankCityName")?.ToString();

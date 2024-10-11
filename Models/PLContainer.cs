@@ -1104,6 +1104,9 @@ namespace Report.Models
 		[Column(TypeName = "varchar(40)")]
 		public string? BranchFax { get; set; }
 		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+		
 	}
 		
 	public class User {
@@ -1140,6 +1143,9 @@ namespace Report.Models
 		[Required]
 		[Column(TypeName = "nvarchar(1)")]
 		public string FgActive { get; set; }
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
 				
 	}
 
@@ -1159,6 +1165,9 @@ namespace Report.Models
 		public string?  UserID { get; set; } // Creator
 		
 		public  DateTime? UserDate { get; set; } // Creation DateTime
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
 
 	}
 	
@@ -1197,6 +1206,9 @@ namespace Report.Models
 		
 		public DateTime? UserDate { get; set; } // Creation DateTime
 		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+		
 	}
 		
 	
@@ -1228,6 +1240,9 @@ namespace Report.Models
 		public string?  UserID { get; set; } // Creator
 		
 		public DateTime? UserDate { get; set; } // Creation DateTime
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
 
 	}
 	
@@ -1251,6 +1266,9 @@ namespace Report.Models
 		
 		[Column(TypeName = "decimal(18,2)")]
 		public decimal? PPn { get; set; }
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
 
 		
 	}
@@ -1273,9 +1291,15 @@ namespace Report.Models
 		// ComboName	varchar(60)
 		// ComboDisplay	varchar(100)
 		// FgActive	varchar(1)
-
+		
 		
 	}
+	
+	
+	// Processed Data
+	// -> rawData -----> Filtered to -> procData || Processed Data
+	// On RawData -> Insert / Update
+	// Automaticaly add to procData
 
 }
 

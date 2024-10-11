@@ -107,6 +107,47 @@ namespace Report.Data
 			modelBuilder.Entity<Combo>().ToTable("tbCombo");
 			
 			
+			
+			// Setting Date_Modified
+			modelBuilder.Entity<Company>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+				
+			modelBuilder.Entity<User>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+				
+			modelBuilder.Entity<Bank>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+				
+			modelBuilder.Entity<PayType>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+				
+			modelBuilder.Entity<TermHd>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+				
+			modelBuilder.Entity<TermDt>()
+				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+			
+			
+			
+			
+			
+			
+			
+			
+			
+			
 			// Add Properties to SAP_UOM -> Unique
 			//modelBuilder.Entity<uomMapping>(entity => 
 				
