@@ -928,7 +928,9 @@ namespace Report.Models
         public string? SAP_Description {  get; set; }
 		[Required]
         public string? USER_UOM { get; set; }
+		
 		[Required]
+		[Column(TypeName = "nvarchar(15)")]
 		public string? edited_by {get; set;}
 		[Required]
 		public DateTime? Last_Modified { get; set; }
@@ -1049,63 +1051,232 @@ namespace Report.Models
 		public string CompanyCode { get; set; }
 
 		[Column(TypeName = "varchar(100)")]
-		public string CompanyName { get; set; }
+		public string? CompanyName { get; set; }
 
 		[Column(TypeName = "varchar(100)")]
-		public string Address1 { get; set; }
+		public string? Address1 { get; set; }
 		
 		[Column(TypeName = "varchar(100)")]
-		public string Address2 { get; set; }
+		public string? Address2 { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string City { get; set; }
+		public string? City { get; set; }
 	
 		[Column(TypeName = "varchar(30)")]
-		public string Country { get; set; }
+		public string? Country { get; set; }
 		
 		[Column(TypeName = "varchar(5)")]
-		public string PostCode { get; set; }
+		public string? PostCode { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string Phone { get; set; }
+		public string? Phone { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string Fax { get; set; }
+		public string? Fax { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string Email { get; set; }
+		public string? Email { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string Web { get; set; }
+		public string? Web { get; set; }
 		
 		[Column(TypeName = "varchar(25)")]
-		public string NPWP { get; set; }
+		public string? NPWP { get; set; }
 		
 		[Column(TypeName = "varchar(100)")]
-		public string BranchAddress1 { get; set; }
+		public string? BranchAddress1 { get; set; }
 		
 		[Column(TypeName = "varchar(100)")]
-		public string BranchAddress2 { get; set; }
+		public string? BranchAddress2 { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string BranchCity { get; set; }
+		public string? BranchCity { get; set; }
 	
 		[Column(TypeName = "varchar(30)")]
-		public string BranchCountry { get; set; }
+		public string? BranchCountry { get; set; }
 		
 		[Column(TypeName = "varchar(5)")]
-		public string BranchPostCode { get; set; }
+		public string? BranchPostCode { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string BranchPhone { get; set; }
+		public string? BranchPhone { get; set; }
 		
 		[Column(TypeName = "varchar(40)")]
-		public string BranchFax { get; set; }
+		public string? BranchFax { get; set; }
 		
 	}
 		
+	public class User {
 		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int IdUser { get; set; } // Internal
 		
+		[Required]
+		[Column(TypeName = "nvarchar(15)")]
+		public string UserID { get; set; }
+
+		[Required]
+		[Column(TypeName = "nvarchar(50)")]
+		public string NameUser { get; set; }
+		
+		[Required]
+		[Column("Department",TypeName = "nvarchar(30)")]
+		public string Dept { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(10)")]
+		public string stLevel { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(128)")]
+		public string Passwd { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(5)")]
+		public string wPlace { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(1)")]
+		public string FgActive { get; set; }
+				
+	}
+
+	public class Bank {
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string BankCode { get; set; }
+		
+		[Column(TypeName = "varchar(60)")]
+		public string?  BankName { get; set; }
+		
+		[Column(TypeName = "varchar(1)")]
+		public string? FgActive { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public  DateTime? UserDate { get; set; } // Creation DateTime
+
+	}
+	
+	public class PayType {
+		
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string PayCode { get; set; }
+		
+		[Column(TypeName = "varchar(50)")]
+		public string? PayName { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? CurrCode { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? Bank { get; set; } // --> BankCode(tbBank)
+		
+		[Column(TypeName = "varchar(20)")]
+		public string? NoRekening { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? NamaRekening { get; set; }
+		
+		[Column(TypeName = "varchar(50)")]
+		public string? BankBranch { get; set; }
+		
+		[Column(TypeName = "varchar(150)")]
+		public string? BankAddr { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? FgNotes { get; set; }
+		
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public DateTime? UserDate { get; set; } // Creation DateTime
+		
+	}
+		
+	
+	public class TermHd {
+		
+		[Key]
+		[Column(TypeName = "varchar(8)")]
+		public string TermCode { get; set; }
+		
+		[Column(TypeName = "varchar(200)")]
+		public string? TermName { get; set; }
+		
+		[Column(TypeName = "varchar(10)")]
+		public string? TypeRange { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? XPeriod { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? XRange { get; set; }
+		
+		[Column(TypeName = "varchar(20)")]
+		public string? Condition { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? AddDay { get; set; }
+		
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public DateTime? UserDate { get; set; } // Creation DateTime
+
+	}
+	
+	public class TermDt {
+		
+		[Key]
+		[Column(TypeName = "varchar(8)")]
+		public string TermCode { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? Period { get; set; }
+		
+		[Column(TypeName = "varchar(10)")]
+		public string? TypeRange { get; set; }
+
+		[Column(TypeName = "int")]
+		public int? XRange { get; set; }
+		
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal? Percentage { get; set; }
+		
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal? PPn { get; set; }
+
+		
+	}
+	
+	public class Combo {
+		
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string ComboCode { get; set; }
+		
+		[Column(TypeName = "varchar(60)")]
+		public string? ComboName { get; set; }		
+		
+		[Column(TypeName = "varchar(100)")]
+		public string? ComboDisplay { get; set; }		
+		
+		[Column(TypeName = "varchar(1)")]
+		public string? FgActive { get; set; }
+		// ComboCode	varchar(5)
+		// ComboName	varchar(60)
+		// ComboDisplay	varchar(100)
+		// FgActive	varchar(1)
+
+		
+	}
+
 }
 
 

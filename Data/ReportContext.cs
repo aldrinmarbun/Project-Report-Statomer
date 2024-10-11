@@ -31,7 +31,19 @@ namespace Report.Data
         public DbSet<Report.Models.DeliveryNoteMaterialDetail> DeliveryNoteMaterialDetail { get; set; } = default!;
         public DbSet<Report.Models.uomMapping> uomMapping { get; set; } = default!;
 		public DbSet<Report.Models.SalesItem> SalesItem { get; set; } = default!;
+		
+		// Toyo Info
 		public DbSet<Report.Models.Company> Company { get; set; } = default!;
+		
+		// User Management
+		public DbSet<Report.Models.User> UserContext { get; set; } = default!;
+		public DbSet<Report.Models.Bank> BankContext { get; set; } = default!;		
+		public DbSet<Report.Models.PayType> PayTypeContext { get; set; } = default!;
+		
+		public DbSet<Report.Models.TermHd> TermHdContext { get; set; } = default!;
+		public DbSet<Report.Models.TermDt> TermDtContext { get; set; } = default!;
+		
+		public DbSet<Report.Models.Combo> ComboContext { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -81,9 +93,19 @@ namespace Report.Data
 
             modelBuilder.Entity<DeliveryNoteMaterialDetail>().ToTable("DeliveryNoteMaterialDetail");
 
+
+			// Processed Data
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
-			
 			modelBuilder.Entity<Company>().ToTable("tbCompany");
+			modelBuilder.Entity<User>().ToTable("tbUsers");
+			
+			modelBuilder.Entity<Bank>().ToTable("tbBank");
+			modelBuilder.Entity<PayType>().ToTable("tbPayType");
+			
+			modelBuilder.Entity<TermHd>().ToTable("tbTermHd");
+			modelBuilder.Entity<TermDt>().ToTable("tbTermDt");
+			modelBuilder.Entity<Combo>().ToTable("tbCombo");
+			
 			
 			// Add Properties to SAP_UOM -> Unique
 			//modelBuilder.Entity<uomMapping>(entity => 
