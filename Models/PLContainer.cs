@@ -1036,6 +1036,76 @@ namespace Report.Models
         public string? MaterialQuantity_Quantity { get; set; }
 
     }
+
+	// User Defined
+	// Processed table
+	
+	
+	// company class -> tbCompany
+	// Statomer -> Info
+	public class Company { 
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string CompanyCode { get; set; }
+
+		[Column(TypeName = "varchar(100)")]
+		public string CompanyName { get; set; }
+
+		[Column(TypeName = "varchar(100)")]
+		public string Address1 { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string Address2 { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string City { get; set; }
+	
+		[Column(TypeName = "varchar(30)")]
+		public string Country { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string PostCode { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string Phone { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string Fax { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string Email { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string Web { get; set; }
+		
+		[Column(TypeName = "varchar(25)")]
+		public string NPWP { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string BranchAddress1 { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string BranchAddress2 { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string BranchCity { get; set; }
+	
+		[Column(TypeName = "varchar(30)")]
+		public string BranchCountry { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string BranchPostCode { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string BranchPhone { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string BranchFax { get; set; }
+		
+	}
+		
+		
+		
 }
 
 

@@ -74,4 +74,9 @@ ON			(dcii.Item_InvID = dci.InvID);
 GO
 
 select * from V_InvoiceItem;
+
+GO
+
+
+
 		
