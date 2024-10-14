@@ -66,11 +66,15 @@ SELECT
 	dcii.Item_Quantity AS "Quantity",
 	dcii.Item_QuantityUnitCode AS "UnitMeasurement",
 <<<<<<< HEAD
+<<<<<<< HEAD
 	dcii.ItemMP_DecimalValue AS "unitPrice",
 	dcii.ItemMP_CalculatedAmount AS "totalPrice"
 =======
 	dcii.ItemMP_DecimalValue AS "unitPrice"
 >>>>>>> fd63e6b (View Invoice Progress - 1.0)
+=======
+	dcii.ItemMP_DecimalValue AS "unitPrice"
+>>>>>>> afedf54b72fbf2d5775374cf5f74dfb0174538c6
 
 
 FROM		dbo.CustInvoiceItem AS dcii
