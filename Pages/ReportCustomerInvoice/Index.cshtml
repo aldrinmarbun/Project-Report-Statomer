@@ -1,11 +1,16 @@
 ﻿@page
 @model Report.Pages.ReportCustomerInvoice.IndexModel
+@using System.Data
 
 @{
     ViewData["Title"] = "Customer Invoice";
 }
 
 <h1>Customer Invoice</h1>
+
+@{
+    var dataTable = Model.QueryResult;
+}
 
 @if (ViewData["WarningMessage"] != null)
 {
@@ -165,6 +170,7 @@
     </div>
 </form>
 
+
 <p>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
     <form asp-page-handler="Data" method="post">
@@ -172,3 +178,84 @@
     </form>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Invoice ID
+            </th>
+            <th>
+                Invoice Date
+            </th>
+            <th>
+                Customer Name
+            </th>
+            <th>
+                Customer Address
+            </th>
+            <th>
+                NPWP
+            </th>
+            <th>
+                Payment Term Code
+            </th>
+            <th>
+                Payment Term
+            </th>
+            <th>
+                PLTKINGName
+            </th>
+            <th>
+                PLTKINGAddress
+            </th>
+            <th>
+                PLFinalDestName
+            </th>
+            <th>
+                PLFinalDestAddress
+            </th>
+        </tr>
+    </thead>
+    @* <tbody>
+        @foreach (var group in Model.CustInvoice)
+        {
+        <td>
+            @Html.DisplayFor(test => group.InvID)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.Date)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedName)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+        </td>
+        }
+    </tbody> *@
+    <tbody>
+        @if (dataTable != null)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                <tr>
+                    <td>@row["InvoiceID"]</td>
+                    <td>@row["InvoiceDate"]</td>
+                    <td>@row["custName"]</td>
+                    <td>@row["custAddress"]</td>
+                    <td>@row["NPWP"]</td>
+                    <td>@row["paymentTermCode"]</td>
+                    <td>@row["paymentTerm"]</td>
+                    <td>@row["PLTKINGName"]</td>
+                    <td>@row["PLTKINGAddress"]</td>
+                    <td>@row["PLFinalDestName"]</td>
+                    <td>@row["PLFinalDestAddress"]</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

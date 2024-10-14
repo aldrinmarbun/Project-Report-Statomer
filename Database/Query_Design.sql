@@ -63,7 +63,7 @@ SELECT
 	dcii.Item_Description AS "ItemDesc",
 	dcii.Item_Quantity AS "Quantity",
 	dcii.Item_QuantityUnitCode AS "UnitMeasurement",
-	dcii.ItemMP_DecimalValue AS "unitPrice",
+	dcii.ItemMP_DecimalValue AS "unitPrice"
 
 
 FROM		dbo.CustInvoiceItem AS dcii
