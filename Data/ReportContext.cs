@@ -44,6 +44,9 @@ namespace Report.Data
 		public DbSet<Report.Models.TermDt> TermDtContext { get; set; } = default!;
 		
 		public DbSet<Report.Models.Combo> ComboContext { get; set; } = default!;
+		
+		// Processed Data
+		public DbSet<Report.Models.P_Customer> P_CustomerContext { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -142,6 +145,17 @@ namespace Report.Data
 			
 			
 			
+			
+			// Compute On Add Colum ValueGeneratedOnAdd
+			
+			// modelBuilder.Entity<CustMaster>()
+					// .Property(p => p.localLastChange)
+					// .HasComputedColumnSql("getutcdate()")
+					// .ValueGeneratedOnAdd();
+			
+			
+			// Processed Data
+			modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
 			
 			
 			

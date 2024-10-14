@@ -125,7 +125,7 @@ CREATE OR ALTER VIEW V_CustMaster_Slim AS
 SELECT 
 			dcm.ID AS "ID",
 			dcm.InternalID AS "CompanyCode",
-			dcm.BusinessPartnerFormattedName AS "Company Name",
+			dcm.BusinessPartnerFormattedName AS "CompanyName",
 			dcm.tn_TaxNumberID AS "NPWP",
 			CASE 
 				WHEN (dcm.LifeCycleStatusCode = '2') THEN 1

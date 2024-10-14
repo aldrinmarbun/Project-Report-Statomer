@@ -380,8 +380,82 @@ namespace Report.Models
         public string? common_CompanyLegalFormCodeText { get; set; }
         public string? common_SecondLineName { get; set; }
         public string? common_FirstLineName { get; set; }
+		
+		
+		// processDateTime
+		// TimeStamp when the data have been processed 
+		// Moving this data from rawTable to processedTable
+		// the corresponding table
+		// used to chec whether it have changed
+		// Default value is DateTime.MinValue // 01-01-0001 00:00:00
+		//
+		
+		// Never null when processed through the app
+		// Will be changed on Ingestion // Processing Function
+		
+		public DateTime? processDateTime { get; set; }
+		
+		
+		// localLastChange
+		// Timestamp that signify when the data fetched from SAP
+		// Used to check versioning on this table [raw Table] and processed Table
+		// Default value is DateTime.Now  // ??.Now
+		// On Add it Will automatically update
+		// On update it will be updated on 
+		public DateTime? localLastChange { get; set; }
+		
+		
     }
-
+	
+	// CustMaster Processed
+	// Class P_Customer is Processed Customer data
+	// Living in P_CustomerInfo
+	public class P_Customer { 
+		// [Column(TypeName = "varchar(5)")]
+		
+		[Key]
+		[Column(TypeName = "int")]
+		public int ID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(32)")]
+		public string CompanyCode { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? CompanyName { get; set; }
+		
+		[Column(TypeName = "varchar(64)")]
+		public string? NPWP { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? FgActive { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? Address { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? PhoneNumber1 { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? PhoneNumber2 { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? Email { get; set; }
+		
+		[Column(TypeName = "varchar(16)")]
+		public string? DiscountTerm { get; set; }		
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? DiscountText { get; set; }
+		
+		public DateTime? CreationDate { get; set; }
+		public DateTime? DateModified { get; set; }
+		
+		public DateTime? processDateTime { get; set; }
+		
+	}
+	
+	
     public class CustInvoice
     {
         [Key]
