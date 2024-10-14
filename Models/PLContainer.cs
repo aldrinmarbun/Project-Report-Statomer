@@ -415,7 +415,12 @@ namespace Report.Models
 		
 		[Key]
 		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 		public int ID { get; set; }
+		
+		[Column(TypeName = "int")]
+		[Required]
+		public int RawID { get; set; }
 		
 		[Required]
 		[Column(TypeName = "varchar(32)")]

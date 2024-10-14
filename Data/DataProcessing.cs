@@ -41,7 +41,7 @@ namespace Report.Data {
 		public static async Task<int> processCustMaster (ReportContext context2) {
 			// Slim down - CustMaster
 			ReportContext _context = context2;
-			_context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
+			//_context.Database.ExecuteSqlRaw(@"SET IDENTITY_INSERT [Report.Data].[dbo].[P_CustMaster] ON;");
 			
 			List<Report.Models.CustMaster> rawCustMasterList =  _context.CustMaster
 																		.Where(c => c.localLastChange.Value != c.processDateTime.Value) 
@@ -64,7 +64,7 @@ namespace Report.Data {
 				}
 				
 				if (addCust || updateCust) {
-					procCust.ID = rawCust.ID;
+					procCust.RawID = rawCust.ID;
 					procCust.CompanyCode = rawCust.InternalID;
 					procCust.CompanyName = rawCust.BusinessPartnerFormattedName;
 					
@@ -119,21 +119,11 @@ namespace Report.Data {
 						// Update processDateTime == to localLastChange
 						_context.CustMaster.Update(rawCust);
 					}
-					
-					
+						
 				}
-				
-				_context.SaveChanges();
-
-
-
-
-
-
-
 
 			}
-			
+			_context.SaveChanges();
 			
 			
 			return 200;
