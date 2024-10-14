@@ -22,7 +22,7 @@ namespace Report.Pages.ReportCustomerInvoice
         DateOnly tanggalDari1;
         DateOnly tanggalSampai1;
         string kodeCustomer1;
-        
+
         DateOnly tanggalDari2;
         DateOnly tanggalSampai2;
         string kodeCustomer2;
@@ -36,7 +36,7 @@ namespace Report.Pages.ReportCustomerInvoice
         DateTime? tanggalDariString;
         DateTime? tanggalSampaiString;
         string? kodeCustomerString;
-        
+
 
         string? FilterGLAcc;
 
@@ -54,13 +54,10 @@ namespace Report.Pages.ReportCustomerInvoice
             _configuration = configuration;
         }
 
-        public IList<CustInvoice> CustInvoice{ get;set; } = default!;
+        public IList<CustInvoice> CustInvoice { get; set; } = default!;
 
-<<<<<<< HEAD
-        public DataTable QueryResult { get; private set; }
-=======
         public DataTable QueryResult { get; set; }
->>>>>>> afedf54b72fbf2d5775374cf5f74dfb0174538c6
+
 
         private readonly IConfiguration _configuration;
 
@@ -70,7 +67,6 @@ namespace Report.Pages.ReportCustomerInvoice
             {
                 CustInvoice = await _context.CustInvoice.ToListAsync();
             }
-<<<<<<< HEAD
             string connectionString = _configuration.GetConnectionString("ReportContext");
             using (SqlConnection conn = new SqlConnection(connectionString))
             {
@@ -96,72 +92,73 @@ namespace Report.Pages.ReportCustomerInvoice
                 {
                     QueryResult = ds.Tables[0];
                     conn.Close();
-                } else
+                }
+                else
                 {
                     conn.Close();
                 }
-=======
-            if (tanggalDari3 != null)
-            {
-                var test = "2";
->>>>>>> afedf54b72fbf2d5775374cf5f74dfb0174538c6
+
+                if (tanggalDari3 != null)
+                {
+                    var test = "2";
+
+                }
             }
         }
-
-        public ActionResult OnPostData()
-        {
-            ByDSync byDSync = new ByDSync(_context);
-
-            tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
-            tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
-            tanggalDari3 = !string.IsNullOrEmpty(Request.Form["dariTanggal3"]) ? DateOnly.Parse(Request.Form["dariTanggal3"]) : DateOnly.MinValue;
-            tanggalSampai3 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal3"]) ? DateOnly.Parse(Request.Form["sampaiTanggal3"]) : DateOnly.MinValue;
-            //tanggalDari2 = Request.Form["dariTanggal2"] != "" ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
-            //tanggalSampai2 = Request.Form["sampaiTanggal2"] != "" ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
-            //kodeCustomer2 = Request.Form["kodeCustomer2"];
-
-            if (QueryResult != null)
+            public ActionResult OnPostData()
             {
-                QueryResult.Clear();
-            }
+                ByDSync byDSync = new ByDSync(_context);
 
-            string action = Request.Form["action"];
-            if (action == "UpdateData")
-            {
-                Task tUom = byDSync.getUOMfromSAP();
-                tUom.Wait();
-            }
-            else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
-            {
-                if (tanggalDari2 == DateOnly.MaxValue)
+                tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
+                tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
+                tanggalDari3 = !string.IsNullOrEmpty(Request.Form["dariTanggal3"]) ? DateOnly.Parse(Request.Form["dariTanggal3"]) : DateOnly.MinValue;
+                tanggalSampai3 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal3"]) ? DateOnly.Parse(Request.Form["sampaiTanggal3"]) : DateOnly.MinValue;
+                //tanggalDari2 = Request.Form["dariTanggal2"] != "" ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
+                //tanggalSampai2 = Request.Form["sampaiTanggal2"] != "" ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
+                //kodeCustomer2 = Request.Form["kodeCustomer2"];
+
+                if (QueryResult != null)
                 {
-                    ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
-                    return null;
+                    QueryResult.Clear();
                 }
-                if (tanggalSampai2 == DateOnly.MaxValue)
+
+                string action = Request.Form["action"];
+                if (action == "UpdateData")
                 {
-                    ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
-                    return null;
+                    Task tUom = byDSync.getUOMfromSAP();
+                    tUom.Wait();
                 }
-                HttpContext.Session.SetString(SessionTglDari, tanggalDari2.ToString());
-                HttpContext.Session.SetString(SessionTglSampai, tanggalSampai2.ToString());
-
-                if (HttpContext.Session.GetString(SessionTglDari) != null)
-                { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
-                if (HttpContext.Session.GetString(SessionTglSampai) != null)
-                { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
-
-                string cntData = byDSync.UpdateCustomerInvoice(tanggalDari2, tanggalSampai2);
-
-                HttpContext.Session.SetString(SessionNotif, cntData);
-            } 
-            else if ( tanggalDari3.ToString() != "1/1/0001" && tanggalSampai3.ToString() != "12/31/9999")
-            {
-                string connectionString = _configuration.GetConnectionString("ReportContext");
-                using (SqlConnection conn = new SqlConnection(connectionString))
+                else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
                 {
-                    conn.Open();
-                    string sqlQuery = @"SELECT i.InvID as InvoiceID,
+                    if (tanggalDari2 == DateOnly.MaxValue)
+                    {
+                        ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
+                        return null;
+                    }
+                    if (tanggalSampai2 == DateOnly.MaxValue)
+                    {
+                        ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
+                        return null;
+                    }
+                    HttpContext.Session.SetString(SessionTglDari, tanggalDari2.ToString());
+                    HttpContext.Session.SetString(SessionTglSampai, tanggalSampai2.ToString());
+
+                    if (HttpContext.Session.GetString(SessionTglDari) != null)
+                    { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
+                    if (HttpContext.Session.GetString(SessionTglSampai) != null)
+                    { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
+
+                    string cntData = byDSync.UpdateCustomerInvoice(tanggalDari2, tanggalSampai2);
+
+                    HttpContext.Session.SetString(SessionNotif, cntData);
+                }
+                else if (tanggalDari3.ToString() != "1/1/0001" && tanggalSampai3.ToString() != "12/31/9999")
+                {
+                    string connectionString = _configuration.GetConnectionString("ReportContext");
+                    using (SqlConnection conn = new SqlConnection(connectionString))
+                    {
+                        conn.Open();
+                        string sqlQuery = @"SELECT i.InvID as InvoiceID,
                                 i.Date as InvoiceDate,
                                 i.ip2_FormattedName as custName,
                                 i.ip2_FormattedPostalAddressDescription as custAddress,
@@ -175,25 +172,25 @@ namespace Report.Pages.ReportCustomerInvoice
                         FROM CustInvoice as i
                         LEFT JOIN CustMaster as m
                         ON i.ip_PartyID = m.InternalID";
-                    SqlDataAdapter dataAdapter = new SqlDataAdapter(sqlQuery, conn);
-                    DataSet ds = new DataSet();
-                    dataAdapter.Fill(ds);
-                    if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
-                    {
-                        QueryResult = ds.Tables[0];
-                        conn.Close();
-                    }
-                    else
-                    {
-                        conn.Close();
+                        SqlDataAdapter dataAdapter = new SqlDataAdapter(sqlQuery, conn);
+                        DataSet ds = new DataSet();
+                        dataAdapter.Fill(ds);
+                        if (ds.Tables.Count > 0 && ds.Tables[0].Rows.Count > 0)
+                        {
+                            QueryResult = ds.Tables[0];
+                            conn.Close();
+                        }
+                        else
+                        {
+                            conn.Close();
+                        }
                     }
                 }
+                //return RedirectToPage("/ReportCustomerInvoice/Index");
+                return Page();
             }
-            //return RedirectToPage("/ReportCustomerInvoice/Index");
-            return Page();
         }
-    }
 
 
 
-}
+    } 
