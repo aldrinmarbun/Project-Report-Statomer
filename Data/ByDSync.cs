@@ -2030,11 +2030,7 @@ namespace Report.Data
                             EndDateBankDetail = BankDetail?.First().Value<DateTime?>("EndDate");
                             BankDirectoryEntryUUIDBankDetail = BankDetail?.First().Value<JToken>("BankDirectoryEntryUUID")?.ToString();
                             BankGroupCodeBankDetail = BankDetail?.First().Value<JToken>("BankGroupCode")?.ToString();
-<<<<<<< HEAD
-                            BankGroupCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankGroupCodeText")?.ToString(); // Error CHECK AGAIN
-=======
                             BankGroupCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankGroupCodeText")?.ToString();
->>>>>>> fd63e6b (View Invoice Progress - 1.0)
                             BankFormattedNameBankDetail = BankDetail?.First().Value<JToken>("BankFormattedName")?.ToString();
                             BankStandardIDBankDetail = BankDetail?.First().Value<JToken>("BankStandardID")?.ToString();
                             BankCityNameBankDetail = BankDetail?.First().Value<JToken>("BankCityName")?.ToString();
@@ -2339,6 +2335,11 @@ namespace Report.Data
                                 existingCustomer.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
                                 existingCustomer.aiEmail_NormalisedURI = NormalisedURIEmail;
                                 existingCustomer.aiEmail_URI = URI;
+								
+								// Change it to Now
+								// So the processDateTime =/= localLastChange
+								// Which signify that we need to update our processed Data 
+								existingCustomer.localLastChange = DateTime.Now;
 
                                 taxcontext.CustMaster.Update(existingCustomer);
                                 incNumber++;
@@ -2528,6 +2529,9 @@ namespace Report.Data
                             customermaster.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
                             customermaster.aiEmail_NormalisedURI = NormalisedURIEmail;
                             customermaster.aiEmail_URI = URI;
+							customermaster.processDateTime = DateTime.MinValue;
+							customermaster.localLastChange = DateTime.Now;
+							
 
                             taxcontext.CustMaster.Add(customermaster);
                             incNumber++;
@@ -2539,6 +2543,14 @@ namespace Report.Data
                 taxcontext.SaveChanges();
 
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+				if (incNumber > 0) {
+					 // Task<(int statusCode, string result)> 
+					 Task<int> processTask = DataProcessing.processCustMaster(taxcontext);
+					 processTask.Wait();
+					 
+					
+				}
+				
             }
 
             return cntData;
@@ -5009,6 +5021,7 @@ namespace Report.Data
                 email = jsonArrayCustomer?.First()?.Value<JToken>("URI")?.ToString() ?? "Empty";
             }
             return email;
+			
         }
 
         public async Task getUOMfromSAP2()
