@@ -420,8 +420,9 @@ namespace Report.Models
 		
 		
 		// FK -> to the Raw CustMaster Table
-		[Column(TypeName = "int")]
+		// SHould be unchanged but can still be inserted
 		[Required]
+		[Column(TypeName = "int")]
 		public int RawID { get; set; }
 		
 		[Required]
@@ -633,6 +634,59 @@ namespace Report.Models
         public string? text_TypeCode { get; set; }
         public string? text_TypeCodeText { get; set; }
     }
+	
+	
+	// A de-normalized
+	// Only FK to raw Table
+	// Dont update on changes 
+	public class P_CustInvoice {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "int")]
+		public int RawID { get; set; }
+		
+		[Column(TypeName = "varchar(8)")]
+		public string? InvoiceID { get; set; }
+		
+		public DateTime? InvoiceDate { get; set; } 
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? CustomerName { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? CustomerAddress { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? NPWP { get; set; }
+				
+		[Column(TypeName = "varchar(8)")]
+		public string? TermCode { get; set; }
+		
+		[Column(TypeName = "varchar(200)")]
+		public string? TermName { get; set; }
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? Remit { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? fgPrint { get; set; }
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? PLFinalDest { get; set; }
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
+		
+		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
+		
+		
+		
+	}
 
     public class CustInvoiceItem
     {

@@ -47,6 +47,7 @@ namespace Report.Data
 		
 		// Processed Data
 		public DbSet<Report.Models.P_Customer> P_CustomerContext { get; set; } = default!;
+		public DbSet<Report.Models.P_CustInvoice> P_InvoiceContext { get; set; } = default;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -154,12 +155,17 @@ namespace Report.Data
 					// .ValueGeneratedOnAdd();
 			
 			
-			// Processed Data
+			// Processed Data 
 			modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
-
+	
+	
+			// Enforce Unique
 			modelBuilder.Entity<P_Customer>()
 						.HasIndex(e => e.RawID)
 						.IsUnique();
+						
+						
+			modelBuilder.Entity<P_CustInvoice>.ToTable("P_CustInvoice");
 
 			
 			
