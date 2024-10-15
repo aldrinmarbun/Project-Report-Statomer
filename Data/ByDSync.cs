@@ -3581,6 +3581,14 @@ namespace Report.Data
                 taxcontext.SaveChanges();
 
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+				
+				if (incNumber > 0) {
+					 // Task<(int statusCode, string result)> 
+					 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
+					 processTask.Wait();
+					 
+					
+				}
             }
 
             return cntData;

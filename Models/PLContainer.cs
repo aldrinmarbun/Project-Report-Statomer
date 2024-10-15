@@ -654,12 +654,16 @@ namespace Report.Models
 		public string? InvoiceID { get; set; }
 		
 		public DateTime? InvoiceDate { get; set; } 
+		public DateTime? DueDate { get; set; }
 		
 		[Column(TypeName = "varchar(128)")]
 		public string? CustomerName { get; set; }
 		
 		[Column(TypeName = "varchar(256)")]
 		public string? CustomerAddress { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? CurrencyCode { get; set; }
 		
 		[Column(TypeName = "varchar(128)")]
 		public string? NPWP { get; set; }
@@ -673,14 +677,31 @@ namespace Report.Models
 		[Column(TypeName = "varchar(512)")]
 		public string? Remit { get; set; }
 		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalNetAmount { get; set; }
+		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalTaxAmount { get; set; }
+		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalGrossAmount { get; set; }
+		
+		// Counter on How Many Print Operation have been done
 		[Column(TypeName = "int")]
-		public int? fgPrint { get; set; }
+		public int? fgPrint { get; set; }  
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? Note {get; set;}
 		
 		[Column(TypeName = "varchar(512)")]
 		public string? PLFinalDest { get; set; }
+		[Column(TypeName = "varchar(512)")]
+		public string? PLFinalDestAdress { get; set; }
 		
 		[Column(TypeName = "varchar(512)")]
 		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
+		[Column(TypeName = "varchar(512)")]
+		public string? PLTKIngAddress { get; set; }
 		
 		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
 		
@@ -838,6 +859,43 @@ namespace Report.Models
         public string? ItemText_LastUpdatedBy { get; set; }
         public string? ItemText_FormattedText { get; set; }
     }
+
+	public class P_CustInvoiceItem {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "int")]
+		public int RawID { get; set; } // Reffer to ID in the raw CustInvoiceItem Table
+		
+		[Column(TypeName = "varchar(8)")]
+		public string? InvoiceID { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? ItemDescription { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? Quantity { get; set; }
+		
+		[Column(TypeName = "varchar(16)")]
+		public string? QuantityUnitCode { get; set; }
+		
+		// [Comment("Decimal Type Decimal")]
+		[Column(TypeName = "decimal(18,8)")] 
+		public decimal? unitPrice { get; set; }
+		
+		// [Comment("Total price * amount -> from SAP")]
+		public decimal? TotalPrice { get; set; } 	
+		
+		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
+		
+		
+	}
+
+
 
     public class Signature
     {

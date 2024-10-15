@@ -41,7 +41,7 @@ namespace Report.Data {
 		public static async Task<int> processCustMaster (ReportContext context2) {
 			// Slim down - CustMaster
 			ReportContext _context = context2;
-			_context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
+			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
 
 			
 			List<Report.Models.CustMaster> rawCustMasterList =  _context.CustMaster
@@ -94,6 +94,7 @@ namespace Report.Data {
 					procCust.PhoneNumber2 = rawCust.aiFacsimile_FormattedNumberDescription;
 					
 					procCust.Email = rawCust.aiEmail_NormalisedURI;
+					procCust.NPWP = rawCust.tn_TaxNumberID;
 					
 					procCust.DiscountTerm = rawCust.sa_CashDiscountTermsCode;
 					procCust.DiscountText = rawCust.sa_CashDiscountTermsCodeText;
@@ -128,30 +129,112 @@ namespace Report.Data {
 			_context.SaveChanges();
 
 					
-					
-
-
-
-
-
-
 			return 200;
 
+		}	
+	
+		// Process Raw Invoice into
+		// P_CustInvoice
+		public static async Task<int> processCustInvoice (ReportContext context) {
+			// Slim down - CustInvoice
+			ReportContext _context = context;
+			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
+
+			
+			
+			// No Update -> only Add
+			List<Report.Models.CustInvoice> rawCustInvoiceArray =  _context.CustInvoice
+																		   .Where(c => c.localLastChange.Value != c.processDateTime.Value) 
+																		   .ToList();
+			
+			int counter = 0;
+			
+			foreach (Report.Models.CustInvoice rawInvoice in rawCustInvoiceArray) {
+				
+				// Processed Customer
+				P_CustInvoice procInvoice = _context.P_CustInvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
+				bool addInvoice = false;
+				bool updateInvoice = false;
+				// Check Update or Add
+				if (procInvoice == null) {
+					addInvoice = true;
+					procInvoice = new P_CustInvoice();
+				} else {
+					updateInvoice = true;					
+				}
+				// addInvoice || updateInvoice
+				// If update needed
+				if (addInvoice ) {
+					
+					procInvoice.RawID = rawInvoice.ID;
+					procInvoice.InvoiceID = rawInvoice.InvID;
+					
+					procInvoice.InvoiceDate = rawInvoice.Date;
+					procInvoice.CustomerName = rawInvoice.ip2_FormattedName;
+					procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
+					
+					// Use select NPWP on P_CustMasterContext
+					List<string> NPWPArray = _context.P_CustMasterContext
+													 .Select(c => c.NPWP)
+													 .Where(c => c.CompanyCode == rawCust.ip_PartyID)
+													 .ToList();
+													 
+					string NPWP = "00.000.000.0-000.000"; // Default Value
+					if (NPWPArray.Count > 0) {
+						NPWP = NPWPArray[0]; // Get First						
+					}
+					
+					procInvoice.NPWP = NPWP;
+					
+					procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
+					
+					// Currently search on CustInvoice
+					// Later : Update to Use tbTermHd n tbTermDt
+					// 		   for termText n DueDate
+					procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
+					procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
+					procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
+					
+					procInvoice.Remit = null;
+					
+					// Net, Gross n Tax
+					procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;
+					procInvoice.TotalTaxAmount = rawInvoice.TotalTaxAmount;
+					procInvoice.TotalGrossAmount = rawInvoice.TotalGrossAmount;
+					
+					procInvoice.fgPrint = 0;
+					
+					
+					procInvoice.PLFinalDest = "Gudang " + rawInvoice.ip_FormattedName;
+					procInvoice.PLFinalDestAdress = rawInvoice.ip_FormattedPostalAddressDescription;
+					
+					procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
+					procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
+					
+					
+					procInvoice.processDateTime = DateTime.Now;
+					
+					
+					
+					if (addInvoice) {
+						_context.P_CustInvoiceContext.Add(procInvoice);
+						// Update processDateTime == to localLastChange
+						// _context.CustMaster.Update(rawCust);						
+					} else if (updateInvoice) {
+						// _context.P_CustInvoiceContext.Update(procCust);
+						// // Update processDateTime == to localLastChange
+						// _context.CustMaster.Update(rawCust);
+					}
+
+						
+				}
+
 			}
-			
-			
-			
-			
+			_context.SaveChanges();
+
+					
+			return 200;
 			
 		}
-		
-		
-		
-		
-		
-		
-	
-	
-	
-	
+	}
 }
