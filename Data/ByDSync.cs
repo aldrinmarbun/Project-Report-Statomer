@@ -2031,10 +2031,6 @@ namespace Report.Data
                             BankDirectoryEntryUUIDBankDetail = BankDetail?.First().Value<JToken>("BankDirectoryEntryUUID")?.ToString();
                             BankGroupCodeBankDetail = BankDetail?.First().Value<JToken>("BankGroupCode")?.ToString();
                             BankGroupCodeTextBankDetail = BankDetail?.First().Value<JToken>("BankGroupCodeText")?.ToString();
-<<<<<<< HEAD
-
-=======
->>>>>>> 1ea133d (Not Working DataProcessing - CustMaster)
                             BankFormattedNameBankDetail = BankDetail?.First().Value<JToken>("BankFormattedName")?.ToString();
                             BankStandardIDBankDetail = BankDetail?.First().Value<JToken>("BankStandardID")?.ToString();
                             BankCityNameBankDetail = BankDetail?.First().Value<JToken>("BankCityName")?.ToString();

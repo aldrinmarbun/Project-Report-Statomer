@@ -156,9 +156,11 @@ namespace Report.Data
 			
 			// Processed Data
 			modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
+
 			modelBuilder.Entity<P_Customer>()
 						.HasIndex(e => e.RawID)
 						.IsUnique();
+
 			
 			
 			

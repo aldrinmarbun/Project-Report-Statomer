@@ -418,6 +418,8 @@ namespace Report.Models
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 		public int ID { get; set; }
 		
+		
+		// FK -> to the Raw CustMaster Table
 		[Column(TypeName = "int")]
 		[Required]
 		public int RawID { get; set; }
