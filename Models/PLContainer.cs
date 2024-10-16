@@ -694,6 +694,9 @@ namespace Report.Models
 		public string? Note {get; set;}
 		
 		[Column(TypeName = "varchar(512)")]
+		public string? ItemNote {get; set;}
+		
+		[Column(TypeName = "varchar(512)")]
 		public string? PLFinalDest { get; set; }
 		[Column(TypeName = "varchar(512)")]
 		public string? PLFinalDestAdress { get; set; }

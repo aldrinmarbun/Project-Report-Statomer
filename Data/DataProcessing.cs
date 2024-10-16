@@ -38,9 +38,9 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 		
-		public static async Task<int> processCustMaster (ReportContext context2) {
+		public static async Task<int> processCustMaster (ReportContext context) {
 			// Slim down - CustMaster
-			ReportContext _context = context2;
+			ReportContext _context = context;
 			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
 
 			
@@ -107,22 +107,17 @@ namespace Report.Data {
 					procCust.processDateTime = rawCust.localLastChange;
 					
 					
-					rawCust.processDateTime = rawCust.localLastChange;
-					
-					
-
-					
-					if (addCust) {
-						_context.P_CustomerContext.Add(procCust);
-						// Update processDateTime == to localLastChange
-						_context.CustMaster.Update(rawCust);						
-					} else if (updateCust) {
-						_context.P_CustomerContext.Update(procCust);
-						// Update processDateTime == to localLastChange
-						_context.CustMaster.Update(rawCust);
-					}
-
-						
+					rawCust.processDateTime = rawCust.localLastChange;	
+				}
+				
+				if (addCust) {
+					_context.P_CustomerContext.Add(procCust);
+					// Update processDateTime == to localLastChange
+					_context.CustMaster.Update(rawCust);						
+				} else if (updateCust) {
+					_context.P_CustomerContext.Update(procCust);
+					// Update processDateTime == to localLastChange
+					_context.CustMaster.Update(rawCust);
 				}
 
 			}
@@ -143,16 +138,15 @@ namespace Report.Data {
 			
 			
 			// No Update -> only Add
-			List<Report.Models.CustInvoice> rawCustInvoiceArray =  _context.CustInvoice
-																		   .Where(c => c.localLastChange.Value != c.processDateTime.Value) 
-																		   .ToList();
+			// Get All 
+			List<Report.Models.CustInvoice> rawCustInvoiceArray = await _context.CustInvoice.ToListAsync();
 			
 			int counter = 0;
 			
 			foreach (Report.Models.CustInvoice rawInvoice in rawCustInvoiceArray) {
 				
 				// Processed Customer
-				P_CustInvoice procInvoice = _context.P_CustInvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
+				P_CustInvoice procInvoice = _context.P_InvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
 				bool addInvoice = false;
 				bool updateInvoice = false;
 				// Check Update or Add
@@ -172,16 +166,17 @@ namespace Report.Data {
 					procInvoice.InvoiceDate = rawInvoice.Date;
 					procInvoice.CustomerName = rawInvoice.ip2_FormattedName;
 					procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
-					
+
 					// Use select NPWP on P_CustMasterContext
-					List<string> NPWPArray = _context.P_CustMasterContext
-													 .Select(c => c.NPWP)
-													 .Where(c => c.CompanyCode == rawCust.ip_PartyID)
-													 .ToList();
+					P_Customer resultCustomer = _context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+
+													 //.Select(c => c.NPWP)
+													 //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
+													 //.ToList();
 													 
 					string NPWP = "00.000.000.0-000.000"; // Default Value
-					if (NPWPArray.Count > 0) {
-						NPWP = NPWPArray[0]; // Get First						
+					if (resultCustomer != null) {
+						NPWP = resultCustomer.NPWP; // Get First						
 					}
 					
 					procInvoice.NPWP = NPWP;
@@ -195,7 +190,8 @@ namespace Report.Data {
 					procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
 					procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
 					
-					procInvoice.Remit = null;
+					// ??
+					procInvoice.Remit = null; 
 					
 					// Net, Gross n Tax
 					procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;
@@ -214,19 +210,19 @@ namespace Report.Data {
 					
 					procInvoice.processDateTime = DateTime.Now;
 					
-					
-					
-					if (addInvoice) {
-						_context.P_CustInvoiceContext.Add(procInvoice);
-						// Update processDateTime == to localLastChange
-						// _context.CustMaster.Update(rawCust);						
-					} else if (updateInvoice) {
-						// _context.P_CustInvoiceContext.Update(procCust);
-						// // Update processDateTime == to localLastChange
-						// _context.CustMaster.Update(rawCust);
-					}
-
-						
+					// Note n ItemNote
+					procInvoice.Note = rawInvoice.text_Content;
+					procInvoice.ItemNote = "";						
+				}
+				
+				if (addInvoice) {
+					_context.P_InvoiceContext.Add(procInvoice);
+					// Update processDateTime == to localLastChange
+					// _context.CustMaster.Update(rawCust);						
+				} else if (updateInvoice) {
+					// _context.P_CustInvoiceContext.Update(procCust);
+					// // Update processDateTime == to localLastChange
+					// _context.CustMaster.Update(rawCust);
 				}
 
 			}
@@ -236,5 +232,33 @@ namespace Report.Data {
 			return 200;
 			
 		}
+	
+		
+		public static async Task<int> processCustInvoiceItem (ReportContext context) {
+			// Slim down - CustInvoiceItem
+			ReportContext _context = context;
+			
+			// List<CustInvoiceItem>
+			List<Report.Models.CustInvoiceItem> rawInvoiceItem = await _context.CustInvoiceItem.ToListAsync();
+			
+			int counter = 0;
+			
+			foreach (CustInvoiceItem rawItem in rawInvoiceItem) {
+				// Processed InvoiceItem
+				P_CustInvoiceItem procItem = _context.P_CustInvoiceItemContext.FirstOrDefault(pc => pc.RawID == rawInvoiceItem.ID) ?? null;
+				
+				bool addItem = false;
+				bool updateItem = false;
+				
+				
+			}
+			
+			
+		}
 	}
 }
+
+
+// Create TaskResult Class
+// Which can be used to store result of a task
+// This way Task can be generalized
