@@ -3587,6 +3587,9 @@ namespace Report.Data
 					 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
 					 processTask.Wait();
 					 
+					 Task<int> processItem = DataProcessing.processCustInvoiceItem(taxcontext);
+					 processItem.Wait();
+					 
 					
 				}
             }

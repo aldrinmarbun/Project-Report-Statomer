@@ -212,7 +212,9 @@ namespace Report.Data {
 					
 					// Note n ItemNote
 					procInvoice.Note = rawInvoice.text_Content;
-					procInvoice.ItemNote = "";						
+					procInvoice.ItemNote = "TEST ITEM NOTE";		
+					
+					
 				}
 				
 				if (addInvoice) {
@@ -249,11 +251,58 @@ namespace Report.Data {
 				
 				bool addItem = false;
 				bool updateItem = false;
+
+				if (procItem == null) {
+					addItem = true;
+					procItem = new P_CustInvoiceItem();
+				} else {
+					// if Update
+					updateItem = true;
+					
+				}
 				
+				// Only Add no Update
+				if (addItem) {
+					
+					procItem.RawID = rawInvoiceItem.ID;
+					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
+					procItem.ItemDescription = rawInvoiceItem.Item_Description;
+					procItem.Quantity = rawInvoiceItem.Item_Quantity;
+					
+					string unitCode = rawInvoiceItem.Item_QuantityUnitCode;
+					
+					// Use select NPWP on P_CustMasterContext
+					uomMapping resultUOM = _context.uomMapping.FirstOrDefault(pc => pc.SAP_UOM == rawInvoiceItem.Item_QuantityUnitCode) ?? null;
+					
+					if (resultUOM != null) {
+						unitCode = resultUOM.USER_UOM;
+						
+					}
+					
+					procItem.QuantityUnitCode = unitCode;
+					procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
+					procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+					
+					procItem.processDateTime = DateTime.Now;
+					
+					
+				}
 				
+				if (addItem) {
+					_context.P_CustInvoiceItemContext.Add(procInvoice);
+					// Update processDateTime == to localLastChange
+					// _context.CustMaster.Update(rawCust);						
+				} else if (updateItem) {
+					// _context.P_CustInvoiceContext.Update(procCust);
+					// // Update processDateTime == to localLastChange
+					// _context.CustMaster.Update(rawCust);
+				}
+
 			}
-			
-			
+			_context.SaveChanges();
+
+					
+			return 200;
 		}
 	}
 }
