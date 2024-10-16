@@ -192,9 +192,14 @@ namespace Report.Pages.ReportSales
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
 
-                string cntData = byDSync.populateReportSales(tanggalDari2,tanggalSampai2);
+				DateTime fromDt = tanggalDari2.ToDateTime(new TimeOnly(0, 0, 0));
+				DateTime toDt = tanggalSampai2.ToDateTime(new TimeOnly(23, 59, 59));
+				Task<String> taskPopulate = byDSync.populateReportSales2(fromDt, toDt);
+				taskPopulate.Wait();
 
-                HttpContext.Session.SetString(SessionNotif, cntData);
+				string cntData = taskPopulate.Result;
+
+				HttpContext.Session.SetString(SessionNotif, cntData);
 
                 //if (cntData != "empty")
                 //{

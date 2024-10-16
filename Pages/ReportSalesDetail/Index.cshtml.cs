@@ -55,7 +55,7 @@ namespace Report.Pages.ReportSalesDetail
         public async Task OnGetAsync()
         {
             var items = await _context.SalesContainer.ToListAsync();
-            GroupedItems = items.GroupBy(i => i.Item_Description).ToList();
+            //GroupedItems = items.GroupBy(i => i.Item_Description).ToList();
         }
 
         //public async Task OnGetAsync()
@@ -153,8 +153,16 @@ namespace Report.Pages.ReportSalesDetail
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
 
-                string cntData = byDSync.populateReportSales(tanggalDari2,tanggalSampai2);
 
+                DateTime fromDt = tanggalDari2.ToDateTime(new TimeOnly(0, 0, 0));
+                DateTime toDt = tanggalSampai2.ToDateTime(new TimeOnly(23, 59, 59));
+                Task<String> taskPopulate = byDSync.populateReportSales2(fromDt, toDt);
+                taskPopulate.Wait();
+
+                string cntData = taskPopulate.Result;
+
+
+                
                 HttpContext.Session.SetString(SessionNotif, cntData);
 
                 //if (cntData != "empty")

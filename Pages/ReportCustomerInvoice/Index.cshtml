@@ -1,11 +1,16 @@
 ﻿@page
 @model Report.Pages.ReportCustomerInvoice.IndexModel
+@using System.Data
 
 @{
     ViewData["Title"] = "Customer Invoice";
 }
 
 <h1>Customer Invoice</h1>
+
+@{
+    var dataTable = Model.QueryResult;
+}
 
 @if (ViewData["WarningMessage"] != null)
 {
@@ -35,7 +40,17 @@
     }
 </style>
 
-<form asp-page-handler="Data" method="post">
+<script>
+    function populateModalEdit(invoiceID, invoiceDate, custName, custAddress) {
+        document.getElementById('IDInvoice').value = invoiceID;
+        document.getElementById('InvoiceDate').value = invoiceDate;
+        document.getElementById('CustName').value = custName;
+        document.getElementById('CustAddress').value = custAddress;
+    }
+</script>
+
+
+<form asp-page-handler="Data" method="post" onsubmit="clearFields()">
     <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -125,7 +140,7 @@
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Filter Generate CSV Customer Invoice (EFaktur)</h5>
+                    <h5 class="modal-title">View Data</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -136,14 +151,14 @@
                             <div class="form-group">
                             <td><label>Dari Tanggal</label></td>
                             <td>:</td>
-                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
+                            <td><input id="dariTanggal3" name="dariTanggal3" value="FromDate3" type="date" required /></td>
                 </div>
                 </tr>
                 <tr>
                     <div class="form-group">
                     <td><label>Sampai Tanggal</label></td>
                     <td>:</td>
-                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
+                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" value="ToDate3" type="date" required /></td>
             </div>
             </tr>
             <tr>
@@ -163,12 +178,162 @@
     </div>
     </div>
     </div>
+
+    <div id="exampleModal4" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Print Data Row</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <tr>
+                        <div class="form-group">
+                            <td><label>ID Invoice</label></td>
+                            <td>:</td>
+                            <td><input id="IDInvoice" name="IDInvoice" value="" type="text" required /></td>
+                        </div>
+                        </tr>
+                        <tr>
+                        <div class="form-group">
+                            <td><label>Invoice Date</label></td>
+                            <td>:</td>
+                    <td><input id="InvoiceDate" name="InvoiceDate" value="" type="date" required /></td>
+                        </div>
+                        </tr>
+                        <tr>
+                        <div class="form-group">
+                            <td><label>Customer Name</label></td>
+                            <td>:</td>
+                <td><textarea id="CustName" name="CustName" type="text" value="" /></textarea></td>
+                        </div>
+                        </tr>
+        <tr>
+            <div class="form-group">
+            <td><label>Customer Address</label></td>
+            <td>:</td>
+            <td><textarea id="CustAddress" name="CustAddress" type="text" value="" /></textarea></td>
+    </div>
+    </tr>
+                    </table>
+    </div>
+    <div class="modal-footer">
+                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary">Confirm</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
+    </div>
+    </div>
+    
 </form>
+
 
 <p>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">View Data</button>
     <form asp-page-handler="Data" method="post">
         <button type="submit" class="btn btn-primary" name="action" value="UpdateData">Get UoM</button>
     </form>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                Invoice ID
+            </th>
+            <th>
+                Invoice Date
+            </th>
+            <th>
+                Customer Name
+            </th>
+            <th>
+                Customer Address
+            </th>
+            <th>
+                NPWP
+            </th>
+            <th>
+                Payment Term Code
+            </th>
+            <th>
+                Payment Term
+            </th>
+            <th>
+                PLTKINGName
+            </th>
+            <th>
+                PLTKINGAddress
+            </th>
+            <th>
+                PLFinalDestName
+            </th>
+            <th>
+                PLFinalDestAddress
+            </th>
+            <th>
+                Action
+            </th>
+        </tr>
+    </thead>
+    @* <tbody>
+        @foreach (var group in Model.CustInvoice)
+        {
+        <td>
+            @Html.DisplayFor(test => group.InvID)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.Date)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedName)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+        </td>
+        <td>
+            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+        </td>
+        }
+    </tbody> *@
+    <tbody>
+        @if (dataTable != null)
+        {
+            foreach (DataRow row in dataTable.Rows)
+            {
+                <tr>
+                    <td>@row["InvoiceID"]</td>
+                    <td>@row["InvoiceDate"]</td>
+                    <td>@row["custName"]</td>
+                    <td>@row["custAddress"]</td>
+                    <td>@row["NPWP"]</td>
+                    <td>@row["paymentTermCode"]</td>
+                    <td>@row["paymentTerm"]</td>
+                    <td>@row["PLTKINGName"]</td>
+                    <td>@row["PLTKINGAddress"]</td>
+                    <td>@row["PLFinalDestName"]</td>
+                    <td>@row["PLFinalDestAddress"]</td>
+
+                    <td>
+                        <button type="button" class="btn btn-primary"
+                                data-toggle="modal"
+                                data-target="#exampleModal4"
+                                onclick="populateModalEdit(
+                                '@row["InvoiceID"]',
+                                '@row["InvoiceDate"]',
+                                '@row["custName"]',
+                                '@row["custAddress"]')">
+                            Edit
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

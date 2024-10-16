@@ -25,6 +25,9 @@ namespace Report.Models
         public string? JournalID { get; set; }
         public string? ObjectID { get; set; }
         public string? SetofBooks { get; set; }
+
+        // Not Ysed
+		public string? Item_FormattedID { get; set; }
 		public bool? CancellationDocumentIndicator {get; set;}
         public string? TypeCode { get; set; }
         public string? TypeCodeText { get; set; }
@@ -377,8 +380,90 @@ namespace Report.Models
         public string? common_CompanyLegalFormCodeText { get; set; }
         public string? common_SecondLineName { get; set; }
         public string? common_FirstLineName { get; set; }
+		
+		
+		// processDateTime
+		// TimeStamp when the data have been processed 
+		// Moving this data from rawTable to processedTable
+		// the corresponding table
+		// used to chec whether it have changed
+		// Default value is DateTime.MinValue // 01-01-0001 00:00:00
+		//
+		
+		// Never null when processed through the app
+		// Will be changed on Ingestion // Processing Function
+		
+		public DateTime? processDateTime { get; set; }
+		
+		
+		// localLastChange
+		// Timestamp that signify when the data fetched from SAP
+		// Used to check versioning on this table [raw Table] and processed Table
+		// Default value is DateTime.Now  // ??.Now
+		// On Add it Will automatically update
+		// On update it will be updated on 
+		public DateTime? localLastChange { get; set; }
+		
+		
     }
-
+	
+	// CustMaster Processed
+	// Class P_Customer is Processed Customer data
+	// Living in P_CustomerInfo
+	public class P_Customer { 
+		// [Column(TypeName = "varchar(5)")]
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ID { get; set; }
+		
+		
+		// FK -> to the Raw CustMaster Table
+		// SHould be unchanged but can still be inserted
+		[Required]
+		[Column(TypeName = "int")]
+		public int RawID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(32)")]
+		public string CompanyCode { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? CompanyName { get; set; }
+		
+		[Column(TypeName = "varchar(64)")]
+		public string? NPWP { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? FgActive { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? Address { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? PhoneNumber1 { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? PhoneNumber2 { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? Email { get; set; }
+		
+		[Column(TypeName = "varchar(16)")]
+		public string? DiscountTerm { get; set; }		
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? DiscountText { get; set; }
+		
+		public DateTime? CreationDate { get; set; }
+		public DateTime? DateModified { get; set; }
+		
+		public DateTime? processDateTime { get; set; }
+		
+	}
+	
+	
     public class CustInvoice
     {
         [Key]
@@ -549,6 +634,83 @@ namespace Report.Models
         public string? text_TypeCode { get; set; }
         public string? text_TypeCodeText { get; set; }
     }
+	
+	
+	// A de-normalized
+	// Only FK to raw Table
+	// Dont update on changes 
+	public class P_CustInvoice {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "int")]
+		public int RawID { get; set; }
+		
+		[Column(TypeName = "varchar(8)")]
+		public string? InvoiceID { get; set; }
+		
+		public DateTime? InvoiceDate { get; set; } 
+		public DateTime? DueDate { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? CustomerName { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? CustomerAddress { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? CurrencyCode { get; set; }
+		
+		[Column(TypeName = "varchar(128)")]
+		public string? NPWP { get; set; }
+				
+		[Column(TypeName = "varchar(8)")]
+		public string? TermCode { get; set; }
+		
+		[Column(TypeName = "varchar(200)")]
+		public string? TermName { get; set; }
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? Remit { get; set; }
+		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalNetAmount { get; set; }
+		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalTaxAmount { get; set; }
+		
+		[Column(TypeName = "decimal(21,4)")]
+		public decimal? TotalGrossAmount { get; set; }
+		
+		// Counter on How Many Print Operation have been done
+		[Column(TypeName = "int")]
+		public int? fgPrint { get; set; }  
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? Note {get; set;}
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? ItemNote {get; set;}
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? PLFinalDest { get; set; }
+		[Column(TypeName = "varchar(512)")]
+		public string? PLFinalDestAdress { get; set; }
+		
+		[Column(TypeName = "varchar(512)")]
+		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
+		[Column(TypeName = "varchar(512)")]
+		public string? PLTKIngAddress { get; set; }
+		
+		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
+		
+		
+		
+	}
 
     public class CustInvoiceItem
     {
@@ -700,6 +862,43 @@ namespace Report.Models
         public string? ItemText_LastUpdatedBy { get; set; }
         public string? ItemText_FormattedText { get; set; }
     }
+
+	public class P_CustInvoiceItem {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int ID { get; set; }
+		
+		[Required]
+		[Column(TypeName = "int")]
+		public int RawID { get; set; } // Reffer to ID in the raw CustInvoiceItem Table
+		
+		[Column(TypeName = "varchar(8)")]
+		public string? InvoiceID { get; set; }
+		
+		[Column(TypeName = "varchar(256)")]
+		public string? ItemDescription { get; set; }
+		
+		[Column(TypeName = "decimal(18,8)")]
+		public decimal? Quantity { get; set; }
+		
+		[Column(TypeName = "varchar(16)")]
+		public string? QuantityUnitCode { get; set; }
+		
+		// [Comment("Decimal Type Decimal")]
+		[Column(TypeName = "decimal(18,8)")] 
+		public decimal? unitPrice { get; set; }
+		
+		// [Comment("Total price * amount -> from SAP")]
+		public decimal? TotalPrice { get; set; } 	
+		
+		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
+		
+		
+	}
+
+
 
     public class Signature
     {
@@ -925,17 +1124,14 @@ namespace Report.Models
         public string? SAP_Description {  get; set; }
 		[Required]
         public string? USER_UOM { get; set; }
+		
 		[Required]
+		[Column(TypeName = "nvarchar(15)")]
 		public string? edited_by {get; set;}
 		[Required]
 		public DateTime? Last_Modified { get; set; }
 		
 		
-		public bool Equals(uomMapping) {
-			
-			
-			
-		}
     }
 
     public class DeliveryNoteItem
@@ -1038,6 +1234,269 @@ namespace Report.Models
         public string? MaterialQuantity_Quantity { get; set; }
 
     }
+
+	// User Defined
+	// Processed table
+	
+	
+	// company class -> tbCompany
+	// Statomer -> Info
+	public class Company { 
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string CompanyCode { get; set; }
+
+		[Column(TypeName = "varchar(100)")]
+		public string? CompanyName { get; set; }
+
+		[Column(TypeName = "varchar(100)")]
+		public string? Address1 { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string? Address2 { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? City { get; set; }
+	
+		[Column(TypeName = "varchar(30)")]
+		public string? Country { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? PostCode { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? Phone { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? Fax { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? Email { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? Web { get; set; }
+		
+		[Column(TypeName = "varchar(25)")]
+		public string? NPWP { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string? BranchAddress1 { get; set; }
+		
+		[Column(TypeName = "varchar(100)")]
+		public string? BranchAddress2 { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? BranchCity { get; set; }
+	
+		[Column(TypeName = "varchar(30)")]
+		public string? BranchCountry { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? BranchPostCode { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? BranchPhone { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? BranchFax { get; set; }
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+		
+	}
+		
+	public class User {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+		public int IdUser { get; set; } // Internal
+		
+		[Required]
+		[Column(TypeName = "nvarchar(15)")]
+		public string UserID { get; set; }
+
+		[Required]
+		[Column(TypeName = "nvarchar(50)")]
+		public string NameUser { get; set; }
+		
+		[Required]
+		[Column("Department",TypeName = "nvarchar(30)")]
+		public string Dept { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(10)")]
+		public string stLevel { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(128)")]
+		public string Passwd { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(5)")]
+		public string wPlace { get; set; }
+		
+		[Required]
+		[Column(TypeName = "nvarchar(1)")]
+		public string FgActive { get; set; }
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+				
+	}
+
+	public class Bank {
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string BankCode { get; set; }
+		
+		[Column(TypeName = "varchar(60)")]
+		public string?  BankName { get; set; }
+		
+		[Column(TypeName = "varchar(1)")]
+		public string? FgActive { get; set; }
+		
+		[Required]
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public  DateTime? UserDate { get; set; } // Creation DateTime
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+
+	}
+	
+	public class PayType {
+		
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string PayCode { get; set; }
+		
+		[Column(TypeName = "varchar(50)")]
+		public string? PayName { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? CurrCode { get; set; }
+		
+		[Column(TypeName = "varchar(5)")]
+		public string? Bank { get; set; } // --> BankCode(tbBank)
+		
+		[Column(TypeName = "varchar(20)")]
+		public string? NoRekening { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? NamaRekening { get; set; }
+		
+		[Column(TypeName = "varchar(50)")]
+		public string? BankBranch { get; set; }
+		
+		[Column(TypeName = "varchar(150)")]
+		public string? BankAddr { get; set; }
+		
+		[Column(TypeName = "varchar(40)")]
+		public string? FgNotes { get; set; }
+		
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public DateTime? UserDate { get; set; } // Creation DateTime
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+		
+	}
+		
+	
+	public class TermHd {
+		
+		[Key]
+		[Column(TypeName = "varchar(8)")]
+		public string TermCode { get; set; }
+		
+		[Column(TypeName = "varchar(200)")]
+		public string? TermName { get; set; }
+		
+		[Column(TypeName = "varchar(10)")]
+		public string? TypeRange { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? XPeriod { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? XRange { get; set; }
+		
+		[Column(TypeName = "varchar(20)")]
+		public string? Condition { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? AddDay { get; set; }
+		
+		[Column(TypeName = "varchar(30)")]
+		public string?  UserID { get; set; } // Creator
+		
+		public DateTime? UserDate { get; set; } // Creation DateTime
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+
+	}
+	
+	public class TermDt {
+		
+		[Key]
+		[Column(TypeName = "varchar(8)")]
+		public string TermCode { get; set; }
+		
+		[Column(TypeName = "int")]
+		public int? Period { get; set; }
+		
+		[Column(TypeName = "varchar(10)")]
+		public string? TypeRange { get; set; }
+
+		[Column(TypeName = "int")]
+		public int? XRange { get; set; }
+		
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal? Percentage { get; set; }
+		
+		[Column(TypeName = "decimal(18,2)")]
+		public decimal? PPn { get; set; }
+		
+		// Concurency Check and Tracking
+		public DateTime DateModified {get; private set;}
+
+		
+	}
+	
+	public class Combo {
+		
+		[Key]
+		[Column(TypeName = "varchar(5)")]
+		public string ComboCode { get; set; }
+		
+		[Column(TypeName = "varchar(60)")]
+		public string? ComboName { get; set; }		
+		
+		[Column(TypeName = "varchar(100)")]
+		public string? ComboDisplay { get; set; }		
+		
+		[Column(TypeName = "varchar(1)")]
+		public string? FgActive { get; set; }
+		// ComboCode	varchar(5)
+		// ComboName	varchar(60)
+		// ComboDisplay	varchar(100)
+		// FgActive	varchar(1)
+		
+		
+	}
+	
+	
+	// Processed Data
+	// -> rawData -----> Filtered to -> procData || Processed Data
+	// On RawData -> Insert / Update
+	// Automaticaly add to procData
+
 }
 
 
@@ -1046,7 +1505,7 @@ namespace Report.Models
         // public string? Item_ChartOfAccountsCode { get; set; }
         // public string? Item_CancelledIndicator { get; set; }
         // public string? Item_ID { get; set; }
-        // public string? Item_FormattedID { get; set; }
+        
         // public string? Item_ObjectTypeCode { get; set; }
         // public string? Item_ObjectTypeCodeText { get; set; }
         // public string? Item_ChartOfAccountsItemCode { get; set; }
