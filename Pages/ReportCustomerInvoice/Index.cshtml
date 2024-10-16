@@ -10,7 +10,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -30,7 +30,7 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
     }
 </style>
@@ -157,7 +157,7 @@
     </div>
     <div class="modal-footer">
                     @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-        <button type="submit" class="btn btn-primary">Generate CSV</button>
+        <button type="submit" class="btn btn-primary">Confirm</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
     </div>
     </div>
