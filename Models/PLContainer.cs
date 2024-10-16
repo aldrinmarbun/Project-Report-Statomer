@@ -880,8 +880,8 @@ namespace Report.Models
 		[Column(TypeName = "varchar(256)")]
 		public string? ItemDescription { get; set; }
 		
-		[Column(TypeName = "int")]
-		public int? Quantity { get; set; }
+		[Column(TypeName = "decimal(18,8)")]
+		public decimal? Quantity { get; set; }
 		
 		[Column(TypeName = "varchar(16)")]
 		public string? QuantityUnitCode { get; set; }

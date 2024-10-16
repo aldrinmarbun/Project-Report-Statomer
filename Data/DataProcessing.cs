@@ -247,7 +247,7 @@ namespace Report.Data {
 			
 			foreach (CustInvoiceItem rawItem in rawInvoiceItem) {
 				// Processed InvoiceItem
-				P_CustInvoiceItem procItem = _context.P_CustInvoiceItemContext.FirstOrDefault(pc => pc.RawID == rawInvoiceItem.ID) ?? null;
+				P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => pc.RawID == rawItem.ID) ?? null;
 				
 				bool addItem = false;
 				bool updateItem = false;
@@ -264,15 +264,15 @@ namespace Report.Data {
 				// Only Add no Update
 				if (addItem) {
 					
-					procItem.RawID = rawInvoiceItem.ID;
-					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
-					procItem.ItemDescription = rawInvoiceItem.Item_Description;
-					procItem.Quantity = rawInvoiceItem.Item_Quantity;
+					procItem.RawID = rawItem.ID ?? default(int);
+					procItem.InvoiceID = rawItem.Item_InvID;
+					procItem.ItemDescription = rawItem.Item_Description;
+					procItem.Quantity = rawItem.Item_Quantity;
 					
-					string unitCode = rawInvoiceItem.Item_QuantityUnitCode;
+					string unitCode = rawItem.Item_QuantityUnitCode;
 					
 					// Use select NPWP on P_CustMasterContext
-					uomMapping resultUOM = _context.uomMapping.FirstOrDefault(pc => pc.SAP_UOM == rawInvoiceItem.Item_QuantityUnitCode) ?? null;
+					uomMapping resultUOM = _context.uomMapping.FirstOrDefault(pc => pc.SAP_UOM == rawItem.Item_QuantityUnitCode) ?? null;
 					
 					if (resultUOM != null) {
 						unitCode = resultUOM.USER_UOM;
@@ -280,8 +280,8 @@ namespace Report.Data {
 					}
 					
 					procItem.QuantityUnitCode = unitCode;
-					procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
-					procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+					procItem.unitPrice = rawItem.ItemMP_DecimalValue;
+					procItem.TotalPrice = rawItem.ItemMP_CalculatedAmount;
 					
 					procItem.processDateTime = DateTime.Now;
 					
@@ -289,7 +289,7 @@ namespace Report.Data {
 				}
 				
 				if (addItem) {
-					_context.P_CustInvoiceItemContext.Add(procInvoice);
+					_context.P_InvoiceItemContext.Add(procItem);
 					// Update processDateTime == to localLastChange
 					// _context.CustMaster.Update(rawCust);						
 				} else if (updateItem) {
