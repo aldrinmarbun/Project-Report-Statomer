@@ -5101,6 +5101,24 @@ namespace Report.Data
 
             client.Dispose();
         }
+        public string EditInvoiceNote(string note, string itemnote, string invid)
+        {
+            string cntdata = "";
+
+            var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
+            var existingP_Invoice_Item = taxcontext.P_InvoiceItemContext.SingleOrDefault(c => c.InvoiceID == invid);
+
+            existingP_Invoice.Note = note;
+            existingP_Invoice.ItemNote = itemnote;
+
+            this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
+
+            taxcontext.SaveChanges();
+
+            cntdata = "Data Updated";
+
+            return cntdata;
+        }
 
 
         public async Task getUOMfromSAP()
