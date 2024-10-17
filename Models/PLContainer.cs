@@ -138,6 +138,7 @@ namespace Report.Models
 		
 		public string? InternalID { get; set; }
 		public string? Description { get; set; }
+		public string? ItemGroup {get; set;}
 		
 		public string? DebitCreditCode { get; set; }
 		public string? DebitCreditCodeText { get; set; }
@@ -652,6 +653,11 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(8)")]
 		public string? InvoiceID { get; set; }
+		
+		
+		// Internal ID
+		[Column(TypeName = "varchar(128)")]
+		public string? CustomerID { get; set; }
 		
 		public DateTime? InvoiceDate { get; set; } 
 		public DateTime? DueDate { get; set; }

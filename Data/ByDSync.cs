@@ -1723,21 +1723,101 @@ namespace Report.Data
 						JArray jItemArray = jData.Value<JArray>("Item") ?? new JArray();
 						
 						
-						foreach (JObject itemData in jItemArray) {
+						
+						// Sales Item
+						// Where ChartOfAccountsItemCode == 311101
+						foreach (JObject itemData in jItemArray.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101") ?? new JArray()) {
+							// Check if it exist in DB first
+							// --> 
+							SalesItem salesItem = this.taxcontext.SalesItem.SingleOrDefault(si => si.ObjectID == itemData.Value<string>("ObjectID")) ?? null;
+							
+							bool addSalesItem = false;
+							bool updateSalesItem = false;
+							
+							if (salesItem == null) {
+								// Add 
+								addSalesItem = true;
+								salesItem = new SalesItem();
+								
+							} else {
+								// Update if not null
+								updateSalesItem = true;
+								
+							}
+							
+							if (addSalesItem || updateSalesItem) {
+								
+								salesItem.ObjectID = itemData.Value<string?>("ObjectID") ?? "";
+								salesItem.ParentObjectID = itemData.Value<string?>("ParentObjectID") ?? "";
+								
+								salesItem.ChartOfAccountsCode = itemData.Value<JToken>("ChartOfAccountsCode")?.ToString();
+								salesItem.ChartOfAccountsCodeText = itemData.Value<JToken>("ChartOfAccountsCodeText")?.ToString();
+								
+								salesItem.ChartOfAccountsItemCode = itemData.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+								salesItem.ChartOfAccountsItemCodeText = itemData.Value<JToken>("ChartOfAccountsItemCodeText")?.ToString();
+								
+								salesItem.ObjectTypeCode = itemData.Value<JToken>("ObjectTypeCode")?.ToString();
+								salesItem.ObjectTypeCodeText = itemData.Value<JToken>("ObjectTypeCodeText")?.ToString();
+
+								salesItem.ValuationQuantity = (itemData.Value<decimal?>("ValuationQuantity") ?? 0) > 0 
+										? itemData.Value<decimal?>("ValuationQuantity") 
+										: -1 * itemData.Value<decimal?>("ValuationQuantity");
+								
+								
+								// Get from UOM_Mapping
+								uomMapping um = this.taxcontext.uomMapping.SingleOrDefault(u => u.SAP_UOM == (itemData.Value<JToken>("unitCode").ToString()));
+								
+								if (um == null) {
+									salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
+									salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
+									
+									
+								} else {
+									salesItem.unitCode = um.SAP_UOM;
+									salesItem.unitCodeText = um.SAP_Description;	
+									
+								}
+								
+								salesItem.LineItemCurrencyAmount = (itemData.Value<decimal?>("LineItemCurrencyAmount") ?? 0) > 0 
+										? itemData.Value<decimal?>("LineItemCurrencyAmount") 
+										: -1 * itemData.Value<decimal?>("LineItemCurrencyAmount");
+										
+								salesItem.currencyCode = itemData.Value<JToken>("currencyCode")?.ToString();
+								salesItem.currencyCodeText = itemData.Value<JToken>("currencyCodeText")?.ToString();
+
+								salesItem.LocalCurrencyAmount = (itemData.Value<decimal?>("LocalCurrencyAmount") ?? 0) > 0 
+										? itemData.Value<decimal?>("LocalCurrencyAmount") 
+										: -1 * itemData.Value<decimal?>("LocalCurrencyAmount");
+								
+								
+								salesItem.InternalID = itemData.Value<JToken>("InternalID")?.ToString();
+								salesItem.Description = itemData.Value<JToken>("Description")?.ToString();
+								salesItem.ItemGroup= this.taxcontext.GroupMapping.FirstOrDefault(mapping => mapping.ItemDescription == salesItem.Description)?.GroupType ?? "Other";
+								
+								salesItem.DebitCreditCode = itemData.Value<JToken>("DebitCreditCode")?.ToString();
+								salesItem.DebitCreditCodeText = itemData.Value<JToken>("DebitCreditCodeText")?.ToString();
+								
+						
+								
+							}
 							
 							
-						}
-						
-						
-						
-						
-						
-						
+							if (addSalesItem) {
+								this.taxcontext.SalesItem.Add(salesItem);
+							} else if (updateSalesItem) {
+								
+								this.taxcontext.SalesItem.Update(salesItem);
+							}
+								
+							
+						}				
 						
 					}
 					
-
+					
 				}
+				
+				this.taxcontext.SaveChanges();
 
 				
 				
@@ -1749,7 +1829,7 @@ namespace Report.Data
 
 			
 			
-			
+			taxcontext.SaveChanges();
 			
 		
 			

@@ -175,10 +175,15 @@ namespace Report.Data {
 													 //.ToList();
 													 
 					string NPWP = "00.000.000.0-000.000"; // Default Value
+						
+					string CompanyCode = "0000";
 					if (resultCustomer != null) {
-						NPWP = resultCustomer.NPWP; // Get First						
+						NPWP = resultCustomer.NPWP; // Get First	
+						CompanyCode = resultCustomer.CompanyCode;	
+									
 					}
-					
+
+					procInvoice.CustomerID = 	CompanyCode;
 					procInvoice.NPWP = NPWP;
 					
 					procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
