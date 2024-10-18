@@ -1637,7 +1637,7 @@ namespace Report.Data
 					// Inspect jsonEnumerableData len
 					// if len < 100
 					// no more data left to fetch
-					stop = jsonEnumerableData.Count >= 100;
+					stop = jsonEnumerableData.Count <= 100;
 					
 					
 					foreach(JObject jData in jsonEnumerableData) {
@@ -1674,8 +1674,13 @@ namespace Report.Data
 							
 							sc.TypeCode = jData.Value<string?>("TypeCode") ?? "";
 							sc.TypeCodeText = jData.Value<string?>("TypeCodeText") ?? "";
+
+							sc.Item_FormattedID = jData.Value<JToken>("FormattedID")?.ToString();
 							
-							sc.PostingDate = jData.Value<DateTime?>("TypeCode") ?? DateTime.MinValue;
+							sc.TaxRate = jData.Value<decimal?>("Rate");
+							
+							
+							sc.PostingDate = jData.Value<DateTime?>("PostingDate") ?? DateTime.MinValue;
 							
 							
 							sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
@@ -1709,9 +1714,9 @@ namespace Report.Data
 							sc.UUID = jData.Value<string?>("UUID") ?? "";
 							sc.OriginalEntryDocumentCreationIdentityUUID = jData.Value<string?>("OriginalEntryDocumentCreationIdentityUUID") ?? "";
 							
-							if (addEntrySalesJournal) {
+							if (addEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
 								this.taxcontext.SalesContainer.Add(sc);
-							} else if (updateEntrySalesJournal) {
+							} else if (updateEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
 								this.taxcontext.SalesContainer.Update(sc);
 							}				
 							
@@ -1720,7 +1725,9 @@ namespace Report.Data
 						
 						// bool checkItemUpdate = false;
 						// Item Parsing
-						JArray jItemArray = jData.Value<JArray>("Item") ?? new JArray();
+						JArray jItemArray = sc.SetofBooks.Equals("USD") 
+								? jData.Value<JArray>("Item") ?? new JArray() 
+								: new JArray() ;
 						
 						
 						
@@ -1750,6 +1757,7 @@ namespace Report.Data
 								salesItem.ObjectID = itemData.Value<string?>("ObjectID") ?? "";
 								salesItem.ParentObjectID = itemData.Value<string?>("ParentObjectID") ?? "";
 								
+
 								salesItem.ChartOfAccountsCode = itemData.Value<JToken>("ChartOfAccountsCode")?.ToString();
 								salesItem.ChartOfAccountsCodeText = itemData.Value<JToken>("ChartOfAccountsCodeText")?.ToString();
 								
@@ -1773,7 +1781,7 @@ namespace Report.Data
 									
 									
 								} else {
-									salesItem.unitCode = um.SAP_UOM;
+									salesItem.unitCode = um.USER_UOM;
 									salesItem.unitCodeText = um.SAP_Description;	
 									
 								}
@@ -1788,6 +1796,15 @@ namespace Report.Data
 								salesItem.LocalCurrencyAmount = (itemData.Value<decimal?>("LocalCurrencyAmount") ?? 0) > 0 
 										? itemData.Value<decimal?>("LocalCurrencyAmount") 
 										: -1 * itemData.Value<decimal?>("LocalCurrencyAmount");
+								
+								salesItem.AmountUSD = salesItem.LocalCurrencyAmount;
+								
+								salesItem.VAT = salesItem.AmountUSD * 0.11m;
+								salesItem.TotalAmountUSD = salesItem.AmountUSD + salesItem.VAT;
+								salesItem.AverageTotalAmount = salesItem.AmountUSD / salesItem.ValuationQuantity;
+								
+										
+										
 								
 								
 								salesItem.InternalID = itemData.Value<JToken>("InternalID")?.ToString();

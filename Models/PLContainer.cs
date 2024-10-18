@@ -134,6 +134,11 @@ namespace Report.Models
 		public decimal? LineItemCurrencyAmount { get; set; }
 		public string? currencyCode { get; set; }
 		public string? currencyCodeText { get; set; }
+		public decimal? AmountUSD { get; set; }
+		public decimal? TotalAmountUSD { get; set; }
+		public decimal? VAT { get; set; }
+		public decimal? AverageTotalAmount { get; set; }
+		
 		public decimal? LocalCurrencyAmount { get; set; }
 		
 		public string? InternalID { get; set; }
