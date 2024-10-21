@@ -15,7 +15,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -35,65 +35,87 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
     }
 </style>
 
 <script>
-    function populateModalEdit(invoiceID, invoiceDate, custName, custAddress) {
-        document.getElementById('IDInvoice').value = invoiceID;
-        document.getElementById('InvoiceDate').value = invoiceDate;
-        document.getElementById('CustName').value = custName;
-        document.getElementById('CustAddress').value = custAddress;
+    function populateModalEdit(invoiceID, custName, itemTextContent, text_Content) {
+        document.getElementById('IDInvoiceText').textContent = invoiceID;
+        document.getElementById('IDInvoiceEdit').value = invoiceID;
+        document.getElementById('CustName').textContent = custName;
+        //document.getElementById('CustAddress').value = custAddress;
+        document.getElementById('ItemTextContent').value = itemTextContent;
+        document.getElementById('TextContent').value = text_Content;
     }
 </script>
 
-
-<form asp-page-handler="Data" method="post" onsubmit="clearFields()">
-    <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
+<form asp-page-handler="Data" method="post">
+    @* edit modal *@
+    <div id="EditModal" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Filter Get GL Account</h5>
+                    <h5 class="modal-title">Edit Invoice</h5>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
                     <table>
-                        @* <tr>
-                        <div class="form-group">
-                        <td><label>Dari Tanggal</label></td>
-                        <td>:</td>
-                        <td><input id="dariTanggal" name="dariTanggal" type="date" /></td>
-                        </div>
-                        </tr>
-                        <tr>
-                        <div class="form-group">
-                        <td><label>Sampai Tanggal</label></td>
-                        <td>:</td>
-                        <td><input id="sampaiTanggal" name="sampaiTanggal" type="date" /></td>
-                        </div>
-                        </tr> *@
                         <tr>
                             <div class="form-group">
-                            <td><label>GL Account Number</label></td>
+                            <td><label>Invoice ID</label></td>
                             <td>:</td>
-                            <td><input id="GLNumber" name="GLNumber" type="number" value="" /></td>
+                            <td>
+                                <span id="IDInvoiceText" style="margin-left: 1rem;"></span>
+                                @* <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit"/> *@
+                                <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit">
+                            </td>
                 </div>
                 </tr>
-                </table>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Customer Name</label></td>
+                    <td>:</td>
+                    <td><span id="CustName" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Item Notes</label></td>
+                    <td>:</td>
+                    <td><textarea class="form-control" id="ItemTextContent" name="ItemTextContent" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></textarea></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td><label>Notes</label></td>
+                    <td>:</td>
+                    <td><textarea class="form-control" id="TextContent" name="TextContent" style="margin-left: 1rem;"></textarea></td>
             </div>
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Get Data</button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
+            </tr>
+                        @*             <tr>
+            <div class="form-group">
+            <td><label>NPWP</label></td>
+            <td>:</td>
+            <td><input id="kodeCustomer2" name="kodeCustomer2" type="text" value="" /></td> *@
         </div>
+        </tr>
+        </table>
+    </div>
+    <div class="modal-footer">
+                @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+        <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
+        <button type="submit" class="btn btn-info" name="edit" value="print">Print</button>
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+    </div>
+    </div>
     </div>
     </div>
 
-    <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
+    @* get data *@
+
+    <div id="GetData" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
                 <div class="modal-header">
@@ -136,6 +158,8 @@
     </div>
     </div>
 
+    @* example modal 3 *@
+
     <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -151,21 +175,21 @@
                             <div class="form-group">
                             <td><label>Dari Tanggal</label></td>
                             <td>:</td>
-                            <td><input id="dariTanggal3" name="dariTanggal3" value="FromDate3" type="date" required /></td>
+                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
                 </div>
                 </tr>
                 <tr>
                     <div class="form-group">
                     <td><label>Sampai Tanggal</label></td>
                     <td>:</td>
-                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" value="ToDate3" type="date" required /></td>
+                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
             </div>
             </tr>
             <tr>
                 <div class="form-group">
-                <td><label>Kode Customer</label></td>
+                <td><label>Nama Customer</label></td>
                 <td>:</td>
-                <td><input id="kodeCustomer3" name="kodeCustomer3" type="text" value="" /></td>
+                <td><input id="namaCustomer" name="namaCustomer" type="text" value="" /></td>
         </div>
         </tr>
         </table>
@@ -178,62 +202,11 @@
     </div>
     </div>
     </div>
-
-    <div id="exampleModal4" class="modal fade" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Print Data Row</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <table>
-                        <tr>
-                        <div class="form-group">
-                            <td><label>ID Invoice</label></td>
-                            <td>:</td>
-                            <td><input id="IDInvoice" name="IDInvoice" value="" type="text" required /></td>
-                        </div>
-                        </tr>
-                        <tr>
-                        <div class="form-group">
-                            <td><label>Invoice Date</label></td>
-                            <td>:</td>
-                    <td><input id="InvoiceDate" name="InvoiceDate" value="" type="date" required /></td>
-                        </div>
-                        </tr>
-                        <tr>
-                        <div class="form-group">
-                            <td><label>Customer Name</label></td>
-                            <td>:</td>
-                <td><textarea id="CustName" name="CustName" type="text" value="" /></textarea></td>
-                        </div>
-                        </tr>
-        <tr>
-            <div class="form-group">
-            <td><label>Customer Address</label></td>
-            <td>:</td>
-            <td><textarea id="CustAddress" name="CustAddress" type="text" value="" /></textarea></td>
-    </div>
-    </tr>
-                    </table>
-    </div>
-    <div class="modal-footer">
-                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-        <button type="submit" class="btn btn-primary">Confirm</button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-    </div>
-    </div>
-    </div>
-    </div>
-    
 </form>
 
 
 <p>
-    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#GetData">Get Data</button>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">View Data</button>
     <form asp-page-handler="Data" method="post">
         <button type="submit" class="btn btn-primary" name="action" value="UpdateData">Get UoM</button>
@@ -283,52 +256,53 @@
         </tr>
     </thead>
     @* <tbody>
-        @foreach (var group in Model.CustInvoice)
-        {
-        <td>
-            @Html.DisplayFor(test => group.InvID)
-        </td>
-        <td>
-            @Html.DisplayFor(test => group.Date)
-        </td>
-        <td>
-            @Html.DisplayFor(test => group.ip2_FormattedName)
-        </td>
-        <td>
-            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
-        </td>
-        <td>
-            @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
-        </td>
-        }
+    @foreach (var group in Model.CustInvoice)
+    {
+    <td>
+    @Html.DisplayFor(test => group.InvID)
+    </td>
+    <td>
+    @Html.DisplayFor(test => group.Date)
+    </td>
+    <td>
+    @Html.DisplayFor(test => group.ip2_FormattedName)
+    </td>
+    <td>
+    @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+    </td>
+    <td>
+    @Html.DisplayFor(test => group.ip2_FormattedPostalAddressDescription)
+    </td>
+    }
     </tbody> *@
     <tbody>
-        @if (dataTable != null)
+        @if (Model.P_CustInvoice != null)
         {
-            foreach (DataRow row in dataTable.Rows)
+            foreach (var CurrentInvoice in Model.P_CustInvoice)
             {
+                @* var CurrentInvoice = Model._GetContext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == row["InvoiceID"]); *@
+                @* string textContent = CurrentInvoice?.Note ?? "-";
+                string CurrentInvoiceObjectID = CurrentInvoice.ObjectID ?? "No ID";
+                @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
+                @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 <tr>
-                    <td>@row["InvoiceID"]</td>
-                    <td>@row["InvoiceDate"]</td>
-                    <td>@row["custName"]</td>
-                    <td>@row["custAddress"]</td>
-                    <td>@row["NPWP"]</td>
-                    <td>@row["paymentTermCode"]</td>
-                    <td>@row["paymentTerm"]</td>
-                    <td>@row["PLTKINGName"]</td>
-                    <td>@row["PLTKINGAddress"]</td>
-                    <td>@row["PLFinalDestName"]</td>
-                    <td>@row["PLFinalDestAddress"]</td>
-
+                    <td>@CurrentInvoice.InvoiceID</td>
+                    <td>@CurrentInvoice.InvoiceDate</td>
+                    <td>@CurrentInvoice.CustomerName</td>
+                    <td>@CurrentInvoice.CustomerAddress</td>
+                    <td>@CurrentInvoice.NPWP</td>
+                    <td>@CurrentInvoice.TermCode</td>
+                    <td>@CurrentInvoice.TermName</td>
+                    <td>@CurrentInvoice.PLTKIng</td>
+                    <td>@CurrentInvoice.PLTKIngAddress</td>
+                    <td>@CurrentInvoice.PLFinalDest</td>
+                    <td>@CurrentInvoice.PLFinalDestAdress</td>
                     <td>
-                        <button type="button" class="btn btn-primary"
-                                data-toggle="modal"
-                                data-target="#exampleModal4"
-                                onclick="populateModalEdit(
-                                '@row["InvoiceID"]',
-                                '@row["InvoiceDate"]',
-                                '@row["custName"]',
-                                '@row["custAddress"]')">
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
+                                '@CurrentInvoice.InvoiceID',
+                                '@CurrentInvoice.CustomerName',
+                                '@CurrentInvoice.ItemNote',
+                                '@CurrentInvoice.Note')">
                             Edit
                         </button>
                     </td>
