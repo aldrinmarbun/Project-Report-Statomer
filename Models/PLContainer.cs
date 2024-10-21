@@ -461,8 +461,13 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(32)")]
 		public string? DiscountText { get; set; }
-		
-		public DateTime? CreationDate { get; set; }
+
+        [Column(TypeName = "varchar(128)")]
+        public string? BankCode { get; set; }
+        [Column(TypeName = "varchar(128)")]
+        public string? BankName { get; set; }
+
+        public DateTime? CreationDate { get; set; }
 		public DateTime? DateModified { get; set; }
 		
 		public DateTime? processDateTime { get; set; }
@@ -706,12 +711,11 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(512)")]
 		public string? ItemNote {get; set;}
-		
-		[Column(TypeName = "varchar(512)")]
+
+        [Column(TypeName = "varchar(512)")]
 		public string? PLFinalDest { get; set; }
 		[Column(TypeName = "varchar(512)")]
 		public string? PLFinalDestAdress { get; set; }
-		
 		[Column(TypeName = "varchar(512)")]
 		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
 		[Column(TypeName = "varchar(512)")]

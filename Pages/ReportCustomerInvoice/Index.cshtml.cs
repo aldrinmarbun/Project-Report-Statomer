@@ -137,10 +137,10 @@ namespace Report.Pages.ReportCustomerInvoice
             ByDSync byDSync = new ByDSync(_context);
 
             tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
-            tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
-            tanggalDari3 = Request.Form["dariTanggal3"] != "" ? DateOnly.Parse(Request.Form["dariTanggal3"]) : DateOnly.MinValue;
-            tanggalSampai3 = Request.Form["sampaiTanggal3"] != "" ? DateOnly.Parse(Request.Form["sampaiTanggal3"]) : DateOnly.MaxValue;
-            kodeCustomer3 = Request.Form["namaCustomer"] != "" ? Request.Form["namaCustomer"] : "empty";
+            tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue; 
+            tanggalDari3 = !string.IsNullOrEmpty(Request.Form["dariTanggal3"]) ? DateOnly.Parse(Request.Form["dariTanggal3"]) : DateOnly.MinValue;
+            tanggalSampai3 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal3"]) ? DateOnly.Parse(Request.Form["sampaiTanggal3"]) : DateOnly.MaxValue;
+            kodeCustomer3 = !string.IsNullOrEmpty(Request.Form["namaCustomer"]) ? Request.Form["namaCustomer"] : " ";
             //tanggalDari2 = Request.Form["dariTanggal2"] != "" ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
             //tanggalSampai2 = Request.Form["sampaiTanggal2"] != "" ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
             //kodeCustomer2 = Request.Form["kodeCustomer2"];

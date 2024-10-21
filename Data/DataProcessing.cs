@@ -98,6 +98,9 @@ namespace Report.Data {
 					
 					procCust.DiscountTerm = rawCust.sa_CashDiscountTermsCode;
 					procCust.DiscountText = rawCust.sa_CashDiscountTermsCodeText;
+
+					procCust.BankCode = rawCust.bd_BankAccountID;
+					procCust.BankName = rawCust.bd_BankFormattedName;
 					
 					procCust.CreationDate = rawCust.CreationDateTime;
 					procCust.DateModified = rawCust.LastchangeDate;
