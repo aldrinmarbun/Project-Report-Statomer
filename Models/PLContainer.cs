@@ -53,60 +53,61 @@ namespace Report.Models
         public string? UUID { get; set; }
         public string? OriginalEntryDocumentCreationIdentityUUID { get; set; }
 
-        // //BPTN = Business Partner Tax Number
-        // public string? BPTN_ObjectID { get; set; }
-        // public string? BPTN_TaxIdentificationNumberTypeCode { get; set; }
-        // public string? BPTN_TaxIdentificationNumberTypeCodeText { get; set; }
-        // public string? BPTN_CountryCode { get; set; }
-        // public string? BPTN_CountryCodeText { get; set; }
-        // public string? BPTN_PartyTaxID { get; set; }
-        // //Address Snapshot
-        // public string? AS_ObjectID { get; set; }
-        // public string? AS_UUID { get; set; }
-        // public string? AS_ObjectNodeTypeCode { get; set; }
-        // public string? AS_ObjectNodeTypeCodeText { get; set; }
-        // public string? AS_ObjectTypeCode { get; set; }
-        // public string? AS_ObjectTypeCodeText { get; set; }
-        // public string? AS_UUID10 { get; set; }
-        // public DateTime? AS_EndDateTime { get; set; }
-        // public DateTime? AS_StartDateTime { get; set; }
-        // public string? AS_CorrespondenceLanguageCode { get; set; }
-        // public string? AS_CorrespondenceLanguageCodeText { get; set; }
-        // public string? AS_FormattedNumberDescription { get; set; }
-        // public string? AS_NormalisedNumberDescription { get; set; }
-        // public string? AS_NormalisedURI { get; set; }
-        // public string? AS_URI { get; set; }
-        // public string? AS_FormattedNumberDescription1 { get; set; }
-        // public string? AS_NormalisedNumberDescription1 { get; set; }
-        // public string? AS_FormattedNumberDescription2 { get; set; }
-        // public string? AS_URI1 { get; set; }
-        // public string? ASname_ObjectID { get; set; }
-        // public string? ASname_ParentObjectID { get; set; }
-        // public string? ASname_FormattedName { get; set; }
-        // public string? ASname_languageCode { get; set; }
-        // public string? ASname_languageCodeText { get; set; }
-        // public string? ASaddress_ObjectID { get; set; }
-        // public string? ASaddress_ParentObjectID { get; set; }
-        // public string? ASaddress_FormattedPostalAddressDescription { get; set; }
-        // public string? AStelephone_ObjectID { get; set; }
-        // public string? AStelephone_ParentObjectID { get; set; }
-        // public string? AStelephone_FormattedNumberDescription { get; set; }
-        // public string? AStelephone_NormalisedNumberDescription { get; set; }
-        // public string? ASemail_ObjectID { get; set; }
-        // public string? ASemail_ParentObjectID { get; set; }
-        // public string? ASemail_URI { get; set; }
-        // public string? ASemail_NormalisedURI { get; set; }
-        // public string? BPCommon_ObjectID { get; set; }
-        // public string? BPCommon_BusinessPartnerName { get; set; }
-        // public string? BPCommon_BusinessPartnerFormattedName { get; set; }
-        // public string? ItemGroup { get; set; }
-        // public decimal? AmountUSD { get; set; }
-        // public decimal? AmountIDR { get; set; }
-        // public decimal? VAT { get; set; }
-        // public decimal? TotalAmountUSD { get; set; }
-        // public decimal? TotalAmountIDR { get; set; }
-        // public decimal? AverageTotalAmount { get; set; }
-    }
+
+		// //BPTN = Business Partner Tax Number
+		// public string? BPTN_ObjectID { get; set; }
+		// public string? BPTN_TaxIdentificationNumberTypeCode { get; set; }
+		// public string? BPTN_TaxIdentificationNumberTypeCodeText { get; set; }
+		// public string? BPTN_CountryCode { get; set; }
+		// public string? BPTN_CountryCodeText { get; set; }
+		// public string? BPTN_PartyTaxID { get; set; }
+		// //Address Snapshot
+		// public string? AS_ObjectID { get; set; }
+		// public string? AS_UUID { get; set; }
+		// public string? AS_ObjectNodeTypeCode { get; set; }
+		// public string? AS_ObjectNodeTypeCodeText { get; set; }
+		// public string? AS_ObjectTypeCode { get; set; }
+		// public string? AS_ObjectTypeCodeText { get; set; }
+		// public string? AS_UUID10 { get; set; }
+		// public DateTime? AS_EndDateTime { get; set; }
+		// public DateTime? AS_StartDateTime { get; set; }
+		// public string? AS_CorrespondenceLanguageCode { get; set; }
+		// public string? AS_CorrespondenceLanguageCodeText { get; set; }
+		// public string? AS_FormattedNumberDescription { get; set; }
+		// public string? AS_NormalisedNumberDescription { get; set; }
+		// public string? AS_NormalisedURI { get; set; }
+		// public string? AS_URI { get; set; }
+		// public string? AS_FormattedNumberDescription1 { get; set; }
+		// public string? AS_NormalisedNumberDescription1 { get; set; }
+		// public string? AS_FormattedNumberDescription2 { get; set; }
+		// public string? AS_URI1 { get; set; }
+		// public string? ASname_ObjectID { get; set; }
+		// public string? ASname_ParentObjectID { get; set; }
+		// public string? ASname_FormattedName { get; set; }
+		// public string? ASname_languageCode { get; set; }
+		// public string? ASname_languageCodeText { get; set; }
+		// public string? ASaddress_ObjectID { get; set; }
+		// public string? ASaddress_ParentObjectID { get; set; }
+		// public string? ASaddress_FormattedPostalAddressDescription { get; set; }
+		// public string? AStelephone_ObjectID { get; set; }
+		// public string? AStelephone_ParentObjectID { get; set; }
+		// public string? AStelephone_FormattedNumberDescription { get; set; }
+		// public string? AStelephone_NormalisedNumberDescription { get; set; }
+		// public string? ASemail_ObjectID { get; set; }
+		// public string? ASemail_ParentObjectID { get; set; }
+		// public string? ASemail_URI { get; set; }
+		// public string? ASemail_NormalisedURI { get; set; }
+		// public string? BPCommon_ObjectID { get; set; }
+		// public string? BPCommon_BusinessPartnerName { get; set; }
+		// public string? BPCommon_BusinessPartnerFormattedName { get; set; }
+		// public string? ItemGroup { get; set; }
+		// public decimal? AmountUSD { get; set; }
+		// public decimal? AmountIDR { get; set; }
+		// public decimal? VAT { get; set; }
+		// public decimal? TotalAmountUSD { get; set; }
+		// public decimal? TotalAmountIDR { get; set; }
+		// public decimal? AverageTotalAmount { get; set; }
+	}
 
 	public class SalesItem {
 		
@@ -155,6 +156,7 @@ namespace Report.Models
         public int Id { get; set; }
         public string ItemDescription { get; set; }
         public string GroupType { get; set; }
+
     }
 
     public class CustMaster
@@ -815,6 +817,7 @@ namespace Report.Models
         public string? ItemBTDR_RelationshipRoleCode { get; set; }
         public string? ItemBTDR_RelationshipRoleCodeText { get; set; }
         public string? ItemBTDR_ID { get; set; }
+		public string? ItemBTDR_DeliveryNoteID { get; set; }
         public string? ItemBTDR_ItemID { get; set; }
         public string? ItemBTDR_ItemTypeCode { get; set; }
         public string? ItemBTDR_ItemTypeCodeText { get; set; }

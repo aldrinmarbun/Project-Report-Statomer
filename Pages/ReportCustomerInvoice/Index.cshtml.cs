@@ -46,7 +46,12 @@ namespace Report.Pages.ReportCustomerInvoice
         private const string SessionKdeCustomer = "_KodeCustomer";
         private const string SessionNotif = "_cntData";
 
-        private readonly ReportContext _context;
+        private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%252ftest%252fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
+        private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
+        private const string InvIDParameter = "&InvIDParameter=";
+
+
+		private readonly ReportContext _context;
 
         public ReportContext _GetContext { get { return _context; } }
 
@@ -131,6 +136,12 @@ namespace Report.Pages.ReportCustomerInvoice
             //    }
             //}
         }
+        protected void btnRedirect_Click(object sender, EventArgs e) {
+            string invID = Request.Form["IDInvoiceEdit"];
+            string URI = InvoiceReportExport + InvIDParameter + invID;
+           
+            Response.Redirect(URI);
+        }
 
         public ActionResult OnPostData()
         {
@@ -158,9 +169,16 @@ namespace Report.Pages.ReportCustomerInvoice
                 string note = Request.Form["TextContent"];
                 string itemnote = Request.Form["ItemTextContent"];
                 string idinvoice = Request.Form["IDInvoiceEdit"];
-                string cntdata = byDSync.EditInvoiceNote(note,itemnote,idinvoice);
+                string cntdata = byDSync.EditInvoiceNote(note, itemnote, idinvoice);
 
                 HttpContext.Session.SetString(SessionNotif, cntdata);
+            }
+            else if (edit == "print") { 
+                // Printing logic
+				string invID = Request.Form["IDInvoiceEdit"];
+				string URI = InvoiceReportExport + InvIDParameter + invID;
+
+                return Redirect(URI);
             }
             else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
             {

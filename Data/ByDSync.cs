@@ -2929,12 +2929,21 @@ namespace Report.Data
                             itemsData.Add(itemData2);
 
                             JToken Reference = data3.Value<JToken>("ItemBusinessTransactionDocumentReference");
+                            string OutBoundDelivID = "";
                             string error = "";
                             foreach (JObject data4 in Reference)
                             {
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
                                 if (typecode != "001")
                                     continue;
+
+                                foreach (JObject data5 in Reference)
+                                {
+                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "73"){
+                                        OutBoundDelivID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
+                                        break;
+                                    }
+                                }
 
                                 JToken Reference_Meta = data4.Value<JToken>("__metadata");
                                 var itemData3 = new Dictionary<string, object>
@@ -2945,6 +2954,7 @@ namespace Report.Data
                                     { "RelationshipRoleCode", data4.Value<JToken>("RelationshipRoleCode")?.ToString() ?? " " },
                                     { "RelationshipRoleCodeText", data4.Value<JToken>("RelationshipRoleCodeText")?.ToString() ?? " " },
                                     { "ID", data4.Value<JToken>("ID")?.ToString() ?? " " },
+                                    { "OutboundDeliveryID", OutBoundDelivID},
                                     { "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
                                     { "ItemTypeCode", data4.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
                                     { "ItemTypeCodeText", data4.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
@@ -3614,6 +3624,7 @@ namespace Report.Data
                                     customerinvoiceitem.ItemBTDR_RelationshipRoleCode = Reference["RelationshipRoleCode"].ToString();
                                     customerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = Reference["RelationshipRoleCodeText"].ToString();
                                     customerinvoiceitem.ItemBTDR_ID = Reference["ID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_DeliveryNoteID = Reference["OutboundDeliveryID"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemID = Reference["ItemID"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemTypeCode = Reference["ItemTypeCode"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();

@@ -105,6 +105,8 @@
     </div>
     <div class="modal-footer">
                 @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
+		<asp:Button ID="myButton" runat="server" CssClass="btn1"
+            OnClick="btnRedirect_Click" OnClientClick="target ='_blank';" value="KKO" />
         <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
         <button type="submit" class="btn btn-info" name="edit" value="print">Print</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
