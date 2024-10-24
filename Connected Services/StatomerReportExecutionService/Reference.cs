@@ -16,232 +16,422 @@ namespace StatomerReportExecutionService
     public interface ReportExecutionServiceSoap
     {
         
+        // CODEGEN: Generating message contract since message ListSecureMethodsRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Lis" +
             "tSecureMethods", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ListSecureMethodsResponse ListSecureMethods(StatomerReportExecutionService.ListSecureMethodsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Lis" +
+            "tSecureMethods", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ListSecureMethodsResponse> ListSecureMethodsAsync(StatomerReportExecutionService.ListSecureMethodsRequest request);
         
+        // CODEGEN: Generating message contract since message LoadReportRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReport", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReportResponse LoadReport(StatomerReportExecutionService.LoadReportRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReport", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportResponse> LoadReportAsync(StatomerReportExecutionService.LoadReportRequest request);
         
+        // CODEGEN: Generating message contract since message LoadReport3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReport3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReport3Response LoadReport3(StatomerReportExecutionService.LoadReport3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReport3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport3Response> LoadReport3Async(StatomerReportExecutionService.LoadReport3Request request);
         
+        // CODEGEN: Generating message contract since message LoadReport2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReport2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReport2Response LoadReport2(StatomerReportExecutionService.LoadReport2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReport2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport2Response> LoadReport2Async(StatomerReportExecutionService.LoadReport2Request request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReportDefinition", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReportDefinitionResponse LoadReportDefinition(StatomerReportExecutionService.LoadReportDefinitionRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReportDefinition", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinitionResponse> LoadReportDefinitionAsync(StatomerReportExecutionService.LoadReportDefinitionRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReportDefinition2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReportDefinition2Response LoadReportDefinition2(StatomerReportExecutionService.LoadReportDefinition2Request request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReportDefinition2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinition2Response> LoadReportDefinition2Async(StatomerReportExecutionService.LoadReportDefinition2Request request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dReportDefinition3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadReportDefinition3Response LoadReportDefinition3(StatomerReportExecutionService.LoadReportDefinition3Request request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dReportDefinition3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinition3Response> LoadReportDefinition3Async(StatomerReportExecutionService.LoadReportDefinition3Request request);
         
+        // CODEGEN: Generating message contract since message SetExecutionCredentialsRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionCredentials", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionCredentialsResponse SetExecutionCredentials(StatomerReportExecutionService.SetExecutionCredentialsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionCredentials", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentialsResponse> SetExecutionCredentialsAsync(StatomerReportExecutionService.SetExecutionCredentialsRequest request);
         
+        // CODEGEN: Generating message contract since message SetExecutionCredentials2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionCredentials2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionCredentials2Response SetExecutionCredentials2(StatomerReportExecutionService.SetExecutionCredentials2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionCredentials2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials2Response> SetExecutionCredentials2Async(StatomerReportExecutionService.SetExecutionCredentials2Request request);
         
+        // CODEGEN: Generating message contract since message SetExecutionCredentials3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionCredentials3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionCredentials3Response SetExecutionCredentials3(StatomerReportExecutionService.SetExecutionCredentials3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionCredentials3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials3Response> SetExecutionCredentials3Async(StatomerReportExecutionService.SetExecutionCredentials3Request request);
         
+        // CODEGEN: Generating message contract since message SetExecutionParametersRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionParameters", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionParametersResponse SetExecutionParameters(StatomerReportExecutionService.SetExecutionParametersRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionParameters", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParametersResponse> SetExecutionParametersAsync(StatomerReportExecutionService.SetExecutionParametersRequest request);
         
+        // CODEGEN: Generating message contract since message SetExecutionParameters2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionParameters2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionParameters2Response SetExecutionParameters2(StatomerReportExecutionService.SetExecutionParameters2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionParameters2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters2Response> SetExecutionParameters2Async(StatomerReportExecutionService.SetExecutionParameters2Request request);
         
+        // CODEGEN: Generating message contract since message SetExecutionParameters3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
             "ExecutionParameters3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SetExecutionParameters3Response SetExecutionParameters3(StatomerReportExecutionService.SetExecutionParameters3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Set" +
+            "ExecutionParameters3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters3Response> SetExecutionParameters3Async(StatomerReportExecutionService.SetExecutionParameters3Request request);
         
+        // CODEGEN: Generating message contract since message ResetExecutionRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
             "etExecution", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ResetExecutionResponse ResetExecution(StatomerReportExecutionService.ResetExecutionRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
+            "etExecution", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecutionResponse> ResetExecutionAsync(StatomerReportExecutionService.ResetExecutionRequest request);
         
+        // CODEGEN: Generating message contract since message ResetExecution2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
             "etExecution2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ResetExecution2Response ResetExecution2(StatomerReportExecutionService.ResetExecution2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
+            "etExecution2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution2Response> ResetExecution2Async(StatomerReportExecutionService.ResetExecution2Request request);
         
+        // CODEGEN: Generating message contract since message ResetExecution3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
             "etExecution3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ResetExecution3Response ResetExecution3(StatomerReportExecutionService.ResetExecution3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Res" +
+            "etExecution3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution3Response> ResetExecution3Async(StatomerReportExecutionService.ResetExecution3Request request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
             "der", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.RenderResponse Render(StatomerReportExecutionService.RenderRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
+            "der", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.RenderResponse> RenderAsync(StatomerReportExecutionService.RenderRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
             "der2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.Render2Response Render2(StatomerReportExecutionService.Render2Request request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
+            "der2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.Render2Response> Render2Async(StatomerReportExecutionService.Render2Request request);
         
+        // CODEGEN: Generating message contract since message DeliverReportItemRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Del" +
             "iverReportItem", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.DeliverReportItemResponse DeliverReportItem(StatomerReportExecutionService.DeliverReportItemRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Del" +
+            "iverReportItem", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.DeliverReportItemResponse> DeliverReportItemAsync(StatomerReportExecutionService.DeliverReportItemRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
             "derStream", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.RenderStreamResponse RenderStream(StatomerReportExecutionService.RenderStreamRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Ren" +
+            "derStream", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.RenderStreamResponse> RenderStreamAsync(StatomerReportExecutionService.RenderStreamRequest request);
         
+        // CODEGEN: Generating message contract since message GetExecutionInfoRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
             "ExecutionInfo", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.GetExecutionInfoResponse GetExecutionInfo(StatomerReportExecutionService.GetExecutionInfoRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
+            "ExecutionInfo", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfoResponse> GetExecutionInfoAsync(StatomerReportExecutionService.GetExecutionInfoRequest request);
         
+        // CODEGEN: Generating message contract since message GetExecutionInfo2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
             "ExecutionInfo2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.GetExecutionInfo2Response GetExecutionInfo2(StatomerReportExecutionService.GetExecutionInfo2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
+            "ExecutionInfo2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo2Response> GetExecutionInfo2Async(StatomerReportExecutionService.GetExecutionInfo2Request request);
         
+        // CODEGEN: Generating message contract since message GetExecutionInfo3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
             "ExecutionInfo3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.GetExecutionInfo3Response GetExecutionInfo3(StatomerReportExecutionService.GetExecutionInfo3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
+            "ExecutionInfo3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo3Response> GetExecutionInfo3Async(StatomerReportExecutionService.GetExecutionInfo3Request request);
         
+        // CODEGEN: Generating message contract since message GetDocumentMapRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
             "DocumentMap", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.GetDocumentMapResponse GetDocumentMap(StatomerReportExecutionService.GetDocumentMapRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
+            "DocumentMap", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.GetDocumentMapResponse> GetDocumentMapAsync(StatomerReportExecutionService.GetDocumentMapRequest request);
         
+        // CODEGEN: Generating message contract since message LoadDrillthroughTargetRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dDrillthroughTarget", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadDrillthroughTargetResponse LoadDrillthroughTarget(StatomerReportExecutionService.LoadDrillthroughTargetRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dDrillthroughTarget", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTargetResponse> LoadDrillthroughTargetAsync(StatomerReportExecutionService.LoadDrillthroughTargetRequest request);
         
+        // CODEGEN: Generating message contract since message LoadDrillthroughTarget2Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dDrillthroughTarget2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadDrillthroughTarget2Response LoadDrillthroughTarget2(StatomerReportExecutionService.LoadDrillthroughTarget2Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dDrillthroughTarget2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget2Response> LoadDrillthroughTarget2Async(StatomerReportExecutionService.LoadDrillthroughTarget2Request request);
         
+        // CODEGEN: Generating message contract since message LoadDrillthroughTarget3Request has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
             "dDrillthroughTarget3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LoadDrillthroughTarget3Response LoadDrillthroughTarget3(StatomerReportExecutionService.LoadDrillthroughTarget3Request request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Loa" +
+            "dDrillthroughTarget3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget3Response> LoadDrillthroughTarget3Async(StatomerReportExecutionService.LoadDrillthroughTarget3Request request);
         
+        // CODEGEN: Generating message contract since message ToggleItemRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Tog" +
             "gleItem", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ToggleItemResponse ToggleItem(StatomerReportExecutionService.ToggleItemRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Tog" +
+            "gleItem", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ToggleItemResponse> ToggleItemAsync(StatomerReportExecutionService.ToggleItemRequest request);
         
+        // CODEGEN: Generating message contract since message NavigateDocumentMapRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Nav" +
             "igateDocumentMap", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.NavigateDocumentMapResponse NavigateDocumentMap(StatomerReportExecutionService.NavigateDocumentMapRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Nav" +
+            "igateDocumentMap", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateDocumentMapResponse> NavigateDocumentMapAsync(StatomerReportExecutionService.NavigateDocumentMapRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Nav" +
             "igateBookmark", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.NavigateBookmarkResponse NavigateBookmark(StatomerReportExecutionService.NavigateBookmarkRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Nav" +
+            "igateBookmark", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateBookmarkResponse> NavigateBookmarkAsync(StatomerReportExecutionService.NavigateBookmarkRequest request);
         
+        // CODEGEN: Generating message contract since message FindStringRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Fin" +
             "dString", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.FindStringResponse FindString(StatomerReportExecutionService.FindStringRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Fin" +
+            "dString", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.FindStringResponse> FindStringAsync(StatomerReportExecutionService.FindStringRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
             "t", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.SortResponse Sort(StatomerReportExecutionService.SortRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
+            "t", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.SortResponse> SortAsync(StatomerReportExecutionService.SortRequest request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
             "t2", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.Sort2Response Sort2(StatomerReportExecutionService.Sort2Request request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
+            "t2", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.Sort2Response> Sort2Async(StatomerReportExecutionService.Sort2Request request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
             "t3", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.Sort3Response Sort3(StatomerReportExecutionService.Sort3Request request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Sor" +
+            "t3", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.Sort3Response> Sort3Async(StatomerReportExecutionService.Sort3Request request);
         
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
             "RenderResource", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.GetRenderResourceResponse GetRenderResource(StatomerReportExecutionService.GetRenderResourceRequest request);
+        
+        // CODEGEN: Generating message contract since the operation has multiple return values.
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Get" +
+            "RenderResource", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.GetRenderResourceResponse> GetRenderResourceAsync(StatomerReportExecutionService.GetRenderResourceRequest request);
         
+        // CODEGEN: Generating message contract since message ListRenderingExtensionsRequest has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Lis" +
             "tRenderingExtensions", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.ListRenderingExtensionsResponse ListRenderingExtensions(StatomerReportExecutionService.ListRenderingExtensionsRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Lis" +
+            "tRenderingExtensions", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.ListRenderingExtensionsResponse> ListRenderingExtensionsAsync(StatomerReportExecutionService.ListRenderingExtensionsRequest request);
         
+        // CODEGEN: Generating message contract since message LogonUserResponse has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Log" +
             "onUser", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LogonUserResponse LogonUser(StatomerReportExecutionService.LogonUserRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Log" +
+            "onUser", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LogonUserResponse> LogonUserAsync(StatomerReportExecutionService.LogonUserRequest request);
         
+        // CODEGEN: Generating message contract since message LogoffResponse has headers
         [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Log" +
             "off", ReplyAction="*")]
         [System.ServiceModel.XmlSerializerFormatAttribute(SupportFaults=true)]
         [System.ServiceModel.ServiceKnownTypeAttribute(typeof(ParameterValueOrFieldReference))]
+        StatomerReportExecutionService.LogoffResponse Logoff(StatomerReportExecutionService.LogoffRequest request);
+        
+        [System.ServiceModel.OperationContractAttribute(Action="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices/Log" +
+            "off", ReplyAction="*")]
         System.Threading.Tasks.Task<StatomerReportExecutionService.LogoffResponse> LogoffAsync(StatomerReportExecutionService.LogoffRequest request);
     }
     
@@ -249,7 +439,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class TrustedUserHeader
+    public partial class TrustedUserHeader : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string userNameField;
@@ -267,6 +457,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.userNameField = value;
+                this.RaisePropertyChanged("UserName");
             }
         }
         
@@ -281,6 +472,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.userTokenField = value;
+                this.RaisePropertyChanged("UserToken");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -289,7 +492,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class Extension
+    public partial class Extension : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private ExtensionTypeEnum extensionTypeField;
@@ -313,6 +516,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.extensionTypeField = value;
+                this.RaisePropertyChanged("ExtensionType");
             }
         }
         
@@ -327,6 +531,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nameField = value;
+                this.RaisePropertyChanged("Name");
             }
         }
         
@@ -341,6 +546,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.localizedNameField = value;
+                this.RaisePropertyChanged("LocalizedName");
             }
         }
         
@@ -355,6 +561,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.visibleField = value;
+                this.RaisePropertyChanged("Visible");
             }
         }
         
@@ -369,6 +576,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.isModelGenerationSupportedField = value;
+                this.RaisePropertyChanged("IsModelGenerationSupported");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -396,7 +615,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class DocumentMapNode
+    public partial class DocumentMapNode : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string labelField;
@@ -416,6 +635,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.labelField = value;
+                this.RaisePropertyChanged("Label");
             }
         }
         
@@ -430,6 +650,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.uniqueNameField = value;
+                this.RaisePropertyChanged("UniqueName");
             }
         }
         
@@ -444,6 +665,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.childrenField = value;
+                this.RaisePropertyChanged("Children");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -452,7 +685,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ExtensionSettings
+    public partial class ExtensionSettings : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string extensionField;
@@ -470,6 +703,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.extensionField = value;
+                this.RaisePropertyChanged("Extension");
             }
         }
         
@@ -486,6 +720,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parameterValuesField = value;
+                this.RaisePropertyChanged("ParameterValues");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -512,6 +758,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parameterNameField = value;
+                this.RaisePropertyChanged("ParameterName");
             }
         }
         
@@ -526,6 +773,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.fieldAliasField = value;
+                this.RaisePropertyChanged("FieldAlias");
             }
         }
     }
@@ -536,8 +784,19 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ParameterValueOrFieldReference
+    public partial class ParameterValueOrFieldReference : object, System.ComponentModel.INotifyPropertyChanged
     {
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
+            }
+        }
     }
     
     /// <remarks/>
@@ -564,6 +823,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nameField = value;
+                this.RaisePropertyChanged("Name");
             }
         }
         
@@ -578,6 +838,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.valueField = value;
+                this.RaisePropertyChanged("Value");
             }
         }
         
@@ -592,6 +853,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.labelField = value;
+                this.RaisePropertyChanged("Label");
             }
         }
     }
@@ -600,7 +862,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class DataSourceCredentials
+    public partial class DataSourceCredentials : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string dataSourceNameField;
@@ -620,6 +882,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.dataSourceNameField = value;
+                this.RaisePropertyChanged("DataSourceName");
             }
         }
         
@@ -634,6 +897,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.userNameField = value;
+                this.RaisePropertyChanged("UserName");
             }
         }
         
@@ -648,6 +912,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.passwordField = value;
+                this.RaisePropertyChanged("Password");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -656,7 +932,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class Warning
+    public partial class Warning : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string codeField;
@@ -680,6 +956,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.codeField = value;
+                this.RaisePropertyChanged("Code");
             }
         }
         
@@ -694,6 +971,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.severityField = value;
+                this.RaisePropertyChanged("Severity");
             }
         }
         
@@ -708,6 +986,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.objectNameField = value;
+                this.RaisePropertyChanged("ObjectName");
             }
         }
         
@@ -722,6 +1001,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.objectTypeField = value;
+                this.RaisePropertyChanged("ObjectType");
             }
         }
         
@@ -736,6 +1016,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.messageField = value;
+                this.RaisePropertyChanged("Message");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -744,7 +1036,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ExecutionHeader
+    public partial class ExecutionHeader : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string executionIDField;
@@ -760,6 +1052,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.executionIDField = value;
+                this.RaisePropertyChanged("ExecutionID");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -768,7 +1072,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ParametersGridCellDefinition
+    public partial class ParametersGridCellDefinition : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private int rowIndexField;
@@ -788,6 +1092,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.rowIndexField = value;
+                this.RaisePropertyChanged("RowIndex");
             }
         }
         
@@ -802,6 +1107,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.columnsIndexField = value;
+                this.RaisePropertyChanged("ColumnsIndex");
             }
         }
         
@@ -816,6 +1122,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parameterNameField = value;
+                this.RaisePropertyChanged("ParameterName");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -824,7 +1142,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ParametersGridLayoutDefinition
+    public partial class ParametersGridLayoutDefinition : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private int numberOfColumnsField;
@@ -844,6 +1162,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.numberOfColumnsField = value;
+                this.RaisePropertyChanged("NumberOfColumns");
             }
         }
         
@@ -858,6 +1177,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.numberOfRowsField = value;
+                this.RaisePropertyChanged("NumberOfRows");
             }
         }
         
@@ -872,6 +1192,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.cellDefinitionsField = value;
+                this.RaisePropertyChanged("CellDefinitions");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -880,7 +1212,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ReportMargins
+    public partial class ReportMargins : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private double topField;
@@ -902,6 +1234,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.topField = value;
+                this.RaisePropertyChanged("Top");
             }
         }
         
@@ -916,6 +1249,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.bottomField = value;
+                this.RaisePropertyChanged("Bottom");
             }
         }
         
@@ -930,6 +1264,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.leftField = value;
+                this.RaisePropertyChanged("Left");
             }
         }
         
@@ -944,6 +1279,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.rightField = value;
+                this.RaisePropertyChanged("Right");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -952,7 +1299,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ReportPaperSize
+    public partial class ReportPaperSize : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private double heightField;
@@ -970,6 +1317,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.heightField = value;
+                this.RaisePropertyChanged("Height");
             }
         }
         
@@ -984,6 +1332,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.widthField = value;
+                this.RaisePropertyChanged("Width");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -992,7 +1352,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class PageSettings
+    public partial class PageSettings : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private ReportPaperSize paperSizeField;
@@ -1010,6 +1370,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.paperSizeField = value;
+                this.RaisePropertyChanged("PaperSize");
             }
         }
         
@@ -1024,6 +1385,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.marginsField = value;
+                this.RaisePropertyChanged("Margins");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1032,7 +1405,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class DataSourcePrompt
+    public partial class DataSourcePrompt : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string nameField;
@@ -1052,6 +1425,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nameField = value;
+                this.RaisePropertyChanged("Name");
             }
         }
         
@@ -1066,6 +1440,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.dataSourceIDField = value;
+                this.RaisePropertyChanged("DataSourceID");
             }
         }
         
@@ -1080,6 +1455,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.promptField = value;
+                this.RaisePropertyChanged("Prompt");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1088,7 +1475,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ValidValue
+    public partial class ValidValue : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string labelField;
@@ -1106,6 +1493,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.labelField = value;
+                this.RaisePropertyChanged("Label");
             }
         }
         
@@ -1120,6 +1508,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.valueField = value;
+                this.RaisePropertyChanged("Value");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1128,7 +1528,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ReportParameter
+    public partial class ReportParameter : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string nameField;
@@ -1190,6 +1590,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nameField = value;
+                this.RaisePropertyChanged("Name");
             }
         }
         
@@ -1204,6 +1605,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.typeField = value;
+                this.RaisePropertyChanged("Type");
             }
         }
         
@@ -1218,6 +1620,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.typeFieldSpecified = value;
+                this.RaisePropertyChanged("TypeSpecified");
             }
         }
         
@@ -1232,6 +1635,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nullableField = value;
+                this.RaisePropertyChanged("Nullable");
             }
         }
         
@@ -1246,6 +1650,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.nullableFieldSpecified = value;
+                this.RaisePropertyChanged("NullableSpecified");
             }
         }
         
@@ -1260,6 +1665,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.allowBlankField = value;
+                this.RaisePropertyChanged("AllowBlank");
             }
         }
         
@@ -1274,6 +1680,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.allowBlankFieldSpecified = value;
+                this.RaisePropertyChanged("AllowBlankSpecified");
             }
         }
         
@@ -1288,6 +1695,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.multiValueField = value;
+                this.RaisePropertyChanged("MultiValue");
             }
         }
         
@@ -1302,6 +1710,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.multiValueFieldSpecified = value;
+                this.RaisePropertyChanged("MultiValueSpecified");
             }
         }
         
@@ -1316,6 +1725,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.queryParameterField = value;
+                this.RaisePropertyChanged("QueryParameter");
             }
         }
         
@@ -1330,6 +1740,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.queryParameterFieldSpecified = value;
+                this.RaisePropertyChanged("QueryParameterSpecified");
             }
         }
         
@@ -1344,6 +1755,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.promptField = value;
+                this.RaisePropertyChanged("Prompt");
             }
         }
         
@@ -1358,6 +1770,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.promptUserField = value;
+                this.RaisePropertyChanged("PromptUser");
             }
         }
         
@@ -1372,6 +1785,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.promptUserFieldSpecified = value;
+                this.RaisePropertyChanged("PromptUserSpecified");
             }
         }
         
@@ -1387,6 +1801,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.dependenciesField = value;
+                this.RaisePropertyChanged("Dependencies");
             }
         }
         
@@ -1401,6 +1816,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.validValuesQueryBasedField = value;
+                this.RaisePropertyChanged("ValidValuesQueryBased");
             }
         }
         
@@ -1415,6 +1831,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.validValuesQueryBasedFieldSpecified = value;
+                this.RaisePropertyChanged("ValidValuesQueryBasedSpecified");
             }
         }
         
@@ -1429,6 +1846,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.validValuesField = value;
+                this.RaisePropertyChanged("ValidValues");
             }
         }
         
@@ -1443,6 +1861,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.defaultValuesQueryBasedField = value;
+                this.RaisePropertyChanged("DefaultValuesQueryBased");
             }
         }
         
@@ -1457,6 +1876,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.defaultValuesQueryBasedFieldSpecified = value;
+                this.RaisePropertyChanged("DefaultValuesQueryBasedSpecified");
             }
         }
         
@@ -1472,6 +1892,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.defaultValuesField = value;
+                this.RaisePropertyChanged("DefaultValues");
             }
         }
         
@@ -1486,6 +1907,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.stateField = value;
+                this.RaisePropertyChanged("State");
             }
         }
         
@@ -1500,6 +1922,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.stateFieldSpecified = value;
+                this.RaisePropertyChanged("StateSpecified");
             }
         }
         
@@ -1514,6 +1937,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.errorMessageField = value;
+                this.RaisePropertyChanged("ErrorMessage");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1565,7 +2000,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ExecutionInfo
+    public partial class ExecutionInfo : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private bool hasSnapshotField;
@@ -1611,6 +2046,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.hasSnapshotField = value;
+                this.RaisePropertyChanged("HasSnapshot");
             }
         }
         
@@ -1625,6 +2061,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.needsProcessingField = value;
+                this.RaisePropertyChanged("NeedsProcessing");
             }
         }
         
@@ -1639,6 +2076,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.allowQueryExecutionField = value;
+                this.RaisePropertyChanged("AllowQueryExecution");
             }
         }
         
@@ -1653,6 +2091,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.credentialsRequiredField = value;
+                this.RaisePropertyChanged("CredentialsRequired");
             }
         }
         
@@ -1667,6 +2106,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parametersRequiredField = value;
+                this.RaisePropertyChanged("ParametersRequired");
             }
         }
         
@@ -1681,6 +2121,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.expirationDateTimeField = value;
+                this.RaisePropertyChanged("ExpirationDateTime");
             }
         }
         
@@ -1695,6 +2136,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.executionDateTimeField = value;
+                this.RaisePropertyChanged("ExecutionDateTime");
             }
         }
         
@@ -1709,6 +2151,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.numPagesField = value;
+                this.RaisePropertyChanged("NumPages");
             }
         }
         
@@ -1723,6 +2166,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parametersField = value;
+                this.RaisePropertyChanged("Parameters");
             }
         }
         
@@ -1737,6 +2181,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.dataSourcePromptsField = value;
+                this.RaisePropertyChanged("DataSourcePrompts");
             }
         }
         
@@ -1751,6 +2196,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.hasDocumentMapField = value;
+                this.RaisePropertyChanged("HasDocumentMap");
             }
         }
         
@@ -1765,6 +2211,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.executionIDField = value;
+                this.RaisePropertyChanged("ExecutionID");
             }
         }
         
@@ -1779,6 +2226,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportPathField = value;
+                this.RaisePropertyChanged("ReportPath");
             }
         }
         
@@ -1793,6 +2241,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.historyIDField = value;
+                this.RaisePropertyChanged("HistoryID");
             }
         }
         
@@ -1807,6 +2256,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportPageSettingsField = value;
+                this.RaisePropertyChanged("ReportPageSettings");
             }
         }
         
@@ -1821,6 +2271,18 @@ namespace StatomerReportExecutionService
             set
             {
                 this.autoRefreshIntervalField = value;
+                this.RaisePropertyChanged("AutoRefreshInterval");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
@@ -1846,6 +2308,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.pageCountModeField = value;
+                this.RaisePropertyChanged("PageCountMode");
             }
         }
     }
@@ -1883,6 +2346,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.parametersLayoutField = value;
+                this.RaisePropertyChanged("ParametersLayout");
             }
         }
     }
@@ -1891,7 +2355,7 @@ namespace StatomerReportExecutionService
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.Xml.Serialization.XmlTypeAttribute(Namespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices")]
-    public partial class ServerInfoHeader
+    public partial class ServerInfoHeader : object, System.ComponentModel.INotifyPropertyChanged
     {
         
         private string reportServerVersionNumberField;
@@ -1913,6 +2377,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportServerVersionNumberField = value;
+                this.RaisePropertyChanged("ReportServerVersionNumber");
             }
         }
         
@@ -1927,6 +2392,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportServerEditionField = value;
+                this.RaisePropertyChanged("ReportServerEdition");
             }
         }
         
@@ -1941,6 +2407,7 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportServerVersionField = value;
+                this.RaisePropertyChanged("ReportServerVersion");
             }
         }
         
@@ -1955,12 +2422,25 @@ namespace StatomerReportExecutionService
             set
             {
                 this.reportServerDateTimeField = value;
+                this.RaisePropertyChanged("ReportServerDateTime");
+            }
+        }
+        
+        public event System.ComponentModel.PropertyChangedEventHandler PropertyChanged;
+        
+        protected void RaisePropertyChanged(string propertyName)
+        {
+            System.ComponentModel.PropertyChangedEventHandler propertyChanged = this.PropertyChanged;
+            if ((propertyChanged != null))
+            {
+                propertyChanged(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));
             }
         }
     }
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ListSecureMethods", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ListSecureMethodsRequest
     {
@@ -1980,6 +2460,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ListSecureMethodsResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ListSecureMethodsResponse
     {
@@ -2003,6 +2484,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReport", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReportRequest
     {
@@ -2030,6 +2512,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReportResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReportResponse
     {
@@ -2057,6 +2540,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReport3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReport3Request
     {
@@ -2084,6 +2568,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReport3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReport3Response
     {
@@ -2111,6 +2596,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReport2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReport2Request
     {
@@ -2138,6 +2624,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadReport2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadReport2Response
     {
@@ -2330,6 +2817,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentials", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentialsRequest
     {
@@ -2357,6 +2845,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentialsResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentialsResponse
     {
@@ -2380,6 +2869,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentials2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentials2Request
     {
@@ -2407,6 +2897,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentials2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentials2Response
     {
@@ -2430,6 +2921,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentials3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentials3Request
     {
@@ -2457,6 +2949,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionCredentials3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionCredentials3Response
     {
@@ -2480,6 +2973,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParameters", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParametersRequest
     {
@@ -2511,6 +3005,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParametersResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParametersResponse
     {
@@ -2534,6 +3029,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParameters2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParameters2Request
     {
@@ -2565,6 +3061,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParameters2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParameters2Response
     {
@@ -2588,6 +3085,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParameters3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParameters3Request
     {
@@ -2619,6 +3117,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="SetExecutionParameters3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class SetExecutionParameters3Response
     {
@@ -2642,6 +3141,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecution", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecutionRequest
     {
@@ -2665,6 +3165,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecutionResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecutionResponse
     {
@@ -2688,6 +3189,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecution2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecution2Request
     {
@@ -2711,6 +3213,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecution2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecution2Response
     {
@@ -2734,6 +3237,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecution3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecution3Request
     {
@@ -2757,6 +3261,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ResetExecution3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ResetExecution3Response
     {
@@ -2934,6 +3439,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="DeliverReportItem", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class DeliverReportItemRequest
     {
@@ -2981,6 +3487,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="DeliverReportItemResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class DeliverReportItemResponse
     {
@@ -3067,6 +3574,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfo", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfoRequest
     {
@@ -3090,6 +3598,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfoResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfoResponse
     {
@@ -3113,6 +3622,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfo2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfo2Request
     {
@@ -3136,6 +3646,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfo2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfo2Response
     {
@@ -3159,6 +3670,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfo3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfo3Request
     {
@@ -3182,6 +3694,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetExecutionInfo3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetExecutionInfo3Response
     {
@@ -3205,6 +3718,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetDocumentMap", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetDocumentMapRequest
     {
@@ -3228,6 +3742,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="GetDocumentMapResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class GetDocumentMapResponse
     {
@@ -3251,6 +3766,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTarget", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTargetRequest
     {
@@ -3278,6 +3794,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTargetResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTargetResponse
     {
@@ -3305,6 +3822,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTarget2", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTarget2Request
     {
@@ -3332,6 +3850,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTarget2Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTarget2Response
     {
@@ -3359,6 +3878,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTarget3", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTarget3Request
     {
@@ -3386,6 +3906,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LoadDrillthroughTarget3Response", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LoadDrillthroughTarget3Response
     {
@@ -3413,6 +3934,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ToggleItem", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ToggleItemRequest
     {
@@ -3440,6 +3962,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ToggleItemResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ToggleItemResponse
     {
@@ -3463,6 +3986,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="NavigateDocumentMap", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class NavigateDocumentMapRequest
     {
@@ -3490,6 +4014,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="NavigateDocumentMapResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class NavigateDocumentMapResponse
     {
@@ -3567,6 +4092,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="FindString", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class FindStringRequest
     {
@@ -3602,6 +4128,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="FindStringResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class FindStringResponse
     {
@@ -3902,6 +4429,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ListRenderingExtensions", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ListRenderingExtensionsRequest
     {
@@ -3921,6 +4449,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="ListRenderingExtensionsResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class ListRenderingExtensionsResponse
     {
@@ -3944,6 +4473,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LogonUser", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LogonUserRequest
     {
@@ -3971,6 +4501,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LogonUserResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LogonUserResponse
     {
@@ -3990,6 +4521,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="Logoff", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LogoffRequest
     {
@@ -4001,6 +4533,7 @@ namespace StatomerReportExecutionService
     
     [System.Diagnostics.DebuggerStepThroughAttribute()]
     [System.CodeDom.Compiler.GeneratedCodeAttribute("Microsoft.Tools.ServiceModel.Svcutil", "2.2.0-preview1.23462.5")]
+    [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
     [System.ServiceModel.MessageContractAttribute(WrapperName="LogoffResponse", WrapperNamespace="http://schemas.microsoft.com/sqlserver/2005/06/30/reporting/reportingservices", IsWrapped=true)]
     public partial class LogoffResponse
     {
@@ -4061,24 +4594,149 @@ namespace StatomerReportExecutionService
         {
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ListSecureMethodsResponse> ListSecureMethodsAsync(StatomerReportExecutionService.ListSecureMethodsRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ListSecureMethodsResponse StatomerReportExecutionService.ReportExecutionServiceSoap.ListSecureMethods(StatomerReportExecutionService.ListSecureMethodsRequest request)
+        {
+            return base.Channel.ListSecureMethods(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ListSecureMethods(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out string[] ListSecureMethodsResult)
+        {
+            StatomerReportExecutionService.ListSecureMethodsRequest inValue = new StatomerReportExecutionService.ListSecureMethodsRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.ListSecureMethodsResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ListSecureMethods(inValue);
+            ListSecureMethodsResult = retVal.ListSecureMethodsResult;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ListSecureMethodsResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.ListSecureMethodsAsync(StatomerReportExecutionService.ListSecureMethodsRequest request)
         {
             return base.Channel.ListSecureMethodsAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportResponse> LoadReportAsync(StatomerReportExecutionService.LoadReportRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ListSecureMethodsResponse> ListSecureMethodsAsync(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.ListSecureMethodsRequest inValue = new StatomerReportExecutionService.ListSecureMethodsRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ListSecureMethodsAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReportResponse StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReport(StatomerReportExecutionService.LoadReportRequest request)
+        {
+            return base.Channel.LoadReport(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReport(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo executionInfo)
+        {
+            StatomerReportExecutionService.LoadReportRequest inValue = new StatomerReportExecutionService.LoadReportRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            StatomerReportExecutionService.LoadReportResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReport(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            return retVal.ExecutionHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReportAsync(StatomerReportExecutionService.LoadReportRequest request)
         {
             return base.Channel.LoadReportAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport3Response> LoadReport3Async(StatomerReportExecutionService.LoadReport3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportResponse> LoadReportAsync(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID)
+        {
+            StatomerReportExecutionService.LoadReportRequest inValue = new StatomerReportExecutionService.LoadReportRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReportAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReport3Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReport3(StatomerReportExecutionService.LoadReport3Request request)
+        {
+            return base.Channel.LoadReport3(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReport3(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo3 executionInfo)
+        {
+            StatomerReportExecutionService.LoadReport3Request inValue = new StatomerReportExecutionService.LoadReport3Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            StatomerReportExecutionService.LoadReport3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReport3(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            return retVal.ExecutionHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReport3Async(StatomerReportExecutionService.LoadReport3Request request)
         {
             return base.Channel.LoadReport3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport2Response> LoadReport2Async(StatomerReportExecutionService.LoadReport2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport3Response> LoadReport3Async(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID)
+        {
+            StatomerReportExecutionService.LoadReport3Request inValue = new StatomerReportExecutionService.LoadReport3Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReport3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReport2Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReport2(StatomerReportExecutionService.LoadReport2Request request)
+        {
+            return base.Channel.LoadReport2(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReport2(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo2 executionInfo)
+        {
+            StatomerReportExecutionService.LoadReport2Request inValue = new StatomerReportExecutionService.LoadReport2Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            StatomerReportExecutionService.LoadReport2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReport2(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            return retVal.ExecutionHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReport2Async(StatomerReportExecutionService.LoadReport2Request request)
         {
             return base.Channel.LoadReport2Async(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReport2Response> LoadReport2Async(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Report, string HistoryID)
+        {
+            StatomerReportExecutionService.LoadReport2Request inValue = new StatomerReportExecutionService.LoadReport2Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Report = Report;
+            inValue.HistoryID = HistoryID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReport2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReportDefinitionResponse StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReportDefinition(StatomerReportExecutionService.LoadReportDefinitionRequest request)
+        {
+            return base.Channel.LoadReportDefinition(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReportDefinition(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, byte[] Definition, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo executionInfo, out StatomerReportExecutionService.Warning[] warnings)
+        {
+            StatomerReportExecutionService.LoadReportDefinitionRequest inValue = new StatomerReportExecutionService.LoadReportDefinitionRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Definition = Definition;
+            StatomerReportExecutionService.LoadReportDefinitionResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReportDefinition(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            warnings = retVal.warnings;
+            return retVal.ExecutionHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinitionResponse> LoadReportDefinitionAsync(StatomerReportExecutionService.LoadReportDefinitionRequest request)
@@ -4086,9 +4744,45 @@ namespace StatomerReportExecutionService
             return base.Channel.LoadReportDefinitionAsync(request);
         }
         
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReportDefinition2Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReportDefinition2(StatomerReportExecutionService.LoadReportDefinition2Request request)
+        {
+            return base.Channel.LoadReportDefinition2(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReportDefinition2(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, byte[] Definition, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo2 executionInfo, out StatomerReportExecutionService.Warning[] warnings)
+        {
+            StatomerReportExecutionService.LoadReportDefinition2Request inValue = new StatomerReportExecutionService.LoadReportDefinition2Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Definition = Definition;
+            StatomerReportExecutionService.LoadReportDefinition2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReportDefinition2(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            warnings = retVal.warnings;
+            return retVal.ExecutionHeader;
+        }
+        
         public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinition2Response> LoadReportDefinition2Async(StatomerReportExecutionService.LoadReportDefinition2Request request)
         {
             return base.Channel.LoadReportDefinition2Async(request);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadReportDefinition3Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadReportDefinition3(StatomerReportExecutionService.LoadReportDefinition3Request request)
+        {
+            return base.Channel.LoadReportDefinition3(request);
+        }
+        
+        public StatomerReportExecutionService.ExecutionHeader LoadReportDefinition3(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, byte[] Definition, out StatomerReportExecutionService.ServerInfoHeader ServerInfoHeader, out StatomerReportExecutionService.ExecutionInfo3 executionInfo, out StatomerReportExecutionService.Warning[] warnings)
+        {
+            StatomerReportExecutionService.LoadReportDefinition3Request inValue = new StatomerReportExecutionService.LoadReportDefinition3Request();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Definition = Definition;
+            StatomerReportExecutionService.LoadReportDefinition3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadReportDefinition3(inValue);
+            ServerInfoHeader = retVal.ServerInfoHeader;
+            executionInfo = retVal.executionInfo;
+            warnings = retVal.warnings;
+            return retVal.ExecutionHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadReportDefinition3Response> LoadReportDefinition3Async(StatomerReportExecutionService.LoadReportDefinition3Request request)
@@ -4096,49 +4790,315 @@ namespace StatomerReportExecutionService
             return base.Channel.LoadReportDefinition3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentialsResponse> SetExecutionCredentialsAsync(StatomerReportExecutionService.SetExecutionCredentialsRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionCredentialsResponse StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentials(StatomerReportExecutionService.SetExecutionCredentialsRequest request)
+        {
+            return base.Channel.SetExecutionCredentials(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionCredentials(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials, out StatomerReportExecutionService.ExecutionInfo executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionCredentialsRequest inValue = new StatomerReportExecutionService.SetExecutionCredentialsRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            StatomerReportExecutionService.SetExecutionCredentialsResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentials(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentialsResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentialsAsync(StatomerReportExecutionService.SetExecutionCredentialsRequest request)
         {
             return base.Channel.SetExecutionCredentialsAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials2Response> SetExecutionCredentials2Async(StatomerReportExecutionService.SetExecutionCredentials2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentialsResponse> SetExecutionCredentialsAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials)
+        {
+            StatomerReportExecutionService.SetExecutionCredentialsRequest inValue = new StatomerReportExecutionService.SetExecutionCredentialsRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentialsAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionCredentials2Response StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentials2(StatomerReportExecutionService.SetExecutionCredentials2Request request)
+        {
+            return base.Channel.SetExecutionCredentials2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionCredentials2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials, out StatomerReportExecutionService.ExecutionInfo2 executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionCredentials2Request inValue = new StatomerReportExecutionService.SetExecutionCredentials2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            StatomerReportExecutionService.SetExecutionCredentials2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentials2(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentials2Async(StatomerReportExecutionService.SetExecutionCredentials2Request request)
         {
             return base.Channel.SetExecutionCredentials2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials3Response> SetExecutionCredentials3Async(StatomerReportExecutionService.SetExecutionCredentials3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials2Response> SetExecutionCredentials2Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials)
+        {
+            StatomerReportExecutionService.SetExecutionCredentials2Request inValue = new StatomerReportExecutionService.SetExecutionCredentials2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentials2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionCredentials3Response StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentials3(StatomerReportExecutionService.SetExecutionCredentials3Request request)
+        {
+            return base.Channel.SetExecutionCredentials3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionCredentials3(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials, out StatomerReportExecutionService.ExecutionInfo3 executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionCredentials3Request inValue = new StatomerReportExecutionService.SetExecutionCredentials3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            StatomerReportExecutionService.SetExecutionCredentials3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentials3(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionCredentials3Async(StatomerReportExecutionService.SetExecutionCredentials3Request request)
         {
             return base.Channel.SetExecutionCredentials3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParametersResponse> SetExecutionParametersAsync(StatomerReportExecutionService.SetExecutionParametersRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionCredentials3Response> SetExecutionCredentials3Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.DataSourceCredentials[] Credentials)
+        {
+            StatomerReportExecutionService.SetExecutionCredentials3Request inValue = new StatomerReportExecutionService.SetExecutionCredentials3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Credentials = Credentials;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionCredentials3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionParametersResponse StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParameters(StatomerReportExecutionService.SetExecutionParametersRequest request)
+        {
+            return base.Channel.SetExecutionParameters(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionParameters(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage, out StatomerReportExecutionService.ExecutionInfo executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionParametersRequest inValue = new StatomerReportExecutionService.SetExecutionParametersRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            StatomerReportExecutionService.SetExecutionParametersResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParameters(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParametersResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParametersAsync(StatomerReportExecutionService.SetExecutionParametersRequest request)
         {
             return base.Channel.SetExecutionParametersAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters2Response> SetExecutionParameters2Async(StatomerReportExecutionService.SetExecutionParameters2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParametersResponse> SetExecutionParametersAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage)
+        {
+            StatomerReportExecutionService.SetExecutionParametersRequest inValue = new StatomerReportExecutionService.SetExecutionParametersRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParametersAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionParameters2Response StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParameters2(StatomerReportExecutionService.SetExecutionParameters2Request request)
+        {
+            return base.Channel.SetExecutionParameters2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionParameters2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage, out StatomerReportExecutionService.ExecutionInfo2 executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionParameters2Request inValue = new StatomerReportExecutionService.SetExecutionParameters2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            StatomerReportExecutionService.SetExecutionParameters2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParameters2(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParameters2Async(StatomerReportExecutionService.SetExecutionParameters2Request request)
         {
             return base.Channel.SetExecutionParameters2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters3Response> SetExecutionParameters3Async(StatomerReportExecutionService.SetExecutionParameters3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters2Response> SetExecutionParameters2Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage)
+        {
+            StatomerReportExecutionService.SetExecutionParameters2Request inValue = new StatomerReportExecutionService.SetExecutionParameters2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParameters2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SetExecutionParameters3Response StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParameters3(StatomerReportExecutionService.SetExecutionParameters3Request request)
+        {
+            return base.Channel.SetExecutionParameters3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader SetExecutionParameters3(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage, out StatomerReportExecutionService.ExecutionInfo3 executionInfo)
+        {
+            StatomerReportExecutionService.SetExecutionParameters3Request inValue = new StatomerReportExecutionService.SetExecutionParameters3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            StatomerReportExecutionService.SetExecutionParameters3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParameters3(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.SetExecutionParameters3Async(StatomerReportExecutionService.SetExecutionParameters3Request request)
         {
             return base.Channel.SetExecutionParameters3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecutionResponse> ResetExecutionAsync(StatomerReportExecutionService.ResetExecutionRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.SetExecutionParameters3Response> SetExecutionParameters3Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, StatomerReportExecutionService.ParameterValue[] Parameters, string ParameterLanguage)
+        {
+            StatomerReportExecutionService.SetExecutionParameters3Request inValue = new StatomerReportExecutionService.SetExecutionParameters3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Parameters = Parameters;
+            inValue.ParameterLanguage = ParameterLanguage;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).SetExecutionParameters3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ResetExecutionResponse StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecution(StatomerReportExecutionService.ResetExecutionRequest request)
+        {
+            return base.Channel.ResetExecution(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ResetExecution(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo executionInfo)
+        {
+            StatomerReportExecutionService.ResetExecutionRequest inValue = new StatomerReportExecutionService.ResetExecutionRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.ResetExecutionResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecution(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecutionResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecutionAsync(StatomerReportExecutionService.ResetExecutionRequest request)
         {
             return base.Channel.ResetExecutionAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution2Response> ResetExecution2Async(StatomerReportExecutionService.ResetExecution2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecutionResponse> ResetExecutionAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.ResetExecutionRequest inValue = new StatomerReportExecutionService.ResetExecutionRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecutionAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ResetExecution2Response StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecution2(StatomerReportExecutionService.ResetExecution2Request request)
+        {
+            return base.Channel.ResetExecution2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ResetExecution2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo2 executionInfo)
+        {
+            StatomerReportExecutionService.ResetExecution2Request inValue = new StatomerReportExecutionService.ResetExecution2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.ResetExecution2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecution2(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecution2Async(StatomerReportExecutionService.ResetExecution2Request request)
         {
             return base.Channel.ResetExecution2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution3Response> ResetExecution3Async(StatomerReportExecutionService.ResetExecution3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution2Response> ResetExecution2Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.ResetExecution2Request inValue = new StatomerReportExecutionService.ResetExecution2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecution2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ResetExecution3Response StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecution3(StatomerReportExecutionService.ResetExecution3Request request)
+        {
+            return base.Channel.ResetExecution3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ResetExecution3(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo3 executionInfo)
+        {
+            StatomerReportExecutionService.ResetExecution3Request inValue = new StatomerReportExecutionService.ResetExecution3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.ResetExecution3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecution3(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.ResetExecution3Async(StatomerReportExecutionService.ResetExecution3Request request)
         {
             return base.Channel.ResetExecution3Async(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ResetExecution3Response> ResetExecution3Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.ResetExecution3Request inValue = new StatomerReportExecutionService.ResetExecution3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ResetExecution3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.RenderResponse StatomerReportExecutionService.ReportExecutionServiceSoap.Render(StatomerReportExecutionService.RenderRequest request)
+        {
+            return base.Channel.Render(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Render(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string DeviceInfo, out byte[] Result, out string Extension, out string MimeType, out string Encoding, out StatomerReportExecutionService.Warning[] Warnings, out string[] StreamIds)
+        {
+            StatomerReportExecutionService.RenderRequest inValue = new StatomerReportExecutionService.RenderRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.DeviceInfo = DeviceInfo;
+            StatomerReportExecutionService.RenderResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Render(inValue);
+            Result = retVal.Result;
+            Extension = retVal.Extension;
+            MimeType = retVal.MimeType;
+            Encoding = retVal.Encoding;
+            Warnings = retVal.Warnings;
+            StreamIds = retVal.StreamIds;
+            return retVal.ServerInfoHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.RenderResponse> RenderAsync(StatomerReportExecutionService.RenderRequest request)
@@ -4146,14 +5106,95 @@ namespace StatomerReportExecutionService
             return base.Channel.RenderAsync(request);
         }
         
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.Render2Response StatomerReportExecutionService.ReportExecutionServiceSoap.Render2(StatomerReportExecutionService.Render2Request request)
+        {
+            return base.Channel.Render2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Render2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string DeviceInfo, StatomerReportExecutionService.PageCountMode PaginationMode, out byte[] Result, out string Extension, out string MimeType, out string Encoding, out StatomerReportExecutionService.Warning[] Warnings, out string[] StreamIds)
+        {
+            StatomerReportExecutionService.Render2Request inValue = new StatomerReportExecutionService.Render2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.DeviceInfo = DeviceInfo;
+            inValue.PaginationMode = PaginationMode;
+            StatomerReportExecutionService.Render2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Render2(inValue);
+            Result = retVal.Result;
+            Extension = retVal.Extension;
+            MimeType = retVal.MimeType;
+            Encoding = retVal.Encoding;
+            Warnings = retVal.Warnings;
+            StreamIds = retVal.StreamIds;
+            return retVal.ServerInfoHeader;
+        }
+        
         public System.Threading.Tasks.Task<StatomerReportExecutionService.Render2Response> Render2Async(StatomerReportExecutionService.Render2Request request)
         {
             return base.Channel.Render2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.DeliverReportItemResponse> DeliverReportItemAsync(StatomerReportExecutionService.DeliverReportItemRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.DeliverReportItemResponse StatomerReportExecutionService.ReportExecutionServiceSoap.DeliverReportItem(StatomerReportExecutionService.DeliverReportItemRequest request)
+        {
+            return base.Channel.DeliverReportItem(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader DeliverReportItem(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string DeviceInfo, StatomerReportExecutionService.ExtensionSettings ExtensionSettings, string Description, string EventType, string MatchData)
+        {
+            StatomerReportExecutionService.DeliverReportItemRequest inValue = new StatomerReportExecutionService.DeliverReportItemRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.DeviceInfo = DeviceInfo;
+            inValue.ExtensionSettings = ExtensionSettings;
+            inValue.Description = Description;
+            inValue.EventType = EventType;
+            inValue.MatchData = MatchData;
+            StatomerReportExecutionService.DeliverReportItemResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).DeliverReportItem(inValue);
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.DeliverReportItemResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.DeliverReportItemAsync(StatomerReportExecutionService.DeliverReportItemRequest request)
         {
             return base.Channel.DeliverReportItemAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.DeliverReportItemResponse> DeliverReportItemAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string DeviceInfo, StatomerReportExecutionService.ExtensionSettings ExtensionSettings, string Description, string EventType, string MatchData)
+        {
+            StatomerReportExecutionService.DeliverReportItemRequest inValue = new StatomerReportExecutionService.DeliverReportItemRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.DeviceInfo = DeviceInfo;
+            inValue.ExtensionSettings = ExtensionSettings;
+            inValue.Description = Description;
+            inValue.EventType = EventType;
+            inValue.MatchData = MatchData;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).DeliverReportItemAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.RenderStreamResponse StatomerReportExecutionService.ReportExecutionServiceSoap.RenderStream(StatomerReportExecutionService.RenderStreamRequest request)
+        {
+            return base.Channel.RenderStream(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader RenderStream(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string StreamID, string DeviceInfo, out byte[] Result, out string Encoding, out string MimeType)
+        {
+            StatomerReportExecutionService.RenderStreamRequest inValue = new StatomerReportExecutionService.RenderStreamRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.StreamID = StreamID;
+            inValue.DeviceInfo = DeviceInfo;
+            StatomerReportExecutionService.RenderStreamResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).RenderStream(inValue);
+            Result = retVal.Result;
+            Encoding = retVal.Encoding;
+            MimeType = retVal.MimeType;
+            return retVal.ServerInfoHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.RenderStreamResponse> RenderStreamAsync(StatomerReportExecutionService.RenderStreamRequest request)
@@ -4161,49 +5202,305 @@ namespace StatomerReportExecutionService
             return base.Channel.RenderStreamAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfoResponse> GetExecutionInfoAsync(StatomerReportExecutionService.GetExecutionInfoRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.GetExecutionInfoResponse StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfo(StatomerReportExecutionService.GetExecutionInfoRequest request)
+        {
+            return base.Channel.GetExecutionInfo(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader GetExecutionInfo(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo executionInfo)
+        {
+            StatomerReportExecutionService.GetExecutionInfoRequest inValue = new StatomerReportExecutionService.GetExecutionInfoRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.GetExecutionInfoResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfo(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfoResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfoAsync(StatomerReportExecutionService.GetExecutionInfoRequest request)
         {
             return base.Channel.GetExecutionInfoAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo2Response> GetExecutionInfo2Async(StatomerReportExecutionService.GetExecutionInfo2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfoResponse> GetExecutionInfoAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.GetExecutionInfoRequest inValue = new StatomerReportExecutionService.GetExecutionInfoRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfoAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.GetExecutionInfo2Response StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfo2(StatomerReportExecutionService.GetExecutionInfo2Request request)
+        {
+            return base.Channel.GetExecutionInfo2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader GetExecutionInfo2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo2 executionInfo)
+        {
+            StatomerReportExecutionService.GetExecutionInfo2Request inValue = new StatomerReportExecutionService.GetExecutionInfo2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.GetExecutionInfo2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfo2(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfo2Async(StatomerReportExecutionService.GetExecutionInfo2Request request)
         {
             return base.Channel.GetExecutionInfo2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo3Response> GetExecutionInfo3Async(StatomerReportExecutionService.GetExecutionInfo3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo2Response> GetExecutionInfo2Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.GetExecutionInfo2Request inValue = new StatomerReportExecutionService.GetExecutionInfo2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfo2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.GetExecutionInfo3Response StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfo3(StatomerReportExecutionService.GetExecutionInfo3Request request)
+        {
+            return base.Channel.GetExecutionInfo3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader GetExecutionInfo3(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.ExecutionInfo3 executionInfo)
+        {
+            StatomerReportExecutionService.GetExecutionInfo3Request inValue = new StatomerReportExecutionService.GetExecutionInfo3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.GetExecutionInfo3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfo3(inValue);
+            executionInfo = retVal.executionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.GetExecutionInfo3Async(StatomerReportExecutionService.GetExecutionInfo3Request request)
         {
             return base.Channel.GetExecutionInfo3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetDocumentMapResponse> GetDocumentMapAsync(StatomerReportExecutionService.GetDocumentMapRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetExecutionInfo3Response> GetExecutionInfo3Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.GetExecutionInfo3Request inValue = new StatomerReportExecutionService.GetExecutionInfo3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetExecutionInfo3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.GetDocumentMapResponse StatomerReportExecutionService.ReportExecutionServiceSoap.GetDocumentMap(StatomerReportExecutionService.GetDocumentMapRequest request)
+        {
+            return base.Channel.GetDocumentMap(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader GetDocumentMap(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.DocumentMapNode result)
+        {
+            StatomerReportExecutionService.GetDocumentMapRequest inValue = new StatomerReportExecutionService.GetDocumentMapRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.GetDocumentMapResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetDocumentMap(inValue);
+            result = retVal.result;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.GetDocumentMapResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.GetDocumentMapAsync(StatomerReportExecutionService.GetDocumentMapRequest request)
         {
             return base.Channel.GetDocumentMapAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTargetResponse> LoadDrillthroughTargetAsync(StatomerReportExecutionService.LoadDrillthroughTargetRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.GetDocumentMapResponse> GetDocumentMapAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.GetDocumentMapRequest inValue = new StatomerReportExecutionService.GetDocumentMapRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetDocumentMapAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadDrillthroughTargetResponse StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTarget(StatomerReportExecutionService.LoadDrillthroughTargetRequest request)
+        {
+            return base.Channel.LoadDrillthroughTarget(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader LoadDrillthroughTarget(ref StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID, out StatomerReportExecutionService.ExecutionInfo ExecutionInfo)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTargetRequest inValue = new StatomerReportExecutionService.LoadDrillthroughTargetRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            StatomerReportExecutionService.LoadDrillthroughTargetResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTarget(inValue);
+            ExecutionHeader = retVal.ExecutionHeader;
+            ExecutionInfo = retVal.ExecutionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTargetResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTargetAsync(StatomerReportExecutionService.LoadDrillthroughTargetRequest request)
         {
             return base.Channel.LoadDrillthroughTargetAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget2Response> LoadDrillthroughTarget2Async(StatomerReportExecutionService.LoadDrillthroughTarget2Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTargetResponse> LoadDrillthroughTargetAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTargetRequest inValue = new StatomerReportExecutionService.LoadDrillthroughTargetRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTargetAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadDrillthroughTarget2Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTarget2(StatomerReportExecutionService.LoadDrillthroughTarget2Request request)
+        {
+            return base.Channel.LoadDrillthroughTarget2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader LoadDrillthroughTarget2(ref StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID, out StatomerReportExecutionService.ExecutionInfo2 ExecutionInfo)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTarget2Request inValue = new StatomerReportExecutionService.LoadDrillthroughTarget2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            StatomerReportExecutionService.LoadDrillthroughTarget2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTarget2(inValue);
+            ExecutionHeader = retVal.ExecutionHeader;
+            ExecutionInfo = retVal.ExecutionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget2Response> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTarget2Async(StatomerReportExecutionService.LoadDrillthroughTarget2Request request)
         {
             return base.Channel.LoadDrillthroughTarget2Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget3Response> LoadDrillthroughTarget3Async(StatomerReportExecutionService.LoadDrillthroughTarget3Request request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget2Response> LoadDrillthroughTarget2Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTarget2Request inValue = new StatomerReportExecutionService.LoadDrillthroughTarget2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTarget2Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LoadDrillthroughTarget3Response StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTarget3(StatomerReportExecutionService.LoadDrillthroughTarget3Request request)
+        {
+            return base.Channel.LoadDrillthroughTarget3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader LoadDrillthroughTarget3(ref StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID, out StatomerReportExecutionService.ExecutionInfo3 ExecutionInfo)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTarget3Request inValue = new StatomerReportExecutionService.LoadDrillthroughTarget3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            StatomerReportExecutionService.LoadDrillthroughTarget3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTarget3(inValue);
+            ExecutionHeader = retVal.ExecutionHeader;
+            ExecutionInfo = retVal.ExecutionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget3Response> StatomerReportExecutionService.ReportExecutionServiceSoap.LoadDrillthroughTarget3Async(StatomerReportExecutionService.LoadDrillthroughTarget3Request request)
         {
             return base.Channel.LoadDrillthroughTarget3Async(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ToggleItemResponse> ToggleItemAsync(StatomerReportExecutionService.ToggleItemRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LoadDrillthroughTarget3Response> LoadDrillthroughTarget3Async(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DrillthroughID)
+        {
+            StatomerReportExecutionService.LoadDrillthroughTarget3Request inValue = new StatomerReportExecutionService.LoadDrillthroughTarget3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DrillthroughID = DrillthroughID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LoadDrillthroughTarget3Async(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ToggleItemResponse StatomerReportExecutionService.ReportExecutionServiceSoap.ToggleItem(StatomerReportExecutionService.ToggleItemRequest request)
+        {
+            return base.Channel.ToggleItem(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ToggleItem(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string ToggleID, out bool Found)
+        {
+            StatomerReportExecutionService.ToggleItemRequest inValue = new StatomerReportExecutionService.ToggleItemRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.ToggleID = ToggleID;
+            StatomerReportExecutionService.ToggleItemResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ToggleItem(inValue);
+            Found = retVal.Found;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ToggleItemResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.ToggleItemAsync(StatomerReportExecutionService.ToggleItemRequest request)
         {
             return base.Channel.ToggleItemAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateDocumentMapResponse> NavigateDocumentMapAsync(StatomerReportExecutionService.NavigateDocumentMapRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ToggleItemResponse> ToggleItemAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string ToggleID)
+        {
+            StatomerReportExecutionService.ToggleItemRequest inValue = new StatomerReportExecutionService.ToggleItemRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.ToggleID = ToggleID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ToggleItemAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.NavigateDocumentMapResponse StatomerReportExecutionService.ReportExecutionServiceSoap.NavigateDocumentMap(StatomerReportExecutionService.NavigateDocumentMapRequest request)
+        {
+            return base.Channel.NavigateDocumentMap(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader NavigateDocumentMap(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DocMapID, out int PageNumber)
+        {
+            StatomerReportExecutionService.NavigateDocumentMapRequest inValue = new StatomerReportExecutionService.NavigateDocumentMapRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DocMapID = DocMapID;
+            StatomerReportExecutionService.NavigateDocumentMapResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).NavigateDocumentMap(inValue);
+            PageNumber = retVal.PageNumber;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateDocumentMapResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.NavigateDocumentMapAsync(StatomerReportExecutionService.NavigateDocumentMapRequest request)
         {
             return base.Channel.NavigateDocumentMapAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateDocumentMapResponse> NavigateDocumentMapAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string DocMapID)
+        {
+            StatomerReportExecutionService.NavigateDocumentMapRequest inValue = new StatomerReportExecutionService.NavigateDocumentMapRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.DocMapID = DocMapID;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).NavigateDocumentMapAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.NavigateBookmarkResponse StatomerReportExecutionService.ReportExecutionServiceSoap.NavigateBookmark(StatomerReportExecutionService.NavigateBookmarkRequest request)
+        {
+            return base.Channel.NavigateBookmark(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader NavigateBookmark(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string BookmarkID, out int PageNumber, out string UniqueName)
+        {
+            StatomerReportExecutionService.NavigateBookmarkRequest inValue = new StatomerReportExecutionService.NavigateBookmarkRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.BookmarkID = BookmarkID;
+            StatomerReportExecutionService.NavigateBookmarkResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).NavigateBookmark(inValue);
+            PageNumber = retVal.PageNumber;
+            UniqueName = retVal.UniqueName;
+            return retVal.ServerInfoHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.NavigateBookmarkResponse> NavigateBookmarkAsync(StatomerReportExecutionService.NavigateBookmarkRequest request)
@@ -4211,9 +5508,61 @@ namespace StatomerReportExecutionService
             return base.Channel.NavigateBookmarkAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.FindStringResponse> FindStringAsync(StatomerReportExecutionService.FindStringRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.FindStringResponse StatomerReportExecutionService.ReportExecutionServiceSoap.FindString(StatomerReportExecutionService.FindStringRequest request)
+        {
+            return base.Channel.FindString(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader FindString(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, int StartPage, int EndPage, string FindValue, out int PageNumber)
+        {
+            StatomerReportExecutionService.FindStringRequest inValue = new StatomerReportExecutionService.FindStringRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.StartPage = StartPage;
+            inValue.EndPage = EndPage;
+            inValue.FindValue = FindValue;
+            StatomerReportExecutionService.FindStringResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).FindString(inValue);
+            PageNumber = retVal.PageNumber;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.FindStringResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.FindStringAsync(StatomerReportExecutionService.FindStringRequest request)
         {
             return base.Channel.FindStringAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.FindStringResponse> FindStringAsync(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, int StartPage, int EndPage, string FindValue)
+        {
+            StatomerReportExecutionService.FindStringRequest inValue = new StatomerReportExecutionService.FindStringRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.StartPage = StartPage;
+            inValue.EndPage = EndPage;
+            inValue.FindValue = FindValue;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).FindStringAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.SortResponse StatomerReportExecutionService.ReportExecutionServiceSoap.Sort(StatomerReportExecutionService.SortRequest request)
+        {
+            return base.Channel.Sort(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Sort(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string SortItem, StatomerReportExecutionService.SortDirectionEnum Direction, bool Clear, out int PageNumber, out string ReportItem, out int NumPages)
+        {
+            StatomerReportExecutionService.SortRequest inValue = new StatomerReportExecutionService.SortRequest();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.SortItem = SortItem;
+            inValue.Direction = Direction;
+            inValue.Clear = Clear;
+            StatomerReportExecutionService.SortResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Sort(inValue);
+            PageNumber = retVal.PageNumber;
+            ReportItem = retVal.ReportItem;
+            NumPages = retVal.NumPages;
+            return retVal.ServerInfoHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.SortResponse> SortAsync(StatomerReportExecutionService.SortRequest request)
@@ -4221,9 +5570,53 @@ namespace StatomerReportExecutionService
             return base.Channel.SortAsync(request);
         }
         
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.Sort2Response StatomerReportExecutionService.ReportExecutionServiceSoap.Sort2(StatomerReportExecutionService.Sort2Request request)
+        {
+            return base.Channel.Sort2(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Sort2(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string SortItem, StatomerReportExecutionService.SortDirectionEnum Direction, bool Clear, StatomerReportExecutionService.PageCountMode PaginationMode, out int PageNumber, out string ReportItem, out StatomerReportExecutionService.ExecutionInfo2 ExecutionInfo)
+        {
+            StatomerReportExecutionService.Sort2Request inValue = new StatomerReportExecutionService.Sort2Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.SortItem = SortItem;
+            inValue.Direction = Direction;
+            inValue.Clear = Clear;
+            inValue.PaginationMode = PaginationMode;
+            StatomerReportExecutionService.Sort2Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Sort2(inValue);
+            PageNumber = retVal.PageNumber;
+            ReportItem = retVal.ReportItem;
+            ExecutionInfo = retVal.ExecutionInfo;
+            return retVal.ServerInfoHeader;
+        }
+        
         public System.Threading.Tasks.Task<StatomerReportExecutionService.Sort2Response> Sort2Async(StatomerReportExecutionService.Sort2Request request)
         {
             return base.Channel.Sort2Async(request);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.Sort3Response StatomerReportExecutionService.ReportExecutionServiceSoap.Sort3(StatomerReportExecutionService.Sort3Request request)
+        {
+            return base.Channel.Sort3(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Sort3(StatomerReportExecutionService.ExecutionHeader ExecutionHeader, StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string SortItem, StatomerReportExecutionService.SortDirectionEnum Direction, bool Clear, StatomerReportExecutionService.PageCountMode PaginationMode, out int PageNumber, out string ReportItem, out StatomerReportExecutionService.ExecutionInfo3 ExecutionInfo)
+        {
+            StatomerReportExecutionService.Sort3Request inValue = new StatomerReportExecutionService.Sort3Request();
+            inValue.ExecutionHeader = ExecutionHeader;
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.SortItem = SortItem;
+            inValue.Direction = Direction;
+            inValue.Clear = Clear;
+            inValue.PaginationMode = PaginationMode;
+            StatomerReportExecutionService.Sort3Response retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Sort3(inValue);
+            PageNumber = retVal.PageNumber;
+            ReportItem = retVal.ReportItem;
+            ExecutionInfo = retVal.ExecutionInfo;
+            return retVal.ServerInfoHeader;
         }
         
         public System.Threading.Tasks.Task<StatomerReportExecutionService.Sort3Response> Sort3Async(StatomerReportExecutionService.Sort3Request request)
@@ -4231,24 +5624,111 @@ namespace StatomerReportExecutionService
             return base.Channel.Sort3Async(request);
         }
         
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.GetRenderResourceResponse StatomerReportExecutionService.ReportExecutionServiceSoap.GetRenderResource(StatomerReportExecutionService.GetRenderResourceRequest request)
+        {
+            return base.Channel.GetRenderResource(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader GetRenderResource(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, string Format, string DeviceInfo, out byte[] Result, out string MimeType)
+        {
+            StatomerReportExecutionService.GetRenderResourceRequest inValue = new StatomerReportExecutionService.GetRenderResourceRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            inValue.Format = Format;
+            inValue.DeviceInfo = DeviceInfo;
+            StatomerReportExecutionService.GetRenderResourceResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).GetRenderResource(inValue);
+            Result = retVal.Result;
+            MimeType = retVal.MimeType;
+            return retVal.ServerInfoHeader;
+        }
+        
         public System.Threading.Tasks.Task<StatomerReportExecutionService.GetRenderResourceResponse> GetRenderResourceAsync(StatomerReportExecutionService.GetRenderResourceRequest request)
         {
             return base.Channel.GetRenderResourceAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.ListRenderingExtensionsResponse> ListRenderingExtensionsAsync(StatomerReportExecutionService.ListRenderingExtensionsRequest request)
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.ListRenderingExtensionsResponse StatomerReportExecutionService.ReportExecutionServiceSoap.ListRenderingExtensions(StatomerReportExecutionService.ListRenderingExtensionsRequest request)
+        {
+            return base.Channel.ListRenderingExtensions(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader ListRenderingExtensions(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader, out StatomerReportExecutionService.Extension[] Extensions)
+        {
+            StatomerReportExecutionService.ListRenderingExtensionsRequest inValue = new StatomerReportExecutionService.ListRenderingExtensionsRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            StatomerReportExecutionService.ListRenderingExtensionsResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ListRenderingExtensions(inValue);
+            Extensions = retVal.Extensions;
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.ListRenderingExtensionsResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.ListRenderingExtensionsAsync(StatomerReportExecutionService.ListRenderingExtensionsRequest request)
         {
             return base.Channel.ListRenderingExtensionsAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LogonUserResponse> LogonUserAsync(StatomerReportExecutionService.LogonUserRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.ListRenderingExtensionsResponse> ListRenderingExtensionsAsync(StatomerReportExecutionService.TrustedUserHeader TrustedUserHeader)
+        {
+            StatomerReportExecutionService.ListRenderingExtensionsRequest inValue = new StatomerReportExecutionService.ListRenderingExtensionsRequest();
+            inValue.TrustedUserHeader = TrustedUserHeader;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).ListRenderingExtensionsAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LogonUserResponse StatomerReportExecutionService.ReportExecutionServiceSoap.LogonUser(StatomerReportExecutionService.LogonUserRequest request)
+        {
+            return base.Channel.LogonUser(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader LogonUser(string userName, string password, string authority)
+        {
+            StatomerReportExecutionService.LogonUserRequest inValue = new StatomerReportExecutionService.LogonUserRequest();
+            inValue.userName = userName;
+            inValue.password = password;
+            inValue.authority = authority;
+            StatomerReportExecutionService.LogonUserResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LogonUser(inValue);
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LogonUserResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.LogonUserAsync(StatomerReportExecutionService.LogonUserRequest request)
         {
             return base.Channel.LogonUserAsync(request);
         }
         
-        public System.Threading.Tasks.Task<StatomerReportExecutionService.LogoffResponse> LogoffAsync(StatomerReportExecutionService.LogoffRequest request)
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LogonUserResponse> LogonUserAsync(string userName, string password, string authority)
+        {
+            StatomerReportExecutionService.LogonUserRequest inValue = new StatomerReportExecutionService.LogonUserRequest();
+            inValue.userName = userName;
+            inValue.password = password;
+            inValue.authority = authority;
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LogonUserAsync(inValue);
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        StatomerReportExecutionService.LogoffResponse StatomerReportExecutionService.ReportExecutionServiceSoap.Logoff(StatomerReportExecutionService.LogoffRequest request)
+        {
+            return base.Channel.Logoff(request);
+        }
+        
+        public StatomerReportExecutionService.ServerInfoHeader Logoff()
+        {
+            StatomerReportExecutionService.LogoffRequest inValue = new StatomerReportExecutionService.LogoffRequest();
+            StatomerReportExecutionService.LogoffResponse retVal = ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).Logoff(inValue);
+            return retVal.ServerInfoHeader;
+        }
+        
+        [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Advanced)]
+        System.Threading.Tasks.Task<StatomerReportExecutionService.LogoffResponse> StatomerReportExecutionService.ReportExecutionServiceSoap.LogoffAsync(StatomerReportExecutionService.LogoffRequest request)
         {
             return base.Channel.LogoffAsync(request);
+        }
+        
+        public System.Threading.Tasks.Task<StatomerReportExecutionService.LogoffResponse> LogoffAsync()
+        {
+            StatomerReportExecutionService.LogoffRequest inValue = new StatomerReportExecutionService.LogoffRequest();
+            return ((StatomerReportExecutionService.ReportExecutionServiceSoap)(this)).LogoffAsync(inValue);
         }
         
         public virtual System.Threading.Tasks.Task OpenAsync()

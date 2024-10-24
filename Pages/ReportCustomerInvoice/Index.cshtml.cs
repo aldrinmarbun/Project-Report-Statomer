@@ -14,6 +14,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Data;
 using Microsoft.Data.SqlClient;
+using TaxIdnProject.SSRS;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -46,8 +47,9 @@ namespace Report.Pages.ReportCustomerInvoice
         private const string SessionKdeCustomer = "_KodeCustomer";
         private const string SessionNotif = "_cntData";
 
-        private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%252ftest%252fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
-        private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
+        private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
+        //private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
+        private const string InvoiceReportExport = "http://localhost:4400/ReportStatomer/Pages/ReportViewer.aspx?%2fReports_Testing%2fCustomerInvoiceTemplate+-+V+3.0&rs:Format=PDF&rc:Toolbar=False";
         private const string InvIDParameter = "&InvIDParameter=";
 
 
@@ -136,6 +138,26 @@ namespace Report.Pages.ReportCustomerInvoice
             //    }
             //}
         }
+
+        public ActionResult GetPDF() {
+            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
+            Dictionary<string, string> param = new Dictionary<string, string>();
+
+            // Test param
+            param["InvIDParameter"] = "2150";
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            System.IO.FileStream _FileStream =
+            new System.IO.FileStream("2150_FileName.pdf", System.IO.FileMode.Create,
+                                    System.IO.FileAccess.Write);
+            _FileStream.Write(pdfBytes, 0, pdfBytes.Length);
+            _FileStream.Close();
+
+            //return File
+            return null;
+        }
         protected void btnRedirect_Click(object sender, EventArgs e) {
             string invID = Request.Form["IDInvoiceEdit"];
             string URI = InvoiceReportExport + InvIDParameter + invID;
@@ -177,6 +199,8 @@ namespace Report.Pages.ReportCustomerInvoice
                 // Printing logic
 				string invID = Request.Form["IDInvoiceEdit"];
 				string URI = InvoiceReportExport + InvIDParameter + invID;
+                this.GetPDF();
+
 
                 return Redirect(URI);
             }
