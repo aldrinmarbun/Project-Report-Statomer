@@ -5227,6 +5227,18 @@ namespace Report.Data
 
             return cntdata;
         }
+		
+		public void UpdateInvoicePrint(string invid) {
+			var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
+
+            existingP_Invoice.fgPrint = existingP_Invoice.fgPrint + 1;
+
+            this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
+
+            taxcontext.SaveChanges();
+
+			
+		}
 
 
         public async Task getUOMfromSAP()

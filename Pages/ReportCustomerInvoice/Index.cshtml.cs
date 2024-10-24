@@ -139,24 +139,50 @@ namespace Report.Pages.ReportCustomerInvoice
             //}
         }
 
-        public ActionResult GetPDF() {
+        public ActionResult GetPDF(string invID,string filename) {
             string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
             Dictionary<string, string> param = new Dictionary<string, string>();
 
             // Test param
-            param["InvIDParameter"] = "2150";
+            param["InvIDParameter"] = invID;
             Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
             pdfBytesTask.Wait();
             byte[] pdfBytes = pdfBytesTask.Result;
 
-            System.IO.FileStream _FileStream =
-            new System.IO.FileStream("2150_FileName.pdf", System.IO.FileMode.Create,
-                                    System.IO.FileAccess.Write);
-            _FileStream.Write(pdfBytes, 0, pdfBytes.Length);
-            _FileStream.Close();
+            //System.IO.FileStream _FileStream =
+            //new System.IO.FileStream("2150_FileName.pdf", System.IO.FileMode.Create,
+            //                        System.IO.FileAccess.Write);
+            //_FileStream.Write(pdfBytes, 0, pdfBytes.Length);
+            //_FileStream.Close();
 
             //return File
-            return null;
+            //Response.Headers.Add("Content-Disposition", "inline; filename="+filename);
+
+            return File(pdfBytes, "application/pdf", fileDownloadName:filename);
+        }
+
+        public ActionResult GetPDFV2(string invID)
+        {
+            string filename = invID + "_CustomerInvoice.pdf";
+            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
+            Dictionary<string, string> param = new Dictionary<string, string>();
+
+            // Test param
+            param["InvIDParameter"] = invID;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            //System.IO.FileStream _FileStream =
+            //new System.IO.FileStream("2150_FileName.pdf", System.IO.FileMode.Create,
+            //                        System.IO.FileAccess.Write);
+            //_FileStream.Write(pdfBytes, 0, pdfBytes.Length);
+            //_FileStream.Close();
+
+            //return File
+            //Response.Headers.Add("Content-Disposition", "inline; filename="+filename);
+
+            return File(pdfBytes, "application/pdf", fileDownloadName: filename);
         }
         protected void btnRedirect_Click(object sender, EventArgs e) {
             string invID = Request.Form["IDInvoiceEdit"];
@@ -199,10 +225,17 @@ namespace Report.Pages.ReportCustomerInvoice
                 // Printing logic
 				string invID = Request.Form["IDInvoiceEdit"];
 				string URI = InvoiceReportExport + InvIDParameter + invID;
-                this.GetPDF();
+
+                string fName = invID + "_CustomerInvoice.pdf";
+                //this.GetPDF();
 
 
-                return Redirect(URI);
+                ActionResult f = this.GetPDF(invID: invID, filename: fName);
+                // Update tally
+                byDSync.UpdateInvoicePrint(Request.Form["IDInvoiceEdit"]);
+
+                return f;
+                //return Redirect(URI);
             }
             else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
             {
