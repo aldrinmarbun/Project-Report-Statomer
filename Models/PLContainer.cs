@@ -646,6 +646,12 @@ namespace Report.Models
         public string? text_Content { get; set; }
         public string? text_TypeCode { get; set; }
         public string? text_TypeCodeText { get; set; }
+		
+		// Exchange Rate
+		[Column(TypeName = "decimal(32,25)")]
+		public decimal? exchangeRate { get; set; }
+		public DateTime? exchangeDate { get; set; }
+		
     }
 	
 	
@@ -722,6 +728,11 @@ namespace Report.Models
 		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
 		[Column(TypeName = "varchar(512)")]
 		public string? PLTKIngAddress { get; set; }
+		
+		// Exchange Rate
+		[Column(TypeName = "decimal(32,25)")]
+		public decimal? exchangeRate { get; set; }
+		public DateTime? exchangeDate { get; set; }
 		
 		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
 		

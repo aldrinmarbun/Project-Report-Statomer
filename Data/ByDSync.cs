@@ -1773,19 +1773,25 @@ namespace Report.Data
 								
 								
 								// Get from UOM_Mapping
-								uomMapping um = this.taxcontext.uomMapping.SingleOrDefault(u => u.SAP_UOM == (itemData.Value<JToken>("unitCode").ToString()));
+								// Remove
+								// uomMapping um = this.taxcontext.uomMapping.SingleOrDefault(u => u.SAP_UOM == (itemData.Value<JToken>("unitCode").ToString()));
 								
-								if (um == null) {
-									salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
-									salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
+								// if (um == null) {
+									// salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
+									// salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
 									
 									
-								} else {
-									salesItem.unitCode = um.USER_UOM;
-									salesItem.unitCodeText = um.SAP_Description;	
+								// } else {
+									// salesItem.unitCode = um.USER_UOM;
+									// salesItem.unitCodeText = um.SAP_Description;	
 									
-								}
+								// }
 								
+								
+								salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
+								salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
+									
+									
 								salesItem.LineItemCurrencyAmount = (itemData.Value<decimal?>("LineItemCurrencyAmount") ?? 0) > 0 
 										? itemData.Value<decimal?>("LineItemCurrencyAmount") 
 										: -1 * itemData.Value<decimal?>("LineItemCurrencyAmount");
@@ -3088,7 +3094,42 @@ namespace Report.Data
                                 Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
                             }
                         }
+						
+						// Fetch Rate
+						decimal? exchangeRate = 0;
+						DateTime? exchangeDate = DateTime.MinValue;
+						
+						// Get exchange rate
+						using (HttpClient clientRate = new HttpClient()) {
+							clientRate.DefaultRequestHeaders.Authorization =  new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+							string uriRateTarget = String.Format(param.uriAPI["ExchangeRate"], ID);
 
+							var responseRateTask = clientRate.GetAsync(uriRateTarget);
+							responseRateTask.Wait();
+							
+							var resultRate = responseRateTask.Result;
+							
+							if (resultRate.IsSuccessStatusCode)
+							{
+								var messageRate = resultRate.Content.ReadAsStringAsync();
+								messageRate.Wait();
+
+								string jsonRawRate = messageRate.Result;
+								JObject jsonResponseRate = JObject.Parse(jsonRawRate);
+								JArray jsonRateEnumerableData = (JArray)jsonResponseRate["d"]["results"];
+								
+								if (jsonRateEnumerableData.Count > 0) {
+									exchangeRate = jsonRateEnumerableData[0].Value<decimal?>("Rate") ?? 0;
+									exchangeDate = jsonRateEnumerableData[0].Value<DateTime?>("CurrencyConversionDate");
+								}
+							}
+
+						}
+						
+						
+						
+						
+						
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
@@ -3106,6 +3147,9 @@ namespace Report.Data
                         {
                             if (UpdateFlag == 1)
                             {
+								existingInvoice.exchangeRate = exchangeRate;
+								existingInvoice.exchangeDate = exchangeDate;
+								
                                 existingInvoice.ObjectID = ObjectID;
                                 existingInvoice.Date = Date;
                                 existingInvoice.InvID = ID;
@@ -3369,6 +3413,10 @@ namespace Report.Data
                         }
                         else
                         {
+							
+							customerinvoice.exchangeRate = exchangeRate;
+							customerinvoice.exchangeDate = exchangeDate;
+							
                             customerinvoice.ObjectID = ObjectID;
                             customerinvoice.Date = Date;
                             customerinvoice.InvID = ID;

@@ -179,14 +179,11 @@ namespace Report.Data {
 													 
 					string NPWP = "00.000.000.0-000.000"; // Default Value
 						
-					string CompanyCode = "0000";
 					if (resultCustomer != null) {
 						NPWP = resultCustomer.NPWP; // Get First	
-						CompanyCode = resultCustomer.CompanyCode;	
-									
 					}
 
-					procInvoice.CustomerID = 	CompanyCode;
+					procInvoice.CustomerID =  rawInvoice.ip_PartyID;
 					procInvoice.NPWP = NPWP;
 					
 					procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
@@ -215,6 +212,9 @@ namespace Report.Data {
 					procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
 					procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
 					
+					// ExchangeRate
+					procInvoice.exchangeRate = rawInvoice.exchangeRate;
+					procInvoice.exchangeDate = rawInvoice.exchangeDate;
 					
 					procInvoice.processDateTime = DateTime.Now;
 					
