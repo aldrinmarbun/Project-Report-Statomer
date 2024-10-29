@@ -910,6 +910,9 @@ namespace Report.Models
 		[Column(TypeName = "varchar(8)")]
 		public string? InvoiceID { get; set; }
 		
+		[Column(TypeName = "varchar(32)")]
+		public string? MaterialID { get; set; }
+		
 		[Column(TypeName = "varchar(256)")]
 		public string? ItemDescription { get; set; }
 		
@@ -1524,6 +1527,34 @@ namespace Report.Models
 		
 	}
 	
+	public class ProductGroup {
+		
+		[Key]
+		[Column(TypeName = "int")]
+		public int ID { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? MaterialID { get; set; }
+				
+		[Column(TypeName = "varchar(32)")]
+		public string? MaterialGroup { get; set; }
+		
+		[Column(TypeName = "varchar(64)")]
+		public string? MaterialDesc { get; set; }
+		
+		[Column(TypeName = "varchar(32)")]
+		public string? ProductCat { get; set; }
+		
+		[Column(TypeName = "varchar(1)")]
+		public string? fgActive { get; set; }
+		
+	}
+	// MaterialID	varchar(32)
+// MaterialGroup	varchar(32)
+// MaterialDesc	varchar(64)
+// ProductCat	varchar(32)
+// fgActive	Varchar(1)
+
 	
 	// Processed Data
 	// -> rawData -----> Filtered to -> procData || Processed Data

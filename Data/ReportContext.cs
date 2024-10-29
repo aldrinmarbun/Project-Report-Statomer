@@ -49,6 +49,10 @@ namespace Report.Data
 		public DbSet<Report.Models.P_Customer> P_CustomerContext { get; set; } = default!;
 		public DbSet<Report.Models.P_CustInvoice> P_InvoiceContext { get; set; } = default;
 		public DbSet<Report.Models.P_CustInvoiceItem> P_InvoiceItemContext { get; set; } = default;
+		
+		
+		// Product Grouping
+		public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -111,6 +115,9 @@ namespace Report.Data
 			modelBuilder.Entity<TermHd>().ToTable("tbTermHd");
 			modelBuilder.Entity<TermDt>().ToTable("tbTermDt");
 			modelBuilder.Entity<Combo>().ToTable("tbCombo");
+			
+			// Product Group
+			modelBuilder.Entity<ProductGroup>().ToTable("tbProductGroupMaster");
 			
 			
 			

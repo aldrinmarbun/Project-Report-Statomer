@@ -3142,8 +3142,11 @@ namespace Report.Data
 
                         var UpdateFlag = 0;
                         var m = 0;
-                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
-                            UpdateFlag = 1;
+                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear ) {
+							UpdateFlag = 1;
+							
+							
+						};
 
                         if (existingInvoice != null)
                         {
@@ -3157,6 +3160,14 @@ namespace Report.Data
                                 existingInvoice.InvID = ID;
                                 existingInvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                                 existingInvoice.ProcessingTypeCode = ProcessingTypeCode;
+								existingInvoice.ReleaseStatusCode = ReleaseStatusCode;
+                                existingInvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+								
+								// Be CI -> Customer Invoice in Processing TypeCode
+								if (!existingInvoice.ProcessingTypeCode.Equals("CI")  || !existingInvoice.ReleaseStatusCode.Equals("3")) {
+									continue;
+									
+								}
                                 existingInvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
                                 existingInvoice.TypeCode = TypeCode;
                                 existingInvoice.TypeCodeText = TypeCodeText;
@@ -3165,8 +3176,7 @@ namespace Report.Data
                                 existingInvoice.CreationDateTime = CreationDateTime;
                                 existingInvoice.ConsistencyStatusCode = ConsistencyStatusCode;
                                 existingInvoice.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
-                                existingInvoice.ReleaseStatusCode = ReleaseStatusCode;
-                                existingInvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+
                                 existingInvoice.ApprovalStatusCode = ApprovalStatusCode;
                                 existingInvoice.ApprovalStatusCodeText = ApprovalStatusCodeText;
                                 existingInvoice.TotalGrossAmount = TotalGrossAmount;
@@ -3315,6 +3325,9 @@ namespace Report.Data
                                     existingcustomerinvoiceitem.Item_ID = firstItemData["ID_Item"].ToString();
                                     existingcustomerinvoiceitem.Item_InvID = firstItemData["InvID_Item"].ToString();
                                     existingcustomerinvoiceitem.Item_ProcessingTypeCode = firstItemData["ProcessingTypeCode_Item"].ToString();
+									
+
+									
                                     existingcustomerinvoiceitem.Item_ProcessingTypeCodeText = firstItemData["ProcessingTypeCodeText_Item"].ToString();
                                     existingcustomerinvoiceitem.Item_ProductID = firstItemData["ProductID_Item"].ToString();
                                     existingcustomerinvoiceitem.Item_ProductTypeCode = firstItemData["ProductTypeCode_Item"].ToString();
@@ -3425,6 +3438,14 @@ namespace Report.Data
                             customerinvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                             customerinvoice.ProcessingTypeCode = ProcessingTypeCode;
                             customerinvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
+							customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
+                            customerinvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+								
+							// Be CI -> Customer Invoice in Processing TypeCode
+							if (!customerinvoice.ProcessingTypeCode.Equals("CI")  || !customerinvoice.ReleaseStatusCode.Equals("3")) {
+								continue;
+									
+							}
                             customerinvoice.TypeCode = TypeCode;
                             customerinvoice.TypeCodeText = TypeCodeText;
                             customerinvoice.CancellationDocumentIndicator = CancellationDocumentIndicator;
@@ -3432,8 +3453,7 @@ namespace Report.Data
                             customerinvoice.CreationDateTime = CreationDateTime;
                             customerinvoice.ConsistencyStatusCode = ConsistencyStatusCode;
                             customerinvoice.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
-                            customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
-                            customerinvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
+
                             customerinvoice.ApprovalStatusCode = ApprovalStatusCode;
                             customerinvoice.ApprovalStatusCodeText = ApprovalStatusCodeText;
                             customerinvoice.TotalGrossAmount = TotalGrossAmount;

@@ -285,7 +285,6 @@ namespace Report.Data {
 				} else {
 					// if Update
 					updateItem = true;
-					
 				}
 				
 				// Only Add no Update
@@ -293,6 +292,7 @@ namespace Report.Data {
 					
 					procItem.RawID = rawItem.ID ?? default(int);
 					procItem.InvoiceID = rawItem.Item_InvID;
+					procItem.MaterialID = rawItem.Item_ProductID;
 					procItem.ItemDescription = rawItem.Item_Description;
 					procItem.Quantity = rawItem.Item_Quantity;
 					
