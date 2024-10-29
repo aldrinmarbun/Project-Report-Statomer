@@ -37,6 +37,9 @@ namespace Report.Data {
 	
 	// A singleton
 	public class DataProcessing {
+
+		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+												 + "Initial Catalog=Report.Data;Integrated Security=True;";
 		
 		public static async Task<int> processCustMaster (ReportContext context) {
 			// Slim down - CustMaster
@@ -206,11 +209,11 @@ namespace Report.Data {
 					procInvoice.fgPrint = 0;
 					
 					
-					procInvoice.PLFinalDest = "Gudang " + rawInvoice.ip_FormattedName;
-					procInvoice.PLFinalDestAdress = rawInvoice.ip_FormattedPostalAddressDescription;
+					// procInvoice.PLFinalDest = "Gudang " + rawInvoice.ip_FormattedName;
+					// procInvoice.PLFinalDestAdress = rawInvoice.ip_FormattedPostalAddressDescription;
 					
-					procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
-					procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
+					// procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
+					// procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
 					
 					// ExchangeRate
 					procInvoice.exchangeRate = rawInvoice.exchangeRate;
@@ -220,9 +223,25 @@ namespace Report.Data {
 					
 					// Note n ItemNote
 					procInvoice.Note = rawInvoice.text_Content;
-					procInvoice.ItemNote = "TEST ITEM NOTE";		
+					
+					// ItemNote for LC Term Only
+					procInvoice.ItemNote = null;
+					if (procInvoice.TermName.ToUpper().Contains("LC")) { 
+						CustInvoiceItem itemWithNote =  _context.CustInvoiceItem.FirstOrDefault(pc => (pc.Item_InvID == procInvoice.InvoiceID) && (pc.ItemText_Content != null)) ?? null;
+						if (itemWithNote != null)
+						{
+							procInvoice.ItemNote = itemWithNote.ItemText_Content;
+						}
+						else {
+							procInvoice.ItemNote = "Parsing Fault";
+						
+						}
+					}
 					
 					
+					// DateTime Calculated -> DueDate
+					// Default: null
+					procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,procInvoice.InvoiceDate.Value,procInvoice.TermName);
 				}
 				
 				if (addInvoice) {
@@ -279,15 +298,8 @@ namespace Report.Data {
 					
 					string unitCode = rawItem.Item_QuantityUnitCode;
 					
-					// Use select NPWP on P_CustMasterContext
-					uomMapping resultUOM = _context.uomMapping.FirstOrDefault(pc => pc.SAP_UOM == rawItem.Item_QuantityUnitCode) ?? null;
-					
-					if (resultUOM != null) {
-						unitCode = resultUOM.USER_UOM;
-						
-					}
-					
-					procItem.QuantityUnitCode = unitCode;
+					// UoM Changed On Report only to keep data integrity
+					procItem.QuantityUnitCode = rawItem.Item_QuantityUnitCode;
 					procItem.unitPrice = rawItem.ItemMP_DecimalValue;
 					procItem.TotalPrice = rawItem.ItemMP_CalculatedAmount;
 					
@@ -312,6 +324,41 @@ namespace Report.Data {
 					
 			return 200;
 		}
+	
+		// Calculate DueDate using 
+		public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermName)  {
+			DateTime? result = null;
+			using (SqlConnection conn = new SqlConnection(connectionString: _cred)) {
+				//'2024/01/06', '20NM'
+				conn.Open();
+
+				string spName = @"[SP_FindDueDate]";
+				SqlCommand sqlCommand = new SqlCommand(spName, conn);
+				sqlCommand.CommandType = CommandType.StoredProcedure;
+
+				sqlCommand.Parameters.Add(new SqlParameter("@Date", invDate));
+				sqlCommand.Parameters.Add(new SqlParameter("@Term", TermName));
+
+				
+				using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+				{
+					// iterate through results, printing each to console
+					while (rdr.Read())
+					{
+						//Console.WriteLine(rdr.HasRows);
+						result = (rdr["DueDate"] != DBNull.Value) ? Convert.ToDateTime(rdr["DueDate"]) : null;
+					}
+				}
+
+
+				Console.WriteLine(result);
+				conn.Close();
+			}
+			
+			return result;
+		}
+
+		
 	}
 }
 

@@ -679,6 +679,8 @@ namespace Report.Models
 		
 		public DateTime? InvoiceDate { get; set; } 
 		public DateTime? DueDate { get; set; }
+		// Calculated using Stored Procedure
+		public DateTime? DueDateCalc { get; set; }
 		
 		[Column(TypeName = "varchar(128)")]
 		public string? CustomerName { get; set; }
@@ -876,6 +878,8 @@ namespace Report.Models
         public string? ItemSUIP_RoleCategoryCodeText { get; set; }
         public string? ItemSUIP_RoleCode { get; set; }
         public string? ItemSUIP_RoleCodeText { get; set; }
+		
+		// Item Text
         public string? ItemText_ObjectID {  get; set; }
         public string? ItemText_ParentObjectID { get; set; }
         public string? ItemText_Content { get; set; }

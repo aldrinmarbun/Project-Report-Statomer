@@ -2718,9 +2718,12 @@ namespace Report.Data
                     foreach (JObject data in jsonEnumerableData)
                     {
                         CustInvoice customerinvoice = new CustInvoice();
+                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                        string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+                        string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
-                        if (!(ProcessingTypeCodeText.Equals("Invoice")))
+                        if (!(ProcessingTypeCodeText.Equals("Invoice")) && !(ReleaseStatusCodeText.Equals("Released")) && !(CancellationDocumentIndicator.Equals("False")))
                             continue;
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
@@ -2729,13 +2732,12 @@ namespace Report.Data
                         string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
                         string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
                         string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
-                        string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
+                        
                         DateTime? DeviatingPostingDate = data.Value<DateTime?>("DeviatingPostingDate") ?? DateTime.MinValue;
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
                         string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
                         string? ConsistencyStatusCodeText = data.Value<JToken>("ConsistencyStatusCodeText")?.ToString();
-                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
-                        string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+
                         string? ApprovalStatusCode = data.Value<JToken>("ApprovalStatusCode")?.ToString();
                         string? ApprovalStatusCodeText = data.Value<JToken>("ApprovalStatusCodeText")?.ToString();
                         decimal? TotalGrossAmount = (decimal?)(data.Value<JToken>("TotalGrossAmount") ?? 0);
