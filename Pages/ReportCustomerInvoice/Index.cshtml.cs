@@ -140,7 +140,7 @@ namespace Report.Pages.ReportCustomerInvoice
         }
 
         public ActionResult GetPDF(string invID,string filename) {
-            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
+            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
             Dictionary<string, string> param = new Dictionary<string, string>();
 
             // Test param

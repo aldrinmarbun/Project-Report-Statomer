@@ -146,13 +146,14 @@ namespace Report.Data {
 			// No Update -> only Add
 			// Get All 
 			List<Report.Models.CustInvoice> rawCustInvoiceArray = await _context.CustInvoice.ToListAsync();
-			
+			List<Report.Models.PayType> paytype = await _context.PayTypeContext.ToListAsync();
 			int counter = 0;
 			
 			foreach (Report.Models.CustInvoice rawInvoice in rawCustInvoiceArray) {
 				
 				// Processed Customer
 				P_CustInvoice procInvoice = _context.P_InvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
+				CustInvoiceItem rawCustInvoiceItem = _context.CustInvoiceItem.FirstOrDefault( a => a.Item_InvID == rawInvoice.InvID ) ?? null ;
 				bool addInvoice = false;
 				bool updateInvoice = false;
 				// Check Update or Add
@@ -187,9 +188,14 @@ namespace Report.Data {
 					}
 
 					procInvoice.CustomerID =  rawInvoice.ip_PartyID;
+					procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
 					procInvoice.NPWP = NPWP;
 					
 					procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
+					
+					// Remit Default Mitzuo USD
+					procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
+					procInvoice.Remit = paytype == null ? null : paytype[1].PayCode;
 					
 					// Currently search on CustInvoice
 					// Later : Update to Use tbTermHd n tbTermDt
@@ -198,8 +204,7 @@ namespace Report.Data {
 					procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
 					procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
 					
-					// ??
-					procInvoice.Remit = null; 
+
 					
 					// Net, Gross n Tax
 					procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;

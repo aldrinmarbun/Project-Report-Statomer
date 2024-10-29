@@ -684,6 +684,8 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(128)")]
 		public string? CustomerName { get; set; }
+        [Column(TypeName = "varchar(8)")]
+        public string? SalesOrderID { get; set; }
 		
 		[Column(TypeName = "varchar(256)")]
 		public string? CustomerAddress { get; set; }
@@ -699,6 +701,10 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(200)")]
 		public string? TermName { get; set; }
+		
+
+        [Column(TypeName = "varchar(128)")]
+        public string? TaxCode { get; set; }
 		
 		[Column(TypeName = "varchar(512)")]
 		public string? Remit { get; set; }
@@ -800,7 +806,13 @@ namespace Report.Models
         public string? ItemPATC_TaxationCharacteristicsCode { get; set; }
         public string? ItemPATC_TaxationCharacteristicsCodeText { get; set; }
         public string? ItemPATC_WTaxationCharacteristicsCode { get; set; }
-        public string? ItemPATC_WTaxationCharacteristicsCodeText { get; set; }
+        public string? ItemPATC_WTaxationCharacteristicsCodeText { get; set; }        
+		public string? ItemTAX_ObjectID { get; set; }
+        public string? ItemTAX_ParentObjectID { get; set; }
+        public string? ItemTAX_TypeCode { get; set; }
+        public string? ItemTAX_TypeCodeText { get; set; }
+        public string? ItemTAX_RateTypeCode { get; set; }
+        public string? ItemTAX_RateTypeCodeText { get; set; }
         //MP = Main Price
         public string? ItemMP_ObjectID { get; set; }
         public string? ItemMP_ParentObjectID { get; set; }
@@ -831,6 +843,7 @@ namespace Report.Models
         public string? ItemBTDR_RelationshipRoleCodeText { get; set; }
         public string? ItemBTDR_ID { get; set; }
 		public string? ItemBTDR_DeliveryNoteID { get; set; }
+		public string? ItemBTDR_SalesOrderID { get; set; }
         public string? ItemBTDR_ItemID { get; set; }
         public string? ItemBTDR_ItemTypeCode { get; set; }
         public string? ItemBTDR_ItemTypeCodeText { get; set; }
@@ -928,6 +941,9 @@ namespace Report.Models
 		
 		// [Comment("Total price * amount -> from SAP")]
 		public decimal? TotalPrice { get; set; } 	
+		
+        [Column(TypeName = "varchar(8)")]
+        public string? DeliveryNoteID { get; set; }
 		
 		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
 		

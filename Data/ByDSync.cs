@@ -2687,7 +2687,7 @@ namespace Report.Data
                 {
                     string filter = String.Format("&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference," +
                         "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference," +
-                        "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent" +
+                        "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail" +
                         "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
@@ -2935,13 +2935,29 @@ namespace Report.Data
                                 { "WithholdingTaxationCharacteristicsCodeText_Item", IPTC.Value<JToken>("WithholdingTaxationCharacteristicsCodeText")?.ToString() ?? " " },
                             };
                             itemsData.Add(itemData2);
+							
+							JToken TD = IPTC.Value<JToken>("ItemTaxDetail");
+                            JToken TD_Meta = TD.First().Value<JToken>("__metadata");
+                            var itemDataTax = new Dictionary<string, object>
+                            {
+                                { "Type",TD_Meta.Value<JToken>("type")?.ToString() ?? " " },
+                                { "ObjectID", TD.FirstOrDefault().Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                { "ParentObjectID", TD.FirstOrDefault().Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                { "TypeCode", TD.FirstOrDefault().Value<JToken>("TypeCode")?.ToString() ?? " " },
+                                { "TypeCodeText", TD.FirstOrDefault().Value<JToken>("TypeCodeText")?.ToString() ?? " " },
+                                { "RateTypeCode", TD.FirstOrDefault().Value<JToken>("RateTypeCode")?.ToString() ?? " " },
+                                { "RateTypeCodeText", TD.FirstOrDefault().Value<JToken>("RateTypeCodeText")?.ToString() ?? " " }
+                            };
+                            itemsData.Add(itemDataTax);
 
                             JToken Reference = data3.Value<JToken>("ItemBusinessTransactionDocumentReference");
-                            string OutBoundDelivID = "";
+                            string OutBoundDelivID = " ";
+                            string SalesOrderID = " ";
                             string error = "";
                             foreach (JObject data4 in Reference)
                             {
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
+								//Get ID for Purchase Order ID
                                 if (typecode != "001")
                                     continue;
 
@@ -2949,7 +2965,11 @@ namespace Report.Data
                                 {
                                     if (data5.Value<JToken>("TypeCode")?.ToString() == "73"){
                                         OutBoundDelivID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
-                                        break;
+                                        continue;
+                                    }
+                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "114")
+                                    {
+                                        SalesOrderID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
                                     }
                                 }
 
@@ -2963,7 +2983,8 @@ namespace Report.Data
                                     { "RelationshipRoleCodeText", data4.Value<JToken>("RelationshipRoleCodeText")?.ToString() ?? " " },
                                     { "ID", data4.Value<JToken>("ID")?.ToString() ?? " " },
                                     { "OutboundDeliveryID", OutBoundDelivID},
-                                    { "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
+                                    { "SalesOrderID", SalesOrderID },
+									{ "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
                                     { "ItemTypeCode", data4.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
                                     { "ItemTypeCodeText", data4.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
                                     { "TypeCode", data4.Value<JToken>("TypeCode")?.ToString() ?? " " },
@@ -3593,6 +3614,7 @@ namespace Report.Data
                                 var Calculation = new Dictionary<string, object>();
                                 var Reference = new Dictionary<string, object>();
                                 var MainPrice = new Dictionary<string, object>();
+								var Tax = new Dictionary<string, object>();
                                 var Text = new Dictionary<string, object>();
 
                                 foreach (var entry in item)
@@ -3624,6 +3646,11 @@ namespace Report.Data
                                     if (entry["Type"].Equals("cust.ItemText"))
                                     {
                                         Text = entry;
+                                        continue;
+                                    }
+									if (entry["Type"].Equals("cust.ItemTaxDetail"))
+                                    {
+                                        Tax = entry;
                                         continue;
                                     }
                                 }
@@ -3686,6 +3713,15 @@ namespace Report.Data
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = Calculation["WithholdingTaxationCharacteristicsCode_Item"].ToString();
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = Calculation["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
                                 }
+								if (Tax.Count() > 0)
+                                {
+                                    customerinvoiceitem.ItemTAX_ObjectID = Tax["ObjectID"].ToString();
+                                    customerinvoiceitem.ItemTAX_ParentObjectID = Tax["ParentObjectID"].ToString();
+                                    customerinvoiceitem.ItemTAX_TypeCode = Tax["TypeCode"].ToString();
+                                    customerinvoiceitem.ItemTAX_TypeCodeText = Tax["TypeCodeText"].ToString();
+                                    customerinvoiceitem.ItemTAX_RateTypeCode = Tax["RateTypeCode"].ToString();
+                                    customerinvoiceitem.ItemTAX_RateTypeCodeText = Tax["RateTypeCodeText"].ToString();
+                                }
 
                                 if (Reference.Count() > 0)
                                 {
@@ -3695,6 +3731,7 @@ namespace Report.Data
                                     customerinvoiceitem.ItemBTDR_RelationshipRoleCodeText = Reference["RelationshipRoleCodeText"].ToString();
                                     customerinvoiceitem.ItemBTDR_ID = Reference["ID"].ToString();
                                     customerinvoiceitem.ItemBTDR_DeliveryNoteID = Reference["OutboundDeliveryID"].ToString();
+                                    customerinvoiceitem.ItemBTDR_SalesOrderID = Reference["SalesOrderID"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemID = Reference["ItemID"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemTypeCode = Reference["ItemTypeCode"].ToString();
                                     customerinvoiceitem.ItemBTDR_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
@@ -3758,7 +3795,7 @@ namespace Report.Data
 
                 taxcontext.SaveChanges();
 
-                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database.";
 				
 				if (incNumber > 0) {
 					 // Task<(int statusCode, string result)> 

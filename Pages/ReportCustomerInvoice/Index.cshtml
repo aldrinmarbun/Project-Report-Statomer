@@ -50,7 +50,7 @@
         document.getElementById('TextContent').value = text_Content;
     }
 </script>
-<a href="@Url.Action("GetPDFV2", new { invID = "2015" })">Download PDF</a>
+@* <a href="@Url.Action("GetPDFV2", new { invID = "2015" })">Download PDF</a> *@
 <form asp-page-handler="Data" method="post">
     @* edit modal *@
     <div id="EditModal" class="modal" tabindex="-1" role="dialog">
@@ -224,37 +224,37 @@
     <thead>
         <tr>
             <th>
-                Invoice ID
+                Approval Status
             </th>
             <th>
-                Invoice Date
+                Consistency Status
+            </th>
+            <th>
+                Release Status
+            </th>
+            <th>
+                Customer Code
             </th>
             <th>
                 Customer Name
             </th>
             <th>
-                Customer Address
+                Invoice ID
             </th>
             <th>
-                NPWP
+                Invoice Date    
             </th>
             <th>
-                Payment Term Code
+                Currency Code
             </th>
             <th>
-                Payment Term
+                Term Name
             </th>
             <th>
-                PLTKINGName
+                Due Date
             </th>
             <th>
-                PLTKINGAddress
-            </th>
-            <th>
-                PLFinalDestName
-            </th>
-            <th>
-                PLFinalDestAddress
+                Total Gross Amount
             </th>
             <th>
                 FG Print
@@ -294,18 +294,23 @@
                 string CurrentInvoiceObjectID = CurrentInvoice.ObjectID ?? "No ID";
                 @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
                 @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
+                var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
+                var dateinvoice = CurrentInvoice.InvoiceDate;
+                var p_dateinvoice = dateinvoice.ToString();
+                var duedate = CurrentInvoice.DueDate;
+                var p_duedate = duedate.ToString();
                 <tr>
-                    <td>@CurrentInvoice.InvoiceID</td>
-                    <td>@CurrentInvoice.InvoiceDate</td>
+                    <td>@RawInvoice.ApprovalStatusCodeText</td>
+                    <td>@RawInvoice.ConsistencyStatusCodeText</td>
+                    <td>@RawInvoice.ReleaseStatusCodeText</td>
+                    <td>@CurrentInvoice.CustomerID</td>
                     <td>@CurrentInvoice.CustomerName</td>
-                    <td>@CurrentInvoice.CustomerAddress</td>
-                    <td>@CurrentInvoice.NPWP</td>
-                    <td>@CurrentInvoice.TermCode</td>
+                    <td>@CurrentInvoice.InvoiceID</td>
+                    <td>@p_dateinvoice</td>
+                    <td>@CurrentInvoice.CurrencyCode</td>
                     <td>@CurrentInvoice.TermName</td>
-                    <td>@CurrentInvoice.PLTKIng</td>
-                    <td>@CurrentInvoice.PLTKIngAddress</td>
-                    <td>@CurrentInvoice.PLFinalDest</td>
-                    <td>@CurrentInvoice.PLFinalDestAdress</td>
+                    <td>@p_duedate</td>
+                    <td>@CurrentInvoice.TotalGrossAmount</td>
                     <td>@CurrentInvoice.fgPrint</td>
                     <td>
                         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
