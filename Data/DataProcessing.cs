@@ -246,7 +246,8 @@ namespace Report.Data {
 					
 					// DateTime Calculated -> DueDate
 					// Default: null
-					procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,procInvoice.InvoiceDate.Value,procInvoice.TermName);
+					// string? =/= string 
+					procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
 				}
 				
 				if (addInvoice) {
@@ -332,7 +333,7 @@ namespace Report.Data {
 		}
 	
 		// Calculate DueDate using 
-		public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermName)  {
+		public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermCode)  {
 			DateTime? result = null;
 			using (SqlConnection conn = new SqlConnection(connectionString: _cred)) {
 				//'2024/01/06', '20NM'
@@ -343,7 +344,7 @@ namespace Report.Data {
 				sqlCommand.CommandType = CommandType.StoredProcedure;
 
 				sqlCommand.Parameters.Add(new SqlParameter("@Date", invDate));
-				sqlCommand.Parameters.Add(new SqlParameter("@Term", TermName));
+				sqlCommand.Parameters.Add(new SqlParameter("@Term", TermCode));
 
 				
 				using (SqlDataReader rdr = sqlCommand.ExecuteReader())

@@ -175,7 +175,7 @@ namespace Report.Data
 						.IsUnique();
 						
 						
-
+			
 			
 			
 			// TimeStamp for Seeding
@@ -255,6 +255,161 @@ namespace Report.Data
 				new uomMapping {ID = 70,SAP_UOM = "XTU", SAP_Description="Tube", USER_UOM="XTU", edited_by="Admin@Bravura", Last_Modified=seedingTime} // 70
 			);
 			
+			modelBuilder.Entity<Company>().HasData(
+				new Company {CompanyCode = "STM00",
+							 CompanyName = "PT. STANDARD TOYO POLYMER",
+							 Address1 = "Plaza Bank Index Lantai 7",
+							 Address2 = "Jl. M.H. Thamrin No.57",
+							 City = "Jakarta Pusat",
+							 Country = "Indonesia",
+							 PostCode = "10350",
+							 Phone = "(62-21) 390 3132",
+							 Fax = "(62-21) 390 3132",
+							 Email = null,
+							 Web = "WWW.STATOMER.COM",
+							 NPWP = "01.002.674.8-052.00",
+							 BranchAddress1 = "Jl. Raya Merak Km. 118",
+							 BranchAddress2 = "Kel. Gerem, Kec. Gerogol",
+							 BranchCity = "Kota Cilegon",
+							 BranchCountry = "Banten",
+							 BranchPostCode = "42438",
+							 BranchPhone = "(62 54) 571 221",
+							 BranchFax = "(62 54) 571 221"
+							}
+			);
+			
+			modelBuilder.Entity<Signature>().HasData(
+				new Signature {id = 1, Name_Signature = "KAZUNARI WATANABE"}
+			
+			);
+			
+			modelBuilder.Entity<Combo>().HasData(
+				new Combo {ComboCode = "71001", ComboName = "CashPaymentType", ComboDisplay = "Cash", FgActive = "y"},
+				new Combo {ComboCode = "71002", ComboName = "CashPaymentType", ComboDisplay = "Cash Before Delivery", FgActive = "y"},
+				new Combo {ComboCode = "71003", ComboName = "CashPaymentType", ComboDisplay = "Immediately", FgActive = "y"}
+			);
+			
+			modelBuilder.Entity<PayType>().HasData(
+				new PayType {PayCode = "TBMZI", PayName = "Transfer Mizuho Bank (IDR)", CurrCode = "IDR", Bank = "BMZI", NoRekening = "3002020150", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank Mizuho Indonesia", BankAddr = "Gedung Menara Astra, Lantai 53, Jl. Jend. Sudirman Kav. 5-6, Jakarta 10220", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TBMZU", PayName = "Transfer Mizuho Bank (USD)", CurrCode = "USD", Bank = "BMZI", NoRekening = "3002020201", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank Mizuho Indonesia", BankAddr = "Gedung Menara Astra, Lantai 53, Jl. Jend. Sudirman Kav. 5-6, Jakarta 10220", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TBNII", PayName = "Transfer BNI Bank (IDR)", CurrCode = "IDR", Bank = "BBNI", NoRekening = "54681", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank Negara Indonesia (BNI)", BankAddr = "Cabang Thamrin Plaza Bank Index Ground Floor Jl. MH. Thamrin No. 57 Jakarta", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TBNIU", PayName = "Transfer BNI Bank (USD)", CurrCode = "USD", Bank = "BBNI", NoRekening = "56361", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank Negara Indonesia (BNI)", BankAddr = "Cabang Thamrin Plaza Bank Index Ground Floor Jl. MH. Thamrin No. 57 Jakarta", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TMUFI", PayName = "Transfer MUFG Bank (IDR)", CurrCode = "IDR", Bank = "MUFG", NoRekening = "5100063786", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "MUFG Bank Ltd", BankAddr = "Mid Plaza Building 1-3Th Floor, Jl. Jend. Sudirman Kav. 10-11", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TMUFU", PayName = "Transfer MUFG Bank (USD)", CurrCode = "USD", Bank = "MUFG", NoRekening = "5300297153", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "MUFG Bank Ltd", BankAddr = "Mid Plaza Building 1-3Th Floor, Jl. Jend. Sudirman Kav. 10-11", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TTPNI", PayName = "Transfer BTPN Bank (IDR)", CurrCode = "IDR", Bank = "BTPN", NoRekening = "1011553301", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank BTPN", BankAddr = "Menara BTPN, 29th Floor, CBD Mega Kuningan, Jl.Dr.Ide Anak Agung Gde Agung Kav 5.5-5.6 Jakarta", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new PayType {PayCode = "TTPNU", PayName = "Transfer BTPN Bank (USD)", CurrCode = "USD", Bank = "BTPN", NoRekening = "1011553302", NamaRekening = "PT. Standard Toyo Polymer", BankBranch = "Bank BTPN", BankAddr = "Menara BTPN, 29th Floor, CBD Mega Kuningan, Jl.Dr.Ide Anak Agung Gde Agung Kav 5.5-5.6 Jakarta", FgNotes = "", UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")} 
+			);
+			
+			modelBuilder.Entity<ProductGroup>().HasData(
+				new ProductGroup { ID = 1, MaterialID = "PR-1000", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 2, MaterialID = "PR-1000-JMB", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 3, MaterialID = "PR-1000-WRP", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 4, MaterialID = "PR-1000R", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000R", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 5, MaterialID = "PR-1000S", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 6, MaterialID = "PR-1000S-JMB", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 7, MaterialID = "PR-1000S-WRP", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 8, MaterialID = "PR-1300", MaterialGroup = "PR-1300", MaterialDesc = "PVC PR-1300", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 9, MaterialID = "PR-700", MaterialGroup = "PR-700", MaterialDesc = "PVC PR-700", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 10, MaterialID = "S57-JMB", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 11, MaterialID = "S57-OOS", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57 Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 12, MaterialID = "S57-WRP", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 13, MaterialID = "S57-WVN", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 14, MaterialID = "S65-OOS", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65 Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 15, MaterialID = "S65G-JMB", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 16, MaterialID = "S65G-OOS", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65 Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 17, MaterialID = "S65G-WRP", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 18, MaterialID = "S65G-WVN", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 19, MaterialID = "S65P-JMB", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 20, MaterialID = "S65P-OOS", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65 Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 21, MaterialID = "S65P-WRP", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 22, MaterialID = "S65P-WVN", MaterialGroup = "STM-65", MaterialDesc = "PVC RESIN STM-65", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 23, MaterialID = "S65S-JMB", MaterialGroup = "STM-65S", MaterialDesc = "PVC RESIN STM-65 S", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 24, MaterialID = "S65S-OOS", MaterialGroup = "STM-65S", MaterialDesc = "PVC RESIN STM-65 S Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 25, MaterialID = "S65S-WRP", MaterialGroup = "STM-65S", MaterialDesc = "PVC RESIN STM-65 S", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 26, MaterialID = "S65S-WVN", MaterialGroup = "STM-65S", MaterialDesc = "PVC RESIN STM-65 S", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 27, MaterialID = "S70-JMB", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 28, MaterialID = "S70-OOS", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70 Off Spec", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 29, MaterialID = "S70-WRP", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 30, MaterialID = "S70-WVN", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70", ProductCat = "Local", fgActive = "y"}, 
+				new ProductGroup { ID = 31, MaterialID = "SP-660", MaterialGroup = "SP-660", MaterialDesc = "PVC SP-660", ProductCat = "Trading", fgActive = "y"}, 
+				new ProductGroup { ID = 32, MaterialID = "TH-1000", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 33, MaterialID = "TH-1000R", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000R", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 34, MaterialID = "TH-1000S", MaterialGroup = "TH-1000S", MaterialDesc = "PVC TH-1000S", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 35, MaterialID = "TH-1300", MaterialGroup = "TH-1300", MaterialDesc = "PVC TH-1300", ProductCat = "Import", fgActive = "y"}, 
+				new ProductGroup { ID = 36, MaterialID = "TH-800", MaterialGroup = "TH-800", MaterialDesc = "PVC TH-800", ProductCat = "Import", fgActive = "y"}
+			);
+			
+			modelBuilder.Entity<TermDt>().HasData(
+				new TermDt { TermCode = "20NM", Period = 1, TypeRange = "week", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z001", Period = 1, TypeRange = "day", XRange = 14, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z002", Period = 1, TypeRange = "day", XRange = 150, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z003", Period = 1, TypeRange = "day", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z004", Period = 1, TypeRange = "day", XRange = 180, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z005", Period = 1, TypeRange = "week", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z006", Period = 1, TypeRange = "day", XRange = 21, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z007", Period = 1, TypeRange = "month", XRange = 2, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z008", Period = 1, TypeRange = "month", XRange = 2, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z009", Period = 1, TypeRange = "day", XRange = 30, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z010", Period = 1, TypeRange = "day", XRange = 3, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z011", Period = 1, TypeRange = "month", XRange = 3, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z012", Period = 1, TypeRange = "month", XRange = 3, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z013", Period = 1, TypeRange = "day", XRange = 45, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z014", Period = 1, TypeRange = "day", XRange = 5, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z015", Period = 1, TypeRange = "day", XRange = 60, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z016", Period = 1, TypeRange = "day", XRange = 7, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z017", Period = 1, TypeRange = "day", XRange = 90, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z018", Period = 1, TypeRange = "day", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z019", Period = 1, TypeRange = "day", XRange = 0, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z020", Period = 1, TypeRange = "day", XRange = 0, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z021", Period = 1, TypeRange = "day", XRange = 10, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z022", Period = 1, TypeRange = "day", XRange = 30, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z023", Period = 1, TypeRange = "day", XRange = 5, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z024", Period = 1, TypeRange = "day", XRange = 5, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z025", Period = 1, TypeRange = "day", XRange = 5, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z026", Period = 1, TypeRange = "day", XRange = 30, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z027", Period = 1, TypeRange = "day", XRange = 45, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z028", Period = 1, TypeRange = "day", XRange = 60, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z029", Period = 1, TypeRange = "day", XRange = 60, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z030", Period = 1, TypeRange = "day", XRange = 60, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z031", Period = 1, TypeRange = "day", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}, 
+				new TermDt { TermCode = "Z032", Period = 1, TypeRange = "day", XRange = 1, Percentage = (decimal?)100.00, PPn = (decimal?)100.00}
+			);
+			
+			modelBuilder.Entity<TermHd>().HasData(
+				new TermHd { TermCode = "20NM", TermName = "Date of 20 Next Month", TypeRange = "week", XPeriod = 1, XRange = 1, Condition = "End of Month", AddDay = 20, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-21 00:00:00")}, 
+				new TermHd { TermCode = "Z001", TermName = "14 Days", TypeRange = "day", XPeriod = 1, XRange = 14, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z002", TermName = "150 Hari setelah tanggal Surat Jalan Terakhir", TypeRange = "day", XPeriod = 1, XRange = 150, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z003", TermName = "Date Of 15 Next Month", TypeRange = "day", XPeriod = 1, XRange = 1, Condition = "End of Month", AddDay = 15, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z004", TermName = "180 Hari Dari Tanggal Surat Jalan", TypeRange = "day", XPeriod = 1, XRange = 180, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z005", TermName = "Date Of 20 Next Month", TypeRange = "week", XPeriod = 1, XRange = 1, Condition = "End of Month", AddDay = 20, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z006", TermName = "21 Days", TypeRange = "day", XPeriod = 1, XRange = 21, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z007", TermName = "2 Months", TypeRange = "month", XPeriod = 1, XRange = 2, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z008", TermName = "2 Months Ending", TypeRange = "month", XPeriod = 1, XRange = 2, Condition = "End of Month", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z009", TermName = "30 Days", TypeRange = "day", XPeriod = 1, XRange = 30, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z010", TermName = "3 Days", TypeRange = "day", XPeriod = 1, XRange = 3, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z011", TermName = "3 Months Ending", TypeRange = "month", XPeriod = 1, XRange = 3, Condition = "End of Month", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z012", TermName = "3 Months", TypeRange = "month", XPeriod = 1, XRange = 3, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z013", TermName = "45 Days", TypeRange = "day", XPeriod = 1, XRange = 45, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z014", TermName = "5 Days", TypeRange = "day", XPeriod = 1, XRange = 5, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z015", TermName = "60 Days", TypeRange = "day", XPeriod = 1, XRange = 60, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z016", TermName = "7 Days", TypeRange = "day", XPeriod = 1, XRange = 7, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z017", TermName = "90 Days", TypeRange = "day", XPeriod = 1, XRange = 90, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z018", TermName = "Cash Before Delivery", TypeRange = "day", XPeriod = 1, XRange = 1, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z019", TermName = "Cash As PO Note", TypeRange = "day", XPeriod = 1, XRange = 0, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z020", TermName = "Cash", TypeRange = "day", XPeriod = 1, XRange = 0, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z021", TermName = "T/T Remittance 10 Days After B/L Date", TypeRange = "day", XPeriod = 1, XRange = 10, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z022", TermName = "T/T 30 Days After B/L Date", TypeRange = "day", XPeriod = 1, XRange = 30, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z023", TermName = "T.T. Remittance At 5 Days After B/L Date", TypeRange = "day", XPeriod = 1, XRange = 5, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z024", TermName = "T.T. Remittance In 5 Days After Receipt Of S/Docs.", TypeRange = "day", XPeriod = 1, XRange = 5, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z025", TermName = "LC At Sight", TypeRange = "day", XPeriod = 1, XRange = 5, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z026", TermName = "LC 30 Days", TypeRange = "day", XPeriod = 1, XRange = 30, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z027", TermName = "LC 45 Days", TypeRange = "day", XPeriod = 1, XRange = 45, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z028", TermName = "60 Hari Dari Tgl Surat Jalan Terakhir", TypeRange = "day", XPeriod = 1, XRange = 60, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z029", TermName = "60 Hari Setelah Tanggal Terakhir Surat Jalan", TypeRange = "day", XPeriod = 1, XRange = 60, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z030", TermName = "LC 60 Days", TypeRange = "day", XPeriod = 1, XRange = 60, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z031", TermName = "T/T Before Shipment", TypeRange = "day", XPeriod = 1, XRange = 1, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}, 
+				new TermHd { TermCode = "Z032", TermName = "T/T Remittance", TypeRange = "day", XPeriod = 1, XRange = 1, Condition = "Same With Range", AddDay = 0, UserID = "Yedi", UserDate = DateTime.Parse("2024-10-30 13:00:14")}
+			);
 			
 			
 			// Add Properties to SAP_UOM -> Unique
