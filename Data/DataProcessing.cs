@@ -195,7 +195,7 @@ namespace Report.Data {
 					
 					// Remit Default Mitzuo USD
 					procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
-					procInvoice.Remit = paytype == null ? null : paytype[1].PayCode;
+					procInvoice.Remit = paytype.Count < 2 ? null : paytype[1].PayCode;
 					
 					// Currently search on CustInvoice
 					// Later : Update to Use tbTermHd n tbTermDt
@@ -307,6 +307,7 @@ namespace Report.Data {
 					procItem.QuantityUnitCode = rawItem.Item_QuantityUnitCode;
 					procItem.unitPrice = rawItem.ItemMP_DecimalValue;
 					procItem.TotalPrice = rawItem.ItemMP_CalculatedAmount;
+					procItem.DeliveryNoteID = rawItem.ItemBTDR_DeliveryNoteID;
 					
 					procItem.processDateTime = DateTime.Now;
 					

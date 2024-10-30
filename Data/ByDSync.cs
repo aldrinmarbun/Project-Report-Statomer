@@ -2691,9 +2691,14 @@ namespace Report.Data
                         "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
+					
+					Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
+					responseTask.Wait();
 
-                    var responseTask = client.GetAsync(uriTarget);
-                    responseTask.Wait();
+					
+
+                    
+                    
 
                     var result = responseTask.Result;
 
@@ -2723,7 +2728,7 @@ namespace Report.Data
                         string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
-                        if (!(ProcessingTypeCodeText.Equals("Invoice")) && !(ReleaseStatusCodeText.Equals("Released")) && !(CancellationDocumentIndicator.Equals("False")))
+                        if (!(ProcessingTypeCodeText.Equals("Invoice")) || !(ReleaseStatusCodeText.Equals("Released")) || !(CancellationDocumentIndicator.Equals("False")))
                             continue;
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
@@ -2958,14 +2963,13 @@ namespace Report.Data
                             {
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
 								//Get ID for Purchase Order ID
-                                if (typecode != "001")
-                                    continue;
+                                // if (typecode != "001")
+                                    // continue;
 
                                 foreach (JObject data5 in Reference)
                                 {
                                     if (data5.Value<JToken>("TypeCode")?.ToString() == "73"){
                                         OutBoundDelivID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
-                                        continue;
                                     }
                                     if (data5.Value<JToken>("TypeCode")?.ToString() == "114")
                                     {
