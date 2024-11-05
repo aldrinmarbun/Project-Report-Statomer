@@ -32,6 +32,8 @@ using static System.Net.Mime.MediaTypeNames;
 using Microsoft.VisualBasic;
 using NuGet.Protocol;
 using Report.Pages.CustomerMaster;
+using System.Runtime.CompilerServices;
+using Humanizer.Localisation;
 
 namespace Report.Data {
 	
@@ -133,7 +135,85 @@ namespace Report.Data {
 			return 200;
 
 		}	
+		public string updateSignature (ReportContext context, string sig)
+		{
+            ReportContext _context = context;
+
+			var existingSig = _context.Signature.FirstOrDefault();
+
+			existingSig.Name_Signature = sig;
+
+			_context.Signature.Update(existingSig);
+
+			_context.SaveChanges();
+
+			return "Data has been updated";
+
+        }
+
+        public string InsertBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
+        {
+            //ReportContext _context = context;
+            using (var test = context)
+            {
+                var newBank = new PayType
+                {
+                    PayCode = paycode,
+                    PayName = payname,
+					CurrCode = currcode,
+					Bank = bank,
+					NoRekening = norek,
+					NamaRekening = namarek,
+					BankBranch = bankbranch,
+					BankAddr = bankaddr,
+					FgNotes = fgnotes,
+					UserID = "Yedi",
+					UserDate = DateTime.Now
+            };
+                context.PayTypeContext.Add(newBank);
+                context.SaveChanges();
+            }
+
+            return "tbPayType has been added";
+
+        }
+
+        public string InsertTerm(ReportContext context, string termcode, string termname, string typerange, int xperiod, int xrange, string condition, int addDay, decimal percentage, decimal ppn)
+        {
+            //ReportContext _context = context;
+            using (var test = context)
+            {
+                var newTermHd = new TermHd
+                {
+                    TermCode = termcode,
+                    TermName = termname,
+                    TypeRange = typerange,
+                    XPeriod = xperiod,
+                    XRange = xrange,
+                    Condition = condition,
+                    AddDay = addDay,
+                    UserID = "Yedi",
+                    UserDate = DateTime.Now
+                };
+				var newTermDt = new TermDt
+				{
+					TermCode = termcode,
+					Period = xperiod,
+					TypeRange = typerange,
+					XRange = xrange,
+					Percentage = percentage,
+					PPn = ppn
+				};
+                context.TermHdContext.Add(newTermHd);
+				context.TermDtContext.Add(newTermDt);
+                context.SaveChanges();
+            }
+
+            return "tbTermHd and tbTermDt has been added";
+
+        }
 	
+
 		// Process Raw Invoice into
 		// P_CustInvoice
 		public static async Task<int> processCustInvoice (ReportContext context) {

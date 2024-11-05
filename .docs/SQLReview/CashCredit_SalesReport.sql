@@ -1,6 +1,37 @@
-DECLARE @FromDate DateTime2 = CONVERT(datetime2, '2024/03/01')
+DECLARE @FromDate DateTime2 = CONVERT(datetime2, '2024/07/01')
 DECLARE @ToDateCalibrated DateTime2 = CONVERT(datetime2, '2024/07/11')
 
+SELECT			
+				--*,
+				PCII0.InvoiceID,
+				PCII0.MaterialID,
+				PCII0.ItemDescription,
+				PCII0.Quantity,
+				(SELECT	USER_UOM From uomMapping WHERE SAP_UOM = PCII0.QuantityUnitCode) AS UnitCode,
+				PCII0.unitPrice,
+				PCII0.TotalPrice,
+				PCII0.DeliveryNoteID,
+				PCI0.exchangeRate,
+				PCII0.unitPrice * PCI0.exchangeRate AS unitPriceUSD,
+				PCII0.TotalPrice * PCI0.exchangeRate AS totalPriceUSD
+FROM			P_CustInvoiceItem AS PCII0
+JOIN			P_CustInvoice AS PCI0
+ON				PCI0.InvoiceID = PCII0.InvoiceID
+WHERE			(PCI0.InvoiceDate >= @FromDate AND PCI0.InvoiceDate < @ToDateCalibrated)
+AND				(PCII0.MaterialID = ' ' OR PCII0.MaterialID IS NULL OR PCII0.MaterialID = '')
+AND				(UPPER(PCII0.ItemDescription) LIKE 'PVC%')
+
+;
+
+GO
+
+SELECT [PCI0].[InvoiceID] FROM P_CustInvoice AS PCI0 WHERE PCI0.InvoiceDate >= @FromDate AND PCI0.InvoiceDate < @ToDateCalibrated ;
+
+
+
+
+
+go
 SELECT *
 FROM			(SELECT		
 						--*,

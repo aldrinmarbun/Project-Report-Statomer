@@ -15,6 +15,7 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using TaxIdnProject.SSRS;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -49,7 +50,7 @@ namespace Report.Pages.ReportCustomerInvoice
 
         private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
         //private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
-        private const string InvoiceReportExport = "http://localhost:4400/ReportStatomer/Pages/ReportViewer.aspx?%2fReports_Testing%2fCustomerInvoiceTemplate+-+V+3.0&rs:Format=PDF&rc:Toolbar=False";
+        private const string InvoiceReportExport = "http://localhost:4400/ReportStatomer/Pages/ReportViewer.aspx?%2fReports_Testing%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
         private const string InvIDParameter = "&InvIDParameter=";
 
 
@@ -67,6 +68,10 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public IList<P_CustInvoice> P_CustInvoice { get; set; } = default!;
 
+        public IList<TermHd> TermList { get; set; } = default!;
+
+        public IList<PayType> BankType { get; set; } = default!;
+
         public DataTable QueryResult { get; private set; }
 
         private readonly IConfiguration _configuration;
@@ -80,6 +85,14 @@ namespace Report.Pages.ReportCustomerInvoice
             if (_context.P_InvoiceContext != null)
             {
                 P_CustInvoice = await _context.P_InvoiceContext.ToListAsync();
+            }
+            if (_context.TermHdContext != null)
+            {
+                TermList = await _context.TermHdContext.ToListAsync();
+            }
+            if (_context.PayTypeContext != null)
+            {
+                BankType = await _context.PayTypeContext.ToListAsync();
             }
             if (HttpContext.Session.GetString(SessionTglDari) != null)
             { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
@@ -191,7 +204,7 @@ namespace Report.Pages.ReportCustomerInvoice
             Response.Redirect(URI);
         }
 
-        public ActionResult OnPostData()
+        public ActionResult OnPostData(string PaymentTerm, string Bank)
         {
             ByDSync byDSync = new ByDSync(_context);
 
@@ -207,6 +220,8 @@ namespace Report.Pages.ReportCustomerInvoice
             string action = Request.Form["action"];
             string edit = Request.Form["edit"];
 
+            string test = PaymentTerm;
+
             if (action == "UpdateData")
             {
                 Task tUom = byDSync.getUOMfromSAP();
@@ -217,7 +232,10 @@ namespace Report.Pages.ReportCustomerInvoice
                 string note = Request.Form["TextContent"];
                 string itemnote = Request.Form["ItemTextContent"];
                 string idinvoice = Request.Form["IDInvoiceEdit"];
-                string cntdata = byDSync.EditInvoiceNote(note, itemnote, idinvoice);
+                string signature = Request.Form["Signature"];
+                string bank = Request.Form["Bank"];
+                string payment_term = Request.Form["PaymentTerm"];
+                string cntdata = byDSync.EditInvoice(note, itemnote, idinvoice, signature, bank, payment_term);
 
                 HttpContext.Session.SetString(SessionNotif, cntdata);
             }

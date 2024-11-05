@@ -1,0 +1,62 @@
+﻿@page
+@model Report.Pages.CustomerMasterInput.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Master - Update Signature";
+}
+
+<h1>Customer Master - Signature Update</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+</style>
+
+@* @if (Model.ActionResultMessageText == string.Empty)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@Model.ActionResultErrorMessageText");
+        };
+    </script>
+} *@
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+<ul class="nav nav-underline d-flex justify-content-center">
+    <li class="nav-item">
+        <a asp-area="" asp-page="/MasterSignature/Index" class="nav-link active" aria-current="page">Signature</a>
+    </li>
+    <li class="nav-item">
+        <a asp-area="" asp-page="/MasterBank/Index" class="nav-link active">Pay Type</a>
+    </li>
+    <li class="nav-item">
+        <a asp-area="" asp-page="/MasterTerm/Index" class="nav-link active">Term</a>
+    </li>
+</ul>

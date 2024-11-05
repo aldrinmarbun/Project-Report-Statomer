@@ -18,6 +18,7 @@
         border-color: black;
         margin-left: 40px;
     }
+
     .navbar {
         justify-content: left;
     }
@@ -25,8 +26,6 @@
     .nav-link {
         margin-left: 15px;
     }
-	
-	
 </style>
 <body>
     <div class="sidebar">
@@ -49,30 +48,37 @@
                 <a asp-area="" asp-page="/Index">
                     <i class="bx bxs-grid-alt"></i>
                     <span class="nav-item">Home</span>
-				</a>
-            </li>
-			<li>
-			 <div class="dropdown"> 
-			    <div class= "drop-span">
-                    <i class="bx bxs-food-menu"></i>
-                    <span class="nav-item dropbtn">Reports</span>
-					<div class="dropdown-content">
-						<a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
-						<a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
-						<a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details Invoice </a>
-						<a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
-						<a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
-						<a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
-					</div>
-                </div>
-			 </div>
+                </a>
             </li>
             <li>
-                <a asp-area="" asp-page="/CustomerMaster/Index" >
+                <div class="dropdown">
+                    <div class="drop-span">
+                        <i class="bx bxs-food-menu"></i>
+                        <span class="nav-item dropbtn">Reports</span>
+                        <div class="dropdown-content">
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details Invoice </a>
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
+                            <a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/CustomerMaster/Index">
                     <i class="bx bx-body"></i>
                     <span class="nav-item">Customer Master</span>
                 </a>
                 <span class="tooltip">Customer Master</span>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/CustomerMasterInput/Index">
+                    <i class="bx bx-body"></i>
+                    <span class="nav-item">Customer Master Input</span>
+                </a>
+                <span class="tooltip">Customer Master Input</span>
             </li>
             <li>
                 <a href="#">
@@ -97,11 +103,10 @@
             </li>
         </ul>
     </div>
-
     @* <div class="main-content">
-        <div class="container">
-            <h1>Statomer</h1>
-        </div>
+    <div class="container">
+    <h1>Statomer</h1>
+    </div>
     </div> *@
 
     <div class="container">
@@ -128,16 +133,16 @@
 <script>
     let btn = document.querySelector('#btn')
     let sidebar = document.querySelector('.sidebar')
-	let hammenu = document.querySelector('.ham-menu')
-	let dropdown = document.querySelector('.dropdown')
-	
+    let hammenu = document.querySelector('.ham-menu')
+    let dropdown = document.querySelector('.dropdown')
+
     btn.onclick = function () {
         sidebar.classList.toggle('active')
-		dropdown.classList.toggle('active')
-		hammenu.classList.toggle('active')
+        dropdown.classList.toggle('active')
+        hammenu.classList.toggle('active')
     };
-	
-	
+
+
 </script>
 
 </html>

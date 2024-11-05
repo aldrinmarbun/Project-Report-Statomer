@@ -1,6 +1,7 @@
 ﻿@page
 @model Report.Pages.ReportCustomerInvoice.IndexModel
 @using System.Data
+@using System.Globalization;
 
 @{
     ViewData["Title"] = "Customer Invoice";
@@ -38,16 +39,32 @@
     .center {
         text-align: center;
     }
+
+    .label-modal{
+        width: 120px;
+        height: 26px;
+    }
 </style>
 
 <script>
-    function populateModalEdit(invoiceID, custName, itemTextContent, text_Content) {
+    function populateModalEdit(invoiceID, custName, itemTextContent, text_Content, signature, remit, term, termcode,invoiceDate, salesorderID, currencycode, duedate, taxcode, rate, netAmount, taxAmount, grossAmount) {
         document.getElementById('IDInvoiceText').textContent = invoiceID;
         document.getElementById('IDInvoiceEdit').value = invoiceID;
         document.getElementById('CustName').textContent = custName;
-        //document.getElementById('CustAddress').value = custAddress;
         document.getElementById('ItemTextContent').value = itemTextContent;
         document.getElementById('TextContent').value = text_Content;
+        document.getElementById('Signature').value = signature;
+        document.getElementById('Bank').value = remit; 
+        document.getElementById('PaymentTerm').value = termcode;
+        document.getElementById('InvoiceDate').textContent = invoiceDate;
+        document.getElementById('SalesOrderID').textContent = salesorderID;
+        document.getElementById('Currency').textContent = currencycode;
+        document.getElementById('DueDate').textContent = duedate;
+        document.getElementById('TaxCode').textContent = taxcode;
+        document.getElementById('Rate').textContent = rate;
+        document.getElementById('NettAmount').textContent = netAmount;
+        document.getElementById('TaxAmount').textContent = taxAmount;
+        document.getElementById('GrossAmount').textContent = grossAmount;
     }
 </script>
 @* <a href="@Url.Action("GetPDFV2", new { invID = "2015" })">Download PDF</a> *@
@@ -66,7 +83,7 @@
                     <table>
                         <tr>
                             <div class="form-group">
-                            <td><label>Invoice ID</label></td>
+                            <td class="label-modal"><label>Invoice ID</label></td>
                             <td>:</td>
                             <td>
                                 <span id="IDInvoiceText" style="margin-left: 1rem;"></span>
@@ -77,19 +94,113 @@
                 </tr>
                 <tr>
                     <div class="form-group">
-                    <td><label>Customer Name</label></td>
+                    <td class="label-modal"><label>Customer Name</label></td>
                     <td>:</td>
                     <td><span id="CustName" style="margin-left: 1rem;"></span></td>
                 </tr>
                 <tr>
                     <div class="form-group">
-                    <td><label>Item Notes</label></td>
+                    <td class="label-modal"><label>Invoice Date</label></td>
+                    <td>:</td>
+                    <td><span id="InvoiceDate" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Sales Order ID</label></td>
+                    <td>:</td>
+                    <td><span id="SalesOrderID" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Currency</label></td>
+                    <td>:</td>
+                    <td><span id="Currency" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Due Date</label></td>
+                    <td>:</td>
+                    <td><span id="DueDate" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Tax Code</label></td>
+                    <td>:</td>
+                    <td><span id="TaxCode" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Rate</label></td>
+                    <td>:</td>
+                    <td><span id="Rate" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Nett Amount</label></td>
+                    <td>:</td>
+                    <td><span id="NettAmount" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Tax Amount</label></td>
+                    <td>:</td>
+                    <td><span id="TaxAmount" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Gross Amount</label></td>
+                    <td>:</td>
+                    <td><span id="GrossAmount" style="margin-left: 1rem;"></span></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Signature</label></td>
+                    <td>:</td>
+                    <td><input class="form-control" id="Signature" name="Signature" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></input></td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Remit To</label></td>
+                    <td>:</td>
+                    <td>
+                        <select class="form-control" id="Bank" name="Bank" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">
+                            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+                                        @foreach (var bank in Model.BankType)
+                                        {
+                                <option value="@bank.PayCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@bank.PayName</option>
+                                        }
+                        </select></input>
+                    </td>
+                </tr>
+                @* <tr>
+                    <div class="form-group">
+                    <td><label>Payment Term</label></td>
+                    <td>:</td>
+                <td><input class="form-control" id="PaymentTerm" name="PaymentTerm" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></input></td>
+                </tr> *@
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Payment Term</label></td>
+                    <td>:</td>
+                    <td>
+                        <select class="form-control" id="PaymentTerm" name="PaymentTerm" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">
+                            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+                                        @foreach (var term in Model.TermList)
+                                        {
+                                <option value="@term.TermCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@term.TermName</option>
+                                        }
+                        </select>
+                    </td>
+                </tr>
+                <tr>
+                    <div class="form-group">
+                    <td class="label-modal"><label>Item Notes</label></td>
                     <td>:</td>
                     <td><textarea class="form-control" id="ItemTextContent" name="ItemTextContent" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></textarea></td>
                 </tr>
                 <tr>
                     <div class="form-group">
-                    <td><label>Notes</label></td>
+                    <td class="label-modal"><label>Notes</label></td>
                     <td>:</td>
                     <td><textarea class="form-control" id="TextContent" name="TextContent" style="margin-left: 1rem;"></textarea></td>
             </div>
@@ -227,9 +338,6 @@
                 Approval Status
             </th>
             <th>
-                Consistency Status
-            </th>
-            <th>
                 Release Status
             </th>
             <th>
@@ -245,6 +353,9 @@
                 Invoice Date    
             </th>
             <th>
+                Sales Order ID
+            </th>
+            <th>
                 Currency Code
             </th>
             <th>
@@ -252,6 +363,15 @@
             </th>
             <th>
                 Due Date
+            </th>
+            <th>
+                Total Nett Amount
+            </th>
+            <th>
+                Tax Code
+            </th>
+            <th>
+                Exchange Rate
             </th>
             <th>
                 Total Gross Amount
@@ -295,29 +415,53 @@
                 @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
                 @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
+                var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature {id = 999, Name_Signature = "PlaceHolder" };
                 var dateinvoice = CurrentInvoice.InvoiceDate;
-                var p_dateinvoice = dateinvoice.ToString();
+                var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
                 var duedate = CurrentInvoice.DueDate;
-                var p_duedate = duedate.ToString();
+                var p_duedate = duedate.Value.ToString("MM-dd-yyyy");
+                var p_rate = CurrentInvoice.exchangeRate.ToString().Substring(0, 16);
+                var nettamount = CurrentInvoice.TotalNetAmount.HasValue ? 
+                CurrentInvoice.TotalNetAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00"; // or any default value you'd like
+                var taxamount = CurrentInvoice.TotalTaxAmount.HasValue ?
+                CurrentInvoice.TotalTaxAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00";
+                var grossamount = CurrentInvoice.TotalGrossAmount.HasValue ?
+                CurrentInvoice.TotalGrossAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00";
                 <tr>
                     <td>@RawInvoice.ApprovalStatusCodeText</td>
-                    <td>@RawInvoice.ConsistencyStatusCodeText</td>
                     <td>@RawInvoice.ReleaseStatusCodeText</td>
                     <td>@CurrentInvoice.CustomerID</td>
                     <td>@CurrentInvoice.CustomerName</td>
                     <td>@CurrentInvoice.InvoiceID</td>
                     <td>@p_dateinvoice</td>
+                    <td>@CurrentInvoice.SalesOrderID</td>
                     <td>@CurrentInvoice.CurrencyCode</td>
                     <td>@CurrentInvoice.TermName</td>
                     <td>@p_duedate</td>
-                    <td>@CurrentInvoice.TotalGrossAmount</td>
+                    <td>@nettamount</td>
+                    <td>@CurrentInvoice.TaxCode</td>
+                    <td>@p_rate</td>
+                    <td>@grossamount</td>
                     <td>@CurrentInvoice.fgPrint</td>
                     <td>
                         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
                                 '@CurrentInvoice.InvoiceID',
                                 '@CurrentInvoice.CustomerName',
                                 '@CurrentInvoice.ItemNote',
-                                '@CurrentInvoice.Note')">
+                                '@CurrentInvoice.Note',
+                                '@getSig.Name_Signature',
+                                '@CurrentInvoice.Remit',
+                                '@CurrentInvoice.TermName',
+                                '@CurrentInvoice.TermCode',
+                                '@p_dateinvoice',
+                                '@CurrentInvoice.SalesOrderID',
+                                '@CurrentInvoice.CurrencyCode',
+                                '@p_duedate',
+                                '@CurrentInvoice.TaxCode',
+                                '@p_rate',
+                                '@nettamount',
+                                '@taxamount',
+                                '@grossamount')">
                             Edit
                         </button>
                     </td>

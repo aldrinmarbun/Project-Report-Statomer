@@ -5320,17 +5320,23 @@ namespace Report.Data
 
             client.Dispose();
         }
-        public string EditInvoiceNote(string note, string itemnote, string invid)
+        public string EditInvoice(string note, string itemnote, string invid, string sig, string bank, string term)
         {
             string cntdata = "";
 
             var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
-            var existingP_Invoice_Item = taxcontext.P_InvoiceItemContext.SingleOrDefault(c => c.InvoiceID == invid);
+            var getSig = taxcontext.Signature.SingleOrDefault(c => true);
+            var getTermName = taxcontext.TermHdContext.SingleOrDefault(a => a.TermCode == term);
 
             existingP_Invoice.Note = note;
             existingP_Invoice.ItemNote = itemnote;
+            getSig.Name_Signature = sig;
+            existingP_Invoice.Remit = bank;
+            existingP_Invoice.TermCode = term;
+            existingP_Invoice.TermName = getTermName.TermName;
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
+            this.taxcontext.Signature.Update(getSig);
 
             taxcontext.SaveChanges();
 
