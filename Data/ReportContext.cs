@@ -152,10 +152,7 @@ namespace Report.Data
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
 			
-			
-			
-			
-			
+
 			// Compute On Add Colum ValueGeneratedOnAdd
 			
 			// modelBuilder.Entity<CustMaster>()
@@ -170,13 +167,10 @@ namespace Report.Data
 			modelBuilder.Entity<P_CustInvoiceItem>().ToTable("P_CustInvoiceItem");
 	
 			// Enforce Unique
-			modelBuilder.Entity<P_Customer>()
-						.HasIndex(e => e.RawID)
-						.IsUnique();
-						
-						
-			
-			
+			//modelBuilder.Entity<P_Customer>()
+			//			.HasIndex(e => e.RawID)
+			//			.IsUnique();
+
 			
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
