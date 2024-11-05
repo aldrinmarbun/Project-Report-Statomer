@@ -169,10 +169,10 @@ namespace Report.Data
 			modelBuilder.Entity<P_CustInvoice>().ToTable("P_CustInvoice");
 			modelBuilder.Entity<P_CustInvoiceItem>().ToTable("P_CustInvoiceItem");
 	
-			// Enforce Unique
-			modelBuilder.Entity<P_Customer>()
-						.HasIndex(e => e.RawID)
-						.IsUnique();
+			// // Enforce Unique
+			// modelBuilder.Entity<P_Customer>()
+						// .HasIndex(e => e.RawID)
+						// .IsUnique();
 						
 						
 			
