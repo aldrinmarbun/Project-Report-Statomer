@@ -34,13 +34,14 @@ using NuGet.Protocol;
 using Report.Pages.CustomerMaster;
 using System.Runtime.CompilerServices;
 using Humanizer.Localisation;
+using ClosedXML.Excel;
 
 namespace Report.Data {
 	
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
                                                  + "Initial Catalog=Report.Data;Integrated Security=True;";
 		
 		public static async Task<int> processCustMaster (ReportContext context) {
@@ -445,8 +446,721 @@ namespace Report.Data {
 			return result;
 		}
 
-		
-	}
+        // Process SalesData
+        public static async Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate)
+        {
+            // Used for COLName -> A, B, C and Such
+            string addColNum(string colName, int increment)
+            {
+
+                // InvalidState
+                foreach (char c in colName)
+                {
+                    if (!char.IsLetter(c)) { return colName; }
+
+                }
+
+                colName = colName.ToUpper();
+                List<Char> charArr = colName.ToList<char>();
+
+
+
+                int lastIndex = charArr.Count - 1;
+                while (increment != 0)
+                {
+                    if (charArr.Equals('A') && increment < 0)
+                    {
+                        return "A";
+                    }
+
+                    // Up
+                    if (increment > 0)
+                    {
+                        if (charArr[lastIndex].Equals('Z'))
+                        {
+
+                            charArr.Add('A');
+                            int pointer = lastIndex;
+                            int i = 1;
+                            lastIndex = charArr.Count - 1;
+                            while (pointer >= 0 && i > 0)
+                            {
+                                if (charArr[pointer].Equals('Z'))
+                                {
+                                    charArr[pointer] = 'A';
+                                }
+                                else
+                                {
+                                    //int cVal = (int) charArr[pointer];
+                                    charArr[pointer] = Convert.ToChar((int)charArr[pointer] + 1);
+                                    i = 0;
+                                }
+                                pointer = pointer - 1;
+                            }
+
+
+                            lastIndex = lastIndex + 1;
+                        }
+                        else
+                        {
+                            charArr[lastIndex] = Convert.ToChar((int)charArr[lastIndex] + 1);
+                        }
+                    }
+                    // Down
+                    else if (increment < 0)
+                    {
+                        if (charArr[lastIndex].Equals('A'))
+                        {
+                            // 
+                            charArr.RemoveAt(lastIndex);
+                            int i = 1;
+                            lastIndex = charArr.Count - 1;
+                            int pointer = lastIndex - 1;
+                            while (pointer >= 0 && i > 0)
+                            {
+                                if (charArr[pointer].Equals('A'))
+                                {
+
+                                    charArr[pointer] = 'Z';
+                                    i = 0;
+                                }
+                                else
+                                {
+                                    //int cVal = (int) charArr[pointer];
+                                    charArr[pointer] = Convert.ToChar((int)charArr[pointer] - 1);
+                                    i = 0;
+                                }
+                                pointer = pointer - 1;
+                            }
+
+
+                            lastIndex = lastIndex + 1;
+                        }
+                        else
+                        {
+                            charArr[lastIndex] = Convert.ToChar((int)charArr[lastIndex] - 1);
+                        }
+
+                    }
+
+
+                    // Move increment
+                    increment = increment > 0 ? increment - 1 : increment + 1;
+                }
+
+                string result = "";
+                foreach (char c in charArr)
+                {
+                    result = result + c;
+
+                }
+                return result;
+
+
+
+
+            }
+
+            // Get month range, only work for a mont
+            string getRange(DateTime fromDate, DateTime toDate)
+            {
+                bool isToDateEndofMonh = DateTime.DaysInMonth(toDate.Year, toDate.Month) == toDate.Day;
+                bool isDateSameMonth = fromDate.Year == toDate.Year && fromDate.Month == toDate.Month;
+                bool isFromDateStartofMonth = fromDate.Day == 1;
+
+
+                // Range 1 month
+                if (isDateSameMonth && isDateSameMonth && isFromDateStartofMonth)
+                {
+                    return fromDate.ToString("MMMM") + " - Sales Report";
+                }
+                else
+                {
+                    return "Sales Report";
+                    //return fromDate.ToString("ddMMyy") + " - " + toDate.ToString("ddMMyy") + " - Sales Report";
+                }
+            }
+
+            // Used SP to get value of a spesific material group value
+            List<(string CompID, string CompName, decimal TotalQty, decimal Amount, decimal VAT, decimal TotalAmount)> getSalesDetailData(string connectionString, DateTime fromDate, DateTime toDate)
+            {
+
+                List<(string CompID, string CompName, decimal TotalQty, decimal Amount, decimal VAT, decimal TotalAmount)> result =
+                            new List<(string CompID, string CompName, decimal TotalQty, decimal Amount, decimal VAT, decimal TotalAmount)>();
+                using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+                {
+                    //'2024/01/06', '20NM'
+                    conn.Open();
+
+                    StringBuilder sqlQueryBuilder = new StringBuilder();
+                    sqlQueryBuilder.Append("Select ");
+                    sqlQueryBuilder.Append("PCI0.CustomerID, MIN(PCI0.CustomerName) AS CustomerName, SUM(PCII.Quantity) AS TotalQty, ");
+                    sqlQueryBuilder.Append("SUM(PCI0.TotalNetAmount * PCI0.exchangeRate) AS TotalNet, SUM(PCI0.TotalTaxAmount * PCI0.exchangeRate) AS TotalTax, ");
+                    sqlQueryBuilder.Append("SUM(PCI0.TotalGrossAmount * PCI0.exchangeRate) AS TotalGross ");
+                    sqlQueryBuilder.Append("FROM			P_CustInvoiceItem AS PCII ");
+                    sqlQueryBuilder.Append("JOIN            P_CustInvoice AS PCI0 ");
+                    sqlQueryBuilder.Append("ON              PCI0.InvoiceID = PCII.InvoiceID ");
+                    sqlQueryBuilder.Append("WHERE           PCI0.InvoiceDate >= @DateStart ");
+                    sqlQueryBuilder.Append("AND             PCI0.InvoiceDate < DATEADD(\"D\",1,@DateEnd) ");
+                    sqlQueryBuilder.Append("GROUP BY        PCI0.CustomerID ");
+                    sqlQueryBuilder.Append("ORDER BY        CustomerName ");
+
+
+
+                    string sqlQuery = sqlQueryBuilder.ToString();
+                    SqlCommand sqlCommand = new SqlCommand(sqlQuery, conn);
+                    sqlCommand.CommandType = CommandType.Text;
+                    sqlCommand.Parameters.Add("@DateStart", SqlDbType.DateTime2).Value = fromDate;
+                    sqlCommand.Parameters.Add("@DateEnd", SqlDbType.DateTime2).Value = toDate;
+                    //sqlCommand.Parameters.Add("@DateStart", fromDate);
+
+                    using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+                    {
+                        // iterate through results, printing each to console
+                        while (rdr.Read())
+                        {
+                            //Console.WriteLine(rdr.HasRows);
+                            //string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+
+                            string CompID = (rdr["CustomerID"] != DBNull.Value) ? rdr["CustomerID"].ToString() : "";
+                            string CompName = (rdr["CustomerName"] != DBNull.Value) ? rdr["CustomerName"].ToString() : "";
+                            decimal TotalQty = (rdr["TotalQty"] != DBNull.Value) ? (decimal)rdr["TotalQty"] : 0;
+                            decimal TotalNet = (rdr["TotalNet"] != DBNull.Value) ? (decimal)rdr["TotalNet"] : 0;
+                            decimal TotalTax = (rdr["TotalTax"] != DBNull.Value) ? (decimal)rdr["TotalTax"] : 0;
+                            decimal TotalGross = (rdr["TotalGross"] != DBNull.Value) ? (decimal)rdr["TotalGross"] : 0;
+
+
+                            result.Add((CompID: CompID, CompName: CompName, TotalQty: TotalQty, Amount: TotalNet, VAT: TotalTax, TotalAmount: TotalGross));
+                        }
+                    }
+
+
+                    //Console.WriteLine(result);
+                    conn.Close();
+                }
+
+                return result;
+
+            }
+
+            // Get Product group from db
+            List<String?> getProductGroup(string connectionString)
+            {
+
+                List<String?> result = new List<String?>();
+                using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+                {
+                    //'2024/01/06', '20NM'
+                    conn.Open();
+
+                    string sqlQuery = "SELECT MaterialGroup " +
+                                       "FROM tbProductGroupMaster " +
+                                       "GROUP BY MaterialGroup " +
+                                       "ORDER BY MaterialGroup;";
+                    SqlCommand sqlCommand = new SqlCommand(sqlQuery, conn);
+                    sqlCommand.CommandType = CommandType.Text;
+
+                    using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+                    {
+                        // iterate through results, printing each to console
+                        while (rdr.Read())
+                        {
+                            //Console.WriteLine(rdr.HasRows);
+                            string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+                            result.Add(temp);
+                        }
+                    }
+
+
+                    //Console.WriteLine(result);
+                    conn.Close();
+                }
+
+                return result;
+
+
+
+            }
+
+            // Get Sales Detail per Material Group and Company
+            (string? MatGroup, decimal? TotalQty,
+             string? UnitCode, decimal? AvgPriceLocal,
+             decimal? AvgPriceForex, decimal? TotalPriceLocal,
+            decimal? TotalPriceForex) getSalesDetailperMatGroup(string connectionString, DateTime fromDate, DateTime toDate, string CompID, string? MatGroup)
+            {
+
+
+                string? MatGroupVal = null;
+                decimal? TotalQty = null;
+                string? UnitCode = null;
+
+                decimal? AvgPriceLocal = null;
+                decimal? AvgPriceForex = null;
+                decimal? TotalPriceLocal = null;
+                decimal? TotalPriceForex = null;
+
+
+
+                using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+                {
+                    //'2024/01/06', '20NM'
+                    conn.Open();
+
+                    string spName = "[SP_CalculateSalesDetail]";
+                    SqlCommand sqlCommand = new SqlCommand(spName, conn);
+                    sqlCommand.CommandType = CommandType.StoredProcedure;
+
+
+
+                    sqlCommand.Parameters.Add(new SqlParameter("@DateStart", fromDate));
+                    sqlCommand.Parameters.Add(new SqlParameter("@DateEnd", toDate));
+                    sqlCommand.Parameters.Add(new SqlParameter("@CustomerID", CompID));
+                    sqlCommand.Parameters.Add(new SqlParameter("@MaterialGroup", MatGroup));
+                    // sqlCommand.Parameters.Add("@MaterialGroup", SqlDbType.VarChar).Value = "STM-65";
+                    Console.WriteLine(string.Join(",", sqlCommand.Parameters.Cast<SqlParameter>().ToList().Select(p => $"{p.ParameterName}={p.Value}")));
+
+
+
+                    using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+                    {
+                        // iterate through results, printing each to console
+                        while (rdr.Read())
+                        {
+                            //  (string? MatGroup, decimal? TotalQty,
+                            //string? UnitCode, decimal? AvgPriceLocal,
+                            //decimal? AvgPriceForex, decimal? TotalPriceLocal,
+                            //decimal? TotalPriceForex)
+                            //Console.WriteLine(rdr.HasRows);
+                            //string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+                            //result.Add(temp);
+
+                            MatGroupVal = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+                            TotalQty = (rdr["TotalQuantity"] != DBNull.Value) ? (decimal?)rdr["TotalQuantity"] : null;
+                            UnitCode = (rdr["UnitCode"] != DBNull.Value) ? rdr["UnitCode"].ToString() : null;
+
+                            AvgPriceLocal = (rdr["AvgPriceLocal"] != DBNull.Value) ? (decimal?)rdr["AvgPriceLocal"] : null;
+                            AvgPriceForex = (rdr["AvgPriceForex"] != DBNull.Value) ? (decimal?)rdr["AvgPriceForex"] : null;
+                            TotalPriceLocal = (rdr["TotalPriceLocal"] != DBNull.Value) ? (decimal?)rdr["TotalPriceLocal"] : null;
+                            TotalPriceForex = (rdr["TotalPriceForex"] != DBNull.Value) ? (decimal?)rdr["TotalPriceForex"] : null;
+
+
+                        }
+                    }
+
+
+                    //Console.WriteLine(result);
+                    conn.Close();
+                }
+                (string? MatGroup, decimal? TotalQty,
+                  string? UnitCode, decimal? AvgPriceLocal,
+                  decimal? AvgPriceForex, decimal? TotalPriceLocal,
+                  decimal? TotalPriceForex) result = (MatGroup: MatGroupVal, TotalQty: TotalQty,
+                                                      UnitCode: UnitCode, AvgPriceLocal: AvgPriceLocal,
+                                                      AvgPriceForex: AvgPriceForex, TotalPriceLocal: TotalPriceLocal,
+                                                      TotalPriceForex: TotalPriceForex);
+                return result;
+
+
+            }
+
+            // Internal Function END
+
+            // Set OffGrade Name 
+            string offGradeGroupName = "Off Grade";
+            // Get Month Name
+            string sheetName = getRange(fromDate, toDate);
+
+            string startingCell = "A9";
+            string endingCell = "";
+
+            // Result byte[]
+            byte[] xlsxBytes = new byte[] { };
+
+            using (XLWorkbook workBook = new XLWorkbook())
+            {
+                IXLWorksheet sheet = workBook.Worksheets.Add(sheetName);
+                // Column Config
+                // CustName
+                IXLColumn colA = sheet.Column("A");
+                colA.Width = 40;
+
+                //// TotalQuantity
+                //IXLColumn colB = sheet.Column("B");
+                //colB.Width = 10;
+
+                string headerSummary = "B";
+                for (int i = 0; i < 4; i++)
+                {
+                    IXLColumn col = sheet.Column(headerSummary);
+                    col.Width = 15;
+                    headerSummary = addColNum(headerSummary, 1);
+
+                }
+
+
+
+                // Title
+                sheet.Cell("A1").Value = "PT. Standard Toyo Polymer";
+                sheet.Cell(1, 1).Style.Font.Bold = true;
+                //sheet.Range("A1:A3").Merge();
+
+                sheet.Cell("A3").Value = "Sales Report Details";
+                sheet.Cell("A4").Value = "Periode : " + fromDate.ToString("dd MMM yyyy") + " s/d " + toDate.ToString("dd MMM yyyy");
+                sheet.Cell("A5").Value = "Created On : " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+
+
+                // Header
+                // CustName
+                sheet.Cell("A9").Value = "Customer";
+                sheet.Cell("A9").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                sheet.Cell("A9").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                sheet.Range("A9:A10").Merge();
+                sheet.Cell("A9").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("A10").Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("A9").Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+                // TotalQuantity
+                sheet.Cell("B9").Value = "Total Qty";
+                sheet.Cell("B9").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                sheet.Cell("B9").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                sheet.Range("B9:B10").Merge();
+                sheet.Cell("B9").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("B10").Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+
+                // Amount -> NetAmount
+                sheet.Cell("C9").Value = "Amount";
+                sheet.Cell("C9").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                sheet.Cell("C9").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                sheet.Range("C9:C10").Merge();
+                sheet.Cell("C9").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("C10").Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+
+                // VAT
+                sheet.Cell("D9").Value = "VAT";
+                sheet.Cell("D9").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                sheet.Cell("D9").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                sheet.Range("D9:D10").Merge();
+                sheet.Cell("D9").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("D10").Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+
+                // Total Amount -> Gross
+                sheet.Cell("E9").Value = "Total Amount";
+                sheet.Cell("E9").Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                sheet.Cell("E9").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                sheet.Range("E9:E10").Merge();
+                sheet.Cell("E9").Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("E10").Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                sheet.Cell("E9").Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+
+                // Product Group
+                string start = "F";
+                int pNameRow = 9;
+                int pPropRow = 10;
+                Dictionary<string?, List<String>> productGroupCol = new Dictionary<string?, List<String>>();
+                List<string?> prodGroup = getProductGroup(_cred);
+                //Console.WriteLine(prodGroup.Count);
+                prodGroup.Add(offGradeGroupName);
+
+
+                foreach (string? prodGName in prodGroup)
+                {
+                    productGroupCol[prodGName] = new List<String>();
+
+
+
+                    productGroupCol[prodGName].Add(start);
+                    start = addColNum(start, 1);
+                    productGroupCol[prodGName].Add(start);
+                    start = addColNum(start, 1);
+                    productGroupCol[prodGName].Add(start);
+                    start = addColNum(start, 1);
+
+                    Console.WriteLine("[{0}]", string.Join(", ", productGroupCol[prodGName]));
+
+                    //string prodName = productGroupCol[prodGName][0];
+                    string prodNameStart = String.Format("{0}{1}", productGroupCol[prodGName][0], pNameRow);
+                    string prodNameEnd = String.Format("{0}{1}", productGroupCol[prodGName][productGroupCol[prodGName].Count - 1], pNameRow);
+
+
+                    Console.WriteLine(prodGName + ":" + prodNameStart + " " + prodNameEnd);
+                    sheet.Cell(prodNameStart).Value = prodGName;
+                    sheet.Cell(prodNameStart).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    sheet.Cell(prodNameStart).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+                    sheet.Range(String.Format("{0}:{1}", prodNameStart, prodNameEnd)).Merge();
+                    sheet.Cell(prodNameStart).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(prodNameStart).Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(prodNameEnd).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+
+                    string qtyHeader = String.Format("{0}{1}", productGroupCol[prodGName][0], pPropRow);
+                    string ttlHeader = String.Format("{0}{1}", productGroupCol[prodGName][1], pPropRow);
+                    string frxHeader = String.Format("{0}{1}", productGroupCol[prodGName][2], pPropRow);
+
+
+                    sheet.Cell(qtyHeader).Value = "Qty";
+                    sheet.Cell(ttlHeader).Value = "Total";
+                    sheet.Cell(frxHeader).Value = "PriceForex";
+
+                    sheet.Cell(qtyHeader).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    sheet.Cell(ttlHeader).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+                    sheet.Cell(frxHeader).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+
+                    sheet.Cell(qtyHeader).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(qtyHeader).Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(ttlHeader).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(ttlHeader).Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(frxHeader).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(frxHeader).Style.Border.BottomBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(frxHeader).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+
+                    foreach (string cName in productGroupCol[prodGName])
+                    {
+                        IXLColumn col = sheet.Column(cName);
+                        col.Width = 10;
+                    }
+
+                    IXLColumn colTTL = sheet.Column(productGroupCol[prodGName][1]);
+                    colTTL.Width = 15;
+
+                }
+
+                // Loop for Data useGetSalesDetailData
+                List<(string CompID,
+                      string CompName,
+                      decimal TotalQty,
+                      decimal Amount,
+                      decimal VAT,
+                      decimal TotalAmount)> genericSales = getSalesDetailData(_connectionString, fromDate, toDate);
+
+                string startColData = "A";
+                string endColData = "E";
+
+
+                int index = 11;
+                int topIndex = index;
+                foreach ((string CompID,
+                          string CompName,
+                          decimal TotalQty,
+                          decimal Amount,
+                          decimal VAT,
+                          decimal TotalAmount) tData in genericSales)
+                {
+
+                    //a
+                    string pointerColData = startColData;
+                    string cusNameLoc = String.Format("{0}{1}", pointerColData, index);
+                    string custQtyLoc = String.Format("{0}{1}", addColNum(pointerColData, 1), index);
+                    string custNetLoc = String.Format("{0}{1}", addColNum(pointerColData, 2), index);
+                    string custTaxLoc = String.Format("{0}{1}", addColNum(pointerColData, 3), index);
+                    string custGrsLoc = String.Format("{0}{1}", addColNum(pointerColData, 4), index);
+
+
+                    //sheet.Cell(custQtyLoc).Value = tData.TotalQty.ToString("N0");
+                    //sheet.Cell(custNetLoc).Value = tData.Amount.ToString("N2");
+                    //sheet.Cell(custTaxLoc).Value = tData.VAT.ToString("N2");
+                    //sheet.Cell(custGrsLoc).Value = tData.TotalAmount.ToString("N2");
+
+                    sheet.Cell(cusNameLoc).Value = tData.CompName;
+                    sheet.Cell(custQtyLoc).Value = tData.TotalQty;
+                    sheet.Cell(custNetLoc).Value = tData.Amount;
+                    sheet.Cell(custTaxLoc).Value = tData.VAT;
+                    sheet.Cell(custGrsLoc).Value = tData.TotalAmount;
+
+                    sheet.Cell(custQtyLoc).Style.NumberFormat.Format = "#,##0";
+                    sheet.Cell(custNetLoc).Style.NumberFormat.Format = "#,##0.00";
+                    sheet.Cell(custTaxLoc).Style.NumberFormat.Format = "#,##0.00";
+                    sheet.Cell(custGrsLoc).Style.NumberFormat.Format = "#,##0.00";
+
+
+                    sheet.Cell(cusNameLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+                    sheet.Cell(custQtyLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    sheet.Cell(custNetLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    sheet.Cell(custTaxLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    sheet.Cell(custGrsLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                    sheet.Cell(cusNameLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(custQtyLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(custNetLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(custTaxLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(custGrsLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+
+                    sheet.Cell(cusNameLoc).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+                    sheet.Cell(custGrsLoc).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+                    // Iterate through all material group now
+                    foreach (string? prodGroupName in prodGroup)
+                    {
+                        string? mg = prodGroupName == offGradeGroupName ? "PVC OFF-Grade" : prodGroupName;
+                        (string? MatGroup, decimal? TotalQty,
+                         string? UnitCode, decimal? AvgPriceLocal,
+                         decimal? AvgPriceForex, decimal? TotalPriceLocal,
+                         decimal? TotalPriceForex) result = getSalesDetailperMatGroup(connectionString: _cred, fromDate: fromDate, toDate: toDate, CompID: tData.CompID, MatGroup: mg);
+
+                        if (result.TotalQty != null)
+                        {
+                            result.MatGroup = result.MatGroup == "PVC OFF-Grade" ? offGradeGroupName : result.MatGroup;
+                            //Dictionary<string?, List<String>> productGroupCol
+                            List<String> colLocGroup = productGroupCol[result.MatGroup];
+
+                            String qtyLoc = String.Format("{0}{1}", colLocGroup[0], index);
+                            String netLoc = String.Format("{0}{1}", colLocGroup[1], index);
+                            String avgLoc = String.Format("{0}{1}", colLocGroup[2], index);
+
+                            sheet.Cell(qtyLoc).Value = result.TotalQty.Value;
+                            sheet.Cell(netLoc).Value = result.TotalPriceForex.Value;
+                            sheet.Cell(avgLoc).Value = result.AvgPriceForex.Value;
+
+                            sheet.Cell(qtyLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                            sheet.Cell(netLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                            sheet.Cell(avgLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                            sheet.Cell(qtyLoc).Style.NumberFormat.Format = "#,##0";
+                            sheet.Cell(netLoc).Style.NumberFormat.Format = "#,##0.00";
+                            sheet.Cell(avgLoc).Style.NumberFormat.Format = "#,##0.000000";
+
+                            sheet.Cell(qtyLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                            sheet.Cell(netLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                            sheet.Cell(avgLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                            sheet.Cell(avgLoc).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+
+                        }
+                        else
+                        {
+                            //Dictionary<string?, List<String>> productGroupCol
+                            mg = mg == "PVC OFF-Grade" ? offGradeGroupName : mg;
+                            List<String> colLocGroup = productGroupCol[mg];
+
+                            String qtyLoc = String.Format("{0}{1}", colLocGroup[0], index);
+                            String netLoc = String.Format("{0}{1}", colLocGroup[1], index);
+                            String avgLoc = String.Format("{0}{1}", colLocGroup[2], index);
+
+                            sheet.Cell(qtyLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                            sheet.Cell(netLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                            sheet.Cell(avgLoc).Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+
+                            sheet.Cell(avgLoc).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+
+                        }
+
+                    }
+
+                    index++;
+                }
+
+
+
+                // Out of forEach
+                // Total Text
+                string totalHeader = String.Format("{0}{1}", startColData, index);
+                sheet.Cell(totalHeader).Value = "Total";
+                sheet.Cell(totalHeader).Style.Font.Bold = true;
+
+                sheet.Cell(totalHeader).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Left;
+
+                sheet.Cell(totalHeader).Style.Border.OutsideBorder = XLBorderStyleValues.Medium;
+
+                string colPointer = addColNum(startColData, 1);
+                while (colPointer != addColNum(endColData, 1))
+                {
+                    Console.WriteLine(string.Format("=SUM({0}{1}:{2}{3})", colPointer, topIndex, colPointer, index - 1));
+                    if (colPointer == "B")
+                    {
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.NumberFormat.Format = "#,##0";
+                    }
+                    else
+                    {
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.NumberFormat.Format = "#,##0.00";
+                    }
+                    sheet.Cell(string.Format("{0}{1}", colPointer, index)).FormulaA1 = string.Format("=SUM({0}{1}:{2}{3})", colPointer, topIndex, colPointer, index - 1);
+                    sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Font.Bold = true;
+
+                    if (colPointer == addColNum(startColData, 1))
+                    {
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.LeftBorder = XLBorderStyleValues.Medium;
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.RightBorder = XLBorderStyleValues.Thin;
+
+                    }
+                    else if (colPointer == endColData)
+                    {
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.LeftBorder = XLBorderStyleValues.Thin;
+
+                    }
+                    else
+                    {
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.RightBorder = XLBorderStyleValues.Thin;
+                        sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.LeftBorder = XLBorderStyleValues.Thin;
+
+                    }
+
+                    sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.TopBorder = XLBorderStyleValues.Medium;
+                    sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+
+                    colPointer = addColNum(colPointer, 1);
+                }
+
+                // ProductGroup 
+                foreach (string prodKey in productGroupCol.Keys.ToList<string>())
+                {
+                    List<string> prodValList = productGroupCol[prodKey];
+
+
+                    String qtyLoc = String.Format("{0}{1}", prodValList[0], index);
+                    String netLoc = String.Format("{0}{1}", prodValList[1], index);
+                    String avgLoc = String.Format("{0}{1}", prodValList[2], index);
+
+                    sheet.Cell(qtyLoc).FormulaA1 = string.Format("=SUM({0}{1}:{2}{3})", prodValList[0], topIndex, prodValList[0], index - 1); ;
+                    sheet.Cell(netLoc).FormulaA1 = string.Format("=SUM({0}{1}:{2}{3})", prodValList[1], topIndex, prodValList[1], index - 1); ;
+                    sheet.Cell(avgLoc).FormulaA1 = string.Format("=IF({2} > 0,{0}/{1}, 0)", netLoc, qtyLoc, qtyLoc); ;
+
+                    sheet.Cell(qtyLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    sheet.Cell(netLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                    sheet.Cell(avgLoc).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                    sheet.Cell(qtyLoc).Style.NumberFormat.Format = "#,##0";
+                    sheet.Cell(netLoc).Style.NumberFormat.Format = "#,##0.00";
+                    sheet.Cell(avgLoc).Style.NumberFormat.Format = "#,##0.000000";
+
+                    sheet.Cell(qtyLoc).Style.Font.Bold = true;
+                    sheet.Cell(netLoc).Style.Font.Bold = true;
+                    sheet.Cell(avgLoc).Style.Font.Bold = true;
+
+
+                    sheet.Cell(qtyLoc).Style.Border.TopBorder = XLBorderStyleValues.Medium;
+                    sheet.Cell(qtyLoc).Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+
+                    sheet.Cell(netLoc).Style.Border.TopBorder = XLBorderStyleValues.Medium;
+                    sheet.Cell(netLoc).Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+
+                    sheet.Cell(avgLoc).Style.Border.TopBorder = XLBorderStyleValues.Medium;
+                    sheet.Cell(avgLoc).Style.Border.BottomBorder = XLBorderStyleValues.Medium;
+
+
+                    sheet.Cell(qtyLoc).Style.Border.RightBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(avgLoc).Style.Border.LeftBorder = XLBorderStyleValues.Thin;
+                    sheet.Cell(avgLoc).Style.Border.RightBorder = XLBorderStyleValues.Medium;
+
+                }
+                // And the workbook calculation mode:
+                workBook.CalculateMode = XLCalculateMode.Auto;
+
+                using (MemoryStream ms = new MemoryStream())
+                {
+                    workBook.SaveAs(ms);
+                    xlsxBytes = ms.ToArray();
+                }
+            }
+
+
+            return xlsxBytes;
+        }
+    }
 }
 
 

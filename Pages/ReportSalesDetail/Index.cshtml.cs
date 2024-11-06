@@ -10,6 +10,9 @@ using Microsoft.EntityFrameworkCore;
 using Report.Data;
 using Report.Models;
 using Microsoft.AspNetCore.Session;
+using System.Security.Policy;
+using TaxIdnProject.SSRS;
+using System.Configuration;
 
 namespace Report.Pages.ReportSalesDetail
 {
@@ -44,9 +47,12 @@ namespace Report.Pages.ReportSalesDetail
 
         private readonly ReportContext _context;
 
-        public IndexModel(ReportContext context)
+        private readonly IConfiguration _configuration;
+
+        public IndexModel(ReportContext context, IConfiguration configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         public IList<SalesContainer> Items { get; set; }
@@ -115,6 +121,15 @@ namespace Report.Pages.ReportSalesDetail
 
         //    return LocalRedirect("/Index");
         //}
+
+        public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
+        {
+            string connectionString = _configuration.GetConnectionString("ReportContext");
+            Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailReport(connectionString,FromDate,ToDate);
+            excelByteTask.Wait();
+            byte[] pdfBytes = excelByteTask.Result;
+            return File(pdfBytes, "application/vnd.ms-excel", fileDownloadName: "testMahfi.xlsx");
+        }
 
         public ActionResult OnPostData()
         {
