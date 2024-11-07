@@ -41,8 +41,8 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
-												 + "Initial Catalog=Report.Data;Integrated Security=True;";
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
+                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
 		
 		public static async Task<int> processCustMaster (ReportContext context) {
 			// Slim down - CustMaster
@@ -447,7 +447,6 @@ namespace Report.Data {
 		}
 
 
-
 		// Process SalesData
 		public static async Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate) {
             // Used for COLName -> A, B, C and Such
@@ -561,6 +560,7 @@ namespace Report.Data {
 
 
             }
+
 
 			// Get month range, only work for a mont
             string getRange(DateTime fromDate, DateTime toDate)
@@ -687,7 +687,8 @@ namespace Report.Data {
             (string? MatGroup, decimal? TotalQty,
 			 string? UnitCode, decimal? AvgPriceLocal,
 			 decimal? AvgPriceForex, decimal? TotalPriceLocal,
-			decimal? TotalPriceForex) getSalesDetailperMatGroup(string connectionString, DateTime fromDate, DateTime toDate, string CompID, string? MatGroup)
+			 decimal? TotalPriceForex) getSalesDetailperMatGroup(string connectionString, DateTime fromDate, DateTime toDate, string CompID, string? MatGroup)
+
             {
 
 
@@ -777,6 +778,7 @@ namespace Report.Data {
 			byte[] xlsxBytes = new byte[] { };
 
 			using (XLWorkbook workBook = new XLWorkbook()) {
+
                 IXLWorksheet sheet = workBook.Worksheets.Add(sheetName);
                 // Column Config
                 // CustName
@@ -805,7 +807,8 @@ namespace Report.Data {
 
                 sheet.Cell("A3").Value = "Sales Report Details";
                 sheet.Cell("A4").Value = "Periode : " + fromDate.ToString("dd MMM yyyy") + " s/d " + toDate.ToString("dd MMM yyyy");
-                sheet.Cell("A5").Value = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+                sheet.Cell("A5").Value = "Created On : " + DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
+
 
                 // Header
                 // CustName
@@ -1148,6 +1151,7 @@ namespace Report.Data {
                 // And the workbook calculation mode:
                 workBook.CalculateMode = XLCalculateMode.Auto;
 
+
                 using (MemoryStream ms = new MemoryStream()) {
                     workBook.SaveAs(ms);
                     xlsxBytes = ms.ToArray();
@@ -1157,8 +1161,6 @@ namespace Report.Data {
 
             return xlsxBytes;
         }
-
-
     }
 }
 

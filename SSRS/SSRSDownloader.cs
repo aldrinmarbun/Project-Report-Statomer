@@ -6,16 +6,19 @@ namespace TaxIdnProject.SSRS
 {
     public static class SSRSDownloader
     {
-        const string SSRSUsername = "Yoshi";
-        const string SSRSPassword = "12345678";
+        //const string SSRSUsername = "Yoshi";
+        //const string SSRSPassword = "12345678";
+
+        const string SSRSUsername = "Administrator";
+        const string SSRSPassword = "P@ssw0rd";
 
 
         // Dont change static
         // Prod
-        //const string SSRSReportExecutionUrl = "http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
+        const string SSRSReportExecutionUrl = "http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
 
         // Text
-        const string SSRSReportExecutionUrl = "http://localhost:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
+        //const string SSRSReportExecutionUrl = "http://localhost:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
 
         const string SSRSFolderPath = "DemoReports";
         const string ReportName = "Report1";
