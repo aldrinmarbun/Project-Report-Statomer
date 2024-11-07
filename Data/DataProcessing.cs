@@ -41,7 +41,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
+		private static string _connectionString = @"Data Source=localhost//SQLEXPRESS;"
                                                  + "Initial Catalog=Report.Data;Integrated Security=True;";
 		
 		public static async Task<int> processCustMaster (ReportContext context) {
@@ -439,7 +439,7 @@ namespace Report.Data {
 				}
 
 
-				Console.WriteLine(result);
+				// Console.WriteLine(result);
 				conn.Close();
 			}
 			
@@ -719,7 +719,7 @@ namespace Report.Data {
                     sqlCommand.Parameters.Add(new SqlParameter("@CustomerID", CompID));
                     sqlCommand.Parameters.Add(new SqlParameter("@MaterialGroup", MatGroup));
                     // sqlCommand.Parameters.Add("@MaterialGroup", SqlDbType.VarChar).Value = "STM-65";
-                    Console.WriteLine(string.Join(",", sqlCommand.Parameters.Cast<SqlParameter>().ToList().Select(p => $"{p.ParameterName}={p.Value}")));
+                    // Console.WriteLine(string.Join(",", sqlCommand.Parameters.Cast<SqlParameter>().ToList().Select(p => $"{p.ParameterName}={p.Value}")));
 
 
 
@@ -877,14 +877,14 @@ namespace Report.Data {
                     productGroupCol[prodGName].Add(start);
                     start = addColNum(start, 1);
 
-                    Console.WriteLine("[{0}]", string.Join(", ", productGroupCol[prodGName]));
+                    // Console.WriteLine("[{0}]", string.Join(", ", productGroupCol[prodGName]));
 
                     //string prodName = productGroupCol[prodGName][0];
                     string prodNameStart = String.Format("{0}{1}", productGroupCol[prodGName][0], pNameRow);
                     string prodNameEnd = String.Format("{0}{1}", productGroupCol[prodGName][productGroupCol[prodGName].Count - 1], pNameRow);
 
 
-                    Console.WriteLine(prodGName + ":" + prodNameStart + " " + prodNameEnd);
+                    // Console.WriteLine(prodGName + ":" + prodNameStart + " " + prodNameEnd);
                     sheet.Cell(prodNameStart).Value = prodGName;
                     sheet.Cell(prodNameStart).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     sheet.Cell(prodNameStart).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
@@ -933,7 +933,7 @@ namespace Report.Data {
                       decimal TotalQty,
                       decimal Amount,
                       decimal VAT,
-                      decimal TotalAmount)> genericSales = getSalesDetailData(_connectionString, fromDate, toDate);
+                      decimal TotalAmount)> genericSales = getSalesDetailData(_cred, fromDate, toDate);
 
                 string startColData = "A";
                 string endColData = "E";
@@ -1069,7 +1069,7 @@ namespace Report.Data {
                 string colPointer = addColNum(startColData, 1);
                 while (colPointer != addColNum(endColData, 1))
                 {
-                    Console.WriteLine(string.Format("=SUM({0}{1}:{2}{3})", colPointer, topIndex, colPointer, index - 1));
+                    // Console.WriteLine(string.Format("=SUM({0}{1}:{2}{3})", colPointer, topIndex, colPointer, index - 1));
                     if (colPointer == "B")
                     {
                         sheet.Cell(string.Format("{0}{1}", colPointer, index)).Style.NumberFormat.Format = "#,##0";

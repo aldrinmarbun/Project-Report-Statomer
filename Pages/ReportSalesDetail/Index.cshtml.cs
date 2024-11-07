@@ -127,8 +127,11 @@ namespace Report.Pages.ReportSalesDetail
             string connectionString = _configuration.GetConnectionString("ReportContext");
             Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailReport(connectionString,FromDate,ToDate);
             excelByteTask.Wait();
-            byte[] pdfBytes = excelByteTask.Result;
-            return File(pdfBytes, "application/vnd.ms-excel", fileDownloadName: "testMahfi.xlsx");
+            byte[] excelBytes = excelByteTask.Result;
+            string fName = FromDate.Year == ToDate.Year
+                         ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
+                         : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
+            return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         public ActionResult OnPostData()
