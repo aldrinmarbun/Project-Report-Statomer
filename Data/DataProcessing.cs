@@ -449,7 +449,7 @@ namespace Report.Data {
 
 
 		// Process SalesData
-		public async static Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate) {
+		public static async Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate) {
             // Used for COLName -> A, B, C and Such
 			string addColNum(string colName, int increment)
             {
@@ -748,7 +748,6 @@ namespace Report.Data {
                         }
                     }
 
-
                     //Console.WriteLine(result);
                     conn.Close();
                 }
@@ -806,7 +805,7 @@ namespace Report.Data {
 
                 sheet.Cell("A3").Value = "Sales Report Details";
                 sheet.Cell("A4").Value = "Periode : " + fromDate.ToString("dd MMM yyyy") + " s/d " + toDate.ToString("dd MMM yyyy");
-
+                sheet.Cell("A5").Value = DateTime.Now.ToString("dd/MM/yyyy HH:mm:ss");
 
                 // Header
                 // CustName
