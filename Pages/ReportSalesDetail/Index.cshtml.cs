@@ -125,7 +125,7 @@ namespace Report.Pages.ReportSalesDetail
         public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
         {
             string connectionString = _configuration.GetConnectionString("ReportContext");
-            Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailReport(connectionString,FromDate,ToDate);
+            Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailReportV2(connectionString,FromDate,ToDate);
             excelByteTask.Wait();
             byte[] excelBytes = excelByteTask.Result;
             string fName = FromDate.Year == ToDate.Year
