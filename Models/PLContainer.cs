@@ -1283,7 +1283,7 @@ namespace Report.Models
         public string? Material_IdentifiedStockPartyID { get; set; }
         public string? MaterialQuantity_ObjectID { get; set; }
         public string? MaterialQuantity_ParentObjectID { get; set; }
-        public string? MaterialQuantity_Quantity { get; set; }
+        public decimal? MaterialQuantity_Quantity { get; set; }
 
     }
 

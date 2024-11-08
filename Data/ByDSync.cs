@@ -4399,7 +4399,7 @@ namespace Report.Data
                                     JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
                                     itemData7.Add("MaterialQuantity_ObjectID", MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " ");
                                     itemData7.Add("MaterialQuantity_ParentObjectID", MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " ");
-                                    itemData7.Add("MaterialQuantity_Quantity", MaterialQuantity.Value<JToken>("Quantity")?.ToString() ?? " ");
+                                    itemData7.Add("MaterialQuantity_Quantity", (decimal?)MaterialQuantity.Value<JToken>("Quantity") ?? 0);
 
                                     // not organized by item
                                     // Contain All itemMaterial in DeliveryNote
@@ -4534,6 +4534,8 @@ namespace Report.Data
                                     existingDelivNote.STL_RoleCategoryCode = STL_RoleCategoryCode;
                                     existingDelivNote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
                                     existingDelivNote.STL_UUID = STL_UUID;
+									existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
+									existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
                                 }
                                 if (VP_ObjectID != null | VP_ObjectID != "")
                                 {
@@ -4807,7 +4809,7 @@ namespace Report.Data
 										materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
 										materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
 										materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-										materialDetail.MaterialQuantity_Quantity = itemMaterialDetail["MaterialQuantity_Quantity"].ToString();
+										materialDetail.MaterialQuantity_Quantity = (decimal?)itemMaterialDetail["MaterialQuantity_Quantity"];
 
 										// Using DbContext from ByDSync class
 										// to add new DeliveryNoteMaterialDetail
@@ -4930,6 +4932,8 @@ namespace Report.Data
                                 deliverynote.STL_RoleCategoryCode = STL_RoleCategoryCode;
                                 deliverynote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
                                 deliverynote.STL_UUID = STL_UUID;
+								deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
+								deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
                             }
                             if (VP_ObjectID != null | VP_ObjectID != "")
                             {
@@ -5199,7 +5203,7 @@ namespace Report.Data
                                     materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
                                     materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
                                     materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-                                    materialDetail.MaterialQuantity_Quantity = itemMaterialDetail["MaterialQuantity_Quantity"].ToString();
+                                    materialDetail.MaterialQuantity_Quantity = (decimal?) itemMaterialDetail["MaterialQuantity_Quantity"];
 
                                     // Using DbContext from ByDSync class
                                     // to add new DeliveryNoteMaterialDetail

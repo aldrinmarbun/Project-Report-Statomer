@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2024-11-06T03:34:07.8501589Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2024-11-07T03:09:26.3668826Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
@@ -159,14 +159,14 @@ FROM
   <ReportSections>
     <ReportSection>
       <Body>
-        <Height>5.715cm</Height>
+        <Height>9.9791cm</Height>
         <Style>
           <Border>
             <Style>None</Style>
           </Border>
         </Style>
       </Body>
-      <Width>24.61775cm</Width>
+      <Width>30.14578cm</Width>
       <Page>
         <PageHeader>
           <Height>4.88009cm</Height>
@@ -191,7 +191,7 @@ FROM
               </Paragraphs>
               <rd:DefaultName>Textbox1</rd:DefaultName>
               <Top>0.3937cm</Top>
-              <Left>2.53683cm</Left>
+              <Left>3.75978cm</Left>
               <Height>0.81167cm</Height>
               <Width>8.47076cm</Width>
               <Style>
@@ -209,7 +209,7 @@ FROM
               <Value>STM_Logo</Value>
               <Sizing>FitProportional</Sizing>
               <Top>0.5989cm</Top>
-              <Left>0.25189cm</Left>
+              <Left>1.47484cm</Left>
               <Height>1.57304cm</Height>
               <Width>1.81456cm</Width>
               <ZIndex>1</ZIndex>
@@ -241,7 +241,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox2</rd:DefaultName>
               <Top>1.0287cm</Top>
-              <Left>2.53683cm</Left>
+              <Left>3.75978cm</Left>
               <Height>0.93804cm</Height>
               <Width>8.47076cm</Width>
               <ZIndex>2</ZIndex>
@@ -271,7 +271,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox3</rd:DefaultName>
               <Top>0.64535cm</Top>
-              <Left>17.87266cm</Left>
+              <Left>19.09561cm</Left>
               <Height>0.6cm</Height>
               <Width>6.74509cm</Width>
               <ZIndex>3</ZIndex>
@@ -301,7 +301,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox3</rd:DefaultName>
               <Top>1.3159cm</Top>
-              <Left>17.87266cm</Left>
+              <Left>19.09561cm</Left>
               <Height>0.6cm</Height>
               <Width>6.74509cm</Width>
               <ZIndex>4</ZIndex>
@@ -335,8 +335,8 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox5</rd:DefaultName>
               <Top>1.84479cm</Top>
-              <Left>9.9234cm</Left>
-              <Height>0.75287cm</Height>
+              <Left>11.14635cm</Left>
+              <Height>0.8475cm</Height>
               <Width>5.3166cm</Width>
               <ZIndex>5</ZIndex>
               <Style>
@@ -365,7 +365,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox6</rd:DefaultName>
               <Top>2.09229cm</Top>
-              <Left>17.87266cm</Left>
+              <Left>19.09561cm</Left>
               <Height>0.6cm</Height>
               <Width>5.54565cm</Width>
               <ZIndex>6</ZIndex>
@@ -386,7 +386,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>Barang dipesan oleh</Value>
+                      <Value>= "Barang dipesan oleh" &amp;vbCLRF&amp; "a"</Value>
                       <Style />
                     </TextRun>
                   </TextRuns>
@@ -395,7 +395,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox7</rd:DefaultName>
               <Top>2.87961cm</Top>
-              <Left>0.25189cm</Left>
+              <Left>1.47484cm</Left>
               <Height>0.6cm</Height>
               <Width>3.92287cm</Width>
               <ZIndex>7</ZIndex>
@@ -425,7 +425,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
               </Paragraphs>
               <rd:DefaultName>Textbox7</rd:DefaultName>
               <Top>2.87961cm</Top>
-              <Left>17.87266cm</Left>
+              <Left>19.09561cm</Left>
               <Height>0.6cm</Height>
               <Width>3.92287cm</Width>
               <ZIndex>8</ZIndex>
@@ -447,31 +447,36 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
           </Style>
         </PageHeader>
         <PageFooter>
-          <Height>1.143cm</Height>
+          <Height>1.27859cm</Height>
           <PrintOnFirstPage>true</PrintOnFirstPage>
           <PrintOnLastPage>true</PrintOnLastPage>
           <ReportItems>
-            <Textbox Name="ExecutionTime">
+            <Textbox Name="Textbox66">
               <CanGrow>true</CanGrow>
               <KeepTogether>true</KeepTogether>
               <Paragraphs>
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>=Globals!ExecutionTime</Value>
+                      <Value>Putih : Pelanggan, Kuning  : Bag.Pengeluaran, Merah : Bag.Keamanan, Biru : Bag.Pemasaran, Hijau : Gudang Penerima,</Value>
                       <Style />
                     </TextRun>
                   </TextRuns>
-                  <Style>
-                    <TextAlign>Right</TextAlign>
-                  </Style>
+                  <Style />
+                </Paragraph>
+                <Paragraph>
+                  <TextRuns>
+                    <TextRun>
+                      <Value>Putih Copy 1 : Angkutan, Putih Copy 2 : Bag.Keamanan</Value>
+                      <Style />
+                    </TextRun>
+                  </TextRuns>
+                  <Style />
                 </Paragraph>
               </Paragraphs>
-              <rd:DefaultName>ExecutionTime</rd:DefaultName>
-              <Top>0.2in</Top>
-              <Left>4in</Left>
-              <Height>0.25in</Height>
-              <Width>2in</Width>
+              <rd:DefaultName>Textbox66</rd:DefaultName>
+              <Height>0.50338in</Height>
+              <Width>7.50169in</Width>
               <Style>
                 <Border>
                   <Style>None</Style>
