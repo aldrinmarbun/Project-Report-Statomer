@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2024-11-01T02:47:02.3370607Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2024-11-08T08:52:31.7298848Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
@@ -144,11 +144,12 @@ WHERE
           <QueryParameter Name="@FromDate">
             <Value>=Parameters!FromDate.Value</Value>
           </QueryParameter>
-          <QueryParameter Name="@ToDateCalibrated">
-            <Value>=Parameters!ToDateCalibrated.Value</Value>
+          <QueryParameter Name="@ToDate">
+            <Value>=Parameters!ToDate.Value</Value>
           </QueryParameter>
         </QueryParameters>
-        <CommandText>SELECT
+        <CommandText>
+SELECT
 			T.PaymentType,
 			SUM(TotalPriceIDR) AS "TotalPriceIDR", 
 			SUM(TotalPriceUSD) AS "TotalPriceUSD",
@@ -168,7 +169,7 @@ FROM		(SELECT
 						WHEN PCII.InvoiceID IN ( SELECT   	 [InvoiceID]
 												 FROM        [Report.Data].[dbo].[P_CustInvoice] AS PCI
 												 WHERE       PCI.InvoiceDate &gt;= @FromDate   
-												 AND		 PCI.InvoiceDate &lt; @ToDateCalibrated
+												 AND		 PCI.InvoiceDate &lt; DATEADD("D", 1, @ToDate)
 												 AND		 PCI.TermName IN (SELECT [ComboDisplay] FROM dbo.tbCombo WHERE ComboCode LIKE '71%' AND FgActive = 'y'))
 						THEN 'Cash'
 						ELSE 'Credit'
@@ -176,7 +177,9 @@ FROM		(SELECT
 			FROM		dbo.P_CustInvoiceItem AS PCII
 			JOIN		dbo.P_CustInvoice AS PCI
 			ON			PCI.InvoiceID = PCII.InvoiceID
-			WHERE		PCI.InvoiceDate &gt;= @FromDate AND PCI.InvoiceDate &lt; @ToDateCalibrated) AS T
+			WHERE		PCI.InvoiceDate &gt;= @FromDate AND PCI.InvoiceDate &lt;  DATEADD("D", 1, @ToDate)
+			-- Filter Offgrade ITem
+			AND			PCII.MaterialID != '') AS T
 GROUP BY	T.PaymentType;</CommandText>
       </Query>
       <Fields>
@@ -217,8 +220,8 @@ GROUP BY	T.PaymentType;</CommandText>
           <QueryParameter Name="@FromDate">
             <Value>=Parameters!FromDate.Value</Value>
           </QueryParameter>
-          <QueryParameter Name="@ToDateCalibrated">
-            <Value>=Parameters!ToDateCalibrated.Value</Value>
+          <QueryParameter Name="@ToDate">
+            <Value>=Parameters!ToDate.Value</Value>
           </QueryParameter>
         </QueryParameters>
         <CommandText>SELECT			
@@ -250,9 +253,9 @@ FROM		   (SELECT
     WHERE			PCII.InvoiceID IN ( SELECT   	[InvoiceID]
              FROM		[Report.Data].[dbo].[P_CustInvoice] AS PCI
              WHERE		PCI.InvoiceDate &gt;= @FromDate   
-                     AND			PCI.InvoiceDate &lt; @ToDateCalibrated )
+                     AND			PCI.InvoiceDate &lt; DATEADD("D", 1, @ToDate) )
 -- Stop Other from getting in
-	AND				(PCII.MaterialID &lt;&gt; Null OR PCII.MaterialID &lt;&gt; '')
+	AND				(PCII.MaterialID &lt;&gt; Null OR PCII.MaterialID != '')
     ) AS T
 GROUP BY T.ProductGroup
 ORDER BY ProductName ASC</CommandText>
@@ -284,6 +287,86 @@ ORDER BY ProductName ASC</CommandText>
         </Field>
         <Field Name="AVGUSD">
           <DataField>AVGUSD</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="OffGradeData">
+      <Query>
+        <DataSourceName>ReportData</DataSourceName>
+        <QueryParameters>
+          <QueryParameter Name="@FromDate">
+            <Value>=Parameters!FromDate.Value</Value>
+          </QueryParameter>
+          <QueryParameter Name="@ToDate">
+            <Value>=Parameters!ToDate.Value</Value>
+          </QueryParameter>
+        </QueryParameters>
+        <CommandText>SELECT		
+			T.ItemDescriptionGroup,
+			SUM(TotalPriceIDR) AS "TotalPriceIDR", 
+			SUM(TotalPriceUSD) AS "TotalPriceUSD",
+			SUM(Quantity) AS "TotalQuantity",
+			MAX(UnitCode) AS "UnitCode",
+			AVG(unitPriceIDR) AS "UnitPriceIDR",
+			AVG(unitPriceUSD) AS "UnitPriceUSD"
+FROM			(SELECT		
+							--*,
+							PCII.TotalPrice AS "TotalPriceIDR",
+							PCII.TotalPrice * PCI.exchangeRate AS "TotalPriceUSD",
+							PCII.Quantity,
+							(SELECT	USER_UOM From uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+							PCII.unitPrice AS "unitPriceIDR",
+							PCII.unitPrice * PCI.exchangeRate AS "unitPriceUSD",
+							--CASE
+							--WHEN PCII.InvoiceID IN ( SELECT   	 [InvoiceID]
+							--						 FROM        [Report.Data].[dbo].[P_CustInvoice] AS PCI
+							--						 WHERE       PCI.InvoiceDate &gt;= @FromDate   
+							--						 AND		 PCI.InvoiceDate &lt; @ToDateCalibrated
+							--						 AND		 PCI.TermName IN (SELECT [ComboDisplay] FROM dbo.tbCombo WHERE ComboCode LIKE '71%' AND FgActive = 'y'))
+							--THEN 'Cash'
+							--ELSE 'Credit'
+							--END AS PaymentType,
+							CASE
+							WHEN UPPER(ItemDescription) LIKE '%BLOCK%'
+							THEN 'PVC Block - PVC Block'
+							ELSE 'PVC Off Grade - PVC Off Grade'
+							END
+							AS "ItemDescriptionGroup"
+				FROM		dbo.P_CustInvoiceItem AS PCII
+				JOIN		dbo.P_CustInvoice AS PCI
+				ON			PCI.InvoiceID = PCII.InvoiceID
+				WHERE		PCI.InvoiceDate &gt;= @FromDate AND PCI.InvoiceDate &lt; DATEADD("D", 1, @ToDate)
+				AND			PCII.MaterialID = '') AS T
+GROUP BY		T.ItemDescriptionGroup</CommandText>
+      </Query>
+      <Fields>
+        <Field Name="ItemDescriptionGroup">
+          <DataField>ItemDescriptionGroup</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="TotalPriceIDR">
+          <DataField>TotalPriceIDR</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="TotalPriceUSD">
+          <DataField>TotalPriceUSD</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="TotalQuantity">
+          <DataField>TotalQuantity</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="UnitCode">
+          <DataField>UnitCode</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="UnitPriceIDR">
+          <DataField>UnitPriceIDR</DataField>
+          <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="UnitPriceUSD">
+          <DataField>UnitPriceUSD</DataField>
           <rd:TypeName>System.Decimal</rd:TypeName>
         </Field>
       </Fields>
@@ -554,7 +637,7 @@ ORDER BY ProductName ASC</CommandText>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
                 <Top>0.10555cm</Top>
-                <Left>9.05983cm</Left>
+                <Left>8.74233cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
                 <ZIndex>2</ZIndex>
@@ -715,7 +798,7 @@ ORDER BY ProductName ASC</CommandText>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
                 <Top>0.24515cm</Top>
-                <Left>9.05983cm</Left>
+                <Left>8.79667cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
                 <ZIndex>2</ZIndex>
@@ -818,7 +901,7 @@ ORDER BY ProductName ASC</CommandText>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
                 <Top>0.95099cm</Top>
-                <Left>9.05983cm</Left>
+                <Left>8.79669cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
                 <ZIndex>5</ZIndex>
@@ -921,7 +1004,7 @@ ORDER BY ProductName ASC</CommandText>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
                 <Top>1.72738cm</Top>
-                <Left>9.05983cm</Left>
+                <Left>8.79667cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
                 <ZIndex>8</ZIndex>
@@ -1051,8 +1134,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalQuantity.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0;(#,0)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1083,8 +1168,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1115,9 +1202,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData")/ Sum(Fields!TotalQuantity.Value, "OffGradeData")</Value>
                         <Style>
                           <FontWeight>Bold</FontWeight>
+                          <Format>#,0.00000;(#,0.00000)</Format>
                         </Style>
                       </TextRun>
                     </TextRuns>
@@ -1201,8 +1289,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value>6,381,925</Value>
-                        <Style />
+                        <Value>=Sum(Fields!TotalQuantity.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1233,8 +1323,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1265,9 +1357,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData")/ Sum(Fields!TotalQuantity.Value, "OffGradeData")</Value>
                         <Style>
                           <FontWeight>Bold</FontWeight>
+                          <Format>#,0.00000;(#,0.00000)</Format>
                         </Style>
                       </TextRun>
                     </TextRuns>
@@ -1309,7 +1402,7 @@ ORDER BY ProductName ASC</CommandText>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
-                <Top>0.95099cm</Top>
+                <Top>0.79224cm</Top>
                 <Left>0.91398cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.46393cm</Width>
@@ -1331,8 +1424,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData") * (0.01 * Parameters!VATPerc.Value)</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1341,8 +1436,8 @@ ORDER BY ProductName ASC</CommandText>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
-                <Top>0.95099cm</Top>
-                <Left>9.05983cm</Left>
+                <Top>0.79224cm</Top>
+                <Left>9.05984cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
                 <ZIndex>5</ZIndex>
@@ -1373,7 +1468,7 @@ ORDER BY ProductName ASC</CommandText>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
-                <Top>1.72738cm</Top>
+                <Top>1.40988cm</Top>
                 <Left>0.91398cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.46393cm</Width>
@@ -1395,8 +1490,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalQuantity.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1405,7 +1502,7 @@ ORDER BY ProductName ASC</CommandText>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
-                <Top>1.72738cm</Top>
+                <Top>1.40988cm</Top>
                 <Left>5.77793cm</Left>
                 <Height>0.6cm</Height>
                 <Width>2.96048cm</Width>
@@ -1427,8 +1524,10 @@ ORDER BY ProductName ASC</CommandText>
                   <Paragraph>
                     <TextRuns>
                       <TextRun>
-                        <Value />
-                        <Style />
+                        <Value>=Sum(Fields!TotalPriceUSD.Value, "OffGradeData")</Value>
+                        <Style>
+                          <Format>#,0.00;(#,0.00)</Format>
+                        </Style>
                       </TextRun>
                     </TextRuns>
                     <Style>
@@ -1437,7 +1536,7 @@ ORDER BY ProductName ASC</CommandText>
                   </Paragraph>
                 </Paragraphs>
                 <rd:DefaultName>Textbox7</rd:DefaultName>
-                <Top>1.72738cm</Top>
+                <Top>1.40988cm</Top>
                 <Left>9.05983cm</Left>
                 <Height>0.6cm</Height>
                 <Width>4.3174cm</Width>
@@ -1475,7 +1574,7 @@ ORDER BY ProductName ASC</CommandText>
                       </Paragraph>
                     </Paragraphs>
                     <rd:DefaultName>Textbox16</rd:DefaultName>
-                    <Top>0.16589cm</Top>
+                    <Top>0cm</Top>
                     <Left>0.87871cm</Left>
                     <Height>0.6cm</Height>
                     <Width>3.32903cm</Width>
@@ -1491,9 +1590,9 @@ ORDER BY ProductName ASC</CommandText>
                   </Textbox>
                 </ReportItems>
                 <KeepTogether>true</KeepTogether>
-                <Top>2.52033cm</Top>
+                <Top>2.18627cm</Top>
                 <Left>0.00001cm</Left>
-                <Height>0.84667cm</Height>
+                <Height>0.6cm</Height>
                 <Width>16.51cm</Width>
                 <ZIndex>9</ZIndex>
                 <Style>
@@ -1501,10 +1600,12 @@ ORDER BY ProductName ASC</CommandText>
                     <Style>None</Style>
                   </Border>
                   <TopBorder>
-                    <Style>None</Style>
+                    <Style>Solid</Style>
+                    <Width>1pt</Width>
                   </TopBorder>
                   <BottomBorder>
                     <Style>Solid</Style>
+                    <Width>1pt</Width>
                   </BottomBorder>
                 </Style>
               </Rectangle>
@@ -1748,7 +1849,7 @@ ORDER BY ProductName ASC</CommandText>
                   </TablixMembers>
                 </TablixRowHierarchy>
                 <DataSetName>CashCreditCalc</DataSetName>
-                <Top>3.40228cm</Top>
+                <Top>2.82155cm</Top>
                 <Left>0.00001cm</Left>
                 <Height>0.6749cm</Height>
                 <Width>16.24539cm</Width>
@@ -1779,7 +1880,7 @@ ORDER BY ProductName ASC</CommandText>
                       </Paragraph>
                     </Paragraphs>
                     <rd:DefaultName>Textbox7</rd:DefaultName>
-                    <Top>0.10556cm</Top>
+                    <Top>0.10104cm</Top>
                     <Left>0.87871cm</Left>
                     <Height>0.6cm</Height>
                     <Width>3.36591cm</Width>
@@ -1813,7 +1914,7 @@ ORDER BY ProductName ASC</CommandText>
                       </Paragraph>
                     </Paragraphs>
                     <rd:DefaultName>Textbox7</rd:DefaultName>
-                    <Top>0.10556cm</Top>
+                    <Top>0.10104cm</Top>
                     <Left>4.38573cm</Left>
                     <Height>0.6cm</Height>
                     <Width>4.3174cm</Width>
@@ -1848,7 +1949,7 @@ ORDER BY ProductName ASC</CommandText>
                       </Paragraph>
                     </Paragraphs>
                     <rd:DefaultName>Textbox7</rd:DefaultName>
-                    <Top>0.10555cm</Top>
+                    <Top>0.10103cm</Top>
                     <Left>9.05983cm</Left>
                     <Height>0.6cm</Height>
                     <Width>4.01896cm</Width>
@@ -1883,7 +1984,7 @@ ORDER BY ProductName ASC</CommandText>
                       </Paragraph>
                     </Paragraphs>
                     <rd:DefaultName>Textbox7</rd:DefaultName>
-                    <Top>0.10556cm</Top>
+                    <Top>0.10104cm</Top>
                     <Left>13.14935cm</Left>
                     <Height>0.6cm</Height>
                     <Width>3.09605cm</Width>
@@ -1900,9 +2001,9 @@ ORDER BY ProductName ASC</CommandText>
                   </Textbox>
                 </ReportItems>
                 <KeepTogether>true</KeepTogether>
-                <Top>4.11273cm</Top>
+                <Top>3.63756cm</Top>
                 <Left>0.00001cm</Left>
-                <Height>0.86683cm</Height>
+                <Height>0.92329cm</Height>
                 <Width>16.51cm</Width>
                 <ZIndex>11</ZIndex>
                 <Style>
@@ -1921,7 +2022,7 @@ ORDER BY ProductName ASC</CommandText>
             <KeepTogether>true</KeepTogether>
             <Top>8.48705cm</Top>
             <Left>1.51871cm</Left>
-            <Height>4.97956cm</Height>
+            <Height>4.56085cm</Height>
             <Width>16.51001cm</Width>
             <ZIndex>6</ZIndex>
             <Style>
@@ -1960,7 +2061,7 @@ ORDER BY ProductName ASC</CommandText>
               </TablixColumns>
               <TablixRows>
                 <TablixRow>
-                  <Height>0.6cm</Height>
+                  <Height>0.63175cm</Height>
                   <TablixCells>
                     <TablixCell>
                       <CellContents>
@@ -2179,13 +2280,265 @@ ORDER BY ProductName ASC</CommandText>
             <DataSetName>ProductType</DataSetName>
             <Top>1.92829cm</Top>
             <Left>1.51872cm</Left>
-            <Height>0.6cm</Height>
+            <Height>0.63175cm</Height>
             <Width>15.91468cm</Width>
             <ZIndex>7</ZIndex>
             <Style>
               <Border>
                 <Style>None</Style>
               </Border>
+            </Style>
+          </Tablix>
+          <Tablix Name="Tablix5">
+            <TablixBody>
+              <TablixColumns>
+                <TablixColumn>
+                  <Width>0.75328cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>4.45313cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>3.4967cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>1.3182cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>3.09275cm</Width>
+                </TablixColumn>
+                <TablixColumn>
+                  <Width>3.13133cm</Width>
+                </TablixColumn>
+              </TablixColumns>
+              <TablixRows>
+                <TablixRow>
+                  <Height>0.6749cm</Height>
+                  <TablixCells>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox58">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=RowNumber(Nothing)</Value>
+                                  <Style>
+                                    <FontWeight>Bold</FontWeight>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Center</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox9</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox60">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=UCase(Fields!ItemDescriptionGroup.Value)</Value>
+                                  <Style />
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox11</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="TotalQuantity2">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!TotalQuantity.Value</Value>
+                                  <Style>
+                                    <FontFamily>Arial</FontFamily>
+                                    <Format>#,0;(#,0)</Format>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>TotalQuantity</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="UnitCode2">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!UnitCode.Value</Value>
+                                  <Style>
+                                    <FontFamily>Arial</FontFamily>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>UnitCode</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox62">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!TotalPriceUSD.Value</Value>
+                                  <Style>
+                                    <FontFamily>Arial</FontFamily>
+                                    <Format>#,0.00;(#,0.00)</Format>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox18</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox67">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value>=Fields!UnitPriceUSD.Value</Value>
+                                  <Style>
+                                    <Format>0.00000;(0.00000)</Format>
+                                  </Style>
+                                </TextRun>
+                              </TextRuns>
+                              <Style>
+                                <TextAlign>Right</TextAlign>
+                              </Style>
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox13</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Style>None</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
+                  </TablixCells>
+                </TablixRow>
+              </TablixRows>
+            </TablixBody>
+            <TablixColumnHierarchy>
+              <TablixMembers>
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+                <TablixMember />
+              </TablixMembers>
+            </TablixColumnHierarchy>
+            <TablixRowHierarchy>
+              <TablixMembers>
+                <TablixMember>
+                  <Group Name="Details4" />
+                </TablixMember>
+              </TablixMembers>
+            </TablixRowHierarchy>
+            <DataSetName>OffGradeData</DataSetName>
+            <Top>6.91971cm</Top>
+            <Left>1.51874cm</Left>
+            <Height>0.6749cm</Height>
+            <Width>16.24539cm</Width>
+            <ZIndex>8</ZIndex>
+            <Style>
+              <Border>
+                <Style>None</Style>
+              </Border>
+              <FontFamily>Arial</FontFamily>
             </Style>
           </Tablix>
         </ReportItems>
@@ -2403,15 +2756,6 @@ ORDER BY ProductName ASC</CommandText>
       </DefaultValue>
       <Prompt>ToDate</Prompt>
     </ReportParameter>
-    <ReportParameter Name="ToDateCalibrated">
-      <DataType>DateTime</DataType>
-      <DefaultValue>
-        <Values>
-          <Value>=DateAdd(DateInterval.Day,1,Parameters!ToDate.Value)</Value>
-        </Values>
-      </DefaultValue>
-      <Prompt>ToDateCalibrated</Prompt>
-    </ReportParameter>
     <ReportParameter Name="VATPerc">
       <DataType>Integer</DataType>
       <DefaultValue>
@@ -2436,11 +2780,6 @@ ORDER BY ProductName ASC</CommandText>
           <ColumnIndex>1</ColumnIndex>
           <RowIndex>0</RowIndex>
           <ParameterName>ToDate</ParameterName>
-        </CellDefinition>
-        <CellDefinition>
-          <ColumnIndex>2</ColumnIndex>
-          <RowIndex>0</RowIndex>
-          <ParameterName>ToDateCalibrated</ParameterName>
         </CellDefinition>
         <CellDefinition>
           <ColumnIndex>3</ColumnIndex>

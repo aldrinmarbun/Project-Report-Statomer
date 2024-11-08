@@ -1,18 +1,13 @@
--- ================================================
--- Template generated from Template Explorer using:
--- Create Scalar Function (New Menu).SQL
---
--- Use the Specify Values for Template Parameters 
--- command (Ctrl-Shift-M) to fill in the parameter 
--- values below.
---
--- This block of comments will not be included in
--- the definition of the function.
--- ================================================
+USE [Report.Data]
+GO
+
+/****** Object:  UserDefinedFunction [dbo].[SF_CalculateSackage]    Script Date: 11/8/2024 1:52:10 PM ******/
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
+
 -- =============================================
 -- Author:		Admin Bravira
 -- Create date: Nov 7, 2024
@@ -25,8 +20,12 @@ GO
 --
 -- Note		  : Material ID cant be NULL
 --				Incase it null will return 1
+--
+--				JMB + 70 -> 600
+--				JMB + *	 -> 500
+--				Other    -> 25
 -- =============================================
-CREATE FUNCTION SF_CalculateSackage 
+CREATE OR ALTER FUNCTION [dbo].[SF_CalculateSackage] 
 (
 	-- Add the parameters for the function here
 	@MaterialID varchar(64),
@@ -49,37 +48,10 @@ BEGIN
 		BEGIN
 				IF PATINDEX('%JMB%', @MaterialID) > 0 
 					BEGIN
-						-- JMB so divide by 500 first, like in SAP example
-						SELECT	@Quantity = @Quantity / 500;
-						-- Check if 57 in MaterialID
-						-- Ehh, in SAP ProductName is Search we can get it just one JOIN
-						-- But the MaterialID should be usable
-
-						-- IF 57 in MaterialID
-						IF PATINDEX('%57%', @MaterialID) > 0  
+						IF PATINDEX('%70%', @MaterialID) > 0 
 							BEGIN
-								-- IF 65 in MaterialID
-								IF PATINDEX('%65%', @MaterialID) > 0  
-									BEGIN
-										-- IF 70 in MaterialID
-										IF PATINDEX('%70%', @MaterialID) > 0  
-											BEGIN
-												SELECT @Divider = 500;
-											END
-
-										-- IF (57, 65, 78) NOT in MaterialID
-										ELSE
-											BEGIN
-												SELECT @Divider = 25;
-											END
-									END
-								-- IF 57 in MaterialID but NOT 65
-								ELSE 
-									BEGIN
-										SELECT @Divider = 600;
-									END
+								SELECT @Divider = 500;
 							END
-						-- IF 57 NOT in MaterialID
 						ELSE 
 							BEGIN
 								SELECT @Divider = 600;
@@ -94,22 +66,24 @@ BEGIN
 		END
 	ELSE
 		BEGIN
-		SELECT	@isMatIDNull = 1;
+			SELECT	@isMatIDNull = 1;
 		END
 
-
-		
-	
-
 	-- Final Sackage Calculation
-	SELECT	@ResultSAK = CONVERT(INT, CEILING(@Quantity / @Divider))
-
-
-
+	IF @isMatIDNull = 0 
+		BEGIN
+			SELECT	@ResultSAK = CONVERT(INT, CEILING(@Quantity / @Divider))
+		END
+	ELSE
+		BEGIN
+			SELECT	@ResultSAK = 1;
+		END
+	
 
 	-- Return the result of the function
 	RETURN @ResultSAK
 
 END
 GO
+
 

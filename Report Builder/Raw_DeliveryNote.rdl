@@ -9,7 +9,7 @@
       <am:Name>MSRB</am:Name>
       <am:Version>15.0.20283.0</am:Version>
     </am:UpdatedBy>
-    <am:LastModifiedTimestamp>2024-11-07T03:09:26.3668826Z</am:LastModifiedTimestamp>
+    <am:LastModifiedTimestamp>2024-11-08T06:37:30.4012143Z</am:LastModifiedTimestamp>
   </am:AuthoringMetadata>
   <df:DefaultFontFamily>Segoe UI</df:DefaultFontFamily>
   <AutoRefresh>0</AutoRefresh>
@@ -164,23 +164,34 @@ FROM
           </QueryParameter>
         </QueryParameters>
         <CommandText>SELECT
-   DeliveryNote.NoteID
+  DeliveryNote.NoteID
   ,DeliveryNote.PRPName_FormattedName
   ,DeliveryNote.STLAddress_FormattedAddress
-  ,DeliveryNote.BP_Name
+  ,DeliveryNote.FFPName_FormattedName
   ,DeliveryNote.BPFormattedAddress_FormattedPostalAddressDescription
   ,DeliveryNote.SP_StartDateTime
+  ,DeliveryNote.BP_Name
 FROM
   DeliveryNote
 WHERE
-  DeliveryNote.NoteID = @DeliveryNoteID</CommandText>
+  DeliveryNote.NoteID LIKE @DeliveryNoteID</CommandText>
         <rd:DesignerState>
           <QueryDefinition xmlns="http://schemas.microsoft.com/ReportingServices/QueryDefinition/Relational">
             <SelectedColumns>
               <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="NoteID" />
               <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="PRPName_FormattedName" />
               <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="STLAddress_FormattedAddress" />
+              <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="FFPName_FormattedName" />
+              <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="BPFormattedAddress_FormattedPostalAddressDescription" />
+              <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="SP_StartDateTime" />
+              <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="BP_Name" />
             </SelectedColumns>
+            <Filters>
+              <Filter Operator="LIKE">
+                <ColumnExpression ColumnOwner="DeliveryNote" ColumnName="NoteID" />
+                <FilterValue>@DeliveryNoteID</FilterValue>
+              </Filter>
+            </Filters>
           </QueryDefinition>
         </rd:DesignerState>
       </Query>
@@ -195,6 +206,10 @@ WHERE
         </Field>
         <Field Name="STLAddress_FormattedAddress">
           <DataField>STLAddress_FormattedAddress</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="FFPName_FormattedName">
+          <DataField>FFPName_FormattedName</DataField>
           <rd:TypeName>System.String</rd:TypeName>
         </Field>
         <Field Name="BP_Name">
@@ -236,6 +251,7 @@ WHERE
   ,DeliveryNoteMaterialDetail.MaterialQuantity_ObjectID
   ,DeliveryNoteMaterialDetail.MaterialQuantity_ParentObjectID
   ,DeliveryNoteMaterialDetail.MaterialQuantity_Quantity
+  ,dbo.SF_CalculateSackage(DeliveryNoteMaterialDetail.Material_ProductID,DeliveryNoteMaterialDetail.MaterialQuantity_Quantity) AS "SAK"
 FROM
   DeliveryNoteMaterialDetail
 WHERE
@@ -327,6 +343,56 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
         <Field Name="MaterialQuantity_Quantity">
           <DataField>MaterialQuantity_Quantity</DataField>
           <rd:TypeName>System.Decimal</rd:TypeName>
+        </Field>
+        <Field Name="SAK">
+          <DataField>SAK</DataField>
+          <rd:TypeName>System.Int32</rd:TypeName>
+        </Field>
+      </Fields>
+    </DataSet>
+    <DataSet Name="DeliveryNoteItem">
+      <Query>
+        <DataSourceName>ReportData</DataSourceName>
+        <QueryParameters>
+          <QueryParameter Name="@DeliveryNoteID">
+            <Value>=Parameters!DeliveryNoteID.Value</Value>
+          </QueryParameter>
+        </QueryParameters>
+        <CommandText>SELECT
+   DeliveryNoteItem.Item_NoteID
+  ,DeliveryNoteItem.ItemReference_ID
+  ,DeliveryNoteItem.Item_LineItemID
+FROM
+  DeliveryNoteItem
+WHERE
+  DeliveryNoteItem.Item_LineItemID LIKE CONCAT(@DeliveryNoteID, '%')</CommandText>
+        <rd:DesignerState>
+          <QueryDefinition xmlns="http://schemas.microsoft.com/ReportingServices/QueryDefinition/Relational">
+            <SelectedColumns>
+              <ColumnExpression ColumnOwner="DeliveryNoteItem" ColumnName="Item_NoteID" />
+              <ColumnExpression ColumnOwner="DeliveryNoteItem" ColumnName="ItemReference_ID" />
+            </SelectedColumns>
+            <Filters>
+              <Filter Operator="LIKE">
+                <ColumnExpression ColumnOwner="DeliveryNoteItem" ColumnName="Item_NoteID" />
+                <FilterValue>@DeliveryNoteID + '%'</FilterValue>
+              </Filter>
+            </Filters>
+          </QueryDefinition>
+        </rd:DesignerState>
+      </Query>
+      <Fields>
+        <Field Name="Item_NoteID">
+          <DataField>Item_NoteID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="ItemReference_ID">
+          <DataField>ItemReference_ID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
+        </Field>
+        <Field Name="Item_LineItemID">
+          <DataField>Item_LineItemID</DataField>
+          <rd:TypeName>System.String</rd:TypeName>
         </Field>
       </Fields>
     </DataSet>
@@ -536,7 +602,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=First(Fields!ItemReference_ID.Value, "DeliveryNoteItem")</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -600,7 +666,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>-</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -754,7 +820,8 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>Angkutan : </Value>
+                                  <Value>= "Angkutan : " &amp; 
+    First(Fields!FFPName_FormattedName.Value, "DeliveryNote")</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
                                   </Style>
@@ -1057,7 +1124,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Fields!SAK.Value</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1176,10 +1243,38 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <PaddingBottom>2pt</PaddingBottom>
                           </Style>
                         </Textbox>
-                        <ColSpan>2</ColSpan>
                       </CellContents>
                     </TablixCell>
-                    <TablixCell />
+                    <TablixCell>
+                      <CellContents>
+                        <Textbox Name="Textbox24">
+                          <CanGrow>true</CanGrow>
+                          <KeepTogether>true</KeepTogether>
+                          <Paragraphs>
+                            <Paragraph>
+                              <TextRuns>
+                                <TextRun>
+                                  <Value />
+                                  <Style />
+                                </TextRun>
+                              </TextRuns>
+                              <Style />
+                            </Paragraph>
+                          </Paragraphs>
+                          <rd:DefaultName>Textbox24</rd:DefaultName>
+                          <Style>
+                            <Border>
+                              <Color>LightGrey</Color>
+                              <Style>Solid</Style>
+                            </Border>
+                            <PaddingLeft>2pt</PaddingLeft>
+                            <PaddingRight>2pt</PaddingRight>
+                            <PaddingTop>2pt</PaddingTop>
+                            <PaddingBottom>2pt</PaddingBottom>
+                          </Style>
+                        </Textbox>
+                      </CellContents>
+                    </TablixCell>
                     <TablixCell>
                       <CellContents>
                         <Textbox Name="Textbox93">
@@ -1189,7 +1284,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value />
+                                  <Value>=Sum(Fields!SAK.Value, "DeliveryNoteItemMaterial")</Value>
                                   <Style />
                                 </TextRun>
                               </TextRuns>
@@ -1222,6 +1317,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                                   <Value>=Sum(Fields!MaterialQuantity_Quantity.Value, "DeliveryNoteItemMaterial")</Value>
                                   <Style>
                                     <FontFamily>Arial</FontFamily>
+                                    <Format>#,0;#,0 -</Format>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -1244,7 +1340,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                     </TablixCell>
                     <TablixCell>
                       <CellContents>
-                        <Textbox Name="Textbox95">
+                        <Textbox Name="Textbox27">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
@@ -1260,7 +1356,7 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                               <Style />
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox95</rd:DefaultName>
+                          <rd:DefaultName>Textbox27</rd:DefaultName>
                           <Style>
                             <Border>
                               <Color>LightGrey</Color>
@@ -1299,8 +1395,10 @@ DeliveryNoteMaterialDetail.Material_NoteID LIKE @DeliveryNoteID + '%'</CommandTe
                   <Group Name="Details" />
                   <TablixMembers>
                     <TablixMember />
-                    <TablixMember />
                   </TablixMembers>
+                </TablixMember>
+                <TablixMember>
+                  <KeepWithGroup>Before</KeepWithGroup>
                 </TablixMember>
               </TablixMembers>
             </TablixRowHierarchy>
@@ -1513,7 +1611,7 @@ First(Fields!Country.Value, "CompanyInfo")</Value>
                 <Paragraph>
                   <TextRuns>
                     <TextRun>
-                      <Value>="No Surat Jalan   " &amp; "#"</Value>
+                      <Value>="No Surat Jalan   " &amp; First(Fields!NoteID.Value, "DeliveryNote")</Value>
                       <Style />
                     </TextRun>
                   </TextRuns>
