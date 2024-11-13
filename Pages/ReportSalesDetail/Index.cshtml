@@ -1,4 +1,5 @@
 ﻿@page
+@using System.Data;
 @model Report.Pages.ReportSalesDetail.IndexModel
 
 @{
@@ -9,14 +10,14 @@
 
 @if (ViewData["WarningMessage"] != null)
 {
-    <script type="text/javascript">
-        window.onload = function() {
-            alert("@ViewData["WarningMessage"]");
-        }
-        window.onunload = function () {
-            window.location.reload();
-        }
-    </script>
+<script type="text/javascript">
+    window.onload = function() {
+        alert("@ViewData["WarningMessage"]");
+    }
+    window.onunload = function () {
+        window.location.reload();
+    }
+</script>
 }
 
 <style>
@@ -65,5 +66,8 @@
 </p>
 
 <body>
-
+    @if (HttpContext.Session.GetString("_SessionTglDari") != null || HttpContext.Session.GetString("_SessionTglSampai") != null)
+    {
+        <embed src="@Url.Action("OnPostGenerateReport","Index")" />
+    }
 </body>

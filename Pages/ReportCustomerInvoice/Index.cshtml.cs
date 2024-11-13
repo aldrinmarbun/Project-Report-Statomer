@@ -13,9 +13,11 @@ using Microsoft.AspNetCore.Session;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Data;
+using System.IO;
 using Microsoft.Data.SqlClient;
 using TaxIdnProject.SSRS;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using System.Security.Policy;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -47,6 +49,7 @@ namespace Report.Pages.ReportCustomerInvoice
         private const string SessionTglSampai = "_TglSampai";
         private const string SessionKdeCustomer = "_KodeCustomer";
         private const string SessionNotif = "_cntData";
+        private const string Preview = "_view";
 
         private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
         //private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
@@ -73,6 +76,12 @@ namespace Report.Pages.ReportCustomerInvoice
         public IList<PayType> BankType { get; set; } = default!;
 
         public DataTable QueryResult { get; private set; }
+
+        public class Link
+        {
+            public string Message { get; set; }
+        }
+
 
         private readonly IConfiguration _configuration;
 
@@ -154,7 +163,7 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public ActionResult GetPDF(string invID,string filename) {
             string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
-            Dictionary<string, string> param = new Dictionary<string, string>();
+            Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
             param["InvIDParameter"] = invID;
@@ -174,11 +183,25 @@ namespace Report.Pages.ReportCustomerInvoice
             return File(pdfBytes, "application/pdf", fileDownloadName:filename);
         }
 
+        public ActionResult GetPreview(string invID, string filename)
+        {
+            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["InvIDParameter"] = invID;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return new FileContentResult(pdfBytes, "application/pdf");
+        }
+
         public ActionResult GetPDFV2(string invID)
         {
             string filename = invID + "_CustomerInvoice.pdf";
             string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
-            Dictionary<string, string> param = new Dictionary<string, string>();
+            Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
             param["InvIDParameter"] = invID;
@@ -254,6 +277,21 @@ namespace Report.Pages.ReportCustomerInvoice
 
                 return f;
                 //return Redirect(URI);
+            }
+            else if (edit == "view")
+            {
+                // Printing logic
+                string invID = Request.Form["IDInvoiceEdit"];
+                string URI = InvoiceReportExport + InvIDParameter + invID;
+
+                string fName = invID + "_CustomerInvoice.pdf";
+                //this.GetPDF();
+                HttpContext.Session.SetString(Preview, Request.Form["view"].ToString());
+
+                ActionResult f = this.GetPreview(invID: invID, filename: fName);
+
+                return f;
+
             }
             else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
             {

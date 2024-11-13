@@ -35,16 +35,19 @@ using Report.Pages.CustomerMaster;
 using System.Runtime.CompilerServices;
 using Humanizer.Localisation;
 using ClosedXML.Excel;
+using System.IO;
 
 namespace Report.Data {
 	
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=localhost//SQLEXPRESS;"
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
                                                  + "Initial Catalog=Report.Data;Integrated Security=True;";
-		
-		public static async Task<int> processCustMaster (ReportContext context) {
+
+        //SVR-SAP02\STMSERVER2022 for connection string
+
+        public static async Task<int> processCustMaster (ReportContext context) {
 			// Slim down - CustMaster
 			ReportContext _context = context;
 			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
@@ -213,11 +216,134 @@ namespace Report.Data {
             return "tbTermHd and tbTermDt has been added";
 
         }
-	
 
-		// Process Raw Invoice into
-		// P_CustInvoice
-		public static async Task<int> processCustInvoice (ReportContext context) {
+        //   public static DataTable ExtractExcelData(byte[] excelData)
+        //   {
+        //       DataTable dataTable = new DataTable();
+
+        //       using (var stream = new MemoryStream(excelData))
+        //       using (var workbook = new XLWorkbook(stream))
+        //       {
+        //           var worksheet = workbook.Worksheet(1); // Get the first worksheet
+
+        //           // Parse row 9 and row 10 to set up column headers
+        //           var headerRow1 = worksheet.Row(9);
+        //           var headerRow2 = worksheet.Row(10);
+
+        //           List<string> columnNames = new List<string>();
+
+        //           foreach (var cell in headerRow1.CellsUsed())
+        //           {
+        ////var colSpan = cell.WorksheetColumn().CellCount();Console.WriteLine(workingSheet.MergedRanges.GetIntersectedRanges(workingSheet.Cell(startingRow, productGroupColInfo[prodName].minCol)).FirstOrDefault().ColumnCount());
+        //var colSpan = worksheet.MergedRanges.GetIntersectedRanges(cell).FirstOrDefault().ColumnCount();
+        //               if (colSpan > 1)
+        //               {
+        //                   // For merged cells, create composite column names
+        //                   var parentHeader = cell.GetValue<string>();
+        //                   for (int i = 0; i < colSpan; i++)
+        //                   {
+        //                       var childHeader = headerRow2.Cell(cell.Address.ColumnNumber + i).GetValue<string>();
+        //                       columnNames.Add($"{parentHeader} - {childHeader}");
+        //                   }
+        //               }
+        //               else
+        //               {
+        //                   // For unmerged cells, use the second row header directly
+        //                   var childHeader = headerRow2.Cell(cell.Address.ColumnNumber).GetValue<string>();
+        //                   columnNames.Add(childHeader);
+        //               }
+        //           }
+
+        //           // Add columns to DataTable
+        //           foreach (var columnName in columnNames)
+        //           {
+        //               dataTable.Columns.Add(columnName);
+        //           }
+
+        //           // Retrieve data from row 11 onwards
+        //           foreach (var row in worksheet.RowsUsed().Skip(10))
+        //           {
+        //               var dataRow = dataTable.NewRow();
+        //               int columnIndex = 0;
+        //               foreach (var cell in row.CellsUsed())
+        //               {
+        //                   dataRow[columnIndex++] = cell.Value.ToString();
+        //               }
+        //               dataTable.Rows.Add(dataRow);
+        //           }
+        //       }
+        //       return dataTable;
+        //   }
+
+        public static DataTable ExtractExcelData(byte[] excelData)
+        {
+            DataTable dataTable = new DataTable();
+
+            using (var stream = new MemoryStream(excelData))
+            using (var workbook = new XLWorkbook(stream))
+            {
+                var worksheet = workbook.Worksheet(1); // Get the first worksheet
+
+                // Parse row 9 and row 10 to set up column headers
+                var headerRow1 = worksheet.Row(9);
+                var headerRow2 = worksheet.Row(10);
+
+                List<string> columnNames = new List<string>();
+
+                // Iterate through the cells in row 9 and 10 to set up headers
+                foreach (var cell in headerRow1.CellsUsed())
+                {
+                    // Get the merged range for this cell
+                    var mergedRange = worksheet.MergedRanges.FirstOrDefault(mr => mr.Contains(cell));
+
+                    if (mergedRange != null)
+                    {
+                        // For merged cells, create composite column names
+                        var parentHeader = cell.GetValue<string>();
+                        int colSpan = mergedRange.ColumnCount();
+
+                        for (int i = 0; i < colSpan; i++)
+                        {
+                            var childHeader = headerRow2.Cell(cell.Address.ColumnNumber + i).GetValue<string>();
+                            columnNames.Add($"{parentHeader} - {childHeader}");
+                        }
+                    }
+                    else
+                    {
+                        // For unmerged cells, use the second row header directly
+                        var childHeader = headerRow2.Cell(cell.Address.ColumnNumber).GetValue<string>();
+                        columnNames.Add(childHeader);
+                    }
+                }
+
+                // Add columns to DataTable
+                foreach (var columnName in columnNames)
+                {
+                    dataTable.Columns.Add(columnName);
+                }
+
+                // Retrieve data from row 11 onwards
+                foreach (var row in worksheet.RowsUsed().Skip(10))
+                {
+                    var dataRow = dataTable.NewRow();
+                    int columnIndex = 0;
+
+                    foreach (var cell in row.CellsUsed())
+                    {
+                        dataRow[columnIndex++] = cell.Value.ToString();
+                    }
+
+                    dataTable.Rows.Add(dataRow);
+                }
+            }
+
+            return dataTable;
+        }
+
+
+        // Process Raw Invoice into
+        // P_CustInvoice
+        public static async Task<int> processCustInvoice (ReportContext context) {
 			// Slim down - CustInvoice
 			ReportContext _context = context;
 			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
@@ -322,8 +448,7 @@ namespace Report.Data {
 							procInvoice.ItemNote = "Parsing Fault";
 						
 						}
-					}
-					
+					}					
 					
 					// DateTime Calculated -> DueDate
 					// Default: null

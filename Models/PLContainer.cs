@@ -476,7 +476,75 @@ namespace Report.Models
 		
 	}
 	
-	
+	public class P_DeliveryNote
+    {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Required]
+        [Column(TypeName = "int")]
+        public int DeliveryNoteID { get; set; }
+
+        [Column(TypeName = "varchar(256)")]
+        public string? BillToAddress { get; set; }
+
+        [Column(TypeName = "varchar(256)")]
+        public string? ShipToAddress { get; set; }
+
+        [Column(TypeName = "varchar(20)")]
+        public string? PickupOrderNum { get; set; }
+
+        [Column(TypeName = "varchar(50)")]
+        public string? PurchaseOrderID { get; set; }
+
+        public DateTime? ShippingPeriod { get; set; }
+
+        public DateTime? ArrivalPeriod { get; set; }
+
+        [Column(TypeName = "varchar(128)")]
+        public string? Angkutan { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? NoKendaraan { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ContainerNo { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? SealNo { get; set; }
+
+        public DateTime? CurrTime { get; set; }
+    }
+
+    public class P_DeliveryNoteItem
+    {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Required]
+        [Column(TypeName = "int")]
+        public int LineItemID { get; set; }
+
+        [Column(TypeName = "int")]
+        public int DeliveryNoteID { get; set; }
+
+        [Column(TypeName = "varchar(128)")]
+        public string? Description { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string? IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "int")]
+        public int QuantitySak { get; set; }
+
+        [Column(TypeName = "int")]
+        public int QuantityKg { get; set; }
+    }
+
     public class CustInvoice
     {
         [Key]
@@ -1215,6 +1283,7 @@ namespace Report.Models
         public string? ItemReference_DocumentRelationshipRoleCode {  get; set; }
         public string? ItemReference_DocumentRelationshipRoleCodeText {  get; set; }
         public string? ItemReference_ID {  get; set; }
+        //public string? ItemReference_PoID { get; set; }
         public string? ItemReference_ItemID {  get; set; }
         public string? ItemReference_ItemTypeCode {  get; set; }
         public string? ItemReference_ItemTypeCodeText {  get; set; }

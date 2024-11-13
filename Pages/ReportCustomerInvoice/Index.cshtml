@@ -67,6 +67,18 @@
         document.getElementById('GrossAmount').textContent = grossAmount;
     }
 </script>
+
+<script>
+    function redirectToNewTab() {
+        const id = document.getElementById('IDInvoiceEdit').value
+
+        if (id && id !== "") {
+            const url = '/PreviewInvoiceB/' + id;
+            window.open(url, '_blank');
+        }
+    }
+</script>
+
 @* <a href="@Url.Action("GetPDFV2", new { invID = "2015" })">Download PDF</a> *@
 <form asp-page-handler="Data" method="post">
     @* edit modal *@
@@ -215,14 +227,8 @@
         </table>
     </div>
     <div class="modal-footer">
-                @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-		<asp:Button ID="myButton" runat="server" CssClass="btn1"
-            OnClick="btnRedirect_Click" OnClientClick="target ='_blank';" value="KKO" />
         <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
-
-        
-
-        
+        <button type="submit" class="btn btn-info" name="edit" value="" onclick="redirectToNewTab()">Preview</button>
         <button type="submit" class="btn btn-info" name="edit" value="print">Print</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
     </div>
@@ -464,6 +470,11 @@
                     </td>
                 </tr>
             }
+        }
+
+        @if (HttpContext.Session.GetString("_Preview") != null)
+        {
+            <embed src="@Url.Action("GetPreview","index")" />
         }
     </tbody>
 </table>
