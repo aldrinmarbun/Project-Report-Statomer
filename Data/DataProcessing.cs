@@ -1290,8 +1290,823 @@ namespace Report.Data {
 
             return xlsxBytes;
         }
-    
-		public static async Task<byte[]> generateSalesDetailReportV2(string connectionString, DateTime fromDate, DateTime toDate, 
+
+		byte[] generateSalesDetailXLSV2(string connectionString, DateTime fromDate, DateTime toDate,
+								string companyName = "PT. Standard Toyo Polymer", bool showEmptyGroup = false,
+								string local = "IDR", string forex = "USD")
+		{
+
+
+			string getRange(DateTime fromDate, DateTime toDate)
+			{
+				bool isToDateEndofMonh = DateTime.DaysInMonth(toDate.Year, toDate.Month) == toDate.Day;
+				bool isDateSameMonth = fromDate.Year == toDate.Year && fromDate.Month == toDate.Month;
+				bool isFromDateStartofMonth = fromDate.Day == 1;
+
+
+				// Range 1 month
+				if (isDateSameMonth && isDateSameMonth && isFromDateStartofMonth)
+				{
+					return fromDate.ToString("MMMM") + " - Sales Report ";
+				}
+				else
+				{
+					return "Sales Report ";
+					//return fromDate.ToString("ddMMyy") + " - " + toDate.ToString("ddMMyy") + " - Sales Report";
+				}
+			}
+
+			// Get Product group from db
+			List<String?> getProductGroup(string connectionString)
+			{
+
+				List<String?> result = new List<String?>();
+				using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+				{
+					//'2024/01/06', '20NM'
+					conn.Open();
+
+					string sqlQuery = "SELECT MaterialGroup " +
+									   "FROM tbProductGroupMaster " +
+									   "GROUP BY MaterialGroup " +
+									   "ORDER BY MaterialGroup;";
+					SqlCommand sqlCommand = new SqlCommand(sqlQuery, conn);
+					sqlCommand.CommandType = CommandType.Text;
+
+					using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+					{
+						// iterate through results, printing each to console
+						while (rdr.Read())
+						{
+							//Console.WriteLine(rdr.HasRows);
+							string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+							result.Add(temp);
+						}
+					}
+
+
+					//Console.WriteLine(result);
+					conn.Close();
+				}
+
+				return result;
+
+
+
+			}
+
+			// Used SP to get value of a spesific material group value
+			List<(string CompID, string CompName, decimal TotalQty, decimal NetForex, decimal TaxForex, decimal GrossForex
+				, decimal NetLocal, decimal TaxLocal, decimal GrossLocal)> getSalesDetailData(string connectionString, DateTime fromDate, DateTime toDate)
+			{
+
+				List<(string CompID,
+					  string CompName,
+					  decimal TotalQty,
+					  decimal NetForex,
+					  decimal TaxForex,
+					  decimal GrossForex,
+					  decimal NetLocal,
+					  decimal TaxLocal,
+					  decimal GrossLocal)> result =
+							new List<(string CompID,
+									  string CompName,
+									  decimal TotalQty,
+									  decimal NetForex,
+									  decimal TaxForex,
+									  decimal GrossForex,
+									  decimal NetLocal,
+									  decimal TaxLocal,
+									  decimal GrossLocal)>();
+				using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+				{
+					//'2024/01/06', '20NM'
+					conn.Open();
+
+					StringBuilder sqlQueryBuilder = new StringBuilder();
+					sqlQueryBuilder.Append("Select ");
+					sqlQueryBuilder.Append("PCI0.CustomerID, MIN(PCI0.CustomerName) AS CustomerName, SUM(PCII.Quantity) AS TotalQty, ");
+					sqlQueryBuilder.Append("SUM(PCI0.TotalNetAmount * PCI0.exchangeRate) AS TotalNetForex, SUM(PCI0.TotalTaxAmount * PCI0.exchangeRate) AS TotalTaxForex, ");
+					sqlQueryBuilder.Append("SUM(PCI0.TotalGrossAmount * PCI0.exchangeRate) AS TotalGrossForex, SUM(PCI0.TotalNetAmount) AS TotalNetLocal, ");
+					sqlQueryBuilder.Append("SUM(PCI0.TotalTaxAmount) AS TotalTaxLocal, SUM(PCI0.TotalGrossAmount) AS TotalGrossLocal ");
+					sqlQueryBuilder.Append("FROM			P_CustInvoiceItem AS PCII ");
+					sqlQueryBuilder.Append("JOIN            P_CustInvoice AS PCI0 ");
+					sqlQueryBuilder.Append("ON              PCI0.InvoiceID = PCII.InvoiceID ");
+					sqlQueryBuilder.Append("WHERE           PCI0.InvoiceDate >= @DateStart ");
+					sqlQueryBuilder.Append("AND             PCI0.InvoiceDate < DATEADD(D,1,@DateEnd) ");
+					sqlQueryBuilder.Append("AND             PCII.MaterialID IS NOT NULL  ");
+					sqlQueryBuilder.Append("AND             PCII.MaterialID <> '' ");
+					sqlQueryBuilder.Append("GROUP BY        PCI0.CustomerID ");
+					sqlQueryBuilder.Append("ORDER BY        CustomerName ");
+
+
+
+					string sqlQuery = sqlQueryBuilder.ToString();
+					SqlCommand sqlCommand = new SqlCommand(sqlQuery, conn);
+					sqlCommand.CommandType = CommandType.Text;
+					sqlCommand.Parameters.Add("@DateStart", SqlDbType.DateTime2).Value = fromDate;
+					sqlCommand.Parameters.Add("@DateEnd", SqlDbType.DateTime2).Value = toDate;
+					//sqlCommand.Parameters.Add("@DateStart", fromDate);
+
+					using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+					{
+						// iterate through results, printing each to console
+						while (rdr.Read())
+						{
+							//Console.WriteLine(rdr.HasRows);
+							//string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+
+							string CompID = (rdr["CustomerID"] != DBNull.Value) ? rdr["CustomerID"].ToString() : "";
+							string CompName = (rdr["CustomerName"] != DBNull.Value) ? rdr["CustomerName"].ToString() : "";
+							decimal TotalQty = (rdr["TotalQty"] != DBNull.Value) ? (decimal)rdr["TotalQty"] : 0;
+							decimal NetForex = (rdr["TotalNetForex"] != DBNull.Value) ? (decimal)rdr["TotalNetForex"] : 0;
+							decimal TaxForex = (rdr["TotalTaxForex"] != DBNull.Value) ? (decimal)rdr["TotalTaxForex"] : 0;
+							decimal GrossForex = (rdr["TotalGrossForex"] != DBNull.Value) ? (decimal)rdr["TotalGrossForex"] : 0;
+							decimal NetLocal = (rdr["TotalNetLocal"] != DBNull.Value) ? (decimal)rdr["TotalNetLocal"] : 0;
+							decimal TaxLocal = (rdr["TotalTaxLocal"] != DBNull.Value) ? (decimal)rdr["TotalTaxLocal"] : 0;
+							decimal GrossLocal = (rdr["TotalGrossLocal"] != DBNull.Value) ? (decimal)rdr["TotalGrossLocal"] : 0;
+
+
+							result.Add((CompID: CompID, CompName: CompName, TotalQty: TotalQty,
+										NetForex: NetForex, TaxForex: TaxForex, GrossForex: GrossForex,
+										NetLocal: NetLocal, TaxLocal: TaxLocal, GrossLocal: GrossLocal));
+						}
+					}
+
+
+					//Console.WriteLine(result);
+					conn.Close();
+				}
+
+				return result;
+
+			}
+
+
+
+			// Get Sales Detail per Material Group and Company
+			(string? MatGroup, decimal? TotalQty,
+			string? UnitCode, decimal? AvgPriceLocal,
+			decimal? AvgPriceForex, decimal? TotalPriceLocal,
+			decimal? TotalPriceForex) getSalesDetailperMatGroup(string connectionString, DateTime fromDate, DateTime toDate, string CompID, string? MatGroup)
+
+			{
+
+				string? MatGroupVal = null;
+				decimal? TotalQty = null;
+				string? UnitCode = null;
+
+				decimal? AvgPriceLocal = null;
+				decimal? AvgPriceForex = null;
+				decimal? TotalPriceLocal = null;
+				decimal? TotalPriceForex = null;
+
+
+
+				using (SqlConnection conn = new SqlConnection(connectionString: connectionString))
+				{
+					//'2024/01/06', '20NM'
+					conn.Open();
+
+					string spName = "[SP_CalculateSalesDetail]";
+					SqlCommand sqlCommand = new SqlCommand(spName, conn);
+					sqlCommand.CommandType = CommandType.StoredProcedure;
+
+
+
+					sqlCommand.Parameters.Add(new SqlParameter("@DateStart", fromDate));
+					sqlCommand.Parameters.Add(new SqlParameter("@DateEnd", toDate));
+					sqlCommand.Parameters.Add(new SqlParameter("@CustomerID", CompID));
+					sqlCommand.Parameters.Add(new SqlParameter("@MaterialGroup", MatGroup));
+					// sqlCommand.Parameters.Add("@MaterialGroup", SqlDbType.VarChar).Value = "STM-65";
+					// Console.WriteLine(string.Join(",", sqlCommand.Parameters.Cast<SqlParameter>().ToList().Select(p => $"{p.ParameterName}={p.Value}")));
+
+
+
+					using (SqlDataReader rdr = sqlCommand.ExecuteReader())
+					{
+						// iterate through results, printing each to console
+						while (rdr.Read())
+						{
+							//  (string? MatGroup, decimal? TotalQty,
+							//string? UnitCode, decimal? AvgPriceLocal,
+							//decimal? AvgPriceForex, decimal? TotalPriceLocal,
+							//decimal? TotalPriceForex)
+							//Console.WriteLine(rdr.HasRows);
+							//string? temp = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+							//result.Add(temp);
+
+							MatGroupVal = (rdr["MaterialGroup"] != DBNull.Value) ? rdr["MaterialGroup"].ToString() : null;
+							TotalQty = (rdr["TotalQuantity"] != DBNull.Value) ? (decimal?)rdr["TotalQuantity"] : null;
+							UnitCode = (rdr["UnitCode"] != DBNull.Value) ? rdr["UnitCode"].ToString() : null;
+
+							AvgPriceLocal = (rdr["AvgPriceLocal"] != DBNull.Value) ? (decimal?)rdr["AvgPriceLocal"] : null;
+							AvgPriceForex = (rdr["AvgPriceForex"] != DBNull.Value) ? (decimal?)rdr["AvgPriceForex"] : null;
+							TotalPriceLocal = (rdr["TotalPriceLocal"] != DBNull.Value) ? (decimal?)rdr["TotalPriceLocal"] : null;
+							TotalPriceForex = (rdr["TotalPriceForex"] != DBNull.Value) ? (decimal?)rdr["TotalPriceForex"] : null;
+
+
+						}
+					}
+
+					//Console.WriteLine(result);
+					conn.Close();
+				}
+				(string? MatGroup, decimal? TotalQty,
+				 string? UnitCode, decimal? AvgPriceLocal,
+				 decimal? AvgPriceForex, decimal? TotalPriceLocal,
+				 decimal? TotalPriceForex) result = (MatGroup: MatGroupVal, TotalQty: TotalQty,
+													 UnitCode: UnitCode, AvgPriceLocal: AvgPriceLocal,
+													 AvgPriceForex: AvgPriceForex, TotalPriceLocal: TotalPriceLocal,
+													 TotalPriceForex: TotalPriceForex);
+				return result;
+			}
+			// CompanyName
+			// Use Param
+
+			// Set OffGrade Name 
+			string offGradeGroupName = "Off Grade";
+			DateTime creationTime = DateTime.Now;
+
+
+			// Starting Data cell
+			// Not Header 
+			int startingRow = 9;        // Always refer to header
+			int startingColumn = 1;     // This refer to Customer Column
+
+			int dataStartRow = startingRow + 2;
+			int dataStartColumn = startingColumn;
+
+
+			// Product group Header, Such AS PR-100, TH-600 etc
+			// Starting row of Product Group Header 
+			int startingProductGroupHeaderRow = startingRow;
+			int startingProductGroupHeaderColumn = -1; // Put after the GeneralDataHeader, Dynamic Location
+
+			// Ending Col -> Bottom Right
+			int endingRow = -1;
+			int endingColumn = -1;
+
+			// HardCoding
+			// XLSX Sheet
+			Dictionary<string, IXLWorksheet> workSheet = new Dictionary<string, IXLWorksheet>();
+			workSheet[local] = null;
+			workSheet[forex] = null;
+
+
+			// GeneralData ColSize [CustName, TotalQty, Amount, VAT, Total Amount]
+			int[] generalDataColSize = new int[] { 40, 15, 18, 18, 18 };
+			string[] generalDataText = new string[] { "Customer", "Total Qty", "Amount", "VAT", "Total Amount" };
+
+
+			// General Product Group 
+			// Key -> column text
+			// Value -> Column Size
+			Dictionary<string, int> generalProdGroup = new Dictionary<string, int>
+	{
+		{"Qty", 10},
+        //{"Total", 15},
+        {"Avg Price", 10}
+	};
+
+			// Generic Data Number Format
+			List<string> genericDataNumFormat = new List<string> { "#,##0", "#,##0.00", "#,##0.00", "#,##0.00" };
+			Dictionary<string, string> prodDataNumFormat = new Dictionary<string, string> {
+		{"Qty", "#,##0"},
+        //{"Total", "#,##0.00"},
+        {"Avg Price", "#,##0.000000"}
+	};
+
+
+
+			// Byte result
+			byte[] byteResult = new byte[] { };
+
+			using (XLWorkbook workBook = new XLWorkbook())
+			{
+
+				// Generate the Sheet with SheetName
+				foreach (string currCode in workSheet.Keys.ToList())
+				{
+					// Get Month Name for Sheet
+					string sheetName = String.Format("{0}({1})", getRange(fromDate, toDate), currCode);
+					workSheet[currCode] = workBook.Worksheets.Add(sheetName);
+				}
+
+
+
+
+				// Set Table Header Value
+				// General Data Header
+				int lastGeneralDataHeader = -1;
+				foreach (string currCode in workSheet.Keys.ToList())
+				{
+					IXLWorksheet workingSheet = workSheet[currCode];
+					// Work from this for header
+					int pointerRow = startingRow;
+					int pointerColumn = startingColumn;
+
+					// Iterate Through all Header Summary Column
+
+					for (int i = 0; i < generalDataColSize.Length; i++)
+					{
+						IXLRange summaryHeader = workingSheet.Range(workingSheet.Cell(pointerRow, pointerColumn),
+																	workingSheet.Cell(pointerRow + 1, pointerColumn));
+
+						summaryHeader.Value = generalDataText[i];
+						workingSheet.Column(pointerColumn).Width = currCode != "USD" ? generalDataColSize[i] + 4 : generalDataColSize[i];
+						summaryHeader.Merge();
+
+
+						// Border
+						summaryHeader.Style
+							.Border.SetTopBorder(XLBorderStyleValues.Thin)
+							.Border.SetRightBorder(XLBorderStyleValues.Thin)
+							.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+							.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+
+						// Aligment
+						summaryHeader.Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+						summaryHeader.Style.Alignment.SetVertical(XLAlignmentVerticalValues.Center);
+
+						// Move Column Right
+						pointerColumn = pointerColumn + 1;
+					}
+					lastGeneralDataHeader = pointerColumn;
+				}
+
+
+				// Generate Product Group Header Info
+				startingProductGroupHeaderColumn = lastGeneralDataHeader;
+				Dictionary<string?, (int minCol, int maxCol, Dictionary<string?, int> subCol)> productGroupColInfo = new Dictionary<string?, (int minCol, int maxCol, Dictionary<string?, int> subCol)>();
+				//Dictionary<string?, List<String>> productGroupCol = new Dictionary<string?, List<String>>();
+				List<string?> productGroupList = getProductGroup(connectionString);
+
+				// IMPORTANT
+				//productGroupList.Add(offGradeGroupName);
+				int prodColStart = startingProductGroupHeaderColumn;
+				foreach (string? productGroupName in productGroupList)
+				{
+					// Inside
+					Dictionary<string?, int> subColumn = new Dictionary<string?, int>();
+					int minCol = prodColStart;
+					int maxCol = prodColStart;
+					foreach (string subColKey in generalProdGroup.Keys.ToList())
+					{
+						Console.WriteLine(productGroupName + " - " + subColKey);
+						subColumn[subColKey] = prodColStart;
+						prodColStart = prodColStart + 1;
+					}
+
+					maxCol = prodColStart - 1;
+
+					productGroupColInfo[productGroupName] = (minCol: minCol, maxCol: maxCol, subCol: subColumn);
+					//Console.WriteLine(productGroupColInfo[productGroupName].subCol["Qty"]);
+				}
+
+
+				// Set Product Group Header Info in Sheet
+				foreach (string currCode in workSheet.Keys.ToList())
+				{
+					IXLWorksheet workingSheet = workSheet[currCode];
+
+					foreach (string prodName in productGroupColInfo.Keys.ToList())
+					{
+						// Product GroupName
+						IXLRange prodNameCol = workingSheet.Range(workingSheet.Cell(startingRow, productGroupColInfo[prodName].minCol),
+																   workingSheet.Cell(startingRow, productGroupColInfo[prodName].maxCol));
+						prodNameCol.Value = prodName;
+						prodNameCol.Merge();
+						//Console.WriteLine(workingSheet.MergedRanges.GetIntersectedRanges(workingSheet.Cell(startingRow, productGroupColInfo[prodName].minCol)).FirstOrDefault().ColumnCount());
+
+						prodNameCol.Style.Alignment.SetVertical(XLAlignmentVerticalValues.Center);
+						prodNameCol.Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+						// Border ?
+						prodNameCol.Style
+							.Border.SetTopBorder(XLBorderStyleValues.Thin)
+							.Border.SetRightBorder(XLBorderStyleValues.Thin)
+							.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+							.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+
+						// Now Sub Column
+						// Qty, Total, Avg
+						foreach (string subColKey in productGroupColInfo[prodName].subCol.Keys.ToList<string>())
+						{
+							IXLCell subColCell = workingSheet.Cell(startingRow + 1, productGroupColInfo[prodName].subCol[subColKey]);
+
+							// Text
+							subColCell.Value = subColKey;
+
+							// Alignment n WIdth
+							subColCell.Style.Alignment.SetHorizontal(XLAlignmentHorizontalValues.Center);
+							workingSheet.Column(productGroupColInfo[prodName].subCol[subColKey]).Width = currCode != "USD" ? generalProdGroup[subColKey] + 4 : generalProdGroup[subColKey];
+
+
+							subColCell.Style
+							.Border.SetTopBorder(XLBorderStyleValues.Thin)
+							.Border.SetRightBorder(XLBorderStyleValues.Thin)
+							.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+							.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+
+						}
+
+
+					}
+
+
+				}
+
+				// Get Generic Data, Qty, VAT, Net, Gross, 
+				List<(string CompID,
+					  string CompName,
+					  decimal TotalQty,
+					  decimal NetForex,
+					  decimal TaxForex,
+					  decimal GrossForex,
+					  decimal NetLocal,
+					  decimal TaxLocal,
+					  decimal GrossLocal)> genericSales = getSalesDetailData(connectionString, fromDate, toDate);
+
+				// Contain current row -> used
+				int dataIndexRow = dataStartRow;
+
+				// Iterate thorough each company
+				foreach ((string CompID,
+						  string CompName,
+						  decimal TotalQty,
+						  decimal NetForex,
+						  decimal TaxForex,
+						  decimal GrossForex,
+						  decimal NetLocal,
+						  decimal TaxLocal,
+						  decimal GrossLocal) salesSummary in genericSales)
+				{
+
+					// Generic Data
+					foreach (string currCode in workSheet.Keys.ToList())
+					{
+						// Get the sheet
+						IXLWorksheet workingSheet = workSheet[currCode];
+
+						// Iterate through cell
+						// Work from this for header
+						int pointerRow = dataIndexRow;
+						int pointerColumn = startingColumn;
+
+						// Data Cell
+						IXLCell custNameCell = workingSheet.Cell(pointerRow, startingColumn);
+						IXLCell ttlQtyCell = workingSheet.Cell(pointerRow, startingColumn + 1);
+						IXLCell ttlNetCell = workingSheet.Cell(pointerRow, startingColumn + 2);
+						IXLCell ttlTaxCell = workingSheet.Cell(pointerRow, startingColumn + 3);
+						IXLCell ttlGrsCell = workingSheet.Cell(pointerRow, startingColumn + 4);
+
+						// Fill the Data
+						custNameCell.Value = salesSummary.CompName;
+						ttlQtyCell.Value = salesSummary.TotalQty;
+
+						// For Spesific Data, local and forex spesific
+						if (currCode.Equals(local))
+						{
+							// Local currency
+							ttlNetCell.Value = salesSummary.NetLocal;
+							ttlTaxCell.Value = salesSummary.TaxLocal;
+							ttlGrsCell.Value = salesSummary.GrossLocal;
+
+						}
+						else
+						{
+							// Forex Currency
+							ttlNetCell.Value = salesSummary.NetForex;
+							ttlTaxCell.Value = salesSummary.TaxForex;
+							ttlGrsCell.Value = salesSummary.GrossForex;
+						}
+
+						// Set Number format
+						ttlQtyCell.Style.NumberFormat.Format = genericDataNumFormat[0];
+						ttlNetCell.Style.NumberFormat.Format = genericDataNumFormat[1];
+						ttlTaxCell.Style.NumberFormat.Format = genericDataNumFormat[2];
+						ttlGrsCell.Style.NumberFormat.Format = genericDataNumFormat[3];
+
+
+						ttlQtyCell.Style
+								.Border.SetTopBorder(XLBorderStyleValues.Thin)
+								.Border.SetRightBorder(XLBorderStyleValues.Thin)
+								.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+								.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+						ttlNetCell.Style
+								.Border.SetTopBorder(XLBorderStyleValues.Thin)
+								.Border.SetRightBorder(XLBorderStyleValues.Thin)
+								.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+								.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+						ttlTaxCell.Style
+								.Border.SetTopBorder(XLBorderStyleValues.Thin)
+								.Border.SetRightBorder(XLBorderStyleValues.Thin)
+								.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+								.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+						ttlGrsCell.Style
+								.Border.SetTopBorder(XLBorderStyleValues.Thin)
+								.Border.SetRightBorder(XLBorderStyleValues.Thin)
+								.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+								.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+
+					}
+					// Iterate through all productGroup
+					foreach (string? prodGroupName in productGroupColInfo.Keys.ToList())
+					{
+						string? mg = prodGroupName == offGradeGroupName ? "PVC OFF-Grade" : prodGroupName;
+						(string? MatGroup, decimal? TotalQty,
+						 string? UnitCode, decimal? AvgPriceLocal,
+						 decimal? AvgPriceForex, decimal? TotalPriceLocal,
+						 decimal? TotalPriceForex) result =
+						 getSalesDetailperMatGroup(connectionString: connectionString, fromDate: fromDate, toDate: toDate, CompID: salesSummary.CompID, MatGroup: mg);
+
+
+						foreach (string currCode in workSheet.Keys.ToList())
+						{
+							// Get the sheet
+							IXLWorksheet workingSheet = workSheet[currCode];
+
+							// Iterate thorough subcol
+							//Console.WriteLine("Qty", prodGroupName);
+
+							foreach (string colName in productGroupColInfo[prodGroupName].subCol.Keys.ToList())
+							{
+								IXLCell currCell = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodGroupName].subCol[colName]);
+
+								if (colName.Equals("Qty"))
+								{
+									currCell.Value = result.TotalQty;
+								}
+								else if (colName.Equals("Total"))
+								{
+									currCell.Value = currCode == local ? result.TotalPriceLocal : result.TotalPriceForex;
+								}
+								else if (colName.Equals("Avg Price"))
+								{
+									currCell.Value = currCode == local ? result.AvgPriceLocal : result.AvgPriceForex;
+								}
+
+
+								currCell.Style.NumberFormat.Format = currCode != "USD" ? "#,##0.00" : prodDataNumFormat[colName];
+								currCell.Style
+										.Border.SetTopBorder(XLBorderStyleValues.Thin)
+										.Border.SetRightBorder(XLBorderStyleValues.Thin)
+										.Border.SetBottomBorder(XLBorderStyleValues.Thin)
+										.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+
+							}
+
+						}
+					}
+
+
+
+
+
+					dataIndexRow = dataIndexRow + 1;
+
+				}
+
+
+
+				// Now total Generic Data
+				for (int i = 1; i < lastGeneralDataHeader; i++)
+				{
+					foreach (string currCode in workSheet.Keys.ToList())
+					{
+						// Get the sheet
+						IXLWorksheet workingSheet = workSheet[currCode];
+
+						// Value
+						IXLCell currCell = workingSheet.Cell(dataIndexRow, i);
+						if (i == 1)
+						{
+							currCell.Value = "Total";
+
+						}
+						else
+						{
+							string colLetter = currCell.WorksheetColumn().ColumnLetter();
+							currCell.FormulaA1 = String.Format("=SUM({0}{1}:{2}{3})", colLetter, dataStartRow, colLetter, dataIndexRow - 1);
+							currCell.Style.NumberFormat.Format = genericDataNumFormat[i - 2];
+						}
+						currCell.Style.Font.Bold = true;
+						currCell.Style
+								.Border.SetTopBorder(XLBorderStyleValues.Medium)
+								.Border.SetRightBorder(XLBorderStyleValues.Thin)
+								.Border.SetBottomBorder(XLBorderStyleValues.Medium)
+								.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+					}
+				}
+
+
+
+				// Get Right Most -> col in INT
+				int lastCol = -1;
+
+				// For GroupProduct Info Calculation
+				foreach (string prodName in productGroupColInfo.Keys.ToList())
+				{
+					// Iterate through this
+
+					//
+					foreach (string currCode in workSheet.Keys.ToList())
+					{
+						// Get the sheet
+						IXLWorksheet workingSheet = workSheet[currCode];
+
+						foreach (string subColName in productGroupColInfo[prodName].subCol.Keys.ToList())
+						{
+
+							// Value
+							IXLCell currCell = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName]);
+
+							lastCol = currCell.WorksheetColumn().ColumnNumber();
+							if (subColName.Equals("Avg Price"))
+							{
+
+								string qtyName = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName] - (productGroupColInfo[prodName].subCol.ToList().Count - 1))
+															  .WorksheetColumn().ColumnLetter() + (dataIndexRow - 1).ToString();
+								string ttlName = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName] - (productGroupColInfo[prodName].subCol.ToList().Count - 2))
+															  .WorksheetColumn().ColumnLetter() + (dataIndexRow - 1).ToString();
+								string avgName = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName])
+															  .WorksheetColumn().ColumnLetter() + (dataIndexRow - 1).ToString();
+
+								string qtyStart = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName] - (productGroupColInfo[prodName].subCol.ToList().Count - 1))
+															  .WorksheetColumn().ColumnLetter() + dataStartRow;
+
+								string avgStart = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName])
+									  .WorksheetColumn().ColumnLetter() + dataStartRow;
+
+								string qtyCheck = workingSheet.Cell(dataIndexRow, productGroupColInfo[prodName].subCol[subColName] - (productGroupColInfo[prodName].subCol.ToList().Count - 1))
+															  .WorksheetColumn().ColumnLetter() + (dataIndexRow).ToString();
+								// dataStartRow
+								// =SUMPRODUCT(H11:H72, I11:I72)/SUM(H11:H72)
+								// =IF(P73 = 0, 0, SUMPRODUCT(P73, Q73)/SUM(P73))
+								string cFA = String.Format("=IF({4} <= 0, 0, SUMPRODUCT({2}:{0}, {3}:{1})/SUM({3}:{0}))", qtyName, avgName, qtyStart, avgStart, qtyCheck);
+								//string cellFormulaAvg = String.Format("=IF({1} > 0,{0}/{1}, 0)", ttlName, qtyName, qtyName);
+								currCell.FormulaA1 = cFA;
+
+
+							}
+							else
+							{
+								string colLetter = currCell.WorksheetColumn().ColumnLetter();
+								currCell.FormulaA1 = String.Format("=IF(SUM({0}{1}:{2}{3}) = 0, 0, SUM({0}{1}:{2}{3}))", colLetter, dataStartRow, colLetter, dataIndexRow - 1);
+							}
+							currCell.Style.Font.Bold = true;
+							currCell.Style.NumberFormat.Format = prodDataNumFormat[subColName];
+							currCell.Style.NumberFormat.Format = subColName == "Avg Price" && currCode != "USD" ? "#,##0.00" : prodDataNumFormat[subColName];
+
+							currCell.Style
+									.Border.SetTopBorder(XLBorderStyleValues.Medium)
+									.Border.SetRightBorder(XLBorderStyleValues.Thin)
+									.Border.SetBottomBorder(XLBorderStyleValues.Medium)
+									.Border.SetLeftBorder(XLBorderStyleValues.Thin);
+						}
+					}
+
+
+				}
+
+				// Clear Empty Group
+				//Console.WriteLine(showEmptyGroup);
+				//if (!showEmptyGroup)
+				//{
+				//	for (int i = lastCol; i >= 1; i--)
+				//	{
+				//		foreach (string currCode in workSheet.Keys.ToList())
+				//		{
+				//			// Get the sheet
+				//			IXLWorksheet workingSheet = workSheet[currCode];
+
+				//			// Value CELL
+				//			IXLCell currCell = workingSheet.Cell(dataIndexRow, i);
+
+				//			decimal? val = null;
+				//                  //Console.WriteLine("*" + val);
+				//                  bool success = currCell.TryGetValue<decimal?>(out val);
+				//			if (success)
+				//			{
+				//                      //Console.WriteLine("BAm ;" + dataIndexRow + "," + currCell.WorksheetColumn().ColumnNumber());
+				//                      //Console.WriteLine(val);
+				//                      decimal temp = success ? val.HasValue ? val.Value : 0 : 0;
+				//				if (temp == 0)
+				//				{
+				//                          //Console.WriteLine("Bang ;" + dataIndexRow +"," +currCell.WorksheetColumn().ColumnNumber());
+				//					workingSheet.Column(currCell.WorksheetColumn().ColumnNumber()).Delete();
+				//				}
+				//			}
+				//		}
+				//	}
+				//}
+
+				// Get Column to Delete
+				List<int> columnToDelete = new List<int>();
+
+				if (!showEmptyGroup)
+				{
+
+					// Get Column to Kill
+					for (int i = 1; i <= lastCol; i++)
+					{
+						IXLWorksheet workingSheet = workSheet[workSheet.Keys.ToList().FirstOrDefault()];
+
+						// Value Cell
+						IXLCell currCell2 = workingSheet.Cell(dataIndexRow, i);
+						Console.WriteLine("Bang : " + dataIndexRow + ", " + i + "[Val]");
+						Console.WriteLine(currCell2.FormulaA1);
+
+						decimal? cellValue = null;
+						bool isValidDecimal = currCell2.TryGetValue<decimal?>(out cellValue);
+						Console.WriteLine("CVal" + cellValue);
+						if (isValidDecimal)
+						{
+							decimal temp = isValidDecimal ? cellValue.HasValue ? cellValue.Value : 0 : 0;
+							Console.WriteLine(temp);
+							if (temp <= 0)
+							{
+								columnToDelete.Add(currCell2.WorksheetColumn().ColumnNumber());
+								columnToDelete.Add(currCell2.WorksheetColumn().ColumnNumber() + 1);
+							}
+
+						}
+					}
+				}
+
+				// Sort Descending
+				columnToDelete.Sort((x, y) => y.CompareTo(x));
+				Console.WriteLine(string.Join(",", columnToDelete));
+
+				if (columnToDelete.Count > 0 && !showEmptyGroup)
+				{
+					foreach (int colNum in columnToDelete)
+					{
+						foreach (string currCode in workSheet.Keys.ToList())
+						{
+							// Get the sheet
+							IXLWorksheet workingSheet = workSheet[currCode];
+
+							workingSheet.Column(colNum).Delete();
+						}
+
+
+					}
+
+
+				}
+
+
+
+				// Lastly
+				// Header data -> Title, period, created on, etc
+				foreach (string currCode in workSheet.Keys.ToList())
+				{
+
+					IXLWorksheet workingSheet = workSheet[currCode];
+					//workSheet[currCode].Column(1).Width = 40;
+					workingSheet.Cell(1, 1).Value = companyName;
+
+					//workingSheet.Cell(1, 1).Style.Font.FontSize = 14;
+					//workingSheet.Cell(1, 1).Style.Font.Bold = true;
+
+					workingSheet.Cell(1, 1).Style
+							.Font.SetFontSize(14)
+							.Font.SetBold(true);
+
+
+					workingSheet.Range(workingSheet.Cell(1, 1), workingSheet.Cell(1, 3)).Merge();
+
+					IXLRange sheetTitle = workingSheet.Range(workingSheet.Cell(3, 1), workingSheet.Cell(3, 3));
+					sheetTitle.Value = String.Format("Sales Report ({0})", currCode);
+					sheetTitle.Merge();
+
+					IXLRange sheetPeriod = workingSheet.Range(workingSheet.Cell(4, 1), workingSheet.Cell(4, 3));
+					sheetPeriod.Value = String.Format("Periode : {0} s/d {1}", fromDate.ToString("dd MMM yyyy"), toDate.ToString("dd MMM yyyy"));
+					sheetPeriod.Merge();
+
+					IXLRange sheetCreationTime = workingSheet.Range(workingSheet.Cell(5, 1), workingSheet.Cell(5, 3));
+					sheetCreationTime.Value = String.Format("Created On :  {0}", creationTime.ToString("dd/MM/yyyy HH:mm:ss"));
+					sheetCreationTime.Merge();
+
+				}
+
+
+
+				using (MemoryStream excelByteStream = new MemoryStream())
+				{
+					workBook.SaveAs(excelByteStream);
+					byteResult = excelByteStream.ToArray();
+				}
+
+			}
+
+
+			return byteResult;
+		}
+
+
+		public static async Task<byte[]> generateSalesDetailReportV2_0(string connectionString, DateTime fromDate, DateTime toDate, 
                                 string companyName = "PT. Standard Toyo Polymer", bool showEmptyGroup = true,
                                 string local = "IDR", string forex = "USD")
 		{
