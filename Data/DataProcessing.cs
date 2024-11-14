@@ -1291,7 +1291,7 @@ namespace Report.Data {
             return xlsxBytes;
         }
 
-		byte[] generateSalesDetailXLSV2(string connectionString, DateTime fromDate, DateTime toDate,
+        public static async Task<byte[]> generateSalesDetailXLSV2(string connectionString, DateTime fromDate, DateTime toDate,
 								string companyName = "PT. Standard Toyo Polymer", bool showEmptyGroup = false,
 								string local = "IDR", string forex = "USD")
 		{

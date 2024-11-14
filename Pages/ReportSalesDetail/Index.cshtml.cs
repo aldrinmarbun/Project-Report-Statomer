@@ -128,23 +128,27 @@ namespace Report.Pages.ReportSalesDetail
             { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
         }
 
+        //public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
+        //{
+        //    string connectionString = _configuration.GetConnectionString("ReportContext");
+        //    Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailXLSV2(connectionString, FromDate, ToDate);
+        //    HttpContext.Session.SetString(SessionTglDari, FromDate.ToString());
+        //    HttpContext.Session.SetString(SessionTglSampai, ToDate.ToString());
+        //    excelByteTask.Wait();
+        //    byte[] excelBytes = excelByteTask.Result;
+        //    string fName = FromDate.Year == ToDate.Year
+        //                 ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
+        //                 : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
+        //    //ReportData = DataProcessing.ExtractExcelData(excelBytes);
+        //    //return new FileContentResult(pdfData, "application/pdf");
+        //    //return Page();
+        //    return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
+        //}
+
+        //Temporary Function for Under Construction
         public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
         {
-            string connectionString = _configuration.GetConnectionString("ReportContext");
-            Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailReportV2(connectionString, FromDate, ToDate);
-            HttpContext.Session.SetString(SessionTglDari, FromDate.ToString());
-            HttpContext.Session.SetString(SessionTglSampai, ToDate.ToString());
-            excelByteTask.Wait();
-            byte[] excelBytes = excelByteTask.Result;
-            string fName = FromDate.Year == ToDate.Year
-                         ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
-                         : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
-            //ReportData = DataProcessing.ExtractExcelData(excelBytes);
-            //return new FileContentResult(pdfData, "application/pdf");
-            //return Page();
-            return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
+            return LocalRedirect("/UnderConstruction");
         }
-
-
     }
 }

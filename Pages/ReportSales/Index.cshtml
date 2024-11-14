@@ -38,7 +38,7 @@
         const Curr = document.getElementById('Curr').value
 
         if (FromDate && FromDate !== "") {
-            const url = '/PreviewSalesNew/' + Curr + '/' + FromDate + '/' + ToDate;
+            const url = '/PreviewSalesDetail/' + Curr + '/' + FromDate + '/' + ToDate;
             window.open(url, '_blank');
         }
     }
@@ -50,7 +50,9 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="exampleModalLabel">Generate Report Sales - Overview (USD)</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
                     <table>
@@ -70,7 +72,7 @@
                     </table>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary" onclick="redirectToNewTab()">Confirm</button>
                 </div>
             </div>
