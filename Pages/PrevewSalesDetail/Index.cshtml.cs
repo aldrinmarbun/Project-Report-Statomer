@@ -10,21 +10,23 @@ namespace TaxIdnProject.Pages.PreviewSalesDetail
 {
     public class IndexModel : PageModel
     {
-		public string Base64Str = "";
-		public string Title = "";
+        public string Base64Str = "";
+        public string Title = "";
 
-		public void OnGet(string Curr, DateTime FromDate, DateTime ToDate) {
-			if (FromDate != null && ToDate != null) {
-				this.Base64Str = Convert.ToBase64String(this.GetPDFSales(Curr,FromDate,ToDate));
-				this.Title = FromDate.Month == ToDate.Month && FromDate.Year == ToDate.Year
-					? "Sales Report Detail " + FromDate.ToString("MMM yyyy") 
-					: "Sales Report Detail " + FromDate.ToString("MMM yyyy") + " - " + ToDate.ToString("MMM yyyy");
-			}
-			//string fName = FromDate.Year == ToDate.Year
-			//             ? String.Format("SalesReport-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
-			//             : String.Format("SalesReport-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
+        public void OnGet(string Group, string Curr, DateTime FromDate, DateTime ToDate)
+        {
+            if (FromDate != null && ToDate != null)
+            {
+                this.Base64Str = Convert.ToBase64String(this.GetPDFSales(Group, Curr, FromDate, ToDate));
+                this.Title = FromDate.Month == ToDate.Month && FromDate.Year == ToDate.Year
+                    ? "Sales Report Detail " + FromDate.ToString("MMM yyyy")
+                    : "Sales Report Detail " + FromDate.ToString("MMM yyyy") + " - " + ToDate.ToString("MMM yyyy");
+            }
+            //string fName = FromDate.Year == ToDate.Year
+            //             ? String.Format("SalesReport-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
+            //             : String.Format("SalesReport-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
 
-		}
+        }
 
         public static byte[] MergePdf(List<byte[]> pdfs)
         {
@@ -53,37 +55,65 @@ namespace TaxIdnProject.Pages.PreviewSalesDetail
         }
 
 
-        public byte[] GetPDFSales(string Curr, DateTime FromDate, DateTime ToDate)
-		{
-			string url = "";
-			string url_offgrade = "";
-			if (Curr == "USD")
-			{
-				url = "/Staging/" + "Sales Report Detail - Customer USD";
-				url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer USD";
+        public byte[] GetPDFSales(string Group, string Curr, DateTime FromDate, DateTime ToDate)
+        {
+            string url = "";
+            string url_offgrade = "";
+            if (Curr == "USD")
+            {
+                if (Group.Equals("Cust"))
+                {
+                    url = "/Staging/" + "Sales Report Detail - Customer USD";
+                    url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer USD";
+                }
+                else if (Group.Equals("InvID"))
+                {
+                    url = "/Staging/" + "Sales Report Detail - Invoice USD";
+                    url_offgrade = "/Staging/" + "Sales Report Detail OffGrade - Invoice USD";
+                }
             }
-            else if (Curr == "IDR"){
-				url = "/Staging/" + "Sales Report Detail - Customer IDR";
-                url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer IDR";
+            else if (Curr == "IDR")
+            {
+                if (Group.Equals("Cust")) 
+                {
+                    url = "/Staging/" + "Sales Report Detail - Customer IDR";
+                    url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer IDR";
+                }
+                else if (Group.Equals("InvID"))
+                {
+                    url = "/Staging/" + "Sales Report Detail - Invoice IDR";
+                    url_offgrade = "/Staging/" + "Sales Report Detail OffGrade - Invoice IDR";
+                }
             }
-			Dictionary<string, object> param2 = new Dictionary<string, object>() {
-				{"FromDate",FromDate},
-				{"ToDate",ToDate}
-			};
+            Dictionary<string, object> param2 = new Dictionary<string, object>() {
+                {"FromDate",FromDate},
+                {"ToDate",ToDate}
+            };
 
-			Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param2);
-			pdfBytesTask.Wait();
-			byte[] pdfBytes = pdfBytesTask.Result;
-            Task<byte[]> pdfBytesTask2 = SSRSDownloader.GenerateSSRSReportV2(url_offgrade, param2);
-            pdfBytesTask2.Wait();
-            byte[] pdfBytes2 = pdfBytesTask2.Result;
-            List<byte[]> byteArrayList = new List<byte[]>()
-			{
-				pdfBytes, pdfBytes2
-			};
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param2);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
 
-
-            return MergePdf(byteArrayList);
-		}
-	}
+            Task<byte[]> pdfBytesTask2;
+            byte[] pdfBytes2;
+            List<byte[]> byteArrayList;
+            if (!url_offgrade.Equals("") || url_offgrade == null)
+            {
+                //If Offgrade Report Link Exist
+                pdfBytesTask2 = SSRSDownloader.GenerateSSRSReportV2(url_offgrade, param2);
+                pdfBytesTask2.Wait();
+                pdfBytes2 = pdfBytesTask2.Result;
+                byteArrayList = new List<byte[]>()
+                {
+                    pdfBytes, pdfBytes2
+                };
+                return MergePdf(byteArrayList);
+            }
+            else
+            {
+                //If Offgrade Report Link Doesn't Exist
+                return pdfBytes;
+            }
+        }
+    }
 }

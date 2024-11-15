@@ -6,7 +6,7 @@
     ViewData["Title"] = "Report Sales Detail";
 }
 
-<h1 style="text-align: center; margin-bottom: 20px;">Sales Report Detail Invoice</h1>
+<h1 style="text-align: center; margin-bottom: 20px;">Sales Report Detail</h1>
 
 @if (ViewData["WarningMessage"] != null)
 {
@@ -37,9 +37,10 @@
         const FromDate = document.getElementById('FromDate').value
         const ToDate = document.getElementById('ToDate').value
         const Curr = document.getElementById('Curr').value
+        const Group = document.getElementById('Group').value
 
         if (FromDate && FromDate !== "") {
-            const url = '/PreviewSalesDetail/' + Curr + '/' + FromDate + '/' + ToDate;
+            const url = '/PreviewSalesDetail/' + Group + '/' + Curr + '/' + FromDate + '/' + ToDate;
             window.open(url, '_blank');
         }
     }
@@ -50,7 +51,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="exampleModalLabel">Generate Report Sales</h1>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Generate Report Sales Detail</h1>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
@@ -65,11 +66,20 @@
                             <div class="table-cell"><input type="date" class="form-control" id="FromDate" name="FromDate" /></div>
                             <div class="table-cell"><input type="date" class="form-control" id="ToDate" name="ToDate" /></div>
                         </div>
-                        <label>Select Currency :  </label>
-                        <select class="custom-select" id="Curr" name="Curr">
-                            <option selected value="USD">USD</option>
-                            <option value="IDR">IDR</option>
-                        </select>
+                        <div style="margin: 15px;">
+                            <label>Select Currency :  </label>
+                            <select class="custom-select" id="Curr" name="Curr">
+                                <option selected value="USD">USD</option>
+                                <option value="IDR">IDR</option>
+                            </select>
+                        </div>
+                        <div style="margin: 15px;">
+                            <label>Group By :  </label>
+                            <select class="custom-select" id="Group" name="Group">
+                                <option selected value="Cust">Customer</option>
+                                <option value="InvID">Invoice ID</option>
+                            </select>
+                        </div>
                     </table>
                 </div>
                 <div class="modal-footer">
