@@ -128,27 +128,80 @@ namespace Report.Pages.ReportSalesDetail
             { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
         }
 
-        //public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
-        //{
-        //    string connectionString = _configuration.GetConnectionString("ReportContext");
-        //    Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailXLSV2(connectionString, FromDate, ToDate);
-        //    HttpContext.Session.SetString(SessionTglDari, FromDate.ToString());
-        //    HttpContext.Session.SetString(SessionTglSampai, ToDate.ToString());
-        //    excelByteTask.Wait();
-        //    byte[] excelBytes = excelByteTask.Result;
-        //    string fName = FromDate.Year == ToDate.Year
-        //                 ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
-        //                 : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
-        //    //ReportData = DataProcessing.ExtractExcelData(excelBytes);
-        //    //return new FileContentResult(pdfData, "application/pdf");
-        //    //return Page();
-        //    return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
-        //}
+        public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate, String Curr, String Group)
+        {
+			string detailReportUrl = "/Staging/" + "Sales Report Detail - {0} {1}";
+			string detailOffgrade = "/Staging/" + "Sales Report Detail Offgrade - {0} {1}";
+			
+			string groupName = Group == "Cust" ? "Customer" : "Invoice";
+			
+			
+			detailReportUrl = String.Format(detailReportUrl, groupName, Curr);
+			detailOffgrade = String.Format(detailOffgrade, groupName, Curr);
+			
+			Dictionary<string, object> reportParam = new Dictionary<string, object>() {
+                {"FromDate",FromDate},
+                {"ToDate",ToDate}
+            };
+			
+			List<byte[]> excelByteList = new List<byte[]>();
+            // string connectionString = _configuration.GetConnectionString("ReportContext");
+            // Task<byte[]> excelByteTask = DataProcessing.generateSalesDetailXLSV2(connectionString, FromDate, ToDate);
+            // HttpContext.Session.SetString(SessionTglDari, FromDate.ToString());
+            // HttpContext.Session.SetString(SessionTglSampai, ToDate.ToString());
+            // excelByteTask.Wait();
+            // byte[] excelBytes = excelByteTask.Result;
+			
+			Task<byte[]> excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailReportUrl, reportParam, exportType="EXCELOPENXML");
+			excelByteTask.Wait()
+			excelByteList.Add(excelByteTask.Result);
+			
+			excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailOffgrade, reportParam, exportType="EXCELOPENXML");
+			excelByteTask.Wait()
+			excelByteList.Add(excelByteTask.Result);
+			
+			// Container
+			byte[] finalExcel ;
+			
+			using (XLWorkbook workBook = new XLWorkbook()) {
+				XLWorkbook reportGeneral = new XLWorkbook(new MemoryStream(excelByteList[0]));
+				XLWorkbook reportOffGrade = new XLWorkbook(new MemoryStream(excelByteList[1]));
+				
+				foreach (var sheet in reportGeneral.Worksheets)
+				{
+					// Copy worksheet and add it to the merged workbook
+					var newSheet = workBook.AddWorksheet(sheet.Name);
+					sheet.CopyTo(newSheet);
+				}
+				
+				foreach (var sheet in reportOffGrade.Worksheets)
+				{
+					// Copy worksheet and add it to the merged workbook
+					var newSheet = workBook.AddWorksheet(sheet.Name);
+					sheet.CopyTo(newSheet);
+				}
+				
+				using (MemoryStream excelByteStream = new MemoryStream())
+				{
+					workBook.SaveAs(excelByteStream);
+					finalExcel = excelByteStream.ToArray();
+				}
+			}
+			
+			
+            string fName = FromDate.Year == ToDate.Year
+                         ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
+                         : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
+			
+			
+			
+            return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
+        }
 
         //Temporary Function for Under Construction
-        public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate)
-        {
-            return LocalRedirect("/UnderConstruction");
-        }
+        // public ActionResult OnPostGenerateReportT(DateTime FromDate, DateTime ToDate)
+        // {
+            // return LocalRedirect("/UnderConstruction");
+        // }
     }
 }
