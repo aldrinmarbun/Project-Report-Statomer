@@ -16,6 +16,7 @@ using System.Collections.Generic;
 using System.IO;
 using Microsoft.AspNetCore.Session;
 using System.Security.Policy;
+using ClosedXML.Excel;
 using TaxIdnProject.SSRS;
 using System.Configuration;
 
@@ -152,12 +153,12 @@ namespace Report.Pages.ReportSalesDetail
             // excelByteTask.Wait();
             // byte[] excelBytes = excelByteTask.Result;
 			
-			Task<byte[]> excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailReportUrl, reportParam, exportType="EXCELOPENXML");
-			excelByteTask.Wait()
+			Task<byte[]> excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailReportUrl, reportParam, exportType: "EXCELOPENXML");
+            excelByteTask.Wait();
 			excelByteList.Add(excelByteTask.Result);
 			
-			excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailOffgrade, reportParam, exportType="EXCELOPENXML");
-			excelByteTask.Wait()
+			excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailOffgrade, reportParam, exportType:"EXCELOPENXML");
+            excelByteTask.Wait();
 			excelByteList.Add(excelByteTask.Result);
 			
 			// Container
@@ -167,18 +168,17 @@ namespace Report.Pages.ReportSalesDetail
 				XLWorkbook reportGeneral = new XLWorkbook(new MemoryStream(excelByteList[0]));
 				XLWorkbook reportOffGrade = new XLWorkbook(new MemoryStream(excelByteList[1]));
 				
-				foreach (var sheet in reportGeneral.Worksheets)
+				foreach (IXLWorksheet sheet in reportGeneral.Worksheets)
 				{
 					// Copy worksheet and add it to the merged workbook
-					var newSheet = workBook.AddWorksheet(sheet.Name);
-					sheet.CopyTo(newSheet);
+                        
+					sheet.CopyTo(workBook, "Sales Report Detail");
 				}
 				
-				foreach (var sheet in reportOffGrade.Worksheets)
+				foreach (IXLWorksheet sheet in reportOffGrade.Worksheets)
 				{
 					// Copy worksheet and add it to the merged workbook
-					var newSheet = workBook.AddWorksheet(sheet.Name);
-					sheet.CopyTo(newSheet);
+					sheet.CopyTo(workBook, "Sales Report Details Offgrade");
 				}
 				
 				using (MemoryStream excelByteStream = new MemoryStream())
@@ -190,12 +190,12 @@ namespace Report.Pages.ReportSalesDetail
 			
 			
             string fName = FromDate.Year == ToDate.Year
-                         ? String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"))
-                         : String.Format("SalesReportDetail-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
+                         ? String.Format("SalesReportDetail {2} ({3}) -{0}_{1}.xlsx", FromDate.ToString("MMM"), ToDate.ToString("MMM yyyy"), groupName, Curr)
+                         : String.Format("SalesReportDetail {2} ({3})-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"), groupName, Curr);
 			
 			
 			
-            return File(excelBytes, "application/vnd.ms-excel", fileDownloadName: fName);
+            return File(finalExcel, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         //Temporary Function for Under Construction
