@@ -1605,7 +1605,7 @@ namespace Report.Data
 			// stop -> condition
 			bool stop = false;
 
-            // Invoke HttpCLient
+            // Invoke HttpClient
             int incNumber = 0;
 			using(HttpClient client = new HttpClient()) {
 				// Set Client Auth
@@ -3881,6 +3881,105 @@ namespace Report.Data
             return cntData;
         }
 
+
+		public string UpdateCustomerInvoiceAlt(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+
+            
+            tanggalSampaiString = tanggalSampaiString.AddDays(1);
+            Parameters param = new Parameters();
+
+
+            string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]));
+			string url = param.uriAPI["CustomerInvoiceNew"];
+			
+			url = url + "&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference,";
+			url = url + "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference,";
+			url = url + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail";
+			url = url +  String.Format("&$filter=Date ge datetime'{0}' and Date le datetime'{1}'", 
+										tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), 
+										tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+                        
+            url = url + "&$top=100";
+			url = url + "&$skip={0}";
+			
+			int skip = 0;
+			
+			
+			string tempUrl = "";
+			
+			
+			using(HttpClient client = new HttpClient()) {
+				client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+                bool moreRecords = true;
+
+
+                while (moreRecords)
+                {
+                    // Create tempUrl
+                    tempUrl = String.Format(url, skip);
+
+
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(tempUrl);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                    // If more record
+                    moreRecords = jsonEnumerableData.Count == 100;
+
+                    // Iterate through all Invoice in Array
+
+                    foreach (JObject data in jsonEnumerableData)
+                    {
+
+                        // Mainly check entry status -> released or not
+                        // Check if it needed to update or add
+
+
+                        // is Exist already ?
+                        string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                        Report.Models.CustInvoice custInvoice = this.taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
+
+                        bool addInvoice = false;
+                        bool updateInvoice = false;
+
+
+                        if (custInvoice == null)
+                        {
+                            addInvoice = true;
+                            custInvoice = new Report.Models.CustInvoice();
+                        }
+                        else if (custInvoice.ReleaseStatusCodeText != ReleaseStatusCode) {
+                            // Check status released -> and
+                            // then update
+                            updateInvoice = true;
+                        }
+
+                    }
+                    // Iterate next 
+                    skip = skip + 100;
+                }
+
+			}
+
+
+            return "200";
+
+        }
         public string UpdateDeliveryNote(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
         {
             int incNumber = 0;
