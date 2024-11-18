@@ -286,6 +286,7 @@ namespace Report.Models
         public string? aiPostalAddress_StreetPrefixName { get; set; }
         public string? aiPostalAddress_StreetName { get; set; }
         public string? aiPostalAddress_StreetSuffixName { get; set; }
+		public string? aiPostalAddress_AdditionalStreetSuffixName { get; set; }
         public string? aiPostalAddress_HouseID { get; set; }
         public string? aiPostalAddress_CityName { get; set; }
         public string? aiPostalAddress_DifferentCityName { get; set; }
@@ -448,6 +449,10 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(256)")]
 		public string? Address { get; set; }
+		[Column(TypeName = "varchar(256)")]
+		public string? Address2 { get; set; }
+		[Column(TypeName = "varchar(256)")]
+		public string? Address3 { get; set; }
 		
 		[Column(TypeName = "varchar(32)")]
 		public string? PhoneNumber1 { get; set; }
@@ -804,6 +809,13 @@ namespace Report.Models
 		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
 		[Column(TypeName = "varchar(512)")]
 		public string? PLTKIngAddress { get; set; }
+		// Status Released or Not
+		[Column(TypeName = "varchar(32)")]
+		public string? StatusCode { get; set; }
+		[Column(TypeName = "varchar(32)")]
+		public string? Status { get; set; }
+		
+		
 		
 		// Exchange Rate
 		[Column(TypeName = "decimal(32,25)")]

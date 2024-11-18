@@ -1,0 +1,56 @@
+﻿@page
+@model Report.Pages.MarketingMenu.IndexModel
+
+@{
+    ViewData["Title"] = "Marketing Menu";
+}
+
+<h1>Marketing Menu</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+</style>
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+<ul class="justify-content-center">
+    <li class="nav-item">
+        <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Report Sales Overview</a>
+    </li>
+    <li class="nav-item">
+        <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Report Sales Detail</a>
+    </li>
+    <li class="nav-item">
+        <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
+    </li>
+    <li class="nav-item">
+        <a asp-area="" asp-page="/UnderConstruction/Index" class="nav-link active">Delivery Note</a>
+    </li>
+</ul>

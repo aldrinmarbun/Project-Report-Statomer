@@ -50,21 +50,27 @@
                     <span class="nav-item">Home</span>
                 </a>
             </li>
+            @*             <li>
+            <div class="dropdown">
+            <div class="drop-span">
+            <i class="bx bxs-food-menu"></i>
+            <span class="nav-item dropbtn">Reports</span>
+            <div class="dropdown-content">
+            <a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
+            <a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
+            <a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details </a>
+            <a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
+            <a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
+            <a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
+            </div>
+            </div>
+            </div>
+            </li> *@
             <li>
-                <div class="dropdown">
-                    <div class="drop-span">
-                        <i class="bx bxs-food-menu"></i>
-                        <span class="nav-item dropbtn">Reports</span>
-                        <div class="dropdown-content">
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details </a>
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
-                            <a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
-                        </div>
-                    </div>
-                </div>
+                <a asp-area="" asp-page="/MarketingMenu/Index">
+                    <i class="bi bi-basket2-fill"></i>
+                    <span class="nav-item">Marketing</span>
+                </a>
             </li>
             <li>
                 <a asp-area="" asp-page="/CustomerMaster/Index">
@@ -134,15 +140,13 @@
     let btn = document.querySelector('#btn')
     let sidebar = document.querySelector('.sidebar')
     let hammenu = document.querySelector('.ham-menu')
-    let dropdown = document.querySelector('.dropdown')
+    // let dropdown = document.querySelector('.dropdown')
 
     btn.onclick = function () {
         sidebar.classList.toggle('active')
-        dropdown.classList.toggle('active')
+        // dropdown.classList.toggle('active')
         hammenu.classList.toggle('active')
     };
-
-
 </script>
 
 </html>

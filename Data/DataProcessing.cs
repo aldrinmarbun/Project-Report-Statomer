@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
+		private static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                  + "Initial Catalog=Report.Data;Integrated Security=True;";
 
         //SVR-SAP02\STMSERVER2022 for connection string
@@ -86,18 +86,20 @@ namespace Report.Data {
 						procCust.FgActive = 0;						
 					}
 					
-					string address = "";
-					address += rawCust.aiPostalAddress_StreetName;
-					address += " ";
+					// string address = "";
+					// address += rawCust.aiPostalAddress_StreetName;
+					// address += " ";
 					
-					if (!rawCust.aiPostalAddress_StreetSuffixName.Equals("-")) {
-						address += rawCust.aiPostalAddress_StreetSuffixName;
-					}
-					address += ", ";
-					address += rawCust.aiPostalAddress_StreetPostalCode + ", ";
-					address += rawCust.aiPostalAddress_CityName;
+					// if (!rawCust.aiPostalAddress_StreetSuffixName.Equals("-")) {
+						// address += rawCust.aiPostalAddress_StreetSuffixName;
+					// }
+					// address += ", ";
+					// address += rawCust.aiPostalAddress_StreetPostalCode + ", ";
+					// address += rawCust.aiPostalAddress_CityName;
 					
-					procCust.Address = address;
+					procCust.Address = rawCust.aiPostalAddress_StreetName;
+					procCust.Address2 = rawCust.aiPostalAddress_StreetSuffixName;
+					procCust.Address3 = rawCust.aiPostalAddress_AdditionalStreetSuffixName;
 					
 					procCust.PhoneNumber1 = rawCust.aiConventionalPhone_FormattedNumberDescription;
 					procCust.PhoneNumber2 = rawCust.aiFacsimile_FormattedNumberDescription;
@@ -372,7 +374,7 @@ namespace Report.Data {
 				}
 				// addInvoice || updateInvoice
 				// If update needed
-				if (addInvoice ) {
+				if (addInvoice) {
 					
 					procInvoice.RawID = rawInvoice.ID;
 					procInvoice.InvoiceID = rawInvoice.InvID;
@@ -461,7 +463,7 @@ namespace Report.Data {
 					// Update processDateTime == to localLastChange
 					// _context.CustMaster.Update(rawCust);						
 				} else if (updateInvoice) {
-					// _context.P_CustInvoiceContext.Update(procCust);
+					_context.P_InvoiceContext.Update(procInvoice);
 					// // Update processDateTime == to localLastChange
 					// _context.CustMaster.Update(rawCust);
 				}
@@ -526,7 +528,7 @@ namespace Report.Data {
 					// Update processDateTime == to localLastChange
 					// _context.CustMaster.Update(rawCust);						
 				} else if (updateItem) {
-					// _context.P_CustInvoiceContext.Update(procCust);
+					_context.P_InvoiceItemContext.Update(procItem);
 					// // Update processDateTime == to localLastChange
 					// _context.CustMaster.Update(rawCust);
 				}
