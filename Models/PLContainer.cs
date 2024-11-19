@@ -1003,6 +1003,9 @@ namespace Report.Models
 		[Column(TypeName = "varchar(8)")]
 		public string? InvoiceID { get; set; }
 		
+        [Column(TypeName = "varchar(8)")]
+        public string? ItemID { get; set; }
+
 		[Column(TypeName = "varchar(32)")]
 		public string? MaterialID { get; set; }
 		
