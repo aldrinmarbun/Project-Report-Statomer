@@ -10,7 +10,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -30,8 +30,12 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
+    }
+
+    .spt {
+        margin-right: 100px;
     }
 </style>
 
@@ -40,17 +44,33 @@
 </p>
 
 
-<ul class="justify-content-center">
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Report Sales Overview</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Report Sales Detail</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/UnderConstruction/Index" class="nav-link active">Delivery Note</a>
-    </li>
-</ul>
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Customer Invoice</b>
+        <ul>
+            <li>
+                <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Outbound Logistic</b>
+        <ul>
+            <li>
+                <a asp-area="" asp-page="/UnderConstruction/Index" class="nav-link active">Delivery Note</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Report List</b>
+        <ul>
+            <li>
+                <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Report Sales Overview</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Report Sales Detail</a>
+            </li>
+        </ul>
+    </div>
+</div>

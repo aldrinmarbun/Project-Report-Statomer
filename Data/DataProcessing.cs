@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
                                                  + "Initial Catalog=Report.Data;Integrated Security=True;";
 
         //SVR-SAP02\STMSERVER2022 for connection string
