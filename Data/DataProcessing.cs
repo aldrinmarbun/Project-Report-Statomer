@@ -481,9 +481,11 @@ namespace Report.Data {
 			CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.ObjectID == rawInvoice.ObjectID ) ?? null ;
 			// Processed Customer
 			P_CustInvoice procInvoice = context.P_InvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
-
+			CustInvoiceItem rawCustInvoiceItem = context.CustInvoiceItem.Local.FirstOrDefault( a => a.Item_InvID == rawInvoice.InvID ) ?? null ;
+			List<Report.Models.PayType> paytype = await context.PayTypeContext.ToListAsync();
+			
 			// Error not valid properties
-			if (!invoiceInDb.HasValue) {
+			if (!(invoiceInDb == null)) {
 				// Add
 				if (procInvoice == null) {procInvoice = new P_CustInvoice();}
 				procInvoice.RawID = rawInvoice.ID;
@@ -494,7 +496,7 @@ namespace Report.Data {
 				procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
 
 				// Use select NPWP on P_CustMasterContext
-				P_Customer resultCustomer = _context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+				P_Customer resultCustomer = context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
 													 //.Select(c => c.NPWP)
 													 //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
 													 //.ToList();
@@ -579,7 +581,7 @@ namespace Report.Data {
 					procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
 
 					// Use select NPWP on P_CustMasterContext
-					P_Customer resultCustomer = _context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+					P_Customer resultCustomer = context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
 
 													 //.Select(c => c.NPWP)
 													 //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
@@ -725,20 +727,31 @@ namespace Report.Data {
 	
 	
 		// Process V2
-		public static  async Task<int> processCustInvoiceItemV2 (ReportContext context, Report.Models.CustInvoiceItem rawInvoiceItem) {
+		// now include update logic
+		// and ItemID -> a unique 2 digit number for each invoice
+
+		/// <summary>
+		/// Method <c>processCustInvoiceItemV2</c> process inputed Raw data inform of <c>Report.Models.CustInvoiceItem</c>.
+		/// It take 3 argument context, rawInvoiceItem, lastChange.
+		/// </summary>
+		/// <param name="context">ORM EF Core Context</param>
+    	/// <param name="rawInvoiceItem">Raw Data from SAP translated into <c>Report.Models.CustInvoiceItem</c> object</param>
+		/// <param name="lastChange"><c>DateTime?</c> that preferably point to data from invoice of <c>rawInvoiceItem</c></param>
+		public static  async Task<int> processCustInvoiceItemV2 (ReportContext context, Report.Models.CustInvoiceItem rawInvoiceItem, DateTime? lastChange = null) {
+			
 			// Slim down - CustInvoiceItem
 			ReportContext _context = context;
 			
 			// List<CustInvoiceItem>
-			Report.Models.CustInvoiceItem rawItemInDB = _context.CustInvoiceItem.FirstOrDefault( a => a.ObjectID == rawInvoiceItem.ObjectID ) ?? null ;
+			Report.Models.CustInvoiceItem rawItemInDB = _context.CustInvoiceItem.FirstOrDefault( a => a.Item_ObjectID == rawInvoiceItem.Item_ObjectID ) ?? null ;
 			
 			// Processed Customer
-			P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => (pc.InvoiceID == rawInvoiceItem.InvID) && (pc.ItemID ==rawInvoiceItem.Item_ID)) ?? null;
+			P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => (pc.InvoiceID == rawInvoiceItem.Item_InvID) && (pc.ItemID ==rawInvoiceItem.Item_ID)) ?? null;
 			
 
 			// rawItemInDB ==  null
 			// Error not valid properties
-			if (!rawItemInDB.HasValue) {
+			if (!(rawItemInDB == null)) {
 				//
 				if (procItem == null) {procItem = new P_CustInvoiceItem();}
 					procItem.RawID = rawInvoiceItem.ID ?? default(int);
@@ -760,27 +773,35 @@ namespace Report.Data {
 					_context.P_InvoiceItemContext.Add(procItem);
 			} else {
 				// Update
-				// if (!rawItemInDB.LastChangeDateTime.Equals(rawInvoiceItem.LastChangeDateTime)){
-				procItem.RawID = rawInvoiceItem.ID ?? default(int);
-				procItem.InvoiceID = rawInvoiceItem.Item_InvID;
-				procItem.ItemID = rawInvoiceItem.Item_ID;
-				procItem.MaterialID = rawInvoiceItem.Item_ProductID;
-				procItem.ItemDescription = rawInvoiceItem.Item_Description;
-				procItem.Quantity = rawInvoiceItem.Item_Quantity;
-					
-					
-				// UoM Changed On Report only to keep data integrity
-				procItem.QuantityUnitCode = rawInvoiceItem.Item_QuantityUnitCode;
-				procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
-				procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
-				procItem.DeliveryNoteID = rawInvoiceItem.ItemBTDR_DeliveryNoteID;
-					
-				procItem.processDateTime = DateTime.Now;
+				CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.ObjectID == rawInvoiceItem.Item_InvID ) ?? null ;
 				
+				bool shouldUpdate = true;
+				if (lastChange == null || invoiceInDb == null) { shouldUpdate = true;}
+				else if (!(lastChange == null || invoiceInDb == null)) {
+					shouldUpdate = lastChange.Equals(invoiceInDb.LastChangeDateTime);
+				}
 
-				// Update to context not yet commit
-				_context.P_InvoiceItemContext.Update(procItem);
-				// }
+				if (shouldUpdate){
+					procItem.RawID = rawInvoiceItem.ID ?? default(int);
+					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
+					procItem.ItemID = rawInvoiceItem.Item_ID;
+					procItem.MaterialID = rawInvoiceItem.Item_ProductID;
+					procItem.ItemDescription = rawInvoiceItem.Item_Description;
+					procItem.Quantity = rawInvoiceItem.Item_Quantity;
+						
+						
+					// UoM Changed On Report only to keep data integrity
+					procItem.QuantityUnitCode = rawInvoiceItem.Item_QuantityUnitCode;
+					procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
+					procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+					procItem.DeliveryNoteID = rawInvoiceItem.ItemBTDR_DeliveryNoteID;
+						
+					procItem.processDateTime = DateTime.Now;
+					
+
+					// Update to context not yet commit
+					_context.P_InvoiceItemContext.Update(procItem);
+				}
 				
 
 			}
