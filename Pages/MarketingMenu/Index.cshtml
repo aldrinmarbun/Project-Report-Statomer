@@ -10,7 +10,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -20,18 +20,8 @@
 }
 
 <style>
-    .accordion-header .d-flex {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .px-2 {
-        padding-left: ($spacer * .5) !important;
-        padding-right: ($spacer * .5) !important;
-    }
-
-    .center{
-        text-align: center;
+    .spt {
+        margin-right: 150px;
     }
 </style>
 
@@ -40,17 +30,36 @@
 </p>
 
 
-<ul class="justify-content-center">
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Report Sales Overview</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Report Sales Detail</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/UnderConstruction/Index" class="nav-link active">Delivery Note</a>
-    </li>
-</ul>
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Customer Note</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Outbound Logistic</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportDeliveryNote/index" class="nav-link active">Delivery Note</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Report List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Summary Of Sales</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportSalesInvoice/Index" class="nav-link active">Sales Report Detail Invoice</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Sales Report Detail</a>
+            </li>
+        </ul>
+    </div>
+</div>
