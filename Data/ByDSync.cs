@@ -3891,6 +3891,11 @@ namespace Report.Data
             Parameters param = new Parameters();
             Utils utils = new Utils();
 
+
+            // Good StatusCode
+            List<string> allowedStatusCode = new List<string>() { "3", "4", "5" };
+
+
             using (var client = new HttpClient())
             {
                 var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
@@ -3951,7 +3956,13 @@ namespace Report.Data
                         string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
-                        if (!(ProcessingTypeCodeText.Equals("Invoice")) || !(ReleaseStatusCode.Equals("3")) || !(ReleaseStatusCode.Equals("4")) || !(ReleaseStatusCode.Equals("5")) ||  !(CancellationDocumentIndicator.Equals("False")))
+                        
+                        // True = Bad
+                        bool skipEntry = false;
+                        skipEntry = !(ProcessingTypeCodeText.Equals("Invoice") && (allowedStatusCode.Contains<string>(ReleaseStatusCode.ToString())));
+                        
+
+                        if (skipEntry)
                             continue;
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
@@ -4731,11 +4742,13 @@ namespace Report.Data
                                     }
 
                                     taxcontext.CustInvoiceItem.Add(existingcustomerinvoiceitem);
-                                    DataProcessing.processCustInvoiceItemV2(context:taxcontext, existingcustomerinvoiceitem, existingInvoice.LastChangeDateTime);
+                                    Task<int> processTaskOldItem = DataProcessing.processCustInvoiceItemV2(context:taxcontext, existingcustomerinvoiceitem, existingInvoice.LastChangeDateTime);
+                                    processTaskOldItem.Wait();
                                 }
 
                                 taxcontext.CustInvoice.Add(existingInvoice);
-                                DataProcessing.processCustInvoiceV2(context:taxcontext, rawInvoice:existingInvoice);
+                                Task<int> processTaskOldInvoice = DataProcessing.processCustInvoiceV2(context:taxcontext, rawInvoice:existingInvoice);
+                                processTaskOldInvoice.Wait();
                                 incNumber++;
                             }
                         }
@@ -5075,29 +5088,35 @@ namespace Report.Data
                                 }
 
                                 taxcontext.CustInvoiceItem.Add(customerinvoiceitem);
-                            }
+                                Task<int> processTask = DataProcessing.processCustInvoiceItemV2(taxcontext, customerinvoiceitem, customerinvoice.LastChangeDateTime);
+                                processTask.Wait();
+;                            }
 
                             taxcontext.CustInvoice.Add(customerinvoice);
+                            Task<int> processTaskNewInvoice = DataProcessing.processCustInvoiceV2(context: taxcontext, rawInvoice: customerinvoice);
+                            processTaskNewInvoice.Wait();
                             incNumber++;
                         }
                     }
                     skip += top;
                 }
 
-                taxcontext.SaveChanges();
 
-                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database.";
-				
-				if (incNumber > 0) {
-					 // Task<(int statusCode, string result)> 
-					 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
-					 processTask.Wait();
-					 
-					 Task<int> processItem = DataProcessing.processCustInvoiceItem(taxcontext);
-					 processItem.Wait();
-					 
-					
-				}
+                
+                int entries= taxcontext.SaveChanges();
+                System.Diagnostics.Debug.WriteLine("Save Changes Called");
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database using v2.";
+                cntData = $"{entries} customer(s) updated.";
+                //if (incNumber > 0) {
+                //	 // Task<(int statusCode, string result)> 
+                //	 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
+                //	 processTask.Wait();
+
+                //	 Task<int> processItem = DataProcessing.processCustInvoiceItem(taxcontext);
+                //	 processItem.Wait();
+
+
+                //}
             }
 
             return cntData;
@@ -6808,5 +6827,8 @@ namespace Report.Data
 		}
 
 
+
+
+        // Test Update Using already existed data only test Data Processing processInvoice
 	}
 }

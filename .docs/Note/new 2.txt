@@ -1,0 +1,1 @@
+https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/khcustomerinvoice/CustomerInvoiceReleaseStatusCodeCollection?$format=json

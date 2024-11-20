@@ -74,7 +74,7 @@ namespace Report.Data {
 				}
 				
 				if (addCust || updateCust) {
-					procCust.RawID = rawCust.ID;
+					//procCust.RawID = rawCust.ID;
 					procCust.CompanyCode = rawCust.InternalID;
 					procCust.CompanyName = rawCust.BusinessPartnerFormattedName;
 					
@@ -376,7 +376,7 @@ namespace Report.Data {
 				// If update needed
 				if (addInvoice) {
 					
-					procInvoice.RawID = rawInvoice.ID;
+					//procInvoice.RawID = rawInvoice.ID;
 					procInvoice.InvoiceID = rawInvoice.InvID;
 					
 					procInvoice.InvoiceDate = rawInvoice.Date;
@@ -485,10 +485,10 @@ namespace Report.Data {
 			List<Report.Models.PayType> paytype = await context.PayTypeContext.ToListAsync();
 			
 			// Error not valid properties
-			if (!(invoiceInDb == null)) {
+			if (invoiceInDb == null) {
 				// Add
 				if (procInvoice == null) {procInvoice = new P_CustInvoice();}
-				procInvoice.RawID = rawInvoice.ID;
+				//procInvoice.RawID = rawInvoice.ID;
 				procInvoice.InvoiceID = rawInvoice.InvID;
 				
 				procInvoice.InvoiceDate = rawInvoice.Date;
@@ -553,15 +553,17 @@ namespace Report.Data {
 				procInvoice.ItemNote = null;
 				if (procInvoice.TermName.ToUpper().Contains("LC")) { 
 					procInvoice.ItemNote = itemNoteParam;
-				}					
-					
+				}
+
 				// DateTime Calculated -> DueDate
 				// Default: null
 				// string? =/= string 
-				procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
-				
-				// status code
-				procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
+				// temp
+				//procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
+				procInvoice.DueDateCalc = DateTime.MaxValue;
+
+                // status code
+                procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
 				procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
 
 				context.P_InvoiceContext.Add(procInvoice);
@@ -573,7 +575,7 @@ namespace Report.Data {
 					//
 					if (procInvoice == null) {procInvoice = new P_CustInvoice();}
 					
-					procInvoice.RawID = rawInvoice.ID;
+					//procInvoice.RawID = rawInvoice.ID;
 					procInvoice.InvoiceID = rawInvoice.InvID;
 					
 					procInvoice.InvoiceDate = rawInvoice.Date;
@@ -673,7 +675,7 @@ namespace Report.Data {
 			
 			foreach (CustInvoiceItem rawItem in rawInvoiceItem) {
 				// Processed InvoiceItem
-				P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => pc.RawID == rawItem.ID) ?? null;
+				P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => (pc.InvoiceID == rawItem.Item_InvID) && (pc.ItemID == rawItem.Item_ID)) ?? null;
 				
 				bool addItem = false;
 				bool updateItem = false;
@@ -689,7 +691,7 @@ namespace Report.Data {
 				// Only Add no Update
 				if (addItem) {
 					
-					procItem.RawID = rawItem.ID ?? default(int);
+					//procItem.RawID = rawItem.ID ?? default(int);
 					procItem.InvoiceID = rawItem.Item_InvID;
 					procItem.MaterialID = rawItem.Item_ProductID;
 					procItem.ItemDescription = rawItem.Item_Description;
@@ -751,10 +753,10 @@ namespace Report.Data {
 
 			// rawItemInDB ==  null
 			// Error not valid properties
-			if (!(rawItemInDB == null)) {
+			if (rawItemInDB == null) {
 				//
 				if (procItem == null) {procItem = new P_CustInvoiceItem();}
-					procItem.RawID = rawInvoiceItem.ID ?? default(int);
+					//procItem.RawID = rawInvoiceItem.ID ?? default(int);
 					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
 					procItem.ItemID = rawInvoiceItem.Item_ID;
 					procItem.MaterialID = rawInvoiceItem.Item_ProductID;
@@ -782,7 +784,7 @@ namespace Report.Data {
 				}
 
 				if (shouldUpdate){
-					procItem.RawID = rawInvoiceItem.ID ?? default(int);
+					//procItem.RawID = rawInvoiceItem.ID ?? default(int);
 					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
 					procItem.ItemID = rawInvoiceItem.Item_ID;
 					procItem.MaterialID = rawInvoiceItem.Item_ProductID;
