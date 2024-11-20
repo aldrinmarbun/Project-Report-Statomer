@@ -20,22 +20,8 @@
 }
 
 <style>
-    .accordion-header .d-flex {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .px-2 {
-        padding-left: ($spacer * .5) !important;
-        padding-right: ($spacer * .5) !important;
-    }
-
-    .center {
-        text-align: center;
-    }
-
     .spt {
-        margin-right: 100px;
+        margin-right: 150px;
     }
 </style>
 
@@ -47,8 +33,8 @@
 
 <div class="d-flex">
     <div>
-        <b class="spt">Customer Invoice</b>
-        <ul>
+        <b class="spt">Customer Note</b>
+        <ul style="margin-top: 1rem">
             <li>
                 <a asp-area="" asp-page="/ReportCustomerInvoice/Index" class="nav-link active">Customer Invoice</a>
             </li>
@@ -56,20 +42,23 @@
     </div>
     <div>
         <b class="spt">Outbound Logistic</b>
-        <ul>
+        <ul style="margin-top: 1rem">
             <li>
-                <a asp-area="" asp-page="/UnderConstruction/Index" class="nav-link active">Delivery Note</a>
+                <a asp-area="" asp-page="/UnderConstruction" class="nav-link active">Delivery Note</a>
             </li>
         </ul>
     </div>
     <div>
         <b class="spt">Report List</b>
-        <ul>
+        <ul style="margin-top: 1rem">
             <li>
-                <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Report Sales Overview</a>
+                <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Summary Of Sales</a>
             </li>
             <li>
-                <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Report Sales Detail</a>
+                <a asp-area="" asp-page="/ReportSalesInvoice/Index" class="nav-link active">Sales Report Detail Invoice</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportSalesDetail/Index" class="nav-link active">Sales Report Detail</a>
             </li>
         </ul>
     </div>
