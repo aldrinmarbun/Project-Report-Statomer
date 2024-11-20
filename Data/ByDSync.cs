@@ -3912,7 +3912,7 @@ namespace Report.Data
                         "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
                         "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
                         "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
-                        "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity" +
+                        "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
                         "&$filter=ShippingPeriod/StartDateTime ge datetimeoffset'{2}' and ShippingPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"));
                     string uriTarget = param.uriAPI["DeliveryNote"] + filter;
@@ -3959,6 +3959,8 @@ namespace Report.Data
                         string? DeliveryProcessingStatusCodeText = data.Value<JToken>("DeliveryProcessingStatusCodeText")?.ToString();
                         string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
                         string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+                        if (ReleaseStatusCodeText == "Not Released")
+                            continue;
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
 
                         DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
@@ -4293,6 +4295,29 @@ namespace Report.Data
                             BPFormatted_Address = BPFormatted.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
                         }
 
+                        //TN = Text Note
+                        JToken TN = data.Value<JToken>("TextNote");
+                        //For additional external comment
+                        string? Text_AEC = "";
+                        string? Text_CI = "";
+                        string? TypeCode_Note = "";
+                        if (TN.Count() >= 1)
+                        {
+                            foreach (var note in TN)
+                            {
+                                TypeCode_Note = note.Value<string>("TypeCode")?.ToString() ?? "";
+                                if (TypeCode_Note == "10001")
+                                {
+                                    Text_AEC = note.Value<string>("Text")?.ToString() ?? "";
+                                }
+                                if (TypeCode_Note == "10024")
+                                {
+                                    Text_CI = note.Value<string>("Text")?.ToString() ?? "";
+                                }
+                            }
+                        }
+                        
+
                         //Item
                         int n = 0;
                         JToken Item = data.Value<JToken>("Item");
@@ -4328,8 +4353,8 @@ namespace Report.Data
                                     { "Type", "General" },
                                     { "ObjectID_Item", item.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                     { "Item_ParentObjectID", item.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
-                                    { "Item_ID", item.Value<JToken>("ID")?.ToString() ?? " " },
-                                    { "Item_LineItemID", NoteID + " - " + LineItemID },
+                                    { "Item_ID", NoteID },
+                                    { "Item_LineItemID", item.Value<JToken>("ID")?.ToString() ?? " " },
                                     { "Item_Indicator", item.Value<JToken>("Indicator")?.ToString() ?? " " },
                                     { "Item_UnitCode", item.Value<JToken>("unitCode")?.ToString() ?? " " },
                                     { "Item_UnitCodeText", item.Value<JToken>("unitCodeText")?.ToString() ?? " " },
@@ -4361,9 +4386,18 @@ namespace Report.Data
                                 foreach (var data3 in Reference)
                                 {
                                     string? TypeCode_Reference = data3.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                                    string? PO_ID = "";
                                     if (TypeCode_Reference != "Sales Order")
                                     {
                                         continue;
+                                    }
+                                    foreach (var data4 in Reference)
+                                    {
+                                        string? TypeCode_ReferencePO = data4.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                                        if (TypeCode_ReferencePO == "Purchase Order")
+                                        {
+                                            PO_ID = data4.Value<JToken>("ID")?.ToString() ?? "PO Not Found";
+                                        }
                                     }
                                     var itemData3 = new Dictionary<string, object>
                                     {
@@ -4373,6 +4407,7 @@ namespace Report.Data
                                         { "BusinessTransactionDocumentRelationshipRoleCode", data3.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCode")?.ToString() ?? " " },
                                         { "BusinessTransactionDocumentRelationshipRoleCodeText", data3.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCodeText")?.ToString() ?? " " },
                                         { "ID", data3.Value<JToken>("ID")?.ToString() ?? " " },
+                                        { "PO_ID", PO_ID },
                                         { "ItemID", data3.Value<JToken>("ItemID")?.ToString() ?? " " },
                                         { "ItemTypeCode", data3.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
                                         { "ItemTypeCodeText", data3.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
@@ -4482,7 +4517,6 @@ namespace Report.Data
                         int CurrentDay = CurrentDate.Day;
                         int CurrentMonth = CurrentDate.Month;
                         int CurrentYear = CurrentDate.Year;
-
 
                         var UpdateFlag = 0;
                         var m = 0;
@@ -5082,6 +5116,8 @@ namespace Report.Data
                                 deliverynote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
                                 deliverynote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                             }
+                            deliverynote.TN_Text_AEC = Text_AEC;
+                            deliverynote.TN_Text_CI = Text_CI;
 
                             foreach (var item in itemArray)
                             {
@@ -5160,6 +5196,7 @@ namespace Report.Data
                                     deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
                                     deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
                                     deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
+                                    deliverynoteitem.ItemReference_PoID = Reference["PO_ID"].ToString();
                                     deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
                                     deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
                                     deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();

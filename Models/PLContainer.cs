@@ -1242,6 +1242,10 @@ namespace Report.Models
         public string? BPPostalAddress_RegionCodeText { get; set; }
         public string? BPFormattedAddress_ObjectID { get; set; }
         public string? BPFormattedAddress_FormattedPostalAddressDescription { get; set; }
+        //Text For Additional External Comment
+        public string? TN_Text_AEC { get; set; }
+        //Text For Customer Information
+        public string? TN_Text_CI { get; set; }
     }
 
     public class uomMapping
@@ -1295,7 +1299,7 @@ namespace Report.Models
         public string? ItemReference_DocumentRelationshipRoleCode {  get; set; }
         public string? ItemReference_DocumentRelationshipRoleCodeText {  get; set; }
         public string? ItemReference_ID {  get; set; }
-        //public string? ItemReference_PoID { get; set; }
+        public string? ItemReference_PoID { get; set; }
         public string? ItemReference_ItemID {  get; set; }
         public string? ItemReference_ItemTypeCode {  get; set; }
         public string? ItemReference_ItemTypeCodeText {  get; set; }

@@ -219,64 +219,6 @@ namespace Report.Data {
 
         }
 
-        //   public static DataTable ExtractExcelData(byte[] excelData)
-        //   {
-        //       DataTable dataTable = new DataTable();
-
-        //       using (var stream = new MemoryStream(excelData))
-        //       using (var workbook = new XLWorkbook(stream))
-        //       {
-        //           var worksheet = workbook.Worksheet(1); // Get the first worksheet
-
-        //           // Parse row 9 and row 10 to set up column headers
-        //           var headerRow1 = worksheet.Row(9);
-        //           var headerRow2 = worksheet.Row(10);
-
-        //           List<string> columnNames = new List<string>();
-
-        //           foreach (var cell in headerRow1.CellsUsed())
-        //           {
-        ////var colSpan = cell.WorksheetColumn().CellCount();Console.WriteLine(workingSheet.MergedRanges.GetIntersectedRanges(workingSheet.Cell(startingRow, productGroupColInfo[prodName].minCol)).FirstOrDefault().ColumnCount());
-        //var colSpan = worksheet.MergedRanges.GetIntersectedRanges(cell).FirstOrDefault().ColumnCount();
-        //               if (colSpan > 1)
-        //               {
-        //                   // For merged cells, create composite column names
-        //                   var parentHeader = cell.GetValue<string>();
-        //                   for (int i = 0; i < colSpan; i++)
-        //                   {
-        //                       var childHeader = headerRow2.Cell(cell.Address.ColumnNumber + i).GetValue<string>();
-        //                       columnNames.Add($"{parentHeader} - {childHeader}");
-        //                   }
-        //               }
-        //               else
-        //               {
-        //                   // For unmerged cells, use the second row header directly
-        //                   var childHeader = headerRow2.Cell(cell.Address.ColumnNumber).GetValue<string>();
-        //                   columnNames.Add(childHeader);
-        //               }
-        //           }
-
-        //           // Add columns to DataTable
-        //           foreach (var columnName in columnNames)
-        //           {
-        //               dataTable.Columns.Add(columnName);
-        //           }
-
-        //           // Retrieve data from row 11 onwards
-        //           foreach (var row in worksheet.RowsUsed().Skip(10))
-        //           {
-        //               var dataRow = dataTable.NewRow();
-        //               int columnIndex = 0;
-        //               foreach (var cell in row.CellsUsed())
-        //               {
-        //                   dataRow[columnIndex++] = cell.Value.ToString();
-        //               }
-        //               dataTable.Rows.Add(dataRow);
-        //           }
-        //       }
-        //       return dataTable;
-        //   }
-
         public static DataTable ExtractExcelData(byte[] excelData)
         {
             DataTable dataTable = new DataTable();
