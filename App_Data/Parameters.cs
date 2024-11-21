@@ -11,7 +11,7 @@ namespace Report.Miscs
         public IDictionary<string, string> securityAPI;
         public IDictionary<string, string> securityWorkcenter;
         public IDictionary<string, string> tableName;
-
+		
         public string workcenterURI;
         public string customWorkcenterURI;
 

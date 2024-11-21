@@ -74,7 +74,7 @@ namespace Report.Data {
 				}
 				
 				if (addCust || updateCust) {
-					procCust.RawID = rawCust.ID;
+					//procCust.RawID = rawCust.ID;
 					procCust.CompanyCode = rawCust.InternalID;
 					procCust.CompanyName = rawCust.BusinessPartnerFormattedName;
 					
@@ -318,7 +318,7 @@ namespace Report.Data {
 				// If update needed
 				if (addInvoice) {
 					
-					procInvoice.RawID = rawInvoice.ID;
+					//procInvoice.RawID = rawInvoice.ID;
 					procInvoice.InvoiceID = rawInvoice.InvID;
 					
 					procInvoice.InvoiceDate = rawInvoice.Date;
@@ -383,7 +383,7 @@ namespace Report.Data {
 					// ItemNote for LC Term Only
 					procInvoice.ItemNote = null;
 					if (procInvoice.TermName.ToUpper().Contains("LC")) { 
-						CustInvoiceItem itemWithNote =  _context.CustInvoiceItem.FirstOrDefault(pc => (pc.Item_InvID == procInvoice.InvoiceID) && (pc.ItemText_Content != null)) ?? null;
+						CustInvoiceItem itemWithNote =  _context.CustInvoiceItem.Local.FirstOrDefault(pc => (pc.Item_InvID == procInvoice.InvoiceID) && (pc.ItemText_Content != null)) ?? null;
 						if (itemWithNote != null)
 						{
 							procInvoice.ItemNote = itemWithNote.ItemText_Content;
@@ -418,6 +418,193 @@ namespace Report.Data {
 			
 		}
 	
+		public static async Task<int> processCustInvoiceV2 (ReportContext context, CustInvoice rawInvoice, string itemNoteParam = "No Data") {
+			
+			CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.ObjectID == rawInvoice.ObjectID ) ?? null ;
+			// Processed Customer
+			P_CustInvoice procInvoice = context.P_InvoiceContext.FirstOrDefault(pc => pc.InvoiceID == rawInvoice.InvID) ?? null;
+			CustInvoiceItem rawCustInvoiceItem = context.CustInvoiceItem.Local.FirstOrDefault( a => a.Item_InvID == rawInvoice.InvID ) ?? null ;
+			List<Report.Models.PayType> paytype = await context.PayTypeContext.ToListAsync();
+			
+			// Error not valid properties
+			if (invoiceInDb == null) {
+				// Add
+				if (procInvoice == null) {procInvoice = new P_CustInvoice();}
+				//procInvoice.RawID = rawInvoice.ID;
+				procInvoice.InvoiceID = rawInvoice.InvID;
+				
+				procInvoice.InvoiceDate = rawInvoice.Date;
+				procInvoice.CustomerName = rawInvoice.ip2_FormattedName;
+				procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
+
+				// Use select NPWP on P_CustMasterContext
+				P_Customer resultCustomer = context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+													 //.Select(c => c.NPWP)
+													 //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
+													 //.ToList();
+													 
+				string NPWP = "00.000.000.0-000.000"; // Default Value
+						
+				if (resultCustomer != null) {
+					NPWP = resultCustomer.NPWP; // Get First	
+				}
+
+				procInvoice.CustomerID =  rawInvoice.ip_PartyID;
+				procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
+				procInvoice.NPWP = NPWP;
+					
+				procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
+					
+				// Remit Default Mitzuo USD
+				procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
+				procInvoice.Remit = paytype.Count < 2 ? null : paytype[1].PayCode;
+					
+				// Currently search on CustInvoice
+				// Later : Update to Use tbTermHd n tbTermDt
+				// 		   for termText n DueDate
+				procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
+				procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
+				procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
+					
+
+					
+				// Net, Gross n Tax
+				procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;
+				procInvoice.TotalTaxAmount = rawInvoice.TotalTaxAmount;
+				procInvoice.TotalGrossAmount = rawInvoice.TotalGrossAmount;
+					
+				procInvoice.fgPrint = 0;
+					
+					
+				// procInvoice.PLFinalDest = "Gudang " + rawInvoice.ip_FormattedName;
+				// procInvoice.PLFinalDestAdress = rawInvoice.ip_FormattedPostalAddressDescription;
+					
+				// procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
+				// procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
+					
+				// ExchangeRate
+				procInvoice.exchangeRate = rawInvoice.exchangeRate;
+				procInvoice.exchangeDate = rawInvoice.exchangeDate;
+					
+				procInvoice.processDateTime = DateTime.Now;
+					
+				// Note n ItemNote
+				procInvoice.Note = rawInvoice.text_Content;
+					
+				// ItemNote for LC Term Only
+				procInvoice.ItemNote = null;
+				if (procInvoice.TermName.ToUpper().Contains("LC")) { 
+					procInvoice.ItemNote = itemNoteParam;
+				}
+
+				// DateTime Calculated -> DueDate
+				// Default: null
+				// string? =/= string 
+				// temp
+				//procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
+				procInvoice.DueDateCalc = DateTime.MaxValue;
+
+                // status code
+                procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
+				procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
+
+				context.P_InvoiceContext.Add(procInvoice);
+
+
+			} else {
+				// Update
+				if (!invoiceInDb.LastChangeDateTime.Equals(rawInvoice.LastChangeDateTime)) {
+					//
+					if (procInvoice == null) {procInvoice = new P_CustInvoice();}
+					
+					//procInvoice.RawID = rawInvoice.ID;
+					procInvoice.InvoiceID = rawInvoice.InvID;
+					
+					procInvoice.InvoiceDate = rawInvoice.Date;
+					procInvoice.CustomerName = rawInvoice.ip2_FormattedName;
+					procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
+
+					// Use select NPWP on P_CustMasterContext
+					P_Customer resultCustomer = context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+
+													 //.Select(c => c.NPWP)
+													 //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
+													 //.ToList();
+													 
+					string NPWP = "00.000.000.0-000.000"; // Default Value
+						
+					if (resultCustomer != null) {
+						NPWP = resultCustomer.NPWP; // Get First	
+					}
+
+					procInvoice.CustomerID =  rawInvoice.ip_PartyID;
+					procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
+					procInvoice.NPWP = NPWP;
+					
+					procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
+					
+					// Remit Default Mitzuo USD
+					procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
+					procInvoice.Remit = paytype.Count < 2 ? null : paytype[1].PayCode;
+					
+					// Currently search on CustInvoice
+					// Later : Update to Use tbTermHd n tbTermDt
+					// 		   for termText n DueDate
+					procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
+					procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
+					procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
+					
+
+					
+					// Net, Gross n Tax
+					procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;
+					procInvoice.TotalTaxAmount = rawInvoice.TotalTaxAmount;
+					procInvoice.TotalGrossAmount = rawInvoice.TotalGrossAmount;
+					
+					procInvoice.fgPrint = procInvoice.fgPrint == null? 0 : procInvoice.fgPrint;
+					
+					
+					// procInvoice.PLFinalDest = "Gudang " + rawInvoice.ip_FormattedName;
+					// procInvoice.PLFinalDestAdress = rawInvoice.ip_FormattedPostalAddressDescription;
+					
+					// procInvoice.PLTKIng = "Gudang " + rawInvoice.ip3_FormattedName;
+					// procInvoice.PLTKIngAddress = rawInvoice.ip3_FormattedPostalAddressDescription;
+					
+					// ExchangeRate
+					procInvoice.exchangeRate = rawInvoice.exchangeRate;
+					procInvoice.exchangeDate = rawInvoice.exchangeDate;
+					
+					procInvoice.processDateTime = DateTime.Now;
+					
+					// Note n ItemNote
+					procInvoice.Note = rawInvoice.text_Content;
+					
+					// ItemNote for LC Term Only
+					procInvoice.ItemNote = null;
+					if (procInvoice.TermName.ToUpper().Contains("LC")) { 
+						procInvoice.ItemNote = itemNoteParam.Equals("No Data") ? procInvoice.ItemNote : itemNoteParam;
+					}					
+					
+					// DateTime Calculated -> DueDate
+					// Default: null
+					// string? =/= string 
+					procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
+				
+					// status code
+					procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
+					procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
+
+					// Update to context not yet commit
+					context.P_InvoiceContext.Update(procInvoice);
+				}
+				// No update
+			}
+
+			return 200;
+			
+
+		}
+		
 		
 		public static async Task<int> processCustInvoiceItem (ReportContext context) {
 			// Slim down - CustInvoiceItem
@@ -430,7 +617,7 @@ namespace Report.Data {
 			
 			foreach (CustInvoiceItem rawItem in rawInvoiceItem) {
 				// Processed InvoiceItem
-				P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => pc.RawID == rawItem.ID) ?? null;
+				P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => (pc.InvoiceID == rawItem.Item_InvID) && (pc.ItemID == rawItem.Item_ID)) ?? null;
 				
 				bool addItem = false;
 				bool updateItem = false;
@@ -446,7 +633,7 @@ namespace Report.Data {
 				// Only Add no Update
 				if (addItem) {
 					
-					procItem.RawID = rawItem.ID ?? default(int);
+					//procItem.RawID = rawItem.ID ?? default(int);
 					procItem.InvoiceID = rawItem.Item_InvID;
 					procItem.MaterialID = rawItem.Item_ProductID;
 					procItem.ItemDescription = rawItem.Item_Description;
@@ -482,6 +669,88 @@ namespace Report.Data {
 			return 200;
 		}
 	
+	
+		// Process V2
+		// now include update logic
+		// and ItemID -> a unique 2 digit number for each invoice
+
+		/// <summary>
+		/// Method <c>processCustInvoiceItemV2</c> process inputed Raw data inform of <c>Report.Models.CustInvoiceItem</c>.
+		/// It take 3 argument context, rawInvoiceItem, lastChange.
+		/// </summary>
+		/// <param name="context">ORM EF Core Context</param>
+    	/// <param name="rawInvoiceItem">Raw Data from SAP translated into <c>Report.Models.CustInvoiceItem</c> object</param>
+		/// <param name="lastChange"><c>DateTime?</c> that preferably point to data from invoice of <c>rawInvoiceItem</c></param>
+		public static  async Task<int> processCustInvoiceItemV2 (ReportContext context, Report.Models.CustInvoiceItem rawInvoiceItem, DateTime? lastChange = null) {
+			
+			// Slim down - CustInvoiceItem
+			ReportContext _context = context;
+			
+			// List<CustInvoiceItem>
+			Report.Models.CustInvoiceItem rawItemInDB = _context.CustInvoiceItem.FirstOrDefault( a => a.Item_ObjectID == rawInvoiceItem.Item_ObjectID ) ?? null ;
+			
+			// Processed Customer
+			P_CustInvoiceItem procItem = _context.P_InvoiceItemContext.FirstOrDefault(pc => (pc.InvoiceID == rawInvoiceItem.Item_InvID) && (pc.ItemID ==rawInvoiceItem.Item_ID)) ?? null;
+			
+
+			// rawItemInDB ==  null
+			// Error not valid properties
+			if (rawItemInDB == null) {
+				//
+				if (procItem == null) {procItem = new P_CustInvoiceItem();}
+					//procItem.RawID = rawInvoiceItem.ID ?? default(int);
+					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
+					procItem.ItemID = rawInvoiceItem.Item_ID;
+					procItem.MaterialID = rawInvoiceItem.Item_ProductID;
+					procItem.ItemDescription = rawInvoiceItem.Item_Description;
+					procItem.Quantity = rawInvoiceItem.Item_Quantity;
+					
+					
+					// UoM Changed On Report only to keep data integrity
+					procItem.QuantityUnitCode = rawInvoiceItem.Item_QuantityUnitCode;
+					procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
+					procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+					procItem.DeliveryNoteID = rawInvoiceItem.ItemBTDR_DeliveryNoteID;
+					
+					procItem.processDateTime = DateTime.Now;
+
+					_context.P_InvoiceItemContext.Add(procItem);
+			} else {
+				// Update
+				CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.ObjectID == rawInvoiceItem.Item_InvID ) ?? null ;
+				
+				bool shouldUpdate = true;
+				if (lastChange == null || invoiceInDb == null) { shouldUpdate = true;}
+				else if (!(lastChange == null || invoiceInDb == null)) {
+					shouldUpdate = lastChange.Equals(invoiceInDb.LastChangeDateTime);
+				}
+
+				if (shouldUpdate){
+					//procItem.RawID = rawInvoiceItem.ID ?? default(int);
+					procItem.InvoiceID = rawInvoiceItem.Item_InvID;
+					procItem.ItemID = rawInvoiceItem.Item_ID;
+					procItem.MaterialID = rawInvoiceItem.Item_ProductID;
+					procItem.ItemDescription = rawInvoiceItem.Item_Description;
+					procItem.Quantity = rawInvoiceItem.Item_Quantity;
+						
+						
+					// UoM Changed On Report only to keep data integrity
+					procItem.QuantityUnitCode = rawInvoiceItem.Item_QuantityUnitCode;
+					procItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
+					procItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+					procItem.DeliveryNoteID = rawInvoiceItem.ItemBTDR_DeliveryNoteID;
+						
+					procItem.processDateTime = DateTime.Now;
+					
+
+					// Update to context not yet commit
+					_context.P_InvoiceItemContext.Update(procItem);
+				}
+				
+
+			}
+			return 200;
+		}
 		// Calculate DueDate using 
 		public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermCode)  {
 			DateTime? result = null;

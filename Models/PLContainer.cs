@@ -430,9 +430,9 @@ namespace Report.Models
 		
 		// FK -> to the Raw CustMaster Table
 		// SHould be unchanged but can still be inserted
-		[Required]
-		[Column(TypeName = "int")]
-		public int RawID { get; set; }
+		//[Required]
+		//[Column(TypeName = "int")]
+		//public int RawID { get; set; }
 		
 		[Required]
 		[Column(TypeName = "varchar(32)")]
@@ -738,9 +738,9 @@ namespace Report.Models
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 		public int ID { get; set; }
 		
-		[Required]
-		[Column(TypeName = "int")]
-		public int RawID { get; set; }
+		//[Required]
+		//[Column(TypeName = "int")]
+		//public int RawID { get; set; }
 		
 		[Column(TypeName = "varchar(8)")]
 		public string? InvoiceID { get; set; }
@@ -801,16 +801,16 @@ namespace Report.Models
 		[Column(TypeName = "varchar(512)")]
 		public string? ItemNote {get; set;}
 
-        [Column(TypeName = "varchar(512)")]
-		public string? PLFinalDest { get; set; }
-		[Column(TypeName = "varchar(512)")]
-		public string? PLFinalDestAdress { get; set; }
-		[Column(TypeName = "varchar(512)")]
-		public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
-		[Column(TypeName = "varchar(512)")]
-		public string? PLTKIngAddress { get; set; }
-		// Status Released or Not
-		[Column(TypeName = "varchar(32)")]
+  //      [Column(TypeName = "varchar(512)")]
+		//public string? PLFinalDest { get; set; }
+		//[Column(TypeName = "varchar(512)")]
+		//public string? PLFinalDestAdress { get; set; }
+		//[Column(TypeName = "varchar(512)")]
+		//public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
+		//[Column(TypeName = "varchar(512)")]
+		//public string? PLTKIngAddress { get; set; }
+		//// Status Released or Not
+		//[Column(TypeName = "varchar(32)")]
 		public string? StatusCode { get; set; }
 		[Column(TypeName = "varchar(32)")]
 		public string? Status { get; set; }
@@ -996,13 +996,16 @@ namespace Report.Models
 		[DatabaseGenerated(DatabaseGeneratedOption.Identity)]
 		public int ID { get; set; }
 		
-		[Required]
-		[Column(TypeName = "int")]
-		public int RawID { get; set; } // Reffer to ID in the raw CustInvoiceItem Table
+		//[Required]
+		//[Column(TypeName = "int")]
+		//public int RawID { get; set; } // Reffer to ID in the raw CustInvoiceItem Table
 		
 		[Column(TypeName = "varchar(8)")]
 		public string? InvoiceID { get; set; }
 		
+        [Column(TypeName = "varchar(8)")]
+        public string? ItemID { get; set; }
+
 		[Column(TypeName = "varchar(32)")]
 		public string? MaterialID { get; set; }
 		
@@ -1645,8 +1648,11 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(32)")]
 		public string? ProductCat { get; set; }
-		
-		[Column(TypeName = "varchar(1)")]
+
+        [Column(TypeName = "varchar(32)")]
+        public string? Group { get; set; } // For classifiying in report
+
+        [Column(TypeName = "varchar(1)")]
 		public string? fgActive { get; set; }
 		
 	}
