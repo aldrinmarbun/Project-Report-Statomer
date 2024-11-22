@@ -42,8 +42,8 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
-                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
+		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         //SVR-SAP02\STMSERVER2022 for connection string
 
@@ -793,7 +793,7 @@ namespace Report.Data {
 			{
 				connection.Open();
 				using (SqlCommand command = new SqlCommand("SELECT dbo.SF_CalculateSackage(@MaterialID, @Quantity)", connection))
-				{
+				{	
 					// Add parameters
 					command.Parameters.Add(new SqlParameter("@MaterialID", SqlDbType.VarChar, 64) { Value = materialID ?? (object)DBNull.Value });
 					command.Parameters.Add(new SqlParameter("@Quantity", SqlDbType.Decimal) { Value = quantity });
@@ -3040,7 +3040,7 @@ namespace Report.Data {
 
 				procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
                 //to be changed
-                procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+                procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
 
 				procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
 				procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
@@ -3049,6 +3049,7 @@ namespace Report.Data {
 				procDelivNote.KendaraanNo = rawDeliveryNote.TN_Text_AEC;
 				procDelivNote.ContainerNo = rawDeliveryNote.TN_Text_CI;
 				procDelivNote.SealNo = " ";
+				
 
                 context.P_DeliveryNoteContext.Add(procDelivNote);
 
@@ -3074,7 +3075,7 @@ namespace Report.Data {
 
                     procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
 					//to be changed
-                    procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+                    procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
 
                     procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
                     procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
@@ -3122,7 +3123,7 @@ namespace Report.Data {
 				procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
 
 				//Use [SF_CalculateSackage] function
-				procItem.QuantitySak = DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
+				procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
 
                 _context.P_DeliveryNoteItemContext.Add(procItem);
             }
@@ -3147,7 +3148,7 @@ namespace Report.Data {
                     procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
 
                     //Use [SF_CalculateSackage] function
-                    procItem.QuantitySak = DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
+                    procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
 
 
                     // Update to context not yet commit
