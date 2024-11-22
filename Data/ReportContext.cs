@@ -49,10 +49,12 @@ namespace Report.Data
 		public DbSet<Report.Models.P_Customer> P_CustomerContext { get; set; } = default!;
 		public DbSet<Report.Models.P_CustInvoice> P_InvoiceContext { get; set; } = default;
 		public DbSet<Report.Models.P_CustInvoiceItem> P_InvoiceItemContext { get; set; } = default;
-		
-		
-		// Product Grouping
-		public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
+		public DbSet<Report.Models.P_DeliveryNote> P_DeliveryNoteContext { get; set; } = default;
+        public DbSet<Report.Models.P_DeliveryNoteItem> P_DeliveryNoteItemContext { get; set; } = default;
+
+
+        // Product Grouping
+        public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -146,9 +148,14 @@ namespace Report.Data
 				.Property(p=> p.DateModified)
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
-				
+
 			modelBuilder.Entity<TermDt>()
 				.Property(p=> p.DateModified)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+
+			modelBuilder.Entity<P_DeliveryNote>()
+				.Property(p=> p.CurrTime)
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
 			
@@ -165,6 +172,9 @@ namespace Report.Data
 			modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
 			modelBuilder.Entity<P_CustInvoice>().ToTable("P_CustInvoice");
 			modelBuilder.Entity<P_CustInvoiceItem>().ToTable("P_CustInvoiceItem");
+
+			modelBuilder.Entity<P_DeliveryNote>().ToTable("P_DeliveryNote");
+			modelBuilder.Entity<P_DeliveryNoteItem>().ToTable("P_DeliveryNoteItem");
 	
 			// // Enforce Unique
 			// modelBuilder.Entity<P_Customer>()

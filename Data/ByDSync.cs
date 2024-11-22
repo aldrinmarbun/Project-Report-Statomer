@@ -5249,7 +5249,7 @@ namespace Report.Data
                 while (moreRecords)
                 {
                     string filter = String.Format("&$expand=LogisticPackage,GoodsTagAssignment,ProductRecipientParty,FreightForwarderParty,ShipToLocation,VendorParty,ShippingPeriod,ArrivalPeriod,ShipFromLocation," +
-                        "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
+                        "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,ShipToLocation/STL_PostalAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
                         "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
                         "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
                         "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
@@ -5302,7 +5302,6 @@ namespace Report.Data
                         if (ReleaseStatusCodeText == "Not Released")
                             continue;
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
-
                         DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
                         //Get Day,Month,Year
                         int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
@@ -5444,6 +5443,16 @@ namespace Report.Data
                         //STLAddress
                         string? STLAddress_ObjectID = "";
                         string? STLAddress_FormattedPostalAddressDescription = "";
+                        //STLPostalAddress
+                        string? STLPA_ObjectID = "";
+                        string? STLPA_AStreetSuffixName = "";
+                        string? STLPA_CityName = "";
+                        string? STLPA_CountryCode = "";
+                        string? STLPA_CountryCodeText = "";
+                        string? STLPA_StreetPrefixName = "";
+                        string? STLPA_StreetSuffixName = "";
+                        string? STLPA_StreetName = "";
+                        string? STLPA_StreetPostalCode = "";
                         if (STL.Count() > 1)
                         {
                             STL_ObjectID = STL.Value<JToken>("ObjectID")?.ToString();
@@ -5457,6 +5466,17 @@ namespace Report.Data
                             JToken STLAddress = STL.Value<JToken>("STLFormattedAddress");
                             STLAddress_ObjectID = STLAddress.First().Value<JToken>("ObjectID")?.ToString();
                             STLAddress_FormattedPostalAddressDescription = STLAddress.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+                            //STLPostalAddress
+                            JToken STLPA = STL.Value<JToken>("STL_PostalAddress");
+                            STLPA_ObjectID = STLPA.FirstOrDefault().Value<string>("ObjectID") ?? " ";
+                            STLPA_AStreetSuffixName = STLPA.FirstOrDefault().Value<string>("AdditionalStreetSuffixName") ?? " ";
+                            STLPA_CityName = STLPA.FirstOrDefault().Value<string>("CityName") ?? " ";
+                            STLPA_CountryCode = STLPA.FirstOrDefault().Value<string>("CountryCode") ?? " ";
+                            STLPA_CountryCodeText = STLPA.FirstOrDefault().Value<string>("CountryCodeText") ?? " ";
+                            STLPA_StreetPrefixName = STLPA.FirstOrDefault().Value<string>("StreetPrefixName") ?? " ";
+                            STLPA_StreetSuffixName = STLPA.FirstOrDefault().Value<string>("StreetSuffixName") ?? " ";
+                            STLPA_StreetName = STLPA.FirstOrDefault().Value<string>("StreetName") ?? " ";
+                            STLPA_StreetPostalCode = STLPA.FirstOrDefault().Value<string>("StreetPostalCode") ?? " ";
                         }
 
                         //VP = Vendor Party
@@ -5820,8 +5840,9 @@ namespace Report.Data
                                 {
                                     Dictionary<string, object> itemData7 = new Dictionary<string, object>
                                     {
-                                        { "ItemID", NoteID + " - " + LineItemID },
+                                        { "ItemID", NoteID },
                                         { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
+                                        { "LineItemID", LineItemID }, 
                                         { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " }, // Double Check : Material_IdentifiedStockID ??
                                         { "IdentifiedStockTypeCode", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
                                         { "IdentifiedStockTypeCodeText", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
@@ -6248,7 +6269,7 @@ namespace Report.Data
 										materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
 										materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
 										materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-										materialDetail.MaterialQuantity_Quantity = (decimal?)itemMaterialDetail["MaterialQuantity_Quantity"];
+										materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
 
 										// Using DbContext from ByDSync class
 										// to add new DeliveryNoteMaterialDetail
@@ -6373,6 +6394,15 @@ namespace Report.Data
                                 deliverynote.STL_UUID = STL_UUID;
 								deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
 								deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                deliverynote.STLPA_ObjectID = STLPA_ObjectID;
+                                deliverynote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
+                                deliverynote.STLPA_CityName = STLPA_CityName;
+                                deliverynote.STLPA_CountryCode = STLPA_CountryCode;
+                                deliverynote.STLPA_CountryCodeText = STLPA_CountryCodeText;
+                                deliverynote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
+                                deliverynote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
+                                deliverynote.STLPA_StreetName = STLPA_StreetName;
+                                deliverynote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
                             }
                             if (VP_ObjectID != null | VP_ObjectID != "")
                             {
@@ -6627,6 +6657,7 @@ namespace Report.Data
                                     // itemMaterialDetail contain data necesarry to 
                                     // construct DeliveryNoteMaterialDetail object
                                     DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
+                                    materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
                                     materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
                                     materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
                                     materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
@@ -6645,18 +6676,22 @@ namespace Report.Data
                                     materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
                                     materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
                                     materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-                                    materialDetail.MaterialQuantity_Quantity = (decimal?) itemMaterialDetail["MaterialQuantity_Quantity"];
+                                    materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
 
                                     // Using DbContext from ByDSync class
                                     // to add new DeliveryNoteMaterialDetail
                                     // into localDb
                                     this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
+                                    Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext,materialDetail,ChangeDate);
+                                    processTask2.Wait();
                                 }
 
                                 taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
                             }
 
                             taxcontext.DeliveryNote.Add(deliverynote);
+                            Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
+                            processTask.Wait();
                             incNumber++;
                         }
                     }

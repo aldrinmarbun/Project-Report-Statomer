@@ -480,47 +480,54 @@ namespace Report.Models
 		public DateTime? processDateTime { get; set; }
 		
 	}
-	
-	public class P_DeliveryNote
+
+    public class P_DeliveryNote
     {
         [Key]
         [Column(TypeName = "int")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int ID { get; set; }
+        public int ID { get; set; } // Primary Key
 
         [Required]
-        [Column(TypeName = "int")]
-        public int DeliveryNoteID { get; set; }
+        [StringLength(8)]
+        public string DeliverNoteID { get; set; } // Required with max length 8
 
-        [Column(TypeName = "varchar(256)")]
-        public string? BillToAddress { get; set; }
+        public string BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
-        [Column(TypeName = "varchar(256)")]
-        public string? ShipToAddress { get; set; }
+        public string BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
-        [Column(TypeName = "varchar(20)")]
-        public string? PickupOrderNum { get; set; }
+        public string BillToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
-        [Column(TypeName = "varchar(50)")]
-        public string? PurchaseOrderID { get; set; }
+        public string ShipToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
-        public DateTime? ShippingPeriod { get; set; }
+        public string ShipToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
-        public DateTime? ArrivalPeriod { get; set; }
+        public string ShipToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
-        [Column(TypeName = "varchar(128)")]
-        public string? Angkutan { get; set; }
+        [StringLength(32)]
+        public string PickupOrderNo { get; set; } // Max length 8
 
-        [Column(TypeName = "varchar(64)")]
-        public string? NoKendaraan { get; set; }
+        [StringLength(32)]
+        public string PurchaseOrderNo { get; set; } // Max length 8
 
-        [Column(TypeName = "varchar(64)")]
-        public string? ContainerNo { get; set; }
+        public DateTime? ShippingPeriod { get; set; } // Nullable datetime
 
-        [Column(TypeName = "varchar(64)")]
-        public string? SealNo { get; set; }
+        public DateTime? ArrivalPeriod { get; set; } // Nullable datetime
 
-        public DateTime? CurrTime { get; set; }
+        [StringLength(128)]
+        public string Angkutan { get; set; } // Max length 128
+
+        [StringLength(15)]
+        public string KendaraanNo { get; set; } // Max length 15
+
+        [StringLength(15)]
+        public string ContainerNo { get; set; } // Max length 15
+
+        [StringLength(15)]
+        public string SealNo { get; set; } // Max length 15
+
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        public DateTime CurrTime { get; set; } // Default GETDATE()
     }
 
     public class P_DeliveryNoteItem
@@ -531,23 +538,23 @@ namespace Report.Models
         public int ID { get; set; }
 
         [Required]
-        [Column(TypeName = "int")]
-        public int LineItemID { get; set; }
+        [Column(TypeName = "nvarchar(8)")]
+        public string? LineItemID { get; set; }
 
-        [Column(TypeName = "int")]
-        public int DeliveryNoteID { get; set; }
+        [Column(TypeName = "nvarchar(8)")]
+        public string? DeliveryNoteID { get; set; }
 
-        [Column(TypeName = "varchar(128)")]
+        [Column(TypeName = "nvarchar(128)")]
         public string? Description { get; set; }
 
-        [Column(TypeName = "varchar(32)")]
+        [Column(TypeName = "nvarchar(32)")]
         public string? IdentifiedStockID { get; set; }
 
-        [Column(TypeName = "int")]
-        public int QuantitySak { get; set; }
+        [Column(TypeName = "decimal(18,8)")]
+        public decimal QuantitySak { get; set; }
 
-        [Column(TypeName = "int")]
-        public int QuantityKg { get; set; }
+        [Column(TypeName = "decimal(18,8)")]
+        public decimal QuantityKg { get; set; }
     }
 
     public class CustInvoice
@@ -1171,6 +1178,15 @@ namespace Report.Models
         public string? STL_UUID {  get; set; }
         public string? STLAddress_ObjectID {  get; set; }
         public string? STLAddress_FormattedAddress {  get; set; }
+        public string? STLPA_ObjectID { get; set; }
+        public string? STLPA_AStreetSuffixName {  get; set; }
+        public string? STLPA_CityName {  get; set; }
+        public string? STLPA_CountryCode {  get; set; }
+        public string? STLPA_CountryCodeText {  get; set; }
+        public string? STLPA_StreetPrefixName { get; set; }
+        public string? STLPA_StreetSuffixName { get; set; }
+        public string? STLPA_StreetName { get; set; }
+        public string? STLPA_StreetPostalCode { get; set; }
         //VP = Vendor Party
         public string? VP_ObjectID {  get; set; }
         public string? VP_ParentObjectID { get; set; }
@@ -1356,7 +1372,8 @@ namespace Report.Models
     {
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int? Material_ID { get; set; }
+        public int ID { get; set; }
+        public string? Material_LineItemID { get; set; }
         public string? Material_NoteID { get; set; }
         public string? Material_ObjectID {  get; set; }
         public string? Material_IdentifiedStockID {  get; set; }
@@ -1371,7 +1388,7 @@ namespace Report.Models
         public string? Material_IdentifiedStockPartyID { get; set; }
         public string? MaterialQuantity_ObjectID { get; set; }
         public string? MaterialQuantity_ParentObjectID { get; set; }
-        public decimal? MaterialQuantity_Quantity { get; set; }
+        public decimal MaterialQuantity_Quantity { get; set; }
 
     }
 

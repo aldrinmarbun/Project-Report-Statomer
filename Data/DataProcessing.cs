@@ -42,8 +42,8 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
-                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
+		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         //SVR-SAP02\STMSERVER2022 for connection string
 
@@ -784,9 +784,32 @@ namespace Report.Data {
 			return result;
 		}
 
+		public static int CallSackageFunction(string _cred, string materialID, decimal quantity)
+		{
+			int result = 0;
+			string connectionString = _cred;
 
-		// Process SalesData
-		public static async Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate) {
+			using (SqlConnection connection = new SqlConnection(connectionString))
+			{
+				connection.Open();
+				using (SqlCommand command = new SqlCommand("SELECT dbo.SF_CalculateSackage(@MaterialID, @Quantity)", connection))
+				{	
+					// Add parameters
+					command.Parameters.Add(new SqlParameter("@MaterialID", SqlDbType.VarChar, 64) { Value = materialID ?? (object)DBNull.Value });
+					command.Parameters.Add(new SqlParameter("@Quantity", SqlDbType.Decimal) { Value = quantity });
+
+					// Execute the query
+					result = (int)command.ExecuteScalar();
+				}
+				connection.Close();
+			}
+
+			return result;
+		}
+
+
+        // Process SalesData
+        public static async Task<byte[]> generateSalesDetailReport(string _cred, DateTime fromDate, DateTime toDate) {
             // Used for COLName -> A, B, C and Such
 			string addColNum(string colName, int increment)
             {
@@ -2991,8 +3014,153 @@ namespace Report.Data {
 
 			return byteResult;
 		}
-			
-	}
+
+        public static async Task<int> processDeliveryNote(ReportContext context, DeliveryNote rawDeliveryNote)
+        {
+
+            DeliveryNote deliveryNoteinDB = context.DeliveryNote.FirstOrDefault(a => a.Object_ID == rawDeliveryNote.Object_ID) ?? null;
+            // Processed Delivery Note
+            P_DeliveryNote procDelivNote = context.P_DeliveryNoteContext.FirstOrDefault(pc => pc.DeliverNoteID == rawDeliveryNote.NoteID) ?? null;
+            DeliveryNoteItem rawDeliveryNoteItem= context.DeliveryNoteItem.Local.FirstOrDefault(a => a.Item_NoteID == rawDeliveryNote.NoteID) ?? null;
+
+            // Error not valid properties
+            if (deliveryNoteinDB == null)
+            {
+				// Add
+				procDelivNote = new P_DeliveryNote();
+				procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
+
+                procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
+				procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
+				procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;
+
+				procDelivNote.ShipToAddress_FirstLine = rawDeliveryNote.STLPA_StreetName;
+				procDelivNote.ShipToAddress_SecondLine = rawDeliveryNote.STLPA_StreetSuffixName;
+				procDelivNote.ShipToAddress_ThirdLine = rawDeliveryNote.STLPA_CountryCodeText;
+
+				procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
+                //to be changed
+                procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+
+				procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
+				procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
+
+				procDelivNote.Angkutan = rawDeliveryNote.FFPName_FormattedName;
+				procDelivNote.KendaraanNo = rawDeliveryNote.TN_Text_AEC;
+				procDelivNote.ContainerNo = rawDeliveryNote.TN_Text_CI;
+				procDelivNote.SealNo = " ";
+				
+
+                context.P_DeliveryNoteContext.Add(procDelivNote);
+
+
+            }
+            else
+            {
+                // Update
+                if (!deliveryNoteinDB.LastChangeDateTime.Equals(rawDeliveryNote.LastChangeDateTime))
+                {
+                    //
+                    if (procDelivNote == null) { procDelivNote = new P_DeliveryNote(); }
+
+                    procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
+
+                    procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
+                    procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
+                    procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;
+
+                    procDelivNote.ShipToAddress_FirstLine = rawDeliveryNote.STLPA_StreetName;
+                    procDelivNote.ShipToAddress_SecondLine = rawDeliveryNote.STLPA_StreetSuffixName;
+                    procDelivNote.ShipToAddress_ThirdLine = rawDeliveryNote.STLPA_CountryCodeText;
+
+                    procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
+					//to be changed
+                    procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+
+                    procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
+                    procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
+
+                    procDelivNote.Angkutan = rawDeliveryNote.FFPName_FormattedName;
+                    procDelivNote.KendaraanNo = rawDeliveryNote.TN_Text_AEC;
+                    procDelivNote.ContainerNo = rawDeliveryNote.TN_Text_CI;
+                    procDelivNote.SealNo = " ";
+
+                    // Update to context not yet commit
+                    context.P_DeliveryNoteContext.Update(procDelivNote);
+                }
+                // No update
+            }
+
+            return 200;
+
+
+        }
+
+        public static async Task<int> processDeliveryNoteItem(ReportContext context, Report.Models.DeliveryNoteMaterialDetail rawMaterial, DateTime? lastChange = null)
+        {
+
+            // Slim down - CustInvoiceItem
+            ReportContext _context = context;
+
+            // List<CustInvoiceItem>
+            Report.Models.DeliveryNoteMaterialDetail rawMaterialInDB = _context.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.Material_NoteID == rawMaterial.Material_NoteID && a.Material_LineItemID == rawMaterial.Material_LineItemID) ?? null;
+
+            // Processed Customer
+            P_DeliveryNoteItem procItem = _context.P_DeliveryNoteItemContext.FirstOrDefault(pc => (pc.DeliveryNoteID == rawMaterial.Material_NoteID) && (pc.LineItemID == rawMaterial.Material_LineItemID)) ?? null;
+
+
+            // rawItemInDB ==  null
+            // Error not valid properties
+            if (rawMaterialInDB == null)
+            {
+                //
+                if (procItem == null) { procItem = new P_DeliveryNoteItem(); }
+                //procItem.RawID = rawInvoiceItem.ID ?? default(int);
+                procItem.DeliveryNoteID = rawMaterial.Material_NoteID;
+                procItem.LineItemID = rawMaterial.Material_LineItemID;
+                procItem.Description = rawMaterial.Material_Description;
+				procItem.IdentifiedStockID = rawMaterial.Material_IdentifiedStockID;
+				procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
+
+				//Use [SF_CalculateSackage] function
+				procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
+
+                _context.P_DeliveryNoteItemContext.Add(procItem);
+            }
+            else
+            {
+                // Update
+                DeliveryNote delivinDB = context.DeliveryNote.FirstOrDefault(a => a.NoteID == rawMaterial.Material_NoteID) ?? null;
+
+                bool shouldUpdate = true;
+                if (lastChange == null || delivinDB == null) { shouldUpdate = true; }
+                else if (!(lastChange == null || delivinDB == null))
+                {
+                    shouldUpdate = lastChange.Equals(delivinDB.LastChangeDateTime);
+                }
+
+                if (shouldUpdate)
+                {
+                    procItem.DeliveryNoteID = rawMaterial.Material_NoteID;
+                    procItem.LineItemID = rawMaterial.Material_LineItemID;
+                    procItem.Description = rawMaterial.Material_Description;
+                    procItem.IdentifiedStockID = rawMaterial.Material_IdentifiedStockID;
+                    procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
+
+                    //Use [SF_CalculateSackage] function
+                    procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
+
+
+                    // Update to context not yet commit
+                    _context.P_DeliveryNoteItemContext.Update(procItem);
+                }
+
+
+            }
+            return 200;
+        }
+
+    }
 }
 
 
