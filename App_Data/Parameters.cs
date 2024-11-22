@@ -12,6 +12,11 @@ namespace Report.Miscs
         public IDictionary<string, string> securityWorkcenter;
         public IDictionary<string, string> tableName;
 		
+        public string Credential {get{
+            return this.securityWorkcenter["Username"] + ':' + this.securityWorkcenter["Password"];
+        }}
+
+
         public string workcenterURI;
         public string customWorkcenterURI;
 
@@ -42,7 +47,7 @@ namespace Report.Miscs
             uriAPI["JournalEntrySales"] = customWorkcenterURI + "khjournalentry/JournalEntryCollection?$format=json";
             uriAPI["EmailCustomer"] = customWorkcenterURI + "khcustomer/EmailCollection?$format=json";
             uriAPI["DeliveryNote"] = customWorkcenterURI + "khoutbondlogistic/OutboundDeliveryCollection?$format=json";
-            uriAPI["ExchangeRate"] = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/khjournalentry/JournalEntryCollection?$format=json&$select=FormattedID,Rate,CurrencyConversionDate&$filter=SetOfBooksID eq 'USD' and TypeCode eq '00025' and FormattedID eq '{0}'";
+            uriAPI["ExchangeRate"] = customWorkcenterURI + "khjournalentry/JournalEntryCollection?$format=json&$select=FormattedID,Rate,CurrencyConversionDate&$filter=SetOfBooksID eq 'USD' and TypeCode eq '00025' and FormattedID eq '{0}'";
 			
             tableName = new Dictionary<string, string>();
 

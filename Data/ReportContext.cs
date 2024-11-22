@@ -148,17 +148,17 @@ namespace Report.Data
 				.Property(p=> p.DateModified)
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
-				
+
 			modelBuilder.Entity<TermDt>()
 				.Property(p=> p.DateModified)
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
 
-            modelBuilder.Entity<P_DeliveryNote>()
-                .Property(p => p.CurrTime)
-                .HasComputedColumnSql("getdate()")
-                .ValueGeneratedOnAddOrUpdate();
-
+			modelBuilder.Entity<P_DeliveryNote>()
+				.Property(p=> p.CurrTime)
+				.HasComputedColumnSql("getutcdate()")
+				.ValueGeneratedOnAddOrUpdate();
+			
 
             // Compute On Add Colum ValueGeneratedOnAdd
 
