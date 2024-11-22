@@ -153,18 +153,23 @@ namespace Report.Data
 				.Property(p=> p.DateModified)
 				.HasComputedColumnSql("getutcdate()")
 				.ValueGeneratedOnAddOrUpdate();
-			
 
-			// Compute On Add Colum ValueGeneratedOnAdd
-			
-			// modelBuilder.Entity<CustMaster>()
-					// .Property(p => p.localLastChange)
-					// .HasComputedColumnSql("getutcdate()")
-					// .ValueGeneratedOnAdd();
-			
-			
-			// Processed Data 
-			modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
+            modelBuilder.Entity<P_DeliveryNote>()
+                .Property(p => p.CurrTime)
+                .HasComputedColumnSql("getdate()")
+                .ValueGeneratedOnAddOrUpdate();
+
+
+            // Compute On Add Colum ValueGeneratedOnAdd
+
+            // modelBuilder.Entity<CustMaster>()
+            // .Property(p => p.localLastChange)
+            // .HasComputedColumnSql("getutcdate()")
+            // .ValueGeneratedOnAdd();
+
+
+            // Processed Data 
+            modelBuilder.Entity<P_Customer>().ToTable("P_CustMaster");
 			modelBuilder.Entity<P_CustInvoice>().ToTable("P_CustInvoice");
 			modelBuilder.Entity<P_CustInvoiceItem>().ToTable("P_CustInvoiceItem");
 

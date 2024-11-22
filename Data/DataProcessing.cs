@@ -3040,7 +3040,7 @@ namespace Report.Data {
 
 				procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
                 //to be changed
-                procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+                procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
 
 				procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
 				procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
@@ -3074,7 +3074,7 @@ namespace Report.Data {
 
                     procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_ID;
 					//to be changed
-                    procDelivNote.PickupOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
+                    procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
 
                     procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
                     procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
