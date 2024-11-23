@@ -491,13 +491,17 @@ namespace Report.Models
         [Required]
         [StringLength(8)]
         public string DeliverNoteID { get; set; } // Required with max length 8
-
+        
+        [Column(TypeName = "nvarchar(128)")]
+        public string BillToName { get; set; } 
         public string? BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
         public string? BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
         public string? BillToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
+        [Column(TypeName = "nvarchar(128)")]
+        public string ShipToName { get; set; } 
         public string? ShipToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
         public string? ShipToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
