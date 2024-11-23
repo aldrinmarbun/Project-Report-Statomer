@@ -45,6 +45,7 @@ namespace Report.Data {
 		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
 												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
+        // localhost\SQLEXPRESS;
         //SVR-SAP02\STMSERVER2022 for connection string
 
         public static async Task<int> processCustMaster (ReportContext context) {
