@@ -524,10 +524,10 @@ namespace Report.Models
         [StringLength(64)]
         public string? KendaraanNo { get; set; } // Max length 15
 
-        [StringLength(64)]
+        [StringLength(128)]
         public string? ContainerNo { get; set; } // Max length 15
 
-        [StringLength(15)]
+        [StringLength(128)]
         public string? SealNo { get; set; } // Max length 15
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]

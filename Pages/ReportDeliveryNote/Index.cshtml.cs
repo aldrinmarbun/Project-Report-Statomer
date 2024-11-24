@@ -52,15 +52,61 @@ namespace Report.Pages.ReportDeliveryNote
 
         public IList<DeliveryNote> DeliveryNote{ get;set; } = default!;
 
-        public async Task OnGetAsync()
+        public IList<P_DeliveryNote> P_DeliveryNote { get; set; } = default!;
+
+        public ReportContext _GetContext { get { return _context; } }
+
+        public async Task OnGetAsync(DateTime? FromDate, DateTime? ToDate, string? namaCustomer)
         {
+            if (HttpContext.Session.GetString(SessionTglDari) != null)
+            { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
+            if (HttpContext.Session.GetString(SessionTglSampai) != null)
+            { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
+            if (HttpContext.Session.GetString(SessionKdeCustomer) != null)
+            { kodeCustomerString = HttpContext.Session.GetString(SessionKdeCustomer); }
             if (_context.DeliveryNote != null)
             {
-                DeliveryNote = await _context.DeliveryNote.ToListAsync();
+                //DeliveryNote = await _context.DeliveryNote.ToListAsync();
+                if (FromDate != null && ToDate != null)
+                {
+                    DeliveryNote = await _context.DeliveryNote
+                        .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime <= ToDate)
+                        .OrderBy(a => a.ID)
+                        .ToListAsync();
+                }
+                else if (namaCustomer != null)
+                {
+                    DeliveryNote = await _context.DeliveryNote
+                        .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime <= ToDate && a.PRPName_FormattedName.Contains(namaCustomer))
+                        .OrderBy(a => a.ID)
+                        .ToListAsync();
+                }
             }
         }
 
-        public ActionResult OnPostData()
+        //public async Task OnGetViewData(DateTime? FromDate, DateTime? ToDate, string? namaCustomer)
+        //{
+        //    if (_context.DeliveryNote != null)
+        //    {
+        //        //DeliveryNote = await _context.DeliveryNote.ToListAsync();
+        //        if (FromDate != null && ToDate != null)
+        //        {
+        //            DeliveryNote = await _context.DeliveryNote
+        //                .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime <= ToDate)
+        //                .OrderBy(a => a.ID)
+        //                .ToListAsync();
+        //        }
+        //        else if (namaCustomer != null)
+        //        {
+        //            DeliveryNote = await _context.DeliveryNote
+        //                .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime <= ToDate && a.PRPName_FormattedName.Contains(namaCustomer))
+        //                .OrderBy(a => a.ID)
+        //                .ToListAsync();
+        //        }
+        //    }
+        //}
+
+        public ActionResult OnPostData(DateTime FromDate,DateTime ToDate, string namaCustomer)
         {
             ByDSync byDSync = new ByDSync(_context);
 
@@ -83,21 +129,21 @@ namespace Report.Pages.ReportDeliveryNote
                 }
                 HttpContext.Session.SetString(SessionTglDari, tanggalDari2.ToString());
                 HttpContext.Session.SetString(SessionTglSampai, tanggalSampai2.ToString());
+                if (namaCustomer != null)
+                {
+                    HttpContext.Session.SetString(SessionKdeCustomer, namaCustomer.ToString());
+                }
 
                 if (HttpContext.Session.GetString(SessionTglDari) != null)
                 { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
+                if (HttpContext.Session.GetString(SessionKdeCustomer) != null)
+                { kodeCustomerString = HttpContext.Session.GetString(SessionKdeCustomer); }
 
                 string cntData = byDSync.UpdateDeliveryNote(tanggalDari2, tanggalSampai2);
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
-
-                //if (cntData != "empty")
-                //{
-                //    ViewData["WarningMessage"] = cntData;
-                //    return null;
-                //}
             }
             return LocalRedirect("/ReportDeliveryNote");
         }

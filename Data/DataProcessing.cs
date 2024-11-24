@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
 												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
