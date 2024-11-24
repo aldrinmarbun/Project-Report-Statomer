@@ -492,6 +492,8 @@ namespace Report.Models
         [StringLength(8)]
         public string DeliverNoteID { get; set; } // Required with max length 8
 
+        public string? ProductRecipientName { get; set; }
+
         public string? BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
         public string? BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)

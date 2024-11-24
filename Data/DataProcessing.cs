@@ -3030,6 +3030,7 @@ namespace Report.Data {
 				procDelivNote = new P_DeliveryNote();
 				procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
 
+				procDelivNote.ProductRecipientName = rawDeliveryNote.PRPName_FormattedName;
                 procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
 				procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
 				procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;
@@ -3065,6 +3066,7 @@ namespace Report.Data {
 
                     procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
 
+                    procDelivNote.ProductRecipientName = rawDeliveryNote.PRPName_FormattedName;
                     procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
                     procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
                     procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;

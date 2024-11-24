@@ -62,6 +62,17 @@
     }
 </script>
 
+<script>
+    function redirectToNewTab() {
+        const id = document.getElementById('DeliveryNoteValue').value
+
+        if (id && id !== "") {
+            const url = '/PreviewDeliveryNote/' + id;
+            window.open(url, '_blank');
+        }
+    }
+</script>
+
 
 <form asp-page-handler="Data" method="post">
     <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
@@ -167,7 +178,9 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary">Confirm</button>
+                    <button type="button" class="btn btn-info" onclick="redirectToNewTab()">Preview</button>
+                    @* <button type="submit" class="btn btn-info" >Preview</button> *@
+
                 </div>
             </div>
         </div>
