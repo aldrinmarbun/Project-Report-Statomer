@@ -50,7 +50,7 @@
 </style>
 
 <script>
-    function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP) {
+    function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName) {
         document.getElementById('DeliveryNoteText').textContent = DeliveryNoteID;
         document.getElementById('DeliveryNoteValue').value = DeliveryNoteID;
         document.getElementById('BillToAddress').textContent = BTA;
@@ -59,6 +59,8 @@
         document.getElementById('PurchaseOrderNo').textContent = PO;
         document.getElementById('ShippingPeriod').textContent = SP;
         document.getElementById('ArrivalPeriod').textContent = AP;
+        document.getElementById('BillToName').textContent = BPName;
+        document.getElementById('ShipToName').textContent = STLName;
     }
 </script>
 
@@ -129,9 +131,21 @@
                         </td>
                         <tr>
                             <div class="form-group">
+                            <td class="label-modal"><label>Buyer Party Name</label></td>
+                            <td>:</td>
+                            <td><span id="BillToName" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
                             <td class="label-modal"><label>Buyer Party Address</label></td>
                             <td>:</td>
                             <td><span id="BillToAddress" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Ship To Name</label></td>
+                            <td>:</td>
+                            <td><span id="ShipToName" style="margin-left: 1rem;"></span></td>
                         </tr>
                         <tr>
                             <div class="form-group">
@@ -248,8 +262,10 @@
                         '@P_DelNote.PickupOrderNo',
                         '@P_DelNote.PurchaseOrderNo',
                         '@(P_DelNote.ShippingPeriod?.ToString("dd-MM-yyyy") ?? "")',
-                        '@(P_DelNote.ArrivalPeriod?.ToString("dd-MM-yyyy") ?? "")')">
-                                Action
+                        '@(P_DelNote.ArrivalPeriod?.ToString("dd-MM-yyyy") ?? "")',
+                        '@P_DelNote.BillToName',
+                        '@P_DelNote.ShipToName')">
+                               v Action
                             </button>
                         </td>
                         
