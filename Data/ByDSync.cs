@@ -1902,6 +1902,7 @@ namespace Report.Data
                     string filter = String.Format("&$expand=TaxExemption,BankDetails,EmployeeResponsible,Note,Identification,Common,AddressInformation,AddressInformation/CommunicationPreference,AddressInformation/WebSite," +
                         "AddressInformation/MobilePhone,AddressInformation/Facsimile,AddressInformation/Email" +
                         ",AddressInformation/PostalAddress,AddressInformation/ConventionalPhone,AddressInformation/AddressUsage,AddressInformation/AddressUsage/Customer,AddressInformation/FormattedAddress,TaxNumber,SalesArrangementSalesArrangement" +
+                        ",AddressSnapshot,AddressSnapshot/AddressSnapshotPostalAddress" +
                         "&$top={0}&$skip={1}", top, skip);
                     string uriTarget = param.uriAPI["CustomerMaster"] + filter;
 
@@ -2258,6 +2259,19 @@ namespace Report.Data
                             URI = Email?.Value<JToken>("URI")?.ToString() ?? " ";
                         }
 
+                        JToken? AddressSnapshot = data.Value<JToken>("AddressSnapshot") ?? null;
+                        JToken? AS_PostalAddress = AddressSnapshot.Value<JToken>("AddressSnapshotPostalAddress") ?? null;
+                        string? AS_PA_StreetName = "";
+                        string? AS_PA_StreetSuffixName = "";
+                        string? AS_PA_ADSStreetSuffixName = "";
+                        string? AS_PA_PostalCode = "";
+                        if (AS_PostalAddress != null)
+                        {
+                            AS_PA_StreetName = AS_PostalAddress.FirstOrDefault().Value<string>("StreetName") ?? " ";
+                            AS_PA_StreetSuffixName = AS_PostalAddress.FirstOrDefault().Value<string>("StreetSuffixName") ?? " ";
+                            AS_PA_ADSStreetSuffixName = AS_PostalAddress.FirstOrDefault().Value<string>("AdditionalStreetSuffixName") ?? " ";
+                            AS_PA_PostalCode = AS_PostalAddress.FirstOrDefault().Value<string>("StreetPostalCode") ?? " ";
+                        }
 
                         //string fullAddress = $"{StreetNamePostalAddress} {StreetSuffixNamePostalAddress}";
 
@@ -2455,9 +2469,7 @@ namespace Report.Data
                             customermaster.ObjectID = ObjectID;
                             customermaster.UUID = UUID;
                             customermaster.InternalID = InternalID;
-                            Random random = new Random();
-                            int? randomNumber = random.Next(1, 5); // 1 is inclusive, 5 is exclusive, so it generates between 1 and 4.
-                            customermaster.Bank_Code = randomNumber;
+                            customermaster.Bank_Code = "TBMZU";
                             customermaster.CategoryCode = CategoryCode;
                             customermaster.CategoryCodeText = CategoryCodeText;
                             customermaster.LifeCycleStatusCode = LifeCycleStatusCode;

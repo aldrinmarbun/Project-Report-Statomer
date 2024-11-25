@@ -43,10 +43,10 @@ namespace Report.Data {
 	public class DataProcessing {
 
 		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
-												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
+                                                + "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
-        //SVR-SAP02\STMSERVER2022 for connection string
+        //SVR-SAP02\STMSERVER2022 for prod connection string
 
         public static async Task<int> processCustMaster (ReportContext context) {
 			// Slim down - CustMaster
@@ -502,8 +502,8 @@ namespace Report.Data {
 				// Default: null
 				// string? =/= string 
 				// temp
-				//procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
-				procInvoice.DueDateCalc = DateTime.MaxValue;
+				procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
+				//procInvoice.DueDateCalc = DateTime.MaxValue;
 
                 // status code
                 procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
