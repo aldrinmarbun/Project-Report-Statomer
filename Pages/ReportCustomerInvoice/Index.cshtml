@@ -49,21 +49,21 @@
         text-align: center;
     }
 
-    .label-modal{
+    .label-modal {
         width: 120px;
         height: 26px;
     }
 </style>
 
 <script>
-    function populateModalEdit(invoiceID, custName, itemTextContent, text_Content, signature, remit, term, termcode,invoiceDate, salesorderID, currencycode, duedate, taxcode, rate, netAmount, taxAmount, grossAmount) {
+    function populateModalEdit(invoiceID, custName, itemTextContent, text_Content, signature, remit, term, termcode, invoiceDate, salesorderID, currencycode, duedate, taxcode, rate, netAmount, taxAmount, grossAmount) {
         document.getElementById('IDInvoiceText').textContent = invoiceID;
         document.getElementById('IDInvoiceEdit').value = invoiceID;
         document.getElementById('CustName').textContent = custName;
         document.getElementById('ItemTextContent').value = itemTextContent;
         document.getElementById('TextContent').value = text_Content;
         document.getElementById('Signature').value = signature;
-        document.getElementById('Bank').value = remit; 
+        document.getElementById('Bank').value = remit;
         document.getElementById('PaymentTerm').value = termcode;
         document.getElementById('InvoiceDate').textContent = invoiceDate;
         document.getElementById('SalesOrderID').textContent = salesorderID;
@@ -108,7 +108,7 @@
                             <td>:</td>
                             <td>
                                 <span id="IDInvoiceText" style="margin-left: 1rem;"></span>
-                                @* <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit"/> *@
+                                    @* <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit"/> *@
                                 <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit">
                             </td>
                 </div>
@@ -193,10 +193,10 @@
                         </select></input>
                     </td>
                 </tr>
-                @* <tr>
-                    <div class="form-group">
-                    <td><label>Payment Term</label></td>
-                    <td>:</td>
+                        @* <tr>
+                <div class="form-group">
+                <td><label>Payment Term</label></td>
+                <td>:</td>
                 <td><input class="form-control" id="PaymentTerm" name="PaymentTerm" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></input></td>
                 </tr> *@
                 <tr>
@@ -238,7 +238,7 @@
     <div class="modal-footer">
         <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
         <button type="submit" class="btn btn-info" name="edit" value="" onclick="redirectToNewTab()">Preview</button>
-        <button type="submit" class="btn btn-info" name="edit" value="print">Print</button>
+        <button type="submit" class="btn btn-info" name="edit" value="print">Download</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
     </div>
     </div>
@@ -343,7 +343,7 @@
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
 
-<table class="table">
+<table class="table table-striped">
     <thead>
         <tr>
             <th>
@@ -362,7 +362,7 @@
                 Invoice ID
             </th>
             <th>
-                Invoice Date    
+                Invoice Date
             </th>
             <th>
                 Sales Order ID
@@ -423,17 +423,17 @@
             {
                 @* var CurrentInvoice = Model._GetContext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == row["InvoiceID"]); *@
                 @* string textContent = CurrentInvoice?.Note ?? "-";
-                string CurrentInvoiceObjectID = CurrentInvoice.ObjectID ?? "No ID";
-                @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
+        string CurrentInvoiceObjectID = CurrentInvoice.ObjectID ?? "No ID";
+        @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
                 @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
-                var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature {id = 999, Name_Signature = "PlaceHolder" };
+                var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder" };
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
                 var duedate = CurrentInvoice.DueDate;
                 var p_duedate = duedate.Value.ToString("MM-dd-yyyy");
                 var p_rate = CurrentInvoice.exchangeRate.ToString().Substring(0, 16);
-                var nettamount = CurrentInvoice.TotalNetAmount.HasValue ? 
+                var nettamount = CurrentInvoice.TotalNetAmount.HasValue ?
                 CurrentInvoice.TotalNetAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00"; // or any default value you'd like
                 var taxamount = CurrentInvoice.TotalTaxAmount.HasValue ?
                 CurrentInvoice.TotalTaxAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00";

@@ -491,43 +491,47 @@ namespace Report.Models
         [Required]
         [StringLength(8)]
         public string DeliverNoteID { get; set; } // Required with max length 8
+        
+        [Column(TypeName = "nvarchar(128)")]
+        public string BillToName { get; set; } 
+        public string? BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
-        public string BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
+        public string? BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
-        public string BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
+        public string? BillToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
-        public string BillToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
+        [Column(TypeName = "nvarchar(128)")]
+        public string ShipToName { get; set; } 
+        public string? ShipToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
-        public string ShipToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
+        public string? ShipToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
-        public string ShipToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
-
-        public string ShipToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
+        public string? ShipToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
         [StringLength(32)]
-        public string PickupOrderNo { get; set; } // Max length 8
+        public string? PickupOrderNo { get; set; } // Max length 8
 
         [StringLength(32)]
-        public string PurchaseOrderNo { get; set; } // Max length 8
+        public string? PurchaseOrderNo { get; set; } // Max length 8
 
         public DateTime? ShippingPeriod { get; set; } // Nullable datetime
 
         public DateTime? ArrivalPeriod { get; set; } // Nullable datetime
 
         [StringLength(128)]
-        public string Angkutan { get; set; } // Max length 128
+        public string? Angkutan { get; set; } // Max length 128
 
-        [StringLength(15)]
-        public string KendaraanNo { get; set; } // Max length 15
+        [StringLength(64)]
+        public string? KendaraanNo { get; set; } // Max length 15
 
-        [StringLength(15)]
-        public string ContainerNo { get; set; } // Max length 15
+        [StringLength(128)]
+        public string? ContainerNo { get; set; } // Max length 15
 
-        [StringLength(15)]
-        public string SealNo { get; set; } // Max length 15
+        [StringLength(128)]
+        public string? SealNo { get; set; } // Max length 15
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public DateTime CurrTime { get; set; } // Default GETDATE()
+        public DateTime? CurrTime { get; set; } // Default GETDATE()
     }
 
     public class P_DeliveryNoteItem

@@ -10,7 +10,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -30,54 +30,42 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
+    }
+
+    .table-row {
+        display: flex;
+        width: 100%;
+    }
+
+    .table-cell {
+        flex: 1;
+        padding: 5px;
+    }
+
+    .td {
+        margin-bottom: 5px;
     }
 </style>
 
-<form asp-page-handler="Data" method="post">
-    <div id="exampleModal" class="modal" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Filter Get GL Account</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <table>
-                        @* <tr>
-                        <div class="form-group">
-                        <td><label>Dari Tanggal</label></td>
-                        <td>:</td>
-                        <td><input id="dariTanggal" name="dariTanggal" type="date" /></td>
-                        </div>
-                        </tr>
-                        <tr>
-                        <div class="form-group">
-                        <td><label>Sampai Tanggal</label></td>
-                        <td>:</td>
-                        <td><input id="sampaiTanggal" name="sampaiTanggal" type="date" /></td>
-                        </div>
-                        </tr> *@
-                        <tr>
-                            <div class="form-group">
-                            <td><label>GL Account Number</label></td>
-                            <td>:</td>
-                            <td><input id="GLNumber" name="GLNumber" type="number" value="" /></td>
-                </div>
-                </tr>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-primary">Get Data</button>
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-    </div>
+<script>
+    function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName) {
+        document.getElementById('DeliveryNoteText').textContent = DeliveryNoteID;
+        document.getElementById('DeliveryNoteValue').value = DeliveryNoteID;
+        document.getElementById('BillToAddress').textContent = BTA;
+        document.getElementById('ShipToAddress').textContent = STA;
+        document.getElementById('PickUpOrderNo').textContent = SO;
+        document.getElementById('PurchaseOrderNo').textContent = PO;
+        document.getElementById('ShippingPeriod').textContent = SP;
+        document.getElementById('ArrivalPeriod').textContent = AP;
+        document.getElementById('BillToName').textContent = BPName;
+        document.getElementById('ShipToName').textContent = STLName;
+    }
+</script>
 
+
+<form asp-page-handler="Data" method="post">
     <div id="exampleModal2" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -120,56 +108,172 @@
     </div>
     </div>
     </div>
+</form>
 
-    <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
-        <div class="modal-dialog" role="document">
+<form asp-page-handler="ViewData" method="get">
+    <div class="modal fade" id="EditModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Filter Generate CSV Customer Invoice (EFaktur)</h5>
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Detail Delivery Note</h1>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
                     </button>
                 </div>
                 <div class="modal-body">
                     <table>
+                        <td class="label-modal"><label>Delivery Note ID</label></td>
+                        <td>:</td>
+                        <td>
+                            <span id="DeliveryNoteText" style="margin-left: 1rem;"></span>
+                            @* <input class="form-control" type="hidden" id="IDInvoiceEdit" name="IDInvoiceEdit"/> *@
+                            <input class="form-control" type="hidden" id="DeliveryNoteValue" name="DeliveryNoteValue">
+                        </td>
                         <tr>
                             <div class="form-group">
-                            <td><label>Dari Tanggal</label></td>
+                            <td class="label-modal"><label>Buyer Party Name</label></td>
                             <td>:</td>
-                            <td><input id="dariTanggal3" name="dariTanggal3" type="date" /></td>
+                            <td><span id="BillToName" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Buyer Party Address</label></td>
+                            <td>:</td>
+                            <td><span id="BillToAddress" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Ship To Name</label></td>
+                            <td>:</td>
+                            <td><span id="ShipToName" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Ship To Party Address</label></td>
+                            <td>:</td>
+                            <td><span id="ShipToAddress" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Pick Up Order Num</label></td>
+                            <td>:</td>
+                            <td><span id="PickUpOrderNo" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Purchase Order Num</label></td>
+                            <td>:</td>
+                            <td><span id="PurchaseOrderNo" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Shipping Time</label></td>
+                            <td>:</td>
+                            <td><span id="ShippingPeriod" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Arrival Time</label></td>
+                            <td>:</td>
+                            <td><span id="ArrivalPeriod" style="margin-left: 1rem;"></span></td>
+                        </tr>
+                    </table>
                 </div>
-                </tr>
-                <tr>
-                    <div class="form-group">
-                    <td><label>Sampai Tanggal</label></td>
-                    <td>:</td>
-                    <td><input id="sampaiTanggal3" name="sampaiTanggal3" type="date" /></td>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary">Confirm</button>
+                </div>
             </div>
-            </tr>
-            <tr>
-                <div class="form-group">
-                <td><label>Kode Customer</label></td>
-                <td>:</td>
-                <td><input id="kodeCustomer3" name="kodeCustomer3" type="text" value="" /></td>
         </div>
-        </tr>
-        </table>
     </div>
-    <div class="modal-footer">
-                    @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-        <button type="submit" class="btn btn-primary">Generate CSV</button>
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-    </div>
-    </div>
-    </div>
+    <div class="modal fade" id="ViewData2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Generate Report Sales Detail</h1>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <table>
+                        <div class="table-row">
+                            <div class="table-cell"><label>Dari Tanggal</label></div>
+                            <div class="table-cell"><label>Sampai Tanggal</label></div>
+                        </div>
+                        <div class="table-row">
+                            <div class="table-cell"><input type="date" class="form-control" id="FromDate" name="FromDate" /></div>
+                            <div class="table-cell"><input type="date" class="form-control" id="ToDate" name="ToDate" /></div>
+                        </div>
+                        <div style="margin: 15px;">
+                            <label>Nama Customer :</label>
+                            <input id="namaCustomer" name="namaCustomer" type="text" value="" />
+                        </div>
+                    </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
     </div>
 </form>
 
 <p>
-    @*     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal">Get Data</button>
-    *@    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
-    @*    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">Generate CSV for EFaktur</button>
-    *@
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
+    <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#ViewData2">View Data</button>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
+
+<body>
+    @if (Model.DeliveryNote != null && Model.DeliveryNote.Any())
+    {
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Delivery Note ID</th>
+                    <th>Release Status</th>
+                    <th>Product Recipient ID</th>
+                    <th>Ship From Location ID</th>
+                    <th>Shipment Date</th>
+                    <th>Cancellation Status</th>
+                    <th>Delivery Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var data in Model.DeliveryNote)
+                {
+                    var P_DelNote = Model._GetContext.P_DeliveryNoteContext.SingleOrDefault(a => a.DeliverNoteID == data.NoteID);
+                    <tr>
+                        <td>@data.NoteID</td>
+                        <td>@data.ReleaseStatusCodeText</td>
+                        <td>@data.PRP_PartyID</td>
+                        <td>@data.SFL_LocationID</td>
+                        <td>@data.SP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
+                        <td>@data.CancellationStatusCodeText</td>
+                        <td>@data.ProcessingTypeCodeText</td>
+                        <td>
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
+                        '@P_DelNote.DeliverNoteID',
+                        '@P_DelNote.BillToAddress_FirstLine',
+                        '@P_DelNote.ShipToAddress_FirstLine',
+                        '@P_DelNote.PickupOrderNo',
+                        '@P_DelNote.PurchaseOrderNo',
+                        '@(P_DelNote.ShippingPeriod?.ToString("dd-MM-yyyy") ?? "")',
+                        '@(P_DelNote.ArrivalPeriod?.ToString("dd-MM-yyyy") ?? "")',
+                        '@P_DelNote.BillToName',
+                        '@P_DelNote.ShipToName')">
+                               v Action
+                            </button>
+                        </td>
+                        
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</body>
+
 

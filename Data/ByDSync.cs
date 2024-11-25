@@ -5381,7 +5381,18 @@ namespace Report.Data
                             PRP_RoleCategoryCode = PRP.Value<JToken>("RoleCategoryCode")?.ToString();
                             PRP_RoleCategoryCodeText = PRP.Value<JToken>("RoleCategoryCodeText")?.ToString();
                             PRP_PartyID = PRP.Value<JToken>("PartyID")?.ToString();
+
+                            // PR
                             PRP_Name = PRP.Value<JToken>("Name")?.ToString();
+                            JArray prpDisplayNameArray = PRP.Value<JArray>("PRPDisplayName");
+                            if (prpDisplayNameArray.Count() > 0) {
+                                foreach (JToken prpDisplayName in prpDisplayNameArray) {
+                                    PRP_Name = prpDisplayName.Value<string>("FormattedName");
+                                }
+
+                            }
+                            
+                            
                             PRP_languageCode = PRP.Value<JToken>("languageCode")?.ToString();
                             PRP_languageCodeText = PRP.Value<JToken>("languageCodeText")?.ToString();
                             PRP_UUID = PRP.Value<JToken>("UUID")?.ToString();

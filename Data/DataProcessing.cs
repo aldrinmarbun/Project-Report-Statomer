@@ -42,9 +42,10 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
 												+ "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
+        // localhost\SQLEXPRESS;
         //SVR-SAP02\STMSERVER2022 for connection string
 
         public static async Task<int> processCustMaster (ReportContext context) {
@@ -3030,11 +3031,14 @@ namespace Report.Data {
 				procDelivNote = new P_DeliveryNote();
 				procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
 
+				procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
                 procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
 				procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
 				procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;
 
-				procDelivNote.ShipToAddress_FirstLine = rawDeliveryNote.STLPA_StreetName;
+
+				procDelivNote.ShipToName = rawDeliveryNote.PRPName_FormattedName;
+                procDelivNote.ShipToAddress_FirstLine = rawDeliveryNote.STLPA_StreetName;
 				procDelivNote.ShipToAddress_SecondLine = rawDeliveryNote.STLPA_StreetSuffixName;
 				procDelivNote.ShipToAddress_ThirdLine = rawDeliveryNote.STLPA_CountryCodeText;
 
@@ -3065,10 +3069,13 @@ namespace Report.Data {
 
                     procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
 
+                    procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
                     procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
                     procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
                     procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;
 
+
+                    procDelivNote.ShipToName = rawDeliveryNote.PRPName_FormattedName;
                     procDelivNote.ShipToAddress_FirstLine = rawDeliveryNote.STLPA_StreetName;
                     procDelivNote.ShipToAddress_SecondLine = rawDeliveryNote.STLPA_StreetSuffixName;
                     procDelivNote.ShipToAddress_ThirdLine = rawDeliveryNote.STLPA_CountryCodeText;
