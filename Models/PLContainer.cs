@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Office.CoverPageProps;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Build.ObjectModelRemoting;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -322,6 +323,11 @@ namespace Report.Models
         public string? aiEmail_ParentObjectID { get; set; }
         public string? aiEmail_NormalisedURI { get; set; }
         public string? aiEmail_URI { get; set; }
+        //AS = Address SnapShot
+        public string? AS_StreetName {  get; set; }
+        public string? AS_StreetSuffixName {  get; set; }
+        public string? AS_ADSStreetSuffixName { get; set; }
+        public string? AS_PostalCode {  get; set; }
         //tn = Tax Number
         public string? tn_ObjectID { get; set; }
         public string? tn_ParentObjectID { get; set; }
@@ -491,15 +497,17 @@ namespace Report.Models
         [Required]
         [StringLength(8)]
         public string DeliverNoteID { get; set; } // Required with max length 8
-
-        public string? ProductRecipientName { get; set; }
-
+        
+        [Column(TypeName = "nvarchar(128)")]
+        public string BillToName { get; set; } 
         public string? BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
         public string? BillToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
 
         public string? BillToAddress_ThirdLine { get; set; } // NVARCHAR(MAX)
 
+        [Column(TypeName = "nvarchar(128)")]
+        public string ShipToName { get; set; } 
         public string? ShipToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
 
         public string? ShipToAddress_SecondLine { get; set; } // NVARCHAR(MAX)
@@ -519,7 +527,7 @@ namespace Report.Models
         [StringLength(128)]
         public string? Angkutan { get; set; } // Max length 128
 
-        [StringLength(15)]
+        [StringLength(64)]
         public string? KendaraanNo { get; set; } // Max length 15
 
         [StringLength(128)]
