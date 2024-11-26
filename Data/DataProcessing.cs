@@ -3167,7 +3167,19 @@ namespace Report.Data {
             return 200;
         }
 
-    }
+		public static int incrementInvoiceFgPrint(ReportContext context, string InvoiceId){
+			P_CustInvoice InvoiceData = context.P_InvoiceContext.FirstOrDefault<P_CustInvoice>(p => p.InvoiceID == InvoiceId) ?? null;
+
+			if (InvoiceData != null) {
+				InvoiceData.fgPrint = InvoiceData.fgPrint + 1; 
+
+				context.P_InvoiceContext.Update(InvoiceData);
+				context.SaveChanges();
+				return 200;
+			}
+			return 100;
+		}
+	}
 }
 
 

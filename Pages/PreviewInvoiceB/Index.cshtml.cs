@@ -1,19 +1,27 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Report.Data;
 using System.Collections;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewInvoiceB
 {
+
     public class IndexModel : PageModel
     {
+		private readonly ReportContext _context;
+		public IndexModel(ReportContext context){
+			_context = context;
+		}
 		public string Base64Str = "";
 		public string Title = "";
-
 		public void OnGet(string InvoiceId) {
 			if (InvoiceId != null) {
-				this.Base64Str = Convert.ToBase64String(this.GetPDF(InvoiceId));
-				this.Title = "Customer Invoice - " + InvoiceId;
+				if (DataProcessing.incrementInvoiceFgPrint(this._context, InvoiceId) == 200) {
+					this.Base64Str = Convert.ToBase64String(this.GetPDF(InvoiceId));
+					this.Title = "Customer Invoice - " + InvoiceId;
+				}
+
 			}
 		}
 
