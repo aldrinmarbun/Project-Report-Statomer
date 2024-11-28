@@ -305,15 +305,15 @@ namespace Report.Data
 			);
 			
 			modelBuilder.Entity<ProductGroup>().HasData(
-				new ProductGroup { ID = 1, MaterialID = "PR-1000", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group= "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 2, MaterialID = "PR-1000-JMB", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 3, MaterialID = "PR-1000-WRP", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 4, MaterialID = "PR-1000R", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000R", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 5, MaterialID = "PR-1000S", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 6, MaterialID = "PR-1000S-JMB", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 7, MaterialID = "PR-1000S-WRP", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 8, MaterialID = "PR-1300", MaterialGroup = "PR-1300", MaterialDesc = "PVC PR-1300", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 9, MaterialID = "PR-700", MaterialGroup = "PR-700", MaterialDesc = "PVC PR-700", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
+				new ProductGroup { ID = 1, MaterialID = "PR-1000", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group= "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 2, MaterialID = "PR-1000-JMB", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 3, MaterialID = "PR-1000-WRP", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 4, MaterialID = "PR-1000R", MaterialGroup = "PR-1000", MaterialDesc = "PVC PR-1000R", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 5, MaterialID = "PR-1000S", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 6, MaterialID = "PR-1000S-JMB", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 7, MaterialID = "PR-1000S-WRP", MaterialGroup = "PR-1000S", MaterialDesc = "PVC PR-1000S", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 8, MaterialID = "PR-1300", MaterialGroup = "PR-1300", MaterialDesc = "PVC PR-1300", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 9, MaterialID = "PR-700", MaterialGroup = "PR-700", MaterialDesc = "PVC PR-700", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
 				new ProductGroup { ID = 10, MaterialID = "S57-JMB", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57", ProductCat = "Local", Group = "STM Resin", fgActive = "y"}, 
 				new ProductGroup { ID = 11, MaterialID = "S57-OOS", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57 Off Spec", ProductCat = "Local", Group = "STM Resin Off Spec", fgActive = "y"}, 
 				new ProductGroup { ID = 12, MaterialID = "S57-WRP", MaterialGroup = "STM-57", MaterialDesc = "PVC RESIN STM-57", ProductCat = "Local", Group = "STM Resin", fgActive = "y"}, 
@@ -335,12 +335,12 @@ namespace Report.Data
 				new ProductGroup { ID = 28, MaterialID = "S70-OOS", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70 Off Spec", ProductCat = "Local", Group = "STM Resin Off Spec", fgActive = "y"}, 
 				new ProductGroup { ID = 29, MaterialID = "S70-WRP", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70", ProductCat = "Local", Group = "STM Resin", fgActive = "y"}, 
 				new ProductGroup { ID = 30, MaterialID = "S70-WVN", MaterialGroup = "STM-70", MaterialDesc = "PVC RESIN STM-70", ProductCat = "Local", Group = "STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 31, MaterialID = "SP-660", MaterialGroup = "SP-660", MaterialDesc = "PVC SP-660", ProductCat = "Trading", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 32, MaterialID = "TH-1000", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 33, MaterialID = "TH-1000R", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000R", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 34, MaterialID = "TH-1000S", MaterialGroup = "TH-1000S", MaterialDesc = "PVC TH-1000S", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 35, MaterialID = "TH-1300", MaterialGroup = "TH-1300", MaterialDesc = "PVC TH-1300", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}, 
-				new ProductGroup { ID = 36, MaterialID = "TH-800", MaterialGroup = "TH-800", MaterialDesc = "PVC TH-800", ProductCat = "Import", Group = "Non STM Resin", fgActive = "y"}
+				new ProductGroup { ID = 31, MaterialID = "SP-660", MaterialGroup = "SP-660", MaterialDesc = "PVC SP-660", ProductCat = "Trading", Group = "Non STM Resin - Trading", fgActive = "y"}, 
+				new ProductGroup { ID = 32, MaterialID = "TH-1000", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 33, MaterialID = "TH-1000R", MaterialGroup = "TH-1000", MaterialDesc = "PVC TH-1000R", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 34, MaterialID = "TH-1000S", MaterialGroup = "TH-1000S", MaterialDesc = "PVC TH-1000S", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 35, MaterialID = "TH-1300", MaterialGroup = "TH-1300", MaterialDesc = "PVC TH-1300", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}, 
+				new ProductGroup { ID = 36, MaterialID = "TH-800", MaterialGroup = "TH-800", MaterialDesc = "PVC TH-800", ProductCat = "Import", Group = "Non STM Resin - Import", fgActive = "y"}
 			);
 			
 			modelBuilder.Entity<TermDt>().HasData(
