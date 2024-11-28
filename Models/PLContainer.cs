@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Build.ObjectModelRemoting;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Security.Permissions;
 
 namespace Report.Models
 {
@@ -1311,6 +1312,7 @@ namespace Report.Models
         public string? Item_LineItemID { get; set; }
         public string? Item_ObjectID { get; set; }
         public string? Item_ParentObjectID {  get; set; }
+        public string? Item_UUID { get; set; }
         public string? Item_Indicator {  get; set; }
         public string? Item_UnitCode {  get; set; }
         public string? Item_UnitCodeText {  get; set; }
@@ -1389,6 +1391,7 @@ namespace Report.Models
         public string? Material_LineItemID { get; set; }
         public string? Material_NoteID { get; set; }
         public string? Material_ObjectID {  get; set; }
+        public string? Material_UUID {  get; set; }
         public string? Material_IdentifiedStockID {  get; set; }
         public string? Material_IdentifiedStockTypeCode {  get; set; }
         public string? Material_IdentifiedStockTypeCodeText { get; set; }
