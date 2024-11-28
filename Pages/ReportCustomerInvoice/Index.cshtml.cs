@@ -99,10 +99,12 @@ namespace Report.Pages.ReportCustomerInvoice
             {
                 TermList = await _context.TermHdContext.ToListAsync();
             }
+
             if (_context.PayTypeContext != null)
             {
-                BankType = await _context.PayTypeContext.ToListAsync();
+                BankType = _context.PayTypeContext.ToList<PayType>().DistinctBy(p => p.BankBranch).ToList();
             }
+
             if (HttpContext.Session.GetString(SessionTglDari) != null)
             { tanggalDariString = DateTime.Parse(HttpContext.Session.GetString(SessionTglDari)); }
             if (HttpContext.Session.GetString(SessionTglSampai) != null)
@@ -293,7 +295,7 @@ namespace Report.Pages.ReportCustomerInvoice
                 return f;
 
             }
-            else if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
+            else if (tanggalDari2 != DateOnly.MinValue || tanggalSampai2 != DateOnly.MaxValue)
             {
                 if (tanggalDari2 == DateOnly.MaxValue)
                 {
@@ -318,7 +320,7 @@ namespace Report.Pages.ReportCustomerInvoice
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }
-            else if (tanggalDari3.ToString() != "1/1/0001" || tanggalSampai3.ToString() != "12/31/9999")
+            else if (tanggalDari3 != DateOnly.MinValue || tanggalSampai3 != DateOnly.MaxValue)
             {
                 if (tanggalDari3 == DateOnly.MaxValue)
                 {

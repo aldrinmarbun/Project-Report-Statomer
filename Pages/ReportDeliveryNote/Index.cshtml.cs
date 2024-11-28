@@ -115,7 +115,7 @@ namespace Report.Pages.ReportDeliveryNote
             //kodeCustomer2 = Request.Form["kodeCustomer2"];
 
 
-            if (tanggalDari2.ToString() != "1/1/0001" || tanggalSampai2.ToString() != "12/31/9999")
+            if (tanggalDari2 != DateOnly.MinValue || tanggalSampai2 != DateOnly.MaxValue )
             {
                 if (tanggalDari2 == DateOnly.MaxValue)
                 {
