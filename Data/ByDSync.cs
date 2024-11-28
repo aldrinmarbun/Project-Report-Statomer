@@ -5760,6 +5760,7 @@ namespace Report.Data
                                     { "Type", "General" },
                                     { "ObjectID_Item", item.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                     { "Item_ParentObjectID", item.Value<JToken>("ParentObjectID")?.ToString() ?? " " },
+                                    { "Item_UUID",item.Value<JToken>("UUID")?.ToString() ?? " " },
                                     { "Item_ID", NoteID },
                                     { "Item_LineItemID", item.Value<JToken>("ID")?.ToString() ?? " " },
                                     { "Item_Indicator", item.Value<JToken>("Indicator")?.ToString() ?? " " },
@@ -5906,6 +5907,7 @@ namespace Report.Data
                                         { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
                                         { "LineItemID", LineItemID }, 
                                         { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " }, // Double Check : Material_IdentifiedStockID ??
+                                        { "ItemUUID", jsonMaterialInfo.Value<JToken>("ItemUUID")?.ToString() ?? " " },
                                         { "IdentifiedStockTypeCode", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
                                         { "IdentifiedStockTypeCodeText", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCodeText")?.ToString() ?? " " },
                                         { "ProductID", jsonMaterialInfo.Value<JToken>("ProductID")?.ToString() ?? " " },
@@ -6574,6 +6576,7 @@ namespace Report.Data
                                 {
                                     deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
                                     deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
+                                    deliverynoteitem.Item_UUID = GeneralItem["Item_UUID"].ToString();
                                     deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
                                     deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
                                     deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
@@ -6737,35 +6740,37 @@ namespace Report.Data
                                 {
                                     // itemMaterialDetail contain data necesarry to 
                                     // construct DeliveryNoteMaterialDetail object
-                                    DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
-                                    materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
-                                    materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
-                                    materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
-                                    materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
-                                    materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
-                                    materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
-                                    materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
-                                    materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
-                                    materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+                                    if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
+                                    {
+                                        DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
+                                        materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
+                                        materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+                                        materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+                                        materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+                                        materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+                                        materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+                                        materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+                                        materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+                                        materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
 
-                                    // Need to be casted into DateTime?
-                                    // from object type
-                                    materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
-                                    materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
-                                    materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+                                        // Need to be casted into DateTime?
+                                        // from object type
+                                        materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
+                                        materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+                                        materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
 
-                                    materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
-                                    materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
-                                    materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-                                    materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
+                                        materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+                                        materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+                                        materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+                                        materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
 
-                                    // Using DbContext from ByDSync class
-                                    // to add new DeliveryNoteMaterialDetail
-                                    // into localDb
-                                    this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
-                                    Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
-                                    processTask2.Wait();
-
+                                        // Using DbContext from ByDSync class
+                                        // to add new DeliveryNoteMaterialDetail
+                                        // into localDb
+                                        this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
+                                        Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
+                                        processTask2.Wait();
+                                    }
                                 }
                                 taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
                                 
