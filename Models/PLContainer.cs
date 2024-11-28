@@ -168,7 +168,7 @@ namespace Report.Models
         public string? ObjectID { get; set; }
         public string? UUID { get; set; }
         public string? InternalID { get; set; }
-        public int? Bank_Code {  get; set; }
+        public string? Bank_Code {  get; set; }
         public string? CategoryCode { get; set; }
         public string? CategoryCodeText { get; set; }
         public string? LifeCycleStatusCode { get; set; }
@@ -565,6 +565,9 @@ namespace Report.Models
 
         [Column(TypeName = "decimal(18,8)")]
         public decimal QuantityKg { get; set; }
+
+        [Column(TypeName = "nvarchar(MAX)")]
+        public string? ItemNote { get; set; }
     }
 
     public class CustInvoice

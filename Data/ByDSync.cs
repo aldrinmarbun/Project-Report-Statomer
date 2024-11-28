@@ -2295,6 +2295,7 @@ namespace Report.Data
                                 existingCustomer.ObjectID = ObjectID;
                                 existingCustomer.UUID = UUID;
                                 existingCustomer.InternalID = InternalID;
+                                existingCustomer.Bank_Code = "TBMZU";
                                 existingCustomer.CategoryCode = CategoryCode;
                                 existingCustomer.CategoryCodeText = CategoryCodeText;
                                 existingCustomer.LifeCycleStatusCode = LifeCycleStatusCode;
@@ -2370,7 +2371,7 @@ namespace Report.Data
                                 existingCustomer.aiPostalAddress_StreetPrefixName = StreetPrefixNamePostalAddress;
                                 existingCustomer.aiPostalAddress_StreetName = StreetNamePostalAddress;
                                 existingCustomer.aiPostalAddress_StreetSuffixName = StreetSuffixNamePostalAddress;
-								existingCustomer.aiPostalAddress_AdditionalStreetSuffixName = StreetAdditionalSuffixNamePostalAddress;
+                                existingCustomer.aiPostalAddress_AdditionalStreetSuffixName = StreetAdditionalSuffixNamePostalAddress;
                                 existingCustomer.aiPostalAddress_HouseID = HouseIDPostalAddress;
                                 existingCustomer.aiPostalAddress_CityName = CityNamePostalAddress;
                                 existingCustomer.aiPostalAddress_DifferentCityName = DifferentCityNamePostalAddress;
@@ -2390,16 +2391,38 @@ namespace Report.Data
                                 existingCustomer.aiPostalAddress_POBoxDeviatingRegionCode = POBoxDeviatingRegionCodePostalAddress;
                                 existingCustomer.aiPostalAddress_POBoxDeviatingRegionCodeText = POBoxDeviatingRegionCodeTextPostalAddress;
                                 existingCustomer.aiPostalAddress_POBoxDeviatingCityName = POBoxDeviatingCityNamePostalAddress;
+                                existingCustomer.AS_StreetName = AS_PA_StreetName;
+                                existingCustomer.AS_StreetSuffixName = AS_PA_StreetSuffixName;
+                                existingCustomer.AS_ADSStreetSuffixName = AS_PA_ADSStreetSuffixName;
+                                existingCustomer.AS_PostalCode = AS_PA_PostalCode;
                                 existingCustomer.tn_ObjectID = ObjectIDTaxNumber;
                                 existingCustomer.tn_ParentObjectID = ParentObjectIDTaxNumber;
                                 existingCustomer.tn_CountryCode = CountryCodeTaxNumber;
                                 existingCustomer.tn_CountryCodeText = CountryCodeTaxNumber;
                                 existingCustomer.tn_TaxNumberTypeCode = TaxNumberTypeCodeTaxNumber;
                                 existingCustomer.tn_TaxNumberTypeCodeText = TaxNumberTypeCodeTextTaxNumber;
+                                if (TaxNumberIDTaxNumber == "" || TaxNumberIDTaxNumber.Length < 2)
+                                {
+                                    TaxNumberIDTaxNumber = "00.000.000.0-000.000";
+                                }
                                 existingCustomer.tn_TaxNumberID = TaxNumberIDTaxNumber;
                                 existingCustomer.bd_ObjectID = ObjectIDBankDetail;
                                 existingCustomer.bd_ParentObjectID = ParentObjectIDBankDetail;
                                 existingCustomer.bd_ID = IDBankDetail;
+                                if (BankFormattedNameBankDetail == "" || BankFormattedNameBankDetail == null || BankFormattedNameBankDetail.Length < 2)
+                                {
+                                    BankFormattedNameBankDetail = "BTPN";
+                                }
+                                existingCustomer.bd_BankFormattedName = BankFormattedNameBankDetail;
+                                if (BankAccountID == "" || BankAccountID == null || BankAccountID.Length < 2)
+                                {
+                                    BankAccountID = "99999999";
+                                }
+                                existingCustomer.bd_BankAccountID = BankAccountID;
+                                if (BankInternalIDBankDetail == "" || BankInternalIDBankDetail == null || BankInternalIDBankDetail.Length < 2)
+                                {
+                                    BankInternalIDBankDetail = "1";
+                                }
                                 existingCustomer.bd_BankInternalID = BankInternalIDBankDetail;
                                 existingCustomer.bd_BankAccountIDCheckDigitValue = BankAccountIDCheckDigitValueBankDetail;
                                 existingCustomer.bd_BankAccountTypeCode = BankAccountTypeCodeBankDetail;
@@ -2454,11 +2477,8 @@ namespace Report.Data
                                 existingCustomer.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
                                 existingCustomer.aiEmail_NormalisedURI = NormalisedURIEmail;
                                 existingCustomer.aiEmail_URI = URI;
-								
-								// Change it to Now
-								// So the processDateTime =/= localLastChange
-								// Which signify that we need to update our processed Data 
-								existingCustomer.localLastChange = DateTime.Now;
+                                existingCustomer.processDateTime = DateTime.MinValue;
+                                existingCustomer.localLastChange = DateTime.Now;
 
                                 taxcontext.CustMaster.Update(existingCustomer);
                                 incNumber++;
@@ -2565,6 +2585,10 @@ namespace Report.Data
                             customermaster.aiPostalAddress_POBoxDeviatingRegionCode = POBoxDeviatingRegionCodePostalAddress;
                             customermaster.aiPostalAddress_POBoxDeviatingRegionCodeText = POBoxDeviatingRegionCodeTextPostalAddress;
                             customermaster.aiPostalAddress_POBoxDeviatingCityName = POBoxDeviatingCityNamePostalAddress;
+                            customermaster.AS_StreetName = AS_PA_StreetName;
+                            customermaster.AS_StreetSuffixName = AS_PA_StreetSuffixName;
+                            customermaster.AS_ADSStreetSuffixName = AS_PA_ADSStreetSuffixName;
+                            customermaster.AS_PostalCode = AS_PA_PostalCode;
                             customermaster.tn_ObjectID = ObjectIDTaxNumber;
                             customermaster.tn_ParentObjectID = ParentObjectIDTaxNumber;
                             customermaster.tn_CountryCode = CountryCodeTaxNumber;
@@ -5855,6 +5879,21 @@ namespace Report.Data
                                 };
                                 itemsData.Add(itemData6);
 
+                                JToken ItemText = item.Value<JToken>("ItemText");
+                                if (ItemText.Count() != 0)
+                                {
+                                    var itemData7 = new Dictionary<string, object>
+                                    {
+                                        { "Type", "Text" },
+                                        { "ObjectID", ItemText.FirstOrDefault().Value<string>("ObjectID") ?? " " },
+                                        { "ParentObjectID", ItemText.FirstOrDefault().Value<string>("ParentObjectID") ?? " " },
+                                        { "Text", ItemText.FirstOrDefault().Value<string>("Text") ?? " " },
+                                        { "CreatedOn", ItemText.FirstOrDefault().Value<string>("CreatedOn") ?? "1/1/0001" },
+                                        { "UpdatedOn", ItemText.FirstOrDefault().Value<string>("UpdatedOn") ?? "1/1/0001" }
+                                    };
+                                    itemsData.Add(itemData7);
+                                }
+
                                 JToken Material = item.Value<JToken>("ItemMaterial");
 
                                 // Buffer itemMaterial into materialData
@@ -6531,7 +6570,7 @@ namespace Report.Data
                                         stop = true;
                                     }
                                 }
-                                if (GeneralItem != null)
+                                if (GeneralItem.Count() != 0)
                                 {
                                     deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
                                     deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
@@ -6561,7 +6600,7 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Quantity != null)
+                                if (Quantity.Count() != 0)
                                 {
                                     deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
                                     deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
@@ -6582,7 +6621,7 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Reference != null)
+                                if (Reference.Count() != 0)
                                 {
                                     deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
                                     deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
@@ -6609,7 +6648,7 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Seller != null)
+                                if (Seller.Count() != 0)
                                 {
                                     deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
                                     deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
@@ -6636,7 +6675,7 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Buyer != null)
+                                if (Buyer.Count() != 0)
                                 {
                                     deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
                                     deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
@@ -6662,7 +6701,7 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Responsible != null)
+                                if (Responsible.Count() != 0)
                                 {
                                     deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
                                     deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
@@ -6672,6 +6711,25 @@ namespace Report.Data
                                     deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
                                     deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
                                     deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
+                                }
+
+                                var Text = new Dictionary<string, object>();
+
+                                stop = false;
+                                for (int i = 0; i < item.Count() && !stop; i++)
+                                {
+                                    if (item[i]["Type"] == "Text")
+                                    {
+                                        Text = item[i];
+                                        stop = true;
+                                    }
+                                }
+
+                                if (Text.Count() != 0 )
+                                {
+                                    deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
+                                    deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
+                                    deliverynoteitem.ItemText_Text = Text["Text"].ToString();
                                 }
 
                                 // DeliveryNoteMaterialDetail
@@ -6705,11 +6763,12 @@ namespace Report.Data
                                     // to add new DeliveryNoteMaterialDetail
                                     // into localDb
                                     this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
-                                    Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext,materialDetail,ChangeDate);
+                                    Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
                                     processTask2.Wait();
-                                }
 
+                                }
                                 taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
+                                
                             }
 
                             taxcontext.DeliveryNote.Add(deliverynote);

@@ -102,7 +102,8 @@ namespace Report.Pages.ReportCustomerInvoice
 
             if (_context.PayTypeContext != null)
             {
-                BankType = _context.PayTypeContext.ToList<PayType>().DistinctBy(p => p.BankBranch).ToList();
+                BankType = await _context.PayTypeContext.ToListAsync();
+                this.BankType = this.BankType.DistinctBy(p => p.BankBranch).ToList();
             }
 
             if (HttpContext.Session.GetString(SessionTglDari) != null)
@@ -260,7 +261,8 @@ namespace Report.Pages.ReportCustomerInvoice
                 string signature = Request.Form["Signature"];
                 string bank = Request.Form["Bank"];
                 string payment_term = Request.Form["PaymentTerm"];
-                string cntdata = byDSync.EditInvoice(note, itemnote, idinvoice, signature, bank, payment_term);
+                string bankcode = _context.PayTypeContext.FirstOrDefault(p => p.BankBranch == bank).PayCode;
+                string cntdata = byDSync.EditInvoice(note, itemnote, idinvoice, signature, bankcode, payment_term);
 
                 HttpContext.Session.SetString(SessionNotif, cntdata);
             }

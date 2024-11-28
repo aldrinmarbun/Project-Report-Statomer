@@ -86,21 +86,21 @@ namespace Report.Data {
 					} else if (rawCust.LifeCycleStatusCode.Equals("4")) {
 						procCust.FgActive = 0;						
 					}
-					
+
 					// string address = "";
 					// address += rawCust.aiPostalAddress_StreetName;
 					// address += " ";
-					
+
 					// if (!rawCust.aiPostalAddress_StreetSuffixName.Equals("-")) {
-						// address += rawCust.aiPostalAddress_StreetSuffixName;
+					// address += rawCust.aiPostalAddress_StreetSuffixName;
 					// }
 					// address += ", ";
 					// address += rawCust.aiPostalAddress_StreetPostalCode + ", ";
 					// address += rawCust.aiPostalAddress_CityName;
-					
-					procCust.Address = rawCust.aiPostalAddress_StreetName;
-					procCust.Address2 = rawCust.aiPostalAddress_StreetSuffixName;
-					procCust.Address3 = rawCust.aiPostalAddress_AdditionalStreetSuffixName;
+
+					procCust.Address = rawCust.AS_StreetName;
+					procCust.Address2 = rawCust.AS_StreetSuffixName;
+					procCust.Address3 = rawCust.AS_ADSStreetSuffixName;
 					
 					procCust.PhoneNumber1 = rawCust.aiConventionalPhone_FormattedNumberDescription;
 					procCust.PhoneNumber2 = rawCust.aiFacsimile_FormattedNumberDescription;
@@ -3103,7 +3103,7 @@ namespace Report.Data {
 
         }
 
-        public static async Task<int> processDeliveryNoteItem(ReportContext context, Report.Models.DeliveryNoteMaterialDetail rawMaterial, DateTime? lastChange = null)
+        public static async Task<int> processDeliveryNoteItem(ReportContext context, Report.Models.DeliveryNoteMaterialDetail rawMaterial,Report.Models.DeliveryNoteItem rawItem , DateTime? lastChange = null)
         {
 
             // Slim down - CustInvoiceItem
@@ -3128,6 +3128,7 @@ namespace Report.Data {
                 procItem.Description = rawMaterial.Material_Description;
 				procItem.IdentifiedStockID = rawMaterial.Material_IdentifiedStockID;
 				procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
+				procItem.ItemNote = rawItem.ItemText_Text;
 
 				//Use [SF_CalculateSackage] function
 				procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);
@@ -3153,6 +3154,7 @@ namespace Report.Data {
                     procItem.Description = rawMaterial.Material_Description;
                     procItem.IdentifiedStockID = rawMaterial.Material_IdentifiedStockID;
                     procItem.QuantityKg = rawMaterial.MaterialQuantity_Quantity;
+                    procItem.ItemNote = rawItem.ItemText_Text;
 
                     //Use [SF_CalculateSackage] function
                     procItem.QuantitySak = (decimal) DataProcessing.CallSackageFunction(DataProcessing._connectionString, rawMaterial.Material_ProductID, rawMaterial.MaterialQuantity_Quantity);

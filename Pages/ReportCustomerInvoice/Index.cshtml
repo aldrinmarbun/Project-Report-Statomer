@@ -188,7 +188,7 @@
                             <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
                                         @foreach (var bank in Model.BankType)
                                         {
-                                <option value="@bank.PayCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@bank.PayName</option>
+                                <option value="@bank.BankBranch" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@bank.BankBranch</option>
                                         }
                         </select></input>
                     </td>
@@ -428,6 +428,7 @@
                 @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
                 var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder" };
+                var remit = Model._GetContext.PayTypeContext.SingleOrDefault(a => a.PayCode == CurrentInvoice.Remit) ?? null;
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
                 var duedate = CurrentInvoice.DueDate;
@@ -462,7 +463,7 @@
                                 '@CurrentInvoice.ItemNote',
                                 '@CurrentInvoice.Note',
                                 '@getSig.Name_Signature',
-                                '@CurrentInvoice.Remit',
+                                '@remit.BankBranch',
                                 '@CurrentInvoice.TermName',
                                 '@CurrentInvoice.TermCode',
                                 '@p_dateinvoice',
