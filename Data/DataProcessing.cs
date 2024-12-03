@@ -3181,6 +3181,18 @@ namespace Report.Data {
 			}
 			return 100;
 		}
+		public static int incrementDeliveryNoteFgPrint(ReportContext context, string DeliveryNoteID){
+			P_DeliveryNote DeliveryNoteData = context.P_DeliveryNoteContext.FirstOrDefault<P_DeliveryNote>(p => p.DeliverNoteID == DeliveryNoteID) ?? null;
+
+			if (DeliveryNoteData != null) {
+				DeliveryNoteData.fgPrint = DeliveryNoteData.fgPrint + 1; 
+
+				context.P_DeliveryNoteContext.Update(DeliveryNoteData);
+				context.SaveChanges();
+				return 200;
+			}
+			return 100;
+		}
 	}
 }
 
