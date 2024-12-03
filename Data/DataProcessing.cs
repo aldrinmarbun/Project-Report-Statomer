@@ -3053,7 +3053,7 @@ namespace Report.Data {
 				procDelivNote.KendaraanNo = rawDeliveryNote.TN_Text_AEC;
 				procDelivNote.ContainerNo = rawDeliveryNote.TN_Text_CI;
 				procDelivNote.SealNo = " ";
-				
+				procDelivNote.fgPrint = 0;
 
                 context.P_DeliveryNoteContext.Add(procDelivNote);
 
