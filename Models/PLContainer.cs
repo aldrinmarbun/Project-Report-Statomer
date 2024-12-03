@@ -831,7 +831,8 @@ namespace Report.Models
 		//[Column(TypeName = "varchar(512)")]
 		//public string? PLTKIngAddress { get; set; }
 		//// Status Released or Not
-		//[Column(TypeName = "varchar(32)")]
+		
+        [Column(TypeName = "varchar(32)")]
 		public string? StatusCode { get; set; }
 		[Column(TypeName = "varchar(32)")]
 		public string? Status { get; set; }
@@ -1689,6 +1690,56 @@ namespace Report.Models
 		public string? fgActive { get; set; }
 		
 	}
+
+    public class Inspection {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string InspectionID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string MaterialID { get; set; }
+
+
+        [Column(TypeName = "varchar(32)")]
+        public string? StatusCode { get; set; }
+        [Column(TypeName = "varchar(32)")]
+        public string? Status { get; set; }
+
+
+
+
+
+    }
+
+    public class InspectionFinding {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string InspectionID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string FindingName { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string FindingValue { get; set; }
+
+
+
+    }
+    
 	// MaterialID	varchar(32)
 // MaterialGroup	varchar(32)
 // MaterialDesc	varchar(64)
