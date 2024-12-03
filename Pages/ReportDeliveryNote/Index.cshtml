@@ -253,7 +253,7 @@
                 <tr>
                     <th>Delivery Note ID</th>
                     <th>Release Status</th>
-                    <th>Product Recipient ID</th>
+                    <th>Product Recipient Name</th>
                     <th>Ship From Location ID</th>
                     <th>Shipment Date</th>
                     <th>Cancellation Status</th>
@@ -268,7 +268,7 @@
                     <tr>
                         <td>@data.NoteID</td>
                         <td>@data.ReleaseStatusCodeText</td>
-                        <td>@data.PRP_PartyID</td>
+                        <td>@data.PRPName_FormattedName</td>
                         <td>@data.SFL_LocationID</td>
                         <td>@data.SP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
                         <td>@data.CancellationStatusCodeText</td>

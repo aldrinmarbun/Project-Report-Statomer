@@ -282,21 +282,6 @@ namespace Report.Pages.ReportCustomerInvoice
                 return f;
                 //return Redirect(URI);
             }
-            else if (edit == "view")
-            {
-                // Printing logic
-                string invID = Request.Form["IDInvoiceEdit"];
-                string URI = InvoiceReportExport + InvIDParameter + invID;
-
-                string fName = invID + "_CustomerInvoice.pdf";
-                //this.GetPDF();
-                HttpContext.Session.SetString(Preview, Request.Form["view"].ToString());
-
-                ActionResult f = this.GetPreview(invID: invID, filename: fName);
-
-                return f;
-
-            }
             else if (tanggalDari2 != DateOnly.MinValue || tanggalSampai2 != DateOnly.MaxValue)
             {
                 if (tanggalDari2 == DateOnly.MaxValue)

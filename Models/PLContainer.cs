@@ -1062,6 +1062,8 @@ namespace Report.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? id { get; set; }
         public string? Name_Signature { get; set; }
+        [Column(TypeName = "nvarchar(128)")]
+        public string? Signature_Type {  get; set; }
     }
 
     public class Invoice_Header
