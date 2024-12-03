@@ -283,7 +283,9 @@ namespace Report.Data
 			);
 			
 			modelBuilder.Entity<Signature>().HasData(
-				new Signature {id = 1, Name_Signature = "KAZUNARI WATANABE"}
+				new Signature {id = 1, Name_Signature = "KAZUNARI WATANABE", Signature_Type = "Invoice"},
+				new Signature {id = 2, Name_Signature = "Ervan", Signature_Type = "Delivery Note - Menyetujui"},
+				new Signature {id = 3, Name_Signature = "M.Abdurohman", Signature_Type = "Delivery Note - Hormat Kammi"}
 			
 			);
 			
