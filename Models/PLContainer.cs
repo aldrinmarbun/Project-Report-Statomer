@@ -537,6 +537,9 @@ namespace Report.Models
         [StringLength(128)]
         public string? SealNo { get; set; } // Max length 15
 
+        [Column(TypeName = "int")]
+        public int? fgPrint { get; set; }
+
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime? CurrTime { get; set; } // Default GETDATE()
     }

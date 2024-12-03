@@ -258,6 +258,7 @@
                     <th>Shipment Date</th>
                     <th>Cancellation Status</th>
                     <th>Delivery Type</th>
+                    <th>FgPrint</th>
                     <th>Action</th>
                 </tr>
             </thead>
@@ -273,6 +274,7 @@
                         <td>@data.SP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
                         <td>@data.CancellationStatusCodeText</td>
                         <td>@data.ProcessingTypeCodeText</td>
+                        <td></td>
                         <td>
                             <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
                         '@P_DelNote.DeliverNoteID',
