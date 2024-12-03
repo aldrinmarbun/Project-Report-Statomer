@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Report.Data;
 using System.Collections;
 using TaxIdnProject.SSRS;
 
@@ -9,10 +10,15 @@ namespace TaxIdnProject.Pages.PreviewDeliveryNote
     {
         public string Base64Str = "";
         public string Title = "";
+        private readonly ReportContext _context;
+		public IndexModel(ReportContext context){
+			_context = context;
+		}
         public void OnGet(string DeliveryNoteID)
         {
             if (DeliveryNoteID != null)
             {
+                int result = DataProcessing.incrementDeliveryNoteFgPrint(this._context,DeliveryNoteID);
                 this.Base64Str = Convert.ToBase64String(this.GetPDF(DeliveryNoteID));
                 this.Title = "Customer Delivery Note - " + DeliveryNoteID;
             }
