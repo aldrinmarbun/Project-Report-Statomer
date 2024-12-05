@@ -31,7 +31,12 @@ namespace Report.Data
         public DbSet<Report.Models.DeliveryNoteMaterialDetail> DeliveryNoteMaterialDetail { get; set; } = default!;
         public DbSet<Report.Models.uomMapping> uomMapping { get; set; } = default!;
 		public DbSet<Report.Models.SalesItem> SalesItem { get; set; } = default!;
-		
+
+		// Inspection -> COA
+		public DbSet<Report.Models.Inspection> InspectionContext { get; set; } = default!;
+		public DbSet<Report.Models.InspectionFinding> InspectionFindingContext { get; set; } = default!;
+		public DbSet<Report.Models.tbInspectionMaster> InspectionMasterContext { get; set; } = default!;
+
 		// Toyo Info
 		public DbSet<Report.Models.Company> Company { get; set; } = default!;
 		
@@ -182,6 +187,12 @@ namespace Report.Data
 						// .IsUnique();
 
 			
+			// COA -> Inspection
+			modelBuilder.Entity<Inspection>().ToTable("Inspection");
+			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
+			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
+
+
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
 			

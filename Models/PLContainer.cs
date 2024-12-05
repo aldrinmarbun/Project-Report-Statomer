@@ -1697,6 +1697,8 @@ namespace Report.Models
 	}
 
     public class Inspection {
+
+        // Where ProdDate ??
         [Key]
         [Column(TypeName = "int")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -1711,15 +1713,29 @@ namespace Report.Models
         [Column(TypeName = "varchar(32)")]
         public string MaterialID { get; set; }
 
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? InspectionQuantity	 { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? SampleQuantity	 { get; set; }
+
+        // KGM, Ltr etc
+        [Column(TypeName = "varchar(32)")]
+        public string UnitCode { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string Description { get; set; }
 
         [Column(TypeName = "varchar(32)")]
         public string? StatusCode { get; set; }
         [Column(TypeName = "varchar(32)")]
         public string? Status { get; set; }
 
+        [Column(TypeName = "varchar(32)")]
+        public string ProposedAcceptanceStatusCode	 { get; set; }
 
-
-
+        public DateTime? LastChangeDateTime { get; set; }
+        public DateTime? CreationDateTime { get; set; }
 
     }
 
@@ -1736,16 +1752,44 @@ namespace Report.Models
         public string IdentifiedStockID { get; set; }
 
         [Column(TypeName = "varchar(32)")]
+        public string? FindingCode { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
         public string FindingName { get; set; }
 
         [Column(TypeName = "varchar(32)")]
-        public string FindingValue { get; set; }
-
+        public string? FindingValue { get; set; }
 
 
     }
+
+    public class tbInspectionMaster {
+        // Maintained manually 
+        // Must be manually configured
+        
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; } 
+        [Column(TypeName = "varchar(32)")]
+        public string? FindingCode { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string FindingName { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string? FindingUOM { get; set; }
+
+        // Standard for Passing Inspection
+        [Column(TypeName = "varchar(32)")]
+        public string FindingSpecification { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string FindingMethod { get; set; }
+
+    }
     
-	// MaterialID	varchar(32)
+// MaterialID	varchar(32)
 // MaterialGroup	varchar(32)
 // MaterialDesc	varchar(64)
 // ProductCat	varchar(32)
