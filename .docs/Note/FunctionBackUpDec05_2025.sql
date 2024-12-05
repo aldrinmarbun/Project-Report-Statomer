@@ -1,0 +1,1747 @@
+USE [Report.Production]
+GO
+/****** Object:  UserDefinedFunction [dbo].[FloatToStr]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+   
+CREATE FUNCTION [dbo].[FloatToStr] (@Value Float, @Digit Integer)    
+ RETURNS VARCHAR(60) AS  
+BEGIN   
+DECLARE @Left  VarChar(60),  
+ @TLeft   VarChar(60),  
+ @TRight  VarChar(10),  
+ @P  Int,  
+ @I  Int,  
+ @Temp  VarChar(60)  
+  
+ SELECT @TRight = RIGHT(LTRIM(STR(@Value - FLOOR(@Value),60,@Digit)),@Digit)  
+ SELECT @P = LEN(@TRight)  
+  
+ SELECT @I = 1  
+ WHILE @I <= @P BEGIN  
+  IF RIGHT(@TRight,1) = '0' BEGIN  
+   SELECT @TRight = SubString(@TRight,1,LEN(@TRight)-1)  
+  END  
+  SELECT @I = @I + 1  
+ END  
+   
+ IF LEN(@TRight) > 0 BEGIN  
+  SELECT @TRight = '.'+@TRight   
+ END  
+  
+ IF @Digit <> 0 BEGIN  
+  SELECT @Left = LTRIM(STR(FLOOR(@Value), 60))  
+ END ELSE BEGIN  
+  SELECT @Left = LTRIM(STR(@Value, 60))  
+ END  
+ SELECT @P = LEN(@Left)  
+ SELECT @I = 1, @TLeft = ''  
+ WHILE @I <= @P BEGIN  
+  IF @I % 3 = 0 AND @I > 0 AND @I < @P BEGIN  
+   SELECT @TLeft = ','+SubString(@Left,@P-@I+1,1)+@TLeft  
+  END ELSE BEGIN  
+   SELECT @TLeft = SubString(@Left,@P-@I+1,1)+@TLeft  
+  END  
+  SELECT @I = @I + 1  
+ END  
+ SELECT @Temp = @TLeft+@TRight  
+ RETURN @Temp  
+END  
+  
+  
+  
+  
+
+GO
+/****** Object:  UserDefinedFunction [dbo].[SF_CalculateSackage]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+-- =============================================
+-- Author:  Admin Bravira
+-- Create date: Nov 7, 2024
+-- Description: Calculate SAK per Product,
+--    Using similar method used in SAP
+--    Which need MaterialID of the Item
+--    And Quantity which then will
+--    Return Sackage amount rounded up to the closes integer
+--
+--
+-- Note    : Material ID cant be NULL
+--    Incase it null will return 1
+--
+--    JMB + 70 -> 600
+--    JMB + *  -> 500
+--    Other    -> 25
+-- =============================================
+CREATE     FUNCTION [dbo].[SF_CalculateSackage] 
+(
+ -- Add the parameters for the function here
+ @MaterialID varchar(64),
+ @Quantity   decimal(18,2)
+)
+RETURNS int
+AS
+BEGIN
+ -- Declare the return variable here
+ DECLARE @ResultSAK int;
+ DECLARE @Divider int = 1;
+ DECLARE @isMatIDNull int = 0;
+
+
+ -- Check if NULL Material ID
+ -- Since PATINDEX only return null 
+ --  when pattern or expression is null
+ --  and  pattern is hardcoded
+ IF PATINDEX('%JMB%', @MaterialID) IS NOT NULL 
+  BEGIN
+    IF PATINDEX('%JMB%', @MaterialID) > 0 
+     BEGIN
+      IF PATINDEX('%70%', @MaterialID) > 0 
+       BEGIN
+        SELECT @Divider = 500;
+       END
+      ELSE 
+       BEGIN
+        SELECT @Divider = 600;
+       END
+     END
+    ELSE
+    -- IF NOT %JMB% then Divider = 25
+    -- SO 25 KG ? per SAK
+     BEGIN
+      SELECT @Divider = 25;
+     END
+  END
+ ELSE
+  BEGIN
+   SELECT @isMatIDNull = 1;
+  END
+
+ -- Final Sackage Calculation
+ IF @isMatIDNull = 0 
+  BEGIN
+   SELECT @ResultSAK = CONVERT(INT, CEILING(@Quantity / @Divider))
+  END
+ ELSE
+  BEGIN
+   SELECT @ResultSAK = 1;
+  END
+ 
+
+ -- Return the result of the function
+ RETURN @ResultSAK
+
+END
+GO
+/****** Object:  View [dbo].[VW_RPTListCustInv]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE VIEW [dbo].[VW_RPTListCustInv]    
+AS 
+SELECT DISTINCT A.InvoiceID,A.InvoiceDate,Z.CompanyCode,A.CustomerName,A.CurrencyCode,A.TermCode,A.TotalNetAmount,A.TotalTaxAmount,A.TotalGrossAmount 
+FROM P_CustInvoice A INNER JOIN P_CustInvoiceItem B ON A.InvoiceID = B.InvoiceID
+INNER JOIN P_CustMaster Z ON Z.CompanyCode = A.CustomerID
+
+
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_CalculateSalesDetail]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: 11/01/2024
+-- Description:	Calculate How Much of each Company buy Spesific Mateial Group
+--				For Spesific Time Window
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_CalculateSalesDetail]
+	-- Add the parameters for the stored procedure here
+	@DateStart datetime2,
+	@DateEnd datetime2, --Inclusive
+	@CustomerID varchar(64),
+	@MaterialGroup varchar(64)
+
+
+AS
+BEGIN
+ 	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+	--SELECT <@Param1, sysname, @p1>, <@Param2, sysname, @p2>
+
+SELECT * 
+FROM (	SELECT			
+					--*,
+					CASE 
+					WHEN 
+					Min(TGM.MaterialGroup) IS NULL THEN 'PVC OFF-Grade'
+					ELSE Min(TGM.MaterialGroup)
+					END AS MaterialGroup,
+					SUM(Quantity) AS "TotalQuantity",
+					(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = MIN(QuantityUnitCode)) AS UnitCode,
+					SUM(PCII.TotalPrice) / SUM(Quantity) AS "AvgPriceLocal",
+					SUM(PCII.TotalPrice * PCI.exchangeRate) / SUM(Quantity) AS "AvgPriceForex",
+					SUM(PCII.TotalPrice) AS "TotalPriceLocal",
+					SUM(PCII.TotalPrice * PCI.exchangeRate) AS "TotalPriceForex"
+	FROM			P_CustInvoiceItem AS PCII
+	LEFT JOIN		tbProductGroupMaster AS TGM
+	ON				TGM.MaterialID = PCII.MaterialID
+	JOIN			P_CustInvoice AS PCI
+	ON				PCII.InvoiceID = PCI.InvoiceID
+	WHERE			PCII.InvoiceID IN (	SELECT	InvoiceID 
+										FROM	P_CustInvoice AS PCI 
+										WHERE	PCI.CustomerID = @CustomerID 
+										AND		InvoiceDate >= @DateStart
+										AND		InvoiceDate < DATEADD("D",1,@DateEnd))
+	AND				LOWER(PCII.ItemDescription) NOT LIKE '%lease%'
+	GROUP BY		MaterialGroup) AS T
+	Where			T.MaterialGroup = @MaterialGroup;
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_FindDueDate]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_FindDueDate]
+	@Date		DateTime,
+	@Term		VarChar(20)
+
+AS
+	
+Declare @DueDate	DateTime,
+	@TypeRange	VarChar(20),
+	@XRange		Int,
+	@Condition	VarChar(30),
+	@AddDay		Int,
+	@Year		Int,
+	@Month		int
+
+Select @Condition = Condition, @AddDay = AddDay from tbTermHd  Where TermCode = @Term
+Select @TypeRange = UPPER(TypeRange), @XRange = XRange from tbTermDt  Where TermCode = @Term AND Period = 1
+
+IF @TypeRange = 'MONTH' BEGIN	
+	IF @Condition = 'END OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(month,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateEnd @Year, @Month, @DueDate OUT		
+	END ELSE IF @Condition = 'BEGIN OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(month,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateStart @Year, @Month, @DueDate OUT		
+	END ELSE BEGIN
+		SELECT @DueDate = DATEADD(month,@XRange, @Date)
+		SELECT @DueDate = DATEADD(day,-1, @DueDate)
+	END 
+END ELSE IF @TypeRange = 'WEEK' BEGIN
+	IF @Condition = 'END OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(week,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateEnd @Year, @Month, @DueDate OUT		
+	END ELSE IF @Condition = 'BEGIN OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(week,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateStart @Year, @Month, @DueDate OUT		
+	END ELSE BEGIN
+		SELECT @DueDate = DATEADD(week,@XRange, @Date)
+		SELECT @DueDate = DATEADD(day,-1, @DueDate)
+	END 
+END ELSE BEGIN
+	IF @Condition = 'END OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(day,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateEnd @Year, @Month, @DueDate OUT		
+	END ELSE IF @Condition = 'BEGIN OF MONTH' BEGIN
+		SELECT @DueDate = DATEADD(day,@XRange, @Date)
+		SELECT @Year = Year(@DueDate), @Month = Month(@DueDate)
+		EXEC SP_GetDateStart @Year, @Month, @DueDate OUT		
+	END ELSE BEGIN
+		SELECT @DueDate = DATEADD(day,@XRange, @Date)
+	END 
+END
+
+SELECT @DueDate = DATEADD(day, @AddDay, @DueDate)
+SELECT @DueDate AS DueDate
+
+
+
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_GetDateEnd]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_GetDateEnd]   
+ @Year  INT,  
+ @Month INT,  
+ @End  DATETIME OUT  
+AS  
+  
+IF @Month in (1,3,5,7,8,10,12) BEGIN  
+  SELECT @End = CONVERT(DateTime,RIGHT('0'+LTrim(Str(@Month)),2)+'/31/'+Ltrim(Str(@Year)))  
+END ELSE IF @Month in (4,6,9,11) BEGIN  
+  SELECT @End = CONVERT(DateTime,RIGHT('0'+LTrim(Str(@Month)),2)+'/30/'+Ltrim(Str(@Year)))  
+END ELSE BEGIN  
+  IF @Year % 4 = 0 BEGIN  
+     SELECT @End = CONVERT(DateTime,RIGHT('0'+LTrim(Str(@Month)),2)+'/29/'+Ltrim(Str(@Year)))  
+  END ELSE BEGIN  
+     Select @End = Convert(DateTime,RIGHT('0'+LTrim(Str(@Month)),2)+'/28/'+Ltrim(Str(@Year)))  
+  END  
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_GetDateStart]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_GetDateStart]  
+	@Year  Int,  
+	@Month Int,  
+	@Start  DateTime OUT
+ AS  
+  
+SELECT @Start = CONVERT(DateTime,RIGHT('0'+LTrim(Str(@Month)),2)+'/01/'+Ltrim(Str(@Year)))
+GO
+/****** Object:  StoredProcedure [dbo].[SP_MKTRptSalesDetailInv]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [dbo].[SP_MKTRptSalesDetailInv]                       
+ @Start  DateTime,                      
+ @End  DateTime,                      
+ @Str1  VarChar(7900), -- AND A.CustCode IN(..)                      
+ @Str2  VarChar(7900),                       
+ @FgCurrency Int, -- 0 = Foreign 1 = Home 2 = Book                      
+ @FgReport Int,                       
+ @User  VarChar(30)     
+                     
+AS                      
+-- SP_MKTRptSalesDetailInv '20240701','20240710','','',0,0,'DIE'                  
+                      
+Declare                       
+ @SQL  VarChar(8000),                      
+ @Home  VarChar(10),                  
+ @Rp VarChar(10)                       
+                    
+CREATE TABLE #Rpt                      
+(                     
+  CustCode  VarChar(30) NULL,                      
+  CustName  VarChar(255) NULL,                      
+  CustName1 VarChar(255) NULL, 
+  CustType VarChar(30) NULL,    
+  Term    VarChar(10) NULL,                      
+  SONo    VarChar(20) NULL,                      
+  InvoiceNo  VarChar(20) NULL,                      
+  InvoiceDate  DateTime NULL,     
+  Currency  VarChar(05) NULL,         
+  ForexRate  FLOAT NULL,                       
+  PPnRate   FLOAT NULL,                                   
+  BaseForex  FLOAT NULL,                      
+  PPn   FLOAT NULL,                  
+  PPnForex  FLOAT NULL,                      
+  TotalForex  FLOAT NULL,                      
+  Product   VarChar(150) NULL,                      
+  Qty    FLOAT NULL,                      
+  Price    FLOAT NULL,  
+  TotalQty  FLOAT NULL,         
+  GroupType  VarChar(10) NULL,  
+  GroupTotal  INT NULL DEFAULT 0                      
+)                      
+                  
+
+
+SELECT @SQL =                      
+'INSERT INTO #Rpt ( CustCode, CustName,  CustType, Term, SONo, InvoiceNo, InvoiceDate, Currency, ForexRate, PPnRate, 
+ BaseForex, PPn, PPnForex, TotalForex,Product, Qty, Price )                      
+ SELECT A.CustomerID, A.CustomerName, '''', A.TermCode, '''', A.InvoiceID, A.InvoiceDate, A.CurrencyCode, 0, 0,               
+ COALESCE(A.TotalNetAmount,A.TotalNetAmount) AS BaseForex,     
+ COALESCE(A.TotalTaxAmount,A.TotalTaxAmount) / COALESCE(A.TotalNetAmount,A.TotalNetAmount) * 100.00 AS PPn,   
+ COALESCE(A.TotalTaxAmount,TotalTaxAmount) AS PPnForex,
+ COALESCE(A.TotalGrossAmount,TotalGrossAmount) AS TotalForex,
+ B.ItemDescription, SUM(B.Quantity) AS Qty, B.unitPrice                     
+ FROM  P_CustInvoice A INNER JOIN P_CustInvoiceItem B ON A.InvoiceID = B.InvoiceID       
+ WHERE  A.InvoiceDate BETWEEN '''+Convert(Varchar(12),@Start,101)+ ''' AND '''+ Convert(Varchar(12),@End,101)+''' '+@Str1+@Str2+          
+'GROUP BY A.CustomerID, A.CustomerName, A.TermCode, A.InvoiceID, A.InvoiceDate, A.CurrencyCode, 
+ A.TotalNetAmount, A.TotalTaxAmount, A.TotalGrossAmount, B.ItemDescription, B.unitPrice'                      
+EXEC(@SQL)                      
+      
+
+          
+
+SELECT DISTINCT  CustCode, CustName, Term, InvoiceNo, InvoiceDate, Currency, Product, dbo.FloatToStr(PPn,2) AS PPnRate,                   
+dbo.FloatToStr(BaseForex,4) AS BaseForex, dbo.FloatToStr(PPnForex,4) AS PPnForex,                
+dbo.FloatToStr(TotalForex,4) AS TotalForex, dbo.FloatToStr(Qty,4) AS TotalQty, dbo.FloatToStr(Price,2) AS Price                  
+FROM #Rpt        
+WHERE LEFT(Product,9)='PVC RESIN'
+ORDER BY Currency, CustCode, InvoiceDate, InvoiceNo                      
+
+                  
+DROP TABLE #Rpt                      
+  
+  
+
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_MKTRptSalesMonthly]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_MKTRptSalesMonthly]               
+  @Year   Int,              
+  @Month  Int,              
+  @Str1    VarChar(6000),              
+  @Str2    VarChar(6000),              
+  @FgReport  Int, -- 0 = Rekap, 1 = monthly Currency              
+  @FgType  Int,  -- 0 = Foreign Currency,  1 = Home Currency,  2 = Book Currency              
+  @UserId  VARCHAR(30)              
+         
+AS        
+--Select @Year = 2010, @Month = 9, @Str1 = '', @Str2 = '', @Str3 = '', @Str4 = '', @FgReport = 1, @FgType = 2        
+--EXEC S_MKTRptSalesMonthly 2013,3,'','',1,1,'Die'              
+              
+Declare @SQL    VarChar(8000),              
+  @Home   VarChar(20),              
+  @Rp    VarChar(20),               
+  @No    Int,
+  @Remark Varchar (20)              
+              
+CREATE TABLE #Rpt              
+(  Grp    VarChar(20) NULL,              
+  Customer  VarChar(80) NULL,              
+  Product   VarChar(80) NULL,              
+  Unit    VarChar(05) NULL,              
+  Qty1    Numeric(22,6) NULL Default 0,              
+  Qty2    Numeric(22,6) NULL Default 0,              
+  Qty3    Numeric(22,6) NULL Default 0,              
+  Qty4    Numeric(22,6) NULL Default 0,              
+  Qty5    Numeric(22,6) NULL Default 0,              
+  Qty6    Numeric(22,6) NULL Default 0,              
+  Qty7    Numeric(22,6) NULL Default 0,              
+  Qty8    Numeric(22,6) NULL Default 0,              
+  Qty9    Numeric(22,6) NULL Default 0,              
+  Qty10    Numeric(22,6) NULL Default 0,              
+  Qty11    Numeric(22,6) NULL Default 0,              
+  Qty12    Numeric(22,6) NULL Default 0,              
+  Qty13    Numeric(22,6) NULL Default 0,              
+  Qty14    Numeric(22,6) NULL Default 0,              
+  Qty15    Numeric(22,6) NULL Default 0,              
+  Qty16    Numeric(22,6) NULL Default 0,              
+  Qty17    Numeric(22,6) NULL Default 0,              
+  Qty18    Numeric(22,6) NULL Default 0,              
+  Qty19    Numeric(22,6) NULL Default 0,              
+  Qty20    Numeric(22,6) NULL Default 0,              
+  Qty21    Numeric(22,6) NULL Default 0,              
+  Qty22    Numeric(22,6) NULL Default 0,              
+  Qty23    Numeric(22,6) NULL Default 0,              
+  Qty24    Numeric(22,6) NULL Default 0,              
+  Qty25    Numeric(22,6) NULL Default 0,              
+  Qty26    Numeric(22,6) NULL Default 0,              
+  Qty27    Numeric(22,6) NULL Default 0,              
+  Qty28    Numeric(22,6) NULL Default 0,              
+  Qty29    Numeric(22,6) NULL Default 0,              
+  Qty30    Numeric(22,6) NULL Default 0,              
+  Qty31    Numeric(22,6) NULL Default 0,               
+  QtyTotal  Numeric(22,6) NULL Default 0              
+)              
+              
+CREATE TABLE #Rpt2              
+(  CurrCode  VarChar(05) NULL,              
+  Tgl    DateTime NULL,              
+  TglCurr   DateTime NULL,              
+  TglRate   NUMERIC(18,4) NULL Default 0,              
+  Page    Int NULL DEFAULT 0,              
+  Grp    VarChar(20) NULL,              
+  Product   VarChar(80) NULL,              
+  Unit    VarChar(05) NULL,              
+  Qty    FLOAT NULL Default 0,              
+  Price    FLOAT NULL Default 0,              
+  Amount   FLOAT NULL Default 0,              
+  AmountHome  FLOAT NULL Default 0,              
+  PPnPercent  FLOAT NULL Default 0,              
+  QtySub    FLOAT NULL Default 0,              
+  PriceSub   FLOAT NULL Default 0,              
+  AmountTotal   FLOAT NULL Default 0,              
+  AmountSub   FLOAT NULL Default 0,              
+  QtyTotal   FLOAT NULL Default 0,              
+  PPN    FLOAT NULL Default 0              
+)              
+              
+              
+CREATE TABLE #DO (              
+ Grp  VARCHAR(20) NULL,              
+ CustCode VARCHAR(20) NULL,              
+ Tgl  DATETIME NULL,              
+ ProductCode VARCHAR(20) NULL,              
+ Qty  NUMERIC(18,4) NULL Default 0               
+)              
+              
+IF @FgReport = 0 BEGIN              
+  SELECT @SQL = '              
+  INSERT INTO #DO (Grp, CustCode, Tgl, ProductCode, Qty)             
+  SELECT '''', A.CustomerID, A.InvoiceDate, B.ItemDescription, SUM(COALESCE(B.Quantity,0))              
+  FROM  P_CustInvoice A INNER JOIN P_CustInvoiceItem B ON A.InvoiceID = B.InvoiceID       
+  WHERE  CONVERT(VARCHAR(04),YEAR(A.InvoiceDate)) + CONVERT(VARCHAR(02), MONTH(A.InvoiceDate)) = ''' +  CONVERT(VARCHAR(04),@Year) + CONVERT(VARCHAR(02),@Month) + ''' ' + @Str1 + @Str2 +               
+  ' GROUP BY  A.CustomerID, A.InvoiceDate, B.ItemDescription ' +              
+  ' ORDER BY  A.CustomerID, A.InvoiceDate, B.ItemDescription '               
+  EXEC (@SQL)              
+    
+  UPDATE #DO    
+  SET Grp = 'DOMESTIC'    
+              
+ INSERT INTO #Rpt (Grp, Customer, Product)              
+  SELECT DISTINCT Grp, CustCode, ProductCode              
+  FROM #DO              
+END
+/*              
+  SELECT Grp, CustCode, Tgl, ProductCode, SUM(Qty) AS Qty              
+  INTO #DOSum              
+  FROM #DO              
+  GROUP BY Grp, CustCode, Tgl, ProductCode                
+              
+  SELECT @No = 1              
+               
+  WHILE @No <= 31 BEGIN              
+    SELECT @SQL = 'UPDATE #Rpt SET Qty' + CONVERT(VARCHAR(02),@No) + ' = A.Qty ' +              
+    'FROM #DOSum A WHERE #Rpt.Customer = A.CustCode AND #Rpt.Product = A.ProductCode AND DAY(A.Tgl) = ' + CONVERT(VARCHAR(02),@No)              
+               EXEC (@SQL)              
+    SELECT @No = @No + 1              
+  END              
+               
+  UPDATE #Rpt              
+  SET  QtyTotal = COALESCE(Qty1,0) + COALESCE(Qty2,0) + COALESCE(Qty3,0) + COALESCE(Qty4,0) + COALESCE(Qty5,0) + COALESCE(Qty6,0) +              
+   COALESCE(Qty7,0) + COALESCE(Qty8,0) + COALESCE(Qty9,0) + COALESCE(Qty10,0) + COALESCE(Qty11,0) +              
+   COALESCE(Qty12,0) + COALESCE(Qty13,0) + COALESCE(Qty14,0) + COALESCE(Qty15,0) + COALESCE(Qty16,0) +              
+   COALESCE(Qty17,0) + COALESCE(Qty18,0) + COALESCE(Qty19,0) + COALESCE(Qty20,0) + COALESCE(Qty21,0) +              
+   COALESCE(Qty22,0) + COALESCE(Qty23,0) + COALESCE(Qty24,0) + COALESCE(Qty25,0) + COALESCE(Qty26,0) +              
+   COALESCE(Qty27,0) + COALESCE(Qty28,0) + COALESCE(Qty29,0) + COALESCE(Qty30,0) + COALESCE(Qty31,0)              
+               
+  UPDATE #Rpt              
+  SET Customer = Customer + ' - ' + A.CompanyName              
+  FROM P_CustMaster A              
+  WHERE #Rpt.Customer = A.CompanyCode              
+  */   
+               
+  SELECT * FROM #DO           
+  --ORDER BY Grp, Customer, Product        
+  
+ 
+  DROP TABLE #DO
+ /*
+ END ELSE IF @FgReport = 1 BEGIN              
+  DECLARE @QtySub   FLOAT,              
+    @AmountSub  FLOAT,              
+    @PriceSub  FLOAT,              
+    @PPN    FLOAT,              
+    @QtyTotal  FLOAT,              
+    @AmountTotal  FLOAT           
+              
+  CREATE TABLE #RptSum                  
+  (  Currency  VarChar(05) NULL,                  
+    CustGroup  VarChar(30) NULL,                   
+    Customer  VarChar(80) NULL,                  
+    CustCode  VarChar(30) NULL,                  
+    SOType   VarChar(20) NULL,           
+    CashType  VarChar(20) NULL,              
+    Term    VarChar(10) NULL,                  
+    SONo    VarChar(20) NULL,                  
+    InvoiceNo  VarChar(20) NULL,                  
+    InvoiceDate  DateTime NULL,                  
+    CurrDate  DateTime NULL,                  
+    ForexRate  Float NULL,                   
+    PPnRate   Float NULL,                  
+    TotalQty   Float NULL,                  
+    TotalAmount  Float NULL,                  
+    TotalPPn  Float NULL,                  
+    TotalNetto  Float NULL,                  
+    BaseForex  Float NULL,                  
+    PPn   Float NULL,              
+    PPnForex  Float NULL,                  
+    TotalForex  Float NULL,                  
+    FgReject  VarChar(01) NULL,            
+    Product  VarChar(80) NULL,                  
+    Unit   VarChar(10) NULL,              
+    Qty    Float NULL,                  
+    Price    Float NULL               
+  )                  
+              
+  SELECT @SQL =                  
+  'INSERT INTO #RptSum ( CustGroup, CustCode, Customer, Term, SONo, SOType, InvoiceNo, InvoiceDate,                   
+  Currency, ForexRate, PPnRate, BaseForex, PPn, PPnForex, FgReject, Product, Unit, Qty, Price )                  
+  SELECT C.Group_Type, A.CustCode, C.Customer_Name, A.Term, B.SONo, SO.SOType, A.TransNmbr, A.TransDate,                   
+  A.CurrCode, A.ForexRate, A.PPNRate,               
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END),               
+  A.PPn,               
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END) * A.PPn / 100.00,              
+  ''N'', P.ProductCode, P.Unit, SUM(B.Qty),                   
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END) / SUM(B.Qty) AS PriceForex                       
+  FROM FINCustInvHd A INNER JOIN FINCustInvDt B ON A.TransNmbr = B.TransNmbr                  
+  INNER JOIN V_MsCustomer C ON A.BillTo = C.Customer_Code                  
+  INNER JOIN MsProduct P ON B.ProductCode = P.ProductCode                  
+  LEFT OUTER JOIN MKTSOHd SO ON B.SONo = SO.TransNmbr AND COALESCE(SO.FgActive,''N'') = ''Y'' AND SO.Status = ''P''               
+ LEFT OUTER JOIN MsCustAddress S ON SO.CustCode = S.CustCode AND SO.ShipTo = S.DeliveryCode    
+  WHERE A.Status IN (''P'') AND B.ProductCode NOT IN ( Select Product from V_MsProductReject )            
+  AND CONVERT(VARCHAR(04),YEAR(A.TransDate)) + CONVERT(VARCHAR(02), MONTH(A.TransDate)) = ''' +  CONVERT(VARCHAR(04),@Year) + CONVERT(VARCHAR(02),@Month) + ''' ' + @Str1 + @Str2 + @Str3 + @Str4 +               
+  ' GROUP BY C.Group_Type, A.CustCode, C.Customer_Name, A.Term, B.SONo, SO.SOType, A.TransNmbr, A.TransDate,                   
+  A.CurrCode, A.ForexRate, A.PPNRate, A.BaseForex, A.PPn, A.PPnForex, A.TotalForex, P.ProductCode, P.unit '                  
+  EXEC(@SQL)                  
+    
+     
+ UPDATE #RptSum    
+ SET    SOType = 'Off Spec'     
+ WHERE Product IN ( SELECT A.Product_Code FROM V_MsProductOffSpec A)    
+              
+ UPDATE #RptSum    
+ SET Product = A.ProductAlias    
+ FROM MsProduct A    
+ WHERE A.ProductCode = #RptSum.Product    
+    
+ SELECT @SQL =                  
+  'INSERT INTO #RptSum ( CustGroup, CustCode, Customer, Term, SONo, SOType, InvoiceNo, InvoiceDate,                   
+  Currency, ForexRate, PPnRate, BaseForex, PPn, PPnForex, FgReject, Product, Unit, Qty, Price )                  
+  SELECT C.Group_Type, A.CustCode, C.Customer_Name, A.Term, B.SONo, SO.SOType, A.TransNmbr, A.TransDate,                   
+  A.CurrCode, A.ForexRate, A.PPNRate,               
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END),               
+  A.PPn,               
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END) * A.PPn / 100.00,              
+  ''Y'', P.ProductAlias, P.Unit, SUM(B.Qty),                   
+  SUM(CASE WHEN A.BaseForex = 0 THEN 0 ELSE ( COALESCE(B.BaseDtForex,B.NettoForex) - ( A.DiscForex * COALESCE(B.BaseDtForex,B.NettoForex) / A.BaseForex )) END) / SUM(B.Qty) AS PriceForex               
+  FROM FINCustInvHd A INNER JOIN FINCustInvDt B ON A.TransNmbr = B.TransNmbr                  
+  INNER JOIN V_MsCustomer C ON A.BillTo = C.Customer_Code                  
+  INNER JOIN MsProduct P ON B.ProductCode = P.ProductCode                  
+  LEFT OUTER JOIN MKTSOHd SO ON B.SONo = SO.TransNmbr AND COALESCE(SO.FgActive,''N'') = ''Y'' AND SO.Status = ''P''               
+ LEFT OUTER JOIN MsCustAddress S ON SO.CustCode = S.CustCode AND SO.ShipTo = S.DeliveryCode    
+  WHERE A.Status IN (''P'') AND B.ProductCode IN ( Select Product from V_MsProductReject )            
+  AND CONVERT(VARCHAR(04),YEAR(A.TransDate)) + CONVERT(VARCHAR(02), MONTH(A.TransDate)) = ''' +  CONVERT(VARCHAR(04),@Year) + CONVERT(VARCHAR(02),@Month) + ''' ' + @Str1 + @Str2 + @Str3 + @Str4 +               
+  ' GROUP BY C.Group_Type, A.CustCode, C.Customer_Name, A.Term, B.SONo, SO.SOType, A.TransNmbr, A.TransDate,                   
+  A.CurrCode, A.ForexRate, A.PPNRate, A.BaseForex, A.PPn, A.PPnForex, A.TotalForex, P.ProductAlias, P.unit '                  
+  EXEC(@SQL)                  
+      
+    
+ UPDATE #RptSum    
+ SET TotalForex = COALESCE(BaseForex,0) + COALESCE(PPnForex,0)    
+    
+  UPDATE #RptSum    
+  SET CustGroup = 'DOMESTIC'    
+  WHERE CustGroup = 'LOCAL'                 
+    
+                    
+  UPDATE #RptSum              
+  SET CashType = 'CASH'              
+  FROM MsTerm A              
+  WHERE A.TermCode  = #RptSum.Term AND COALESCE(A.FgCBD,'N') = 'Y'              
+              
+  UPDATE #RptSum              
+  SET CashType = 'CREDIT'              
+  FROM MsTerm A              
+  WHERE A.TermCode  = #RptSum.Term AND COALESCE(A.FgCBD,'N') = 'N'              
+              
+  IF @FgType = 1 BEGIN                  
+      SELECT TOP 1 @Home = CurrCode FROM MsCurrency WHERE FgHome = 'Y'                  
+    SELECT TOP 1 @Rp = CurrCode FROM MsCurrency WHERE FgBook = 'Y'                  
+        
+  UPDATE #RptSum              
+    SET CurrDate = (SELECT MAX(A.CurrDate) FROM MsCurrRate A WHERE A.CurrCode = @Rp AND A.CurrDate <= #RptSum.InvoiceDate )              
+    WHERE #RptSum.Currency = @Home              
+                
+    UPDATE #RptSum              
+    SET  ForexRate = CASE WHEN A.Operator = '/' THEN 1.00 / A.CurrRate ELSE A.CurrRate END,          
+      PPnRate = CASE WHEN A.Operator = '/' THEN 1.00 / A.TaxRate ELSE A.TaxRate END              
+    FROM MsCurrRate A               
+    WHERE A.CurrCode = @Rp AND #RptSum.Currency = @Home AND A.CurrDate = #RptSum.CurrDate              
+               
+    UPDATE #RptSum                  
+      SET   PPnForex  = PPnForex * COALESCE(ForexRate,1) / COALESCE(PPnRate,1)                    
+    WHERE Currency = @Home              
+               
+      UPDATE #RptSum                  
+      SET    Currency  = @Home,                  
+          BaseForex = BaseForex * ForexRate,                  
+          PPnForex  = BaseForex * ForexRate * PPn / 100.00                  
+    WHERE Currency = @Rp              
+       -- Price   = Price * ForexRate                  
+  END ELSE IF @FgType = 2 BEGIN                  
+      SELECT TOP 1 @Home = CurrCode FROM MsCurrency WHERE FgBook = 'Y'                  
+                   
+      UPDATE #RptSum                  
+      SET CurrDate= ( SELECT MAX(A.CurrDate) FROM MsCurrRate A WHERE A.CurrCode = @Home AND A.CurrDate <= #RptSum.InvoiceDate )                  
+      WHERE #RptSum.Currency <> @Home                  
+               
+      UPDATE #RptSum                  
+      SET    BaseForex  = (#RptSum.BaseForex * #RptSum.ForexRate) / CASE WHEN COALESCE(A.Operator,'/') = '/' THEN 1.00/A.CurrRate ELSE A.CurrRate END,                  
+          Price     = (#RptSum.Price * #RptSum.ForexRate) / CASE WHEN COALESCE(A.Operator,'/') = '/' THEN 1.00/A.CurrRate ELSE A.CurrRate END,                  
+          ForexRate  = A.CurrRate ,                  
+          PPnRate    = CASE WHEN #RptSum.PPnForex > 0 THEN A.TaxRate ELSE 0 END            
+      FROM MsCurrRate A                  
+      WHERE A.CurrCode = @Home AND #RptSum.Currency <> @Home AND A.CurrDate = #RptSum.CurrDate                  
+                 
+      UPDATE #RptSum                  
+      SET    PPnForex  = (((#RptSum.BaseForex *  PPn / 100.00)) / #RptSum.ForexRate ) * #RptSum.PPnRate,                  
+          TotalForex= (#RptSum.TotalForex * #RptSum.ForexRate)               
+      WHERE #RptSum.Currency <> @Home               
+                   
+     UPDATE #RptSum                  
+      SET    ForexRate = 1,                  
+          PPnRate   = 1                  
+      WHERE #RptSum.Currency = @Home                 
+                 
+     UPDATE #RptSum                  
+      SET  Currency  = @Home           
+      WHERE #RptSum.Currency <> @Home                 
+                 
+      UPDATE #RptSum                  
+      SET InvoiceDate = NULL                  
+      WHERE InvoiceNo IS NULL                  
+  END ELSE BEGIN                
+     UPDATE #RptSum                  
+      SET    ForexRate = 1.00/CASE WHEN COALESCE(ForexRate,0) = 0 THEN 1 ELSE COALESCE(ForexRate,0) END,                
+        PPnRate   = 1.00/CASE WHEN COALESCE(PPnRate,0) = 0 THEN 1 ELSE COALESCE(PPnRate,0) END                
+               
+      UPDATE #RptSum                  
+      SET    ForexRate = CONVERT(NUMERIC(18,0), ForexRate),              
+        PPnRate   = CONVERT(NUMERIC(18,0), PPnRate)              
+  END                  
+              
+  --PAGE = 1              
+  INSERT INTO #Rpt2 (Page, CurrCode, Tgl, Grp, Product, Qty, Amount, PPn )              
+  SELECT 1, A.Currency, A.InvoiceDate, A.SOType, A.Product, SUM(A.Qty), SUM(A.BaseForex), SUM(A.PPnForex)              
+  FROM #RptSum A              
+  WHERE FgReject = 'N'            
+  GROUP BY A.Currency, A.InvoiceDate, A.SOType, A.Product              
+              
+  --CARI SUB TOTAL DI SUMMARY BAND              
+  SELECT @PriceSub = 0, @AmountSub = 0, @QtySub = 0, @PPN = 0, @QtyTotal = 0, @AmountTotal = 0               
+              
+  SELECT @QtySub = SUM(COALESCE(Qty,0)), @AmountSub = SUM(COALESCE(Amount,0))              
+  FROM #Rpt2               
+  WHERE Page = 1               
+              
+  SELECT CurrCode, SUM(COALESCE(Qty,0)) AS QtySub, SUM(COALESCE(Amount,0)) AS AmountSub,              
+   SUM(COALESCE(Amount,0)) / SUM(COALESCE(Qty,0)) AS PriceSub,              
+   SUM(COALESCE(PPn,0)) AS PPn              
+  INTO #Sub1              
+  FROM #Rpt2               
+  WHERE Page = 1               
+  GROUP BY CurrCode              
+              
+   INSERT INTO #Rpt2 (Page, CurrCode, Tgl, Grp, Product, Qty, Amount, PPn )              
+  SELECT 2, A.Currency, A.InvoiceDate, A.SOType, A.Product, SUM(A.Qty),              
+  SUM(A.BaseForex), SUM(A.PPnForex)              
+  FROM #RptSum A              
+  WHERE FgReject = 'Y'            
+  GROUP BY A.Currency, A.InvoiceDate, A.SOType, A.Product              
+            
+ SELECT CurrCode, SUM(COALESCE(Qty,0)) AS QtySub, SUM(COALESCE(Amount,0)) AS AmountSub,              
+   SUM(COALESCE(Amount,0)) / SUM(COALESCE(Qty,0)) AS PriceSub,              
+   SUM(COALESCE(PPn,0)) AS PPn              
+  INTO #Sub2              
+  FROM #Rpt2               
+  WHERE Page = 2    
+  GROUP BY CurrCode              
+    
+  --PAGE = 3              
+  --CASH              
+  INSERT INTO #Rpt2 (Page, CurrCode, Tgl, Grp, Product, Qty, Amount, PPn)              
+  SELECT 3, A.Currency, A.InvoiceDate, A.SOType, A.CashType, SUM(A.Qty),              
+  SUM(A.BaseForex), SUM(A.PPnForex)              
+  FROM #RptSum A              
+  WHERE FgReject = 'N'            
+  GROUP BY A.Currency, A.InvoiceDate, A.SOType, A.CashType, A.Product              
+              
+  UPDATE #Rpt2              
+  SET  PPn = 0        
+  WHERE Page > 2        
+         
+     
+  --CARI TOTAL DI SUMMARY BAND              
+  UPDATE #Rpt2              
+  SET   AmountSub  = A.AmountSub,               
+    QtySub   = A.QtySub,              
+    PriceSub  = A.PriceSub,              
+    AmountTotal  = A.AmountSub, -- + COALESCE(A.PPn,0),              
+    QtyTotal  = A.QtySub,        
+    PPn = COALESCE(A.PPn,0)        
+  FROM #Sub1 A              
+  WHERE A.CurrCode = #Rpt2.CurrCode AND #Rpt2.Page = 1              
+              
+ UPDATE #Rpt2              
+  SET   AmountSub  = A.AmountSub,               
+    QtySub   = A.QtySub,              
+    PriceSub  = A.PriceSub,              
+    AmountTotal  = A.AmountSub, -- + COALESCE(A.PPn,0),              
+    QtyTotal  = A.QtySub,        
+    PPn = COALESCE(A.PPn,0)        
+  FROM #Sub2 A              
+  WHERE A.CurrCode = #Rpt2.CurrCode AND #Rpt2.Page = 2         
+    
+  UPDATE #Rpt2    
+  SET Grp = REPLACE(Grp,'Local','Domestic')    
+                        
+ CREATE TABLE #SalesMonthly    
+ ( CurrCode VarChar(10) NULL,     
+  Page  INT,     
+  Grp  VarChar(20) NULL,     
+  Product  VarChar(80) NULL,     
+  Unit  VarChar(10) NULL,     
+  Qty  Float NULL Default 0,    
+  Price  Float NULL Default 0,    
+  Amount  Float NULL Default 0,    
+  QtySub  Float NULL Default 0,     
+  PriceSub Float NULL Default 0,     
+  AmountSub Float NULL Default 0,     
+  QtyTotal Float NULL Default 0,     
+  AmountTotal Float NULL Default 0,     
+  PPN            Float NULL Default 0    
+ )    
+    
+ INSERT INTO #SalesMonthly ( CurrCode, Page, Grp, Product, Unit, Qty, Price, Amount, QtySub, PriceSub, AmountSub, QtyTotal, AmountTotal, PPN )    
+        SELECT CurrCode, Page , Grp, Product, Unit, SUM(Qty) AS Qty, SUM(Amount) / SUM(Qty) AS Price,           
+   SUM(Amount) AS Amount, QtySub, PriceSub, AmountSub, QtyTotal, AmountTotal, PPN               
+  FROM #Rpt2              
+  GROUP BY CurrCode, Page, Grp, Product, Unit, QtySub, PriceSub, AmountSub, QtyTotal, AmountTotal, PPN              
+ 
+ UPDATE #SalesMonthly              
+  SET  Product = Product + ' - ' + A.ProductName,              
+    Unit = A.Unit              
+  FROM MsProduct A WHERE #SalesMonthly.Product = A.ProductAlias
+ 
+ 					
+  UPDATE #SalesMonthly              
+  SET  Unit = CASE WHEN COALESCE(#SalesMonthly.Unit,'')='' THEN 'KG' ELSE A.Unit END
+  FROM MsProduct A WHERE COALESCE(#SalesMonthly.Unit,'') = ''					
+					     
+              
+ SELECT * FROM #SalesMonthly    
+ ORDER BY CurrCode, Page, Grp, Product               
+    
+  Drop Table #RptSum              
+  Drop Table #Sub1              
+ Drop Table #Sub2          
+ Drop Table #SalesMonthly        
+END              
+              
+Drop Table #Rpt              
+Drop Table #Rpt2             
+Drop Table #DO    
+ */   
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptListCustInv]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[SP_RptListCustInv] 
+  	@Start 		DateTime,    
+  	@End 		DateTime,    
+	@CurrencyType	INT,
+	@ReportType	INT,
+	@Str1 		VarChar(8000),    
+  	@Str2 		VarChar(8000),    
+	@UserId	VARCHAR(30)
+AS
+
+--[SP_RptListCustInv] '20240701','20240710',0,1,'','','Die'
+
+
+DECLARE @Home	VarChar(10)
+
+CREATE TABLE #Rpt
+(
+	TransNmbr	Varchar(20) NULL,
+	TransDate	Date NULL,
+	CustCode	VARCHAR(20) NULL,
+	CustName	VARCHAR(180) NULL,	
+	
+	Term		VARCHAR(20) NULL,
+	CurrCode	VarChar(10) NULL,
+	ForexRate	Numeric(18,4) NULL,
+	BaseForex	NUMERIC(18,4) NULL,
+	PPNForex	NUMERIC(18,4) NULL,
+	TotalForex	NUMERIC(18,4) NULL,
+	
+	DONo		VARCHAR(30) NULL,
+	ProductCode	VARCHAR(30) NULL,
+	ProductName	VARCHAR(180) NULL,
+	Qty			NUMERIC(18,4) NULL,
+	Unit		VARCHAR(10) NULL,
+	PriceForex	NUMERIC(18,4) NULL,
+	AmountForex	NUMERIC(18,4) NULL,
+	RemarkDt	VARCHAR(255) NULL
+)
+
+DECLARE @SQL VarChar(8000)    
+SELECT @SQL =    
+'INSERT INTO #RPT(TransNmbr,TransDate, CustCode, CustName, CurrCode, Term, ForexRate ,BaseForex,  PPNForex, TotalForex)
+ SELECT DISTINCT A.InvoiceID,A.InvoiceDate,A.CompanyCode,A.CustomerName,A.CurrencyCode,A.TermCode,0,A.TotalNetAmount,A.TotalTaxAmount,A.TotalGrossAmount
+ FROM VW_RPTListCustInv A 
+ WHERE A.InvoiceDate BETWEEN '''+Convert(Varchar(12),@Start,101)+''' and '''+Convert(Varchar(12),@End,101)+''' '+@Str1+@Str2+  
+' ORDER BY A.InvoiceID' 
+EXEC (@SQL)    
+
+
+
+IF @ReportType = 0 BEGIN
+	SELECT distinct TransNmbr,TransDate, CustCode + ' - ' + CustName AS Customer, 
+	Term, CurrCode, ForexRate, BaseForex, PPNForex, TotalForex 
+	FROM #Rpt	
+	ORDER BY CurrCode, TransNmbr
+END ELSE Begin
+	SELECT *
+	FROM #Rpt
+	ORDER BY CurrCode, TransNmbr
+END
+
+DROP Table #RPT
+
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSalesDetails_Customer_NormalProduct]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin Bravura
+-- Create date: Nov 21, 2024
+-- Modified On: Nov 26, 2024
+-- Description:	Procedure to create required data for 
+--				Report Detail grouped by Customer
+--				For Product Group NOT OFF GRADE
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_RptSalesDetails_Customer_NormalProduct]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+
+	-- Query
+	SELECT
+					T.CustomerName,
+					T.TermCode,
+					T.ProductGroup,
+					SUM(T.Quantity) AS Quantity,
+					SUM(T.TotalPriceUSD) AS TotalUSD,
+					SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS AVGUSD,
+					SUM(T.TotalGrossAmountUSD) AS TotalGrossUSD,
+					SUM(T.TotalTaxAmountUSD) as TotalTaxUSD,
+					SUM(T.TotalPrice) AS TotalIDR,
+					SUM(T.TotalPrice) / SUM(T.Quantity) AS AVGIDR,
+					SUM(T.TotalGrossAmountIDR) AS TotalGrossIDR,
+					SUM(T.TotalTaxAmountIDR) as TotalTaxIDR
+	FROM			(SELECT		    
+										PCI.CustomerID,
+										PCI.CustomerName,
+										PCII.InvoiceID,
+										PCI.TermCode,
+										PCI.TotalTaxAmount * PCI.exchangeRate as TotalTaxAmountUSD,
+										PCI.TotalGrossAmount * PCI.exchangeRate as TotalGrossAmountUSD,
+										PCI.TotalTaxAmount AS TotalTaxAmountIDR,
+										PCI.TotalGrossAmount AS TotalGrossAmountIDR,
+										PCI.exchangeRate,
+
+										-- Product Name (for Summary of Sales)
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+										ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+										ELSE TGM.MaterialGroup END AS ProductGroup,
+										PCII.Quantity,
+										(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+										PCII.TotalPrice,
+										PCII.unitPrice,
+										PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+										--exchangeRate
+
+						FROM			dbo.P_CustInvoiceItem AS PCII
+						LEFT JOIN		tbProductGroupMaster AS TGM
+						ON				(tgm.MaterialID = PCII.MaterialID)
+						LEFT JOIN		P_CustInvoice AS PCI
+						ON				PCI.InvoiceID = PCII.InvoiceID
+
+						-- Filter Invoice that made in spesified date thats active
+						-- 
+						WHERE			PCII.InvoiceID IN (		SELECT   	[InvoiceID]
+																FROM		[dbo].[P_CustInvoice] AS PCI
+																WHERE		PCI.InvoiceDate >= @FromDate					--Inclusive
+																AND			PCI.InvoiceDate < DATEADD(D, 1, @ToDate)		--Exclusive
+																AND			PCI.StatusCode LIKE '3')						--isActive
+						AND				(tgm.fgActive = 'y')			--isProductActive
+						-- Stop Other from getting in
+						AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')			-- Valid Material ID Only
+											
+	) AS T
+	GROUP BY T.CustomerName, T.ProductGroup, T.TermCode
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSalesDetails_Customer_OFFGrade]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin Bravura
+-- Create date: Nov 21, 2024
+-- Description:	Procedure to create required data for 
+--				Report Detail grouped by Customer
+--				For Off Grade Product Group NOT NORMAL PRODUCT
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_RptSalesDetails_Customer_OFFGrade]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+	-- OFF Grade
+	SELECT
+					T.CustomerName,
+					T.TermCode,
+					T.ProductGroup,
+					SUM(T.Quantity) AS Quantity,
+					SUM(T.TotalPriceUSD) AS TotalUSD,
+					SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS AVGUSD,
+					SUM(T.TotalGrossAmountUSD) AS TotalGrossUSD,
+					SUM(T.TotalTaxAmountUSD) as TotalTaxUSD,
+					SUM(T.TotalPrice) AS TotalIDR,
+					SUM(T.TotalPrice) / SUM(T.Quantity) AS AVGIDR,
+					SUM(T.TotalGrossAmountIDR) AS TotalGrossIDR,
+					SUM(T.TotalTaxAmountIDR) as TotalTaxIDR
+	FROM			(SELECT		    
+										PCI.CustomerID,
+										PCI.CustomerName,
+										PCII.InvoiceID,
+										PCI.TermCode,
+										PCI.TotalTaxAmount * PCI.exchangeRate as TotalTaxAmountUSD,
+										PCI.TotalGrossAmount * PCI.exchangeRate as TotalGrossAmountUSD,
+										PCI.TotalTaxAmount AS TotalTaxAmountIDR,
+										PCI.TotalGrossAmount AS TotalGrossAmountIDR,
+										PCI.exchangeRate,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+										ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+										ELSE TGM.MaterialGroup END AS ProductGroup,
+										PCII.Quantity,
+										(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+										PCII.TotalPrice,
+										PCII.unitPrice,
+										PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+										--exchangeRate
+
+						FROM			dbo.P_CustInvoiceItem AS PCII
+						LEFT JOIN		tbProductGroupMaster AS TGM
+						ON				(tgm.MaterialID = PCII.MaterialID)
+						LEFT JOIN		P_CustInvoice AS PCI
+						ON				PCI.InvoiceID = PCII.InvoiceID
+						WHERE			PCII.InvoiceID IN (		SELECT   	[InvoiceID]
+																FROM		[dbo].[P_CustInvoice] AS PCI
+																WHERE		PCI.InvoiceDate >= @FromDate   
+																AND			PCI.InvoiceDate < DATEADD(D, 1, @ToDate)
+																AND			PCI.StatusCode LIKE '3')
+						-- Stop Other from getting in
+						-- Get Only no MaterialID n NOT a Lease
+						AND				(PCII.MaterialID IS NULL OR PCII.MaterialID = '')
+						AND				(UPPER(PCII.ItemDescription) NOT LIKE '%LEASE%')) AS T
+	GROUP BY T.CustomerName, T.ProductGroup, T.TermCode
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSalesDetails_Invoice_NormalProduct]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin Bravura
+-- Create date: Nov 21, 2024
+-- Modified On: Nov 26, 2024
+-- Description:	Procedure to create required data for 
+--				Report Detail grouped by Invoice
+--				For Product Group NOT OFF GRADE
+-- =============================================
+CREATE     PROCEDURE [dbo].[SP_RptSalesDetails_Invoice_NormalProduct]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+	-- Per Invoice
+	SELECT
+					T.CustomerName,
+					T.TermCode,
+					T.SalesOrderID,
+					T.InvoiceID,
+					T.InvoiceDate,
+					T.ProductGroup,
+					SUM(T.Quantity) AS Quantity,
+					SUM(T.TotalPriceUSD) AS TotalUSD,
+					SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS AVGUSD,
+					SUM(T.TotalGrossAmountUSD) AS TotalGrossUSD,
+					SUM(T.TotalTaxAmountUSD) as TotalTaxUSD,
+					SUM(T.TotalPrice) AS TotalIDR,
+					SUM(T.TotalPrice) / SUM(T.Quantity) AS AVGIDR,
+					SUM(T.TotalGrossAmountIDR) AS TotalGrossIDR,
+					SUM(T.TotalTaxAmountIDR) as TotalTaxIDR
+	FROM			(SELECT		    
+										PCI.CustomerID,
+										PCI.TermCode,
+										PCI.CustomerName,
+										PCII.InvoiceID,
+										PCI.SalesOrderID,
+										PCI.InvoiceDate,
+										PCI.TotalTaxAmount * PCI.exchangeRate as TotalTaxAmountUSD,
+										PCI.TotalGrossAmount * PCI.exchangeRate as TotalGrossAmountUSD,
+										PCI.TotalTaxAmount AS TotalTaxAmountIDR,
+										PCI.TotalGrossAmount AS TotalGrossAmountIDR,
+										PCI.exchangeRate,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+										ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'PVC Off Grade & Block'
+										ELSE TGM.MaterialGroup END AS ProductGroup,
+										PCII.Quantity,
+										(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+										PCII.TotalPrice,
+										PCII.unitPrice,
+										PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+										--exchangeRate
+
+						-- Filter Invoice that made in spesified date thats active
+						-- 
+						FROM			dbo.P_CustInvoiceItem AS PCII
+						LEFT JOIN		tbProductGroupMaster AS TGM
+						ON				(tgm.MaterialID = PCII.MaterialID)
+						LEFT JOIN		P_CustInvoice AS PCI
+						ON				PCI.InvoiceID = PCII.InvoiceID
+						WHERE			PCII.InvoiceID IN (		SELECT   	[InvoiceID]
+																FROM		[dbo].[P_CustInvoice] AS PCI
+																WHERE		PCI.InvoiceDate >= @FromDate					--Inclusive
+																AND			PCI.InvoiceDate < DATEADD(D, 1, @ToDate)		--Exclusive
+																AND			PCI.StatusCode LIKE '3')						--isActive
+						-- isProductActive
+						AND				(tgm.fgActive = 'y')								
+						-- Stop Other from getting in
+						AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')) AS T
+	GROUP BY T.CustomerName,T.TermCode,T.SalesOrderID,T.InvoiceID, T.ProductGroup, T.InvoiceDate
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSalesDetails_Invoice_OFFGrade]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin Bravura
+-- Create date: Nov 21, 2024
+-- Description:	Procedure to create required data for 
+--				Report Detail grouped by Invoice
+--				For Off Grade Product Group NOT NORMAL PRODUCT
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_RptSalesDetails_Invoice_OFFGrade]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+
+
+	-- Per Invoice OffGrade
+
+
+	SELECT
+					T.CustomerName,
+					T.TermCode,
+					T.SalesOrderID,
+					T.InvoiceID,
+					T.InvoiceDate,
+					T.ProductGroup,
+					SUM(T.Quantity) AS Quantity,
+					SUM(T.TotalPriceUSD) AS TotalUSD,
+					SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS AVGUSD,
+					SUM(T.TotalGrossAmountUSD) AS TotalGrossUSD,
+					SUM(T.TotalTaxAmountUSD) as TotalTaxUSD,
+					SUM(T.TotalPrice) AS TotalIDR,
+					SUM(T.TotalPrice) / SUM(T.Quantity) AS AVGIDR,
+					SUM(T.TotalGrossAmountIDR) AS TotalGrossIDR,
+					SUM(T.TotalTaxAmountIDR) as TotalTaxIDR
+	FROM			(SELECT		    
+										PCI.CustomerID,
+										PCI.TermCode,
+										PCI.CustomerName,
+										PCII.InvoiceID,
+										PCI.SalesOrderID,
+										PCI.InvoiceDate,
+										PCI.TotalTaxAmount * PCI.exchangeRate as TotalTaxAmountUSD,
+										PCI.TotalGrossAmount * PCI.exchangeRate as TotalGrossAmountUSD,
+										PCI.TotalTaxAmount AS TotalTaxAmountIDR,
+										PCI.TotalGrossAmount AS TotalGrossAmountIDR,
+										PCI.exchangeRate,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+										ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+										CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'PVC Off Grade & Block'
+										ELSE TGM.MaterialGroup END AS ProductGroup,
+										PCII.Quantity,
+										(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+										PCII.TotalPrice,
+										PCII.unitPrice,
+										PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+										--exchangeRate
+
+						FROM			dbo.P_CustInvoiceItem AS PCII
+						LEFT JOIN		tbProductGroupMaster AS TGM
+						ON				(tgm.MaterialID = PCII.MaterialID)
+						LEFT JOIN		P_CustInvoice AS PCI
+						ON				PCI.InvoiceID = PCII.InvoiceID
+						WHERE			PCII.InvoiceID IN (		SELECT   	[InvoiceID]
+																FROM		[dbo].[P_CustInvoice] AS PCI
+																WHERE		PCI.InvoiceDate >= @FromDate   
+																AND			PCI.InvoiceDate < DATEADD(D, 1, @ToDate)
+																AND			PCI.StatusCode LIKE '3')
+						-- Stop Other from getting in
+						AND				(PCII.MaterialID IS Null OR PCII.MaterialID = '')
+						AND				UPPER(PCII.ItemDescription) NOT LIKE '%LEASE%') AS T
+	GROUP BY T.CustomerName,T.TermCode,T.SalesOrderID,T.InvoiceID, T.ProductGroup, T.InvoiceDate
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_Export]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 25,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				Export Trading 3 of 7 part
+-- =============================================
+CREATE PROCEDURE [dbo].[SP_RptSummarySales_Export]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+
+	-- Export
+
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+									PCII.InvoiceID,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+									ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+									ELSE TGM.MaterialGroup END AS ProductGroup,
+									PCII.Quantity,
+									(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+									PCII.TotalPrice,
+									PCII.unitPrice,
+									PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+									--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+					AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')
+				-- Material Group is Active
+					AND				(TGM.fgActive = 'y')
+				-- Export
+					AND				TGM.[Group] LIKE 'Export'  ) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_NonSTMImport]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 20,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				NON STM Imppport  4 of 7 part
+-- =============================================
+CREATE     PROCEDURE [dbo].[SP_RptSummarySales_NonSTMImport]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+
+	-- NON STM IMPORT
+
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+									PCII.InvoiceID,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+									ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+									ELSE TGM.MaterialGroup END AS ProductGroup,
+									PCII.Quantity,
+									(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+									PCII.TotalPrice,
+									PCII.unitPrice,
+									PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+									--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+					AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')
+				-- Material Group is Active
+					AND				(TGM.fgActive = 'y')
+				-- Non STM Import
+					AND				TGM.[Group] LIKE 'Non STM Resin - Import'  ) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_NonSTMTrading]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 20,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				NON STM Trading 5 of 7 part
+-- =============================================
+CREATE PROCEDURE [dbo].[SP_RptSummarySales_NonSTMTrading]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+
+	-- NON STM IMPORT
+
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+									PCII.InvoiceID,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+									ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+									ELSE TGM.MaterialGroup END AS ProductGroup,
+									PCII.Quantity,
+									(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+									PCII.TotalPrice,
+									PCII.unitPrice,
+									PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+									--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+					AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')
+				-- Material Group is Active
+					AND				(TGM.fgActive = 'y')
+				-- Non STM Import
+					AND				TGM.[Group] LIKE 'Non STM Resin - Trading'  ) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_PaymentType]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 21,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				PaymentType 7 of 7 part
+-- =============================================
+CREATE     PROCEDURE [dbo].[SP_RptSummarySales_PaymentType]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+	-- Cash Credit
+	SELECT
+				T.PaymentType,
+				SUM(TotalPriceIDR) AS "TotalPriceIDR", 
+				SUM(TotalPriceUSD) AS "TotalPriceUSD",
+				SUM(Quantity) AS "TotalQuantity",
+				MAX(UnitCode) AS "UnitCode",
+				AVG(unitPriceIDR) AS "UnitPriceIDR",
+				AVG(unitPriceUSD) AS "UnitPriceUSD"
+	FROM		(SELECT		
+							--*,
+							PCII.TotalPrice AS "TotalPriceIDR",
+							PCII.TotalPrice * PCI.exchangeRate AS "TotalPriceUSD",
+							PCII.Quantity,
+							(SELECT	USER_UOM From uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+							PCII.unitPrice AS "unitPriceIDR",
+							PCII.unitPrice * PCI.exchangeRate AS "unitPriceUSD",
+							CASE
+							WHEN PCII.InvoiceID IN ( SELECT   	 [InvoiceID]
+													 FROM        [Report.Data].[dbo].[P_CustInvoice] AS PCI
+													 WHERE       PCI.InvoiceDate >= @FromDate   
+													 AND		 PCI.InvoiceDate < DATEADD(D, 1, @ToDate)
+													 --AND		 PCI.StatusCode LIKE '3'
+													 AND		 PCI.TermName IN (SELECT [ComboDisplay] FROM dbo.tbCombo WHERE ComboCode LIKE '71%' AND FgActive = 'y'))
+							THEN 'Cash'
+							ELSE 'Credit'
+							END AS PaymentType
+				FROM		dbo.P_CustInvoiceItem AS PCII
+
+				--			JOIN Invoice
+				JOIN		dbo.P_CustInvoice AS PCI
+				ON			PCI.InvoiceID = PCII.InvoiceID
+				
+
+				--			JOIN TGM
+				JOIN		dbo.tbProductGroupMaster AS TGM
+				ON			TGM.MaterialID = PCII.MaterialID
+
+
+				WHERE		PCI.InvoiceDate >= @FromDate 
+				AND			PCI.InvoiceDate <  DATEADD("D", 1, @ToDate)
+
+				-- Filter Offgrade Item
+				AND			PCII.MaterialID != ''
+				AND			PCII.MaterialID IS NOT NULL
+
+				-- Material Group is Active
+				-- Only Active productGroup is Calculated
+				AND			(TGM.fgActive = 'y')
+				--	Released
+				AND			PCI.StatusCode LIKE '3'
+				
+				) AS T
+	GROUP BY	T.PaymentType;
+
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_PVCOffGrade]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 21,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				PVC Off Grade and Block 6 of 7 part
+-- =============================================
+CREATE     PROCEDURE [dbo].[SP_RptSummarySales_PVCOffGrade]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+	-- Off Grade n Block
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+									PCII.InvoiceID,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+									ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+									CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+									ELSE TGM.MaterialGroup END AS ProductGroup,
+									PCII.Quantity,
+									(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+									PCII.TotalPrice,
+									PCII.unitPrice,
+									PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+									--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+				-- No Material ID and Not Lease
+					AND				(PCII.MaterialID = Null OR PCII.MaterialID = '')
+					AND				UPPER(PCII.ItemDescription) NOT LIKE '%LEASE%'
+					) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_STMOffSpec]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 20,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				STM Off Spec 2 of 7 part
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_RptSummarySales_STMOffSpec]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+
+	-- STM Off Spec
+
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+							PCII.InvoiceID,
+							CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+							ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+							CASE WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+							ELSE TGM.MaterialGroup END AS ProductGroup,
+							PCII.Quantity,
+							(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+							PCII.TotalPrice,
+							PCII.unitPrice,
+							PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+							--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+					AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')
+				-- Material Group is Active
+					AND				(TGM.fgActive = 'y')
+				-- STM not non OFF spec
+					AND				TGM.[Group] LIKE 'STM Resin Off Spec'
+					) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+END
+GO
+/****** Object:  StoredProcedure [dbo].[SP_RptSummarySales_STMOri]    Script Date: 12/5/2024 3:31:03 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+-- =============================================
+-- Author:		Admin@Bravura
+-- Create date: Nov 20,2024
+-- Modified On: Nov 26, 2024
+-- Description: This Procedure will be used in
+--				Report Summary of Sales
+--				STM Original 1 of 7 part
+-- =============================================
+CREATE   PROCEDURE [dbo].[SP_RptSummarySales_STMOri]
+	-- Add the parameters for the stored procedure here
+	@FromDate datetime2, 
+	@ToDate datetime2
+AS
+BEGIN
+	-- SET NOCOUNT ON added to prevent extra result sets from
+	-- interfering with SELECT statements.
+	SET NOCOUNT ON;
+
+    -- Insert statements for procedure here
+
+	-- STM Original Resin
+	SELECT			
+		MIN(T.ProductName) AS ProductName,
+		SUM(T.Quantity) AS Quantity,
+		MIN(T.UnitCode) AS "UnitCode",
+		MIN(T.unitPrice) AS "MinPrice",
+		MAX(T.unitPrice) AS "MaxPrice",
+		SUM(T.TotalPriceUSD) AS "TotalPriceUSD",
+		SUM(T.TotalPriceUSD) / SUM(T.Quantity) AS "AVGUSD",
+		SUM(T.TotalPrice) AS "TotalPriceIDR",
+		SUM(T.TotalPrice) / SUM(T.Quantity) AS "AVGIDR"
+	FROM		   (SELECT		    
+									PCII.InvoiceID,
+									CASE 
+										WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'ZOther'
+										ELSE TGM.MaterialGroup + ' - '+TGM.MaterialDesc END AS ProductName,
+									CASE 
+										WHEN (PCII.MaterialID = NULL OR PCII.MaterialID = '') THEN 'Other'
+										ELSE TGM.MaterialGroup END AS ProductGroup,
+									PCII.Quantity,
+									(SELECT USER_UOM FROM uomMapping WHERE SAP_UOM = PCII.QuantityUnitCode) AS UnitCode,
+									PCII.TotalPrice,
+									PCII.unitPrice,
+									PCII.TotalPrice * PCI.exchangeRate AS TotalPriceUSD
+									--exchangeRate
+
+					FROM			dbo.P_CustInvoiceItem AS PCII
+					LEFT JOIN		tbProductGroupMaster AS TGM
+					ON				(tgm.MaterialID = PCII.MaterialID)
+					LEFT JOIN		P_CustInvoice AS PCI
+					ON				PCI.InvoiceID = PCII.InvoiceID
+					WHERE			PCII.InvoiceID IN (  SELECT   	[InvoiceID]
+														 FROM		[dbo].[P_CustInvoice] AS PCI
+														 WHERE		PCI.InvoiceDate >= @FromDate   
+														 AND		PCI.InvoiceDate < DATEADD("D", 1, @ToDate)
+														 AND		PCI.StatusCode LIKE '3')
+				-- Stop Other from getting in
+					AND				(PCII.MaterialID <> Null OR PCII.MaterialID != '')
+				-- Material Group is Active
+					AND				(TGM.fgActive = 'y')
+				-- STM Original
+					AND				TGM.[Group] LIKE 'STM Resin'
+					) AS T
+	GROUP BY T.ProductGroup
+	ORDER BY ProductName ASC
+
+
+END
+GO
