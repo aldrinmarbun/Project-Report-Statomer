@@ -1727,9 +1727,9 @@ namespace Report.Models
         public string Description { get; set; }
 
         [Column(TypeName = "varchar(32)")]
-        public string? StatusCode { get; set; }
+        public string? LifeCycleStatusCode { get; set; }
         [Column(TypeName = "varchar(32)")]
-        public string? Status { get; set; }
+        public string? SkippingStatusCode { get; set; }
 
         [Column(TypeName = "varchar(32)")]
         public string ProposedAcceptanceStatusCode	 { get; set; }
@@ -1745,6 +1745,8 @@ namespace Report.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
 
+        [Column(TypeName = "varchar(16)")]
+        public string FindingID {get; set;}
         [Column(TypeName = "varchar(16)")]
         public string InspectionID { get; set; }
 

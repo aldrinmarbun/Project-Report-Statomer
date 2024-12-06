@@ -6986,7 +6986,161 @@ namespace Report.Data
 		}
 
 
+        public async Task getInspectionData(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+            
+            //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss")
+            string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ");
+            string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ");
 
+
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                Encoding.ASCII.GetBytes(
+                                param.securityWorkcenter["Username"] + ":" + 
+                                param.securityWorkcenter["Password"]));
+
+
+
+            using (HttpClient client = new HttpClient()) {
+
+                // Authorization
+                client.DefaultRequestHeaders
+                      .Authorization = new System.Net.Http.Headers
+                                        .AuthenticationHeaderValue
+                                        ("Basic", auth);
+
+                //
+                string uriAPI = String.Concat(param.uriAPI["Inspection"], 
+                "&$expand=Finding/FindingCategory&$filter=CreationDateTime ge datetimeoffset'{0}' "
+                + "and CreationDateTime le datetimeoffset'{1}'"
+                + "&$top=100&$skip={2}");
+                
+
+                int skipEntry = 0;
+
+
+                int entryAmount = 1968;
+
+                while (entryAmount >= 100) {
+                    string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
+                    
+
+					Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+					responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    entryAmount = jsonEnumerableData.Count;
+
+                    //data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                    foreach(JObject entryData in jsonEnumerableData){
+                        string? inspectionID  = entryData.Value<string?>("ID");
+                        DateTime? lastChange = entryData.Value<DateTime?>("LastChangeDateTime");
+                        
+                        // Check is in taxcontext
+                        // on MEM check it too
+                        Inspection inspectionData = this.taxcontext.InspectionContext.Local.SingleOrDefault(i => i.InspectionID == inspectionID);
+                        bool isAdd = inspectionData == null;
+                        bool isUpdate = false;
+                        if (isAdd) {
+                            inspectionData = new Inspection();
+                        } else {
+                            isUpdate = inspectionData.LastChangeDateTime != lastChange;
+                        }
+
+                        if (isAdd || isUpdate) {
+                            inspectionData.InspectionID  = inspectionID ?? "ERROR NO INSPECTION ID";
+                            inspectionData.LastChangeDateTime = lastChange;
+                            
+                            // RAW Json Parsing
+                            inspectionData.IdentifiedStockID = entryData.Value<string>("ID1") ?? "NO STOCK ID";
+                            inspectionData.MaterialID = entryData.Value<string>("ProductID");
+
+                            inspectionData.InspectionQuantity = entryData.Value<decimal?>("InspectionQuantity");
+                            inspectionData.SampleQuantity = entryData.Value<decimal?>("SampleDrawingQuantity");
+
+                            inspectionData.UnitCode = entryData.Value<string>("unitCode");
+                            inspectionData.Description = entryData.Value<string>("Description");
+
+                            inspectionData.LifeCycleStatusCode = entryData.Value<string?>("LifeCycleStatusCode");
+                            inspectionData.SkippingStatusCode = entryData.Value<string?>("SkippingStatusCode");
+                            
+                            inspectionData.ProposedAcceptanceStatusCode = entryData.Value<string>("ProposedAcceptanceStatusCode");
+
+                            inspectionData.CreationDateTime = entryData.Value<DateTime?>("CreationDateTime");
+                            
+                        }
+
+                        if (isAdd) {
+                            this.taxcontext.Add<Inspection>(inspectionData);
+                        } else if (isUpdate) {
+                            this.taxcontext.Update<Inspection>(inspectionData);
+                        }
+
+                        // Now Inspection Finding
+                        // .Value<JArray>("PRPDisplayName");
+                        JArray InspectionFindingArray = entryData.Value<JArray>("Finding");
+
+                        foreach (JToken finding in InspectionFindingArray) {
+
+                            string findingID = finding.Value<string>("ID");
+                            InspectionFinding findingInDB = this.taxcontext.InspectionFindingContext.Local.SingleOrDefault<InspectionFinding>(p => p.FindingID == findingID);
+                            if (isAdd) {findingInDB = new InspectionFinding();}
+
+                            if (isAdd  || isUpdate) {
+                                
+                                findingInDB.FindingID = findingID;
+
+                                findingInDB.InspectionID = inspectionData.InspectionID;
+                                findingInDB.IdentifiedStockID = inspectionData.IdentifiedStockID;
+
+                                findingInDB.FindingValue = finding.Value<string?>("Description");
+
+                                // Try 
+                                findingInDB.FindingCode = finding.Value<JArray>("FindingCategory")[0].Value<string>("ID");
+                                findingInDB.FindingName = finding.Value<JArray>("FindingCategory")[0].Value<string>("Name");
+
+                            }
+
+                            if (isAdd) {
+                                this.taxcontext.Add<InspectionFinding>(findingInDB);
+                            } else if (isUpdate) {
+                                this.taxcontext.Update<InspectionFinding>(findingInDB);
+                            }
+
+
+                        }
+                    
+
+                    }
+
+
+                    skipEntry = skipEntry + 100;
+                }
+
+
+
+                this.taxcontext.SaveChanges();
+
+            }
+
+
+
+        }
 
         // Test Update Using already existed data only test Data Processing processInvoice
 	}
