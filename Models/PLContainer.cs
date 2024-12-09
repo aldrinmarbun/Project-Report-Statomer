@@ -1790,6 +1790,186 @@ namespace Report.Models
         public string FindingMethod { get; set; }
 
     }
+
+    public class PNLJournalInfo {
+
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; } 
+        
+        [Column(TypeName = "varchar(64)")]
+        public string? ObjectID { get; set; }
+
+
+        [Column(TypeName = "varchar(24)")]
+        public string? PNLJournalID { get; set; }
+
+        public DateTime? CurrencyConversionDate	{ get; set; }
+        public bool? CancellationDocumentIndicator  {get; set;}
+        public DateTime? OriginalEntryDocumentDate	{ get; set; }
+
+        public DateTime? PostingDate    { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? SetOfBooksID	 { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string? TypeCode { get; set; }
+
+        [Column(TypeName = "varchar(128)")]
+        public string? TypeCodeText { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string? AccountingClosingStepCode { get; set; }
+
+        [Column(TypeName = "varchar(72)")]
+        public string? AccountingClosingStepCodeText { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? AccountingPeriodID { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? FormattedID	 { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? ObjectNodeTypeCode { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ObjectNodeTypeCodeText { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? ObjectTypeCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ObjectTypeCodeText { get; set; }
+
+        public DateTime? CreationDateTime    { get; set; }
+        public DateTime? LastChangeDateTime	    { get; set; }
+
+        [Column(TypeName = "decimal(18,12)")]
+		public decimal? ExchangeRate		 { get; set; }
+    }
+
+    public class PNLJournalItem {
+
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; } 
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ObjectID { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ParentObjectID { get; set; }
+
+        //ID
+        [Column(TypeName = "varchar(64)")]
+        public string? PNLJournalItemID { get; set; }
+
+        public bool? CancelledIndicator  {get; set;}
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ChartOfAccountsCode { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ChartOfAccountsCodeText	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ChartOfAccountsItemCode { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ChartOfAccountsItemCodeText { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? DebitCreditCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? DebitCreditCodeText	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ExpenseClassificationFunctionalAreaCode { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ExpenseClassificationFunctionalAreaCodeText { get; set; }
+
+
+        [Column(TypeName = "varchar(24)")]
+        public string? GeneralLedgerMovementTypeCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? GeneralLedgerMovementTypeCodeText	 { get; set; }
+
+        // LineItemCurrencyAmount
+
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? LineItemCurrencyAmount { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? LineItemCurrencyCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? LineItemCurrencyCodeText	 { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? LocalCurrencyAmount	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? LocalCurrencyCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? LocalCurrencyCodeText	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? OriginalEntryDocumentItemTypeCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? OriginalEntryDocumentItemTypeCodeText { get; set; }
+
+
+        // FormattedID	  -> Refference to Other Object
+        [Column(TypeName = "varchar(24)")]
+        public string? FormattedID { get; set; }
+
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ObjectTypeCode	 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ObjectTypeCodeText	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? SubledgerAccountLineItemTypeCode		 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? SubledgerAccountLineItemTypeCodeText		 { get; set; }
+
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ValuationQuantityTypeCode			 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? ValuationQuantityTypeCodeText			 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? unitCode			 { get; set; }
+
+        [Column(TypeName = "varchar(64)")]
+        public string? unitCodeText			 { get; set; }
+
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? ValuationQuantity	 { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ProductTypeCode { get; set; }
+
+        [Column(TypeName = "varchar(24)")]
+        public string? ProductTypeCodeText { get; set; }
+
+    }
     
 // MaterialID	varchar(32)
 // MaterialGroup	varchar(32)
