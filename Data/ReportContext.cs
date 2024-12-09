@@ -61,6 +61,9 @@ namespace Report.Data
         // Product Grouping
         public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
 
+		// PNL
+		public DbSet<Report.Models.PNLJournalInfo> PNLJournalInfoContext { get; set; } = default!;
+		public DbSet<Report.Models.PNLJournalItem> PNLJournalItemContext { get; set; } = default!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -192,6 +195,9 @@ namespace Report.Data
 			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
 			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
 
+			// PNL
+			modelBuilder.Entity<PNLJournalInfo>().ToTable("PNLJournalInfo");
+			modelBuilder.Entity<PNLJournalItem>().ToTable("PNLJournalItem");
 
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;

@@ -50,6 +50,7 @@ namespace Report.Miscs
             uriAPI["ExchangeRate"] = customWorkcenterURI + "khjournalentry/JournalEntryCollection?$format=json&$select=FormattedID,Rate,CurrencyConversionDate&$filter=SetOfBooksID eq 'USD' and TypeCode eq '00025' and FormattedID eq '{0}'";
 			
             uriAPI["Inspection"] = customWorkcenterURI + "khinspection/MaterialInspectionCollection?$format=json";
+            uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
 
             tableName = new Dictionary<string, string>();
 
