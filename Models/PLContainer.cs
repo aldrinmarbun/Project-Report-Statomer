@@ -1947,6 +1947,8 @@ namespace Report.Models
         [Column(TypeName = "varchar(64)")]
         public string? SubledgerAccountLineItemTypeCodeText		 { get; set; }
 
+        [Column(TypeName = "decimal(18,6)")]
+		public decimal? ValuationQuantity	 { get; set; }
 
         [Column(TypeName = "varchar(24)")]
         public string? ValuationQuantityTypeCode			 { get; set; }
@@ -1960,8 +1962,7 @@ namespace Report.Models
         [Column(TypeName = "varchar(64)")]
         public string? unitCodeText			 { get; set; }
 
-        [Column(TypeName = "decimal(18,6)")]
-		public decimal? ValuationQuantity	 { get; set; }
+
 
         [Column(TypeName = "varchar(24)")]
         public string? ProductTypeCode { get; set; }

@@ -7009,7 +7009,9 @@ namespace Report.Data
                                         .AuthenticationHeaderValue
                                         ("Basic", auth);
 
-                //
+                //Note 
+                // Change le to lt
+                // less than or equal -> less than
                 string uriAPI = String.Concat(param.uriAPI["Inspection"], 
                 "&$expand=Finding/FindingCategory&$filter=CreationDateTime ge datetimeoffset'{0}' "
                 + "and CreationDateTime le datetimeoffset'{1}'"
@@ -7142,6 +7144,211 @@ namespace Report.Data
 
         }
 
+
+
         // Test Update Using already existed data only test Data Processing processInvoice
+
+        public async Task getPNLData(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+            
+
+
+            //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss")
+            string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+            string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+
+
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                Encoding.ASCII.GetBytes(
+                                param.securityWorkcenter["Username"] + ":" + 
+                                param.securityWorkcenter["Password"]));
+
+
+
+            using (HttpClient client = new HttpClient()) {
+
+                // Authorization
+                client.DefaultRequestHeaders
+                      .Authorization = new System.Net.Http.Headers
+                                        .AuthenticationHeaderValue
+                                        ("Basic", auth);
+                //Note 
+                // Change le to lt
+                // less than or equal -> less than
+                string uriAPI = String.Concat(param.uriAPI["ProfitnLoss"], 
+                  "&$expand=Item&$filter=PostingDate ge datetime'{0}' "
+                + "& PostingDate lt datetime'{1}'"
+                + "&$top=100&$skip={2}");
+                
+
+                int skipEntry = 0;
+
+
+                int entryAmount = 1968;
+
+                while (entryAmount >= 100) {
+                    string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
+                    
+
+					Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+					responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    entryAmount = jsonEnumerableData.Count;
+
+                    //data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                    foreach(JObject entryData in jsonEnumerableData){
+                        string? ObjectID  = entryData.Value<string?>("ObjectID");
+                        DateTime? lastChange = entryData.Value<DateTime?>("LastChangeDateTime");
+                        
+                        // Check is in taxcontext
+                        // on MEM check it too
+                        PNLJournalInfo PNLJournalInfoData = this.taxcontext.PNLJournalInfoContext.Local.SingleOrDefault(i => i.ObjectID == ObjectID);
+                        bool isAdd = PNLJournalInfoData == null;
+                        bool isUpdate = false;
+                        if (isAdd) {
+                            PNLJournalInfoData = new PNLJournalInfo();
+                        } else {
+                            isUpdate = PNLJournalInfoData.LastChangeDateTime != lastChange;
+                        }
+
+                        if (isAdd || isUpdate) {
+                            PNLJournalInfoData.ObjectID  = ObjectID ?? "ERROR NO OBJECT ID";
+                            PNLJournalInfoData.LastChangeDateTime = lastChange;
+                            
+                            // RAW Json Parsing
+                            PNLJournalInfoData.PNLJournalID = entryData.Value<string>("ID") ?? "";
+                            PNLJournalInfoData.CurrencyConversionDate = entryData.Value<DateTime?>("CurrencyConversionDate") ??  DateTime.MinValue;
+
+                            PNLJournalInfoData.CancellationDocumentIndicator = entryData.Value<bool?>("CancellationDocumentIndicator");
+                            
+                            PNLJournalInfoData.OriginalEntryDocumentDate = entryData.Value<DateTime?>("OriginalEntryDocumentDate") ??  DateTime.MinValue;
+                            PNLJournalInfoData.PostingDate = entryData.Value<DateTime?>("PostingDate") ?? DateTime.MinValue;
+
+                            PNLJournalInfoData.SetOfBooksID = entryData.Value<string?>("SetOfBooksID") ??  "ERROR ID";
+                            PNLJournalInfoData.TypeCode = entryData.Value<string?>("TypeCode");
+                            PNLJournalInfoData.TypeCodeText = entryData.Value<string?>("TypeCodeText");
+
+                            PNLJournalInfoData.AccountingClosingStepCode = entryData.Value<string?>("AccountingClosingStepCode");
+                            PNLJournalInfoData.AccountingClosingStepCodeText = entryData.Value<string?>("AccountingClosingStepCodeText");
+
+                            PNLJournalInfoData.AccountingPeriodID = entryData.Value<string?>("AccountingPeriodID");
+                            PNLJournalInfoData.FormattedID = entryData.Value<string?>("FormattedID");
+
+                            PNLJournalInfoData.ObjectNodeTypeCode = entryData.Value<string?>("ObjectNodeTypeCode");
+                            PNLJournalInfoData.ObjectNodeTypeCodeText = entryData.Value<string?>("ObjectNodeTypeCodeText");
+
+                            PNLJournalInfoData.ObjectTypeCode = entryData.Value<string?>("ObjectTypeCode");
+                            PNLJournalInfoData.ObjectTypeCodeText = entryData.Value<string?>("ObjectTypeCodeText");
+
+                            PNLJournalInfoData.ExchangeRate = entryData.Value<decimal?>("ExchangeRate");
+
+
+                            
+                            PNLJournalInfoData.CreationDateTime = entryData.Value<DateTime?>("CreationDateTime");
+                            
+                        }
+
+                        if (isAdd) {
+                            this.taxcontext.Add<PNLJournalInfo>(PNLJournalInfoData);
+                        } else if (isUpdate) {
+                            this.taxcontext.Update<PNLJournalInfo>(PNLJournalInfoData);
+                        }
+
+                        // Now PNLJournalItem -> 
+                        // .Value<JArray>("PRPDisplayName");
+                        JArray PNLItemArray = entryData.Value<JArray>("Item");
+
+                        foreach (JToken PNLItemJsonObject in PNLItemArray) {
+
+                            string PNLItemObjectID = PNLItemJsonObject.Value<string>("ObjectID");
+                            PNLJournalItem PNLItem = this.taxcontext.PNLJournalItemContext.Local.SingleOrDefault<PNLJournalItem>(p => p.ObjectID == PNLItemObjectID);
+                            if (isAdd) {PNLItem = new PNLJournalItem();}
+
+                            if (isAdd  || isUpdate) {
+                                
+                                PNLItem.ObjectID = PNLItemObjectID;
+                                PNLItem.ParentObjectID = PNLJournalInfoData.ObjectID;
+
+                                PNLItem.CancelledIndicator = PNLItemJsonObject.Value<bool?>("CancelledIndicator");
+                                PNLItem.ChartOfAccountsCode = PNLItemJsonObject.Value<string?>("ChartOfAccountsCode");
+                                PNLItem.ChartOfAccountsCodeText = PNLItemJsonObject.Value<string?>("ChartOfAccountsCodeText");
+
+                                PNLItem.ChartOfAccountsItemCode = PNLItemJsonObject.Value<string?>("ChartOfAccountsItemCode");
+                                PNLItem.ChartOfAccountsItemCodeText = PNLItemJsonObject.Value<string?>("ChartOfAccountsItemCodeText");
+
+                                PNLItem.DebitCreditCode = PNLItemJsonObject.Value<string?>("DebitCreditCode");
+                                PNLItem.DebitCreditCodeText = PNLItemJsonObject.Value<string?>("DebitCreditCodeText");
+
+                                PNLItem.ExpenseClassificationFunctionalAreaCode = PNLItemJsonObject.Value<string?>("ExpenseClassificationFunctionalAreaCode");
+                                PNLItem.ExpenseClassificationFunctionalAreaCodeText = PNLItemJsonObject.Value<string?>("ExpenseClassificationFunctionalAreaCodeText");
+
+                                PNLItem.GeneralLedgerMovementTypeCode = PNLItemJsonObject.Value<string?>("GeneralLedgerMovementTypeCode");
+                                PNLItem.GeneralLedgerMovementTypeCodeText = PNLItemJsonObject.Value<string?>("GeneralLedgerMovementTypeCodeText");
+
+                                PNLItem.LineItemCurrencyAmount = PNLItemJsonObject.Value<decimal?>("LineItemCurrencyAmount"); 
+                                PNLItem.LineItemCurrencyCode = PNLItemJsonObject.Value<string?>("LineItemCurrencyCode");
+                                PNLItem.LineItemCurrencyCodeText = PNLItemJsonObject.Value<string?>("LineItemCurrencyCodeText");
+
+                                PNLItem.LocalCurrencyAmount = PNLItemJsonObject.Value<decimal?>("LocalCurrencyAmount");
+                                PNLItem.LocalCurrencyCode = PNLItemJsonObject.Value<string?>("LocalCurrencyCode");
+                                PNLItem.LocalCurrencyCodeText = PNLItemJsonObject.Value<string?>("LocalCurrencyCodeText");
+
+                                PNLItem.OriginalEntryDocumentItemTypeCode =  PNLItemJsonObject.Value<string?>("OriginalEntryDocumentItemTypeCode");
+                                PNLItem.OriginalEntryDocumentItemTypeCodeText = PNLItemJsonObject.Value<string?>("OriginalEntryDocumentItemTypeCodeText");
+
+                                // FORMATED ID
+                                PNLItem.FormattedID = PNLItemJsonObject.Value<string?>("FormattedID");
+                                
+
+                                PNLItem.ObjectTypeCode = PNLItemJsonObject.Value<string?>("ObjectTypeCode");
+                                PNLItem.ObjectTypeCodeText = PNLItemJsonObject.Value<string?>("ObjectTypeCodeText");
+
+                                PNLItem.SubledgerAccountLineItemTypeCode = PNLItemJsonObject.Value<string?>("SubledgerAccountLineItemTypeCode");
+                                PNLItem.SubledgerAccountLineItemTypeCodeText =  PNLItemJsonObject.Value<string?>("SubledgerAccountLineItemTypeCodeText");
+
+                                // Valuation
+                                PNLItem.ValuationQuantity = PNLItemJsonObject.Value<decimal?>("ValuationQuantity");
+                                PNLItem.ValuationQuantityTypeCode = PNLItemJsonObject.Value<string?>("ValuationQuantityTypeCode");
+                                PNLItem.ValuationQuantityTypeCodeText = PNLItemJsonObject.Value<string?>("ValuationQuantityTypeCodeText");
+
+                                PNLItem.unitCode = PNLItemJsonObject.Value<string?>("unitCode");
+                                PNLItem.unitCodeText = PNLItemJsonObject.Value<string?>("unitCodeText");
+
+                                PNLItem.ProductTypeCode = PNLItemJsonObject.Value<string?>("ProductTypeCode");
+                                PNLItem.ProductTypeCodeText = PNLItemJsonObject.Value<string?>("ProductTypeCodeText"); 
+
+
+                            }
+
+                            if (isAdd) {
+                                this.taxcontext.Add<PNLJournalItem>(PNLItem);
+                            } else if (isUpdate) {
+                                this.taxcontext.Update<PNLJournalItem>(PNLItem);
+                            }
+                        }
+                    }
+                    skipEntry = skipEntry + 100;
+                }
+                this.taxcontext.SaveChanges();
+
+            }
+        }
+
 	}
 }
