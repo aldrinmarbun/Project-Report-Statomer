@@ -840,7 +840,9 @@ namespace Report.Models
 		[Column(TypeName = "varchar(32)")]
 		public string? Status { get; set; }
 		
-		
+		// Signature
+        [Column(TypeName = "varchar(128)")]
+        public string? Signature { get; set; }
 		
 		// Exchange Rate
 		[Column(TypeName = "decimal(32,25)")]
@@ -1065,6 +1067,7 @@ namespace Report.Models
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? id { get; set; }
+        [Column(TypeName = "nvarchar(128)")]
         public string? Name_Signature { get; set; }
         [Column(TypeName = "nvarchar(128)")]
         public string? Signature_Type {  get; set; }

@@ -7186,7 +7186,9 @@ namespace Report.Data
 
                 int entryAmount = 1968;
 
-                while (entryAmount >= 100) {
+                bool latch = true;
+                while (entryAmount >= 100 || latch) {
+                    latch = false;
                     string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
                     
 
@@ -7343,9 +7345,12 @@ namespace Report.Data
                             }
                         }
                     }
+                    
+                    
                     skipEntry = skipEntry + 100;
+                    this.taxcontext.SaveChanges();
                 }
-                this.taxcontext.SaveChanges();
+                
 
             }
         }
