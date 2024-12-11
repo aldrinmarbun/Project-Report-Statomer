@@ -51,7 +51,7 @@ namespace Report.Miscs
 			
             uriAPI["Inspection"] = customWorkcenterURI + "khinspection/MaterialInspectionCollection?$format=json";
             uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
-
+            uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
             tableName = new Dictionary<string, string>();
 
             tableName["SupplierInvoice"] = "PLContainer";

@@ -25,17 +25,15 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
             // this.DateTo = this.DateFrom.AddDays(-7);
         }
 
-        public ActionResult OnPostSyncData()
+        public ActionResult OnPostSyncData(string coa)
         {
             // DateOnly tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
             // DateOnly tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
-            if (!(this.DateFrom == DateTime.MinValue || this.DateTo == DateTime.MaxValue)){
-                ByDSync byDSync = new ByDSync(_context);
-                Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
-                a.Wait();
 
-            }
+            ByDSync byDSync = new ByDSync(_context);
 
+            Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
+            a.Wait();
 
 
             return LocalRedirect("/ReportProfitandLoss");

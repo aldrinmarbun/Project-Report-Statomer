@@ -1973,6 +1973,11 @@ namespace Report.Models
         [Column(TypeName = "varchar(24)")]
         public string? ProductTypeCodeText { get; set; }
 
+        public DateTime? PostingDate    { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string? SetOfBooksID	 { get; set; }
+
     }
     
 // MaterialID	varchar(32)

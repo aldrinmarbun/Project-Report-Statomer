@@ -7148,7 +7148,7 @@ namespace Report.Data
 
         // Test Update Using already existed data only test Data Processing processInvoice
 
-        public async Task getPNLData(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+    public async Task getPNLData_OBSELETE(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
             
 
 
@@ -7177,17 +7177,16 @@ namespace Report.Data
                 // less than or equal -> less than
                 string uriAPI = String.Concat(param.uriAPI["ProfitnLoss"], 
                   "&$expand=Item&$filter=PostingDate ge datetime'{0}' "
-                + "& PostingDate lt datetime'{1}'"
+                + "and PostingDate le datetime'{1}'"
                 + "&$top=100&$skip={2}");
                 
-
                 int skipEntry = 0;
 
 
-                int entryAmount = 1968;
+                int entryAmount = 0;
 
                 bool latch = true;
-                while (entryAmount >= 100 || latch) {
+                while (entryAmount == 100 || latch) {
                     latch = false;
                     string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
                     
@@ -7220,7 +7219,9 @@ namespace Report.Data
                         
                         // Check is in taxcontext
                         // on MEM check it too
-                        PNLJournalInfo PNLJournalInfoData = this.taxcontext.PNLJournalInfoContext.Local.SingleOrDefault(i => i.ObjectID == ObjectID);
+                        PNLJournalInfo PNLJournalInfoData = this.taxcontext.PNLJournalInfoContext.Local.SingleOrDefault<PNLJournalInfo>(i => i.ObjectID == ObjectID)?? null;
+                        
+                        
                         bool isAdd = PNLJournalInfoData == null;
                         bool isUpdate = false;
                         if (isAdd) {
@@ -7268,7 +7269,7 @@ namespace Report.Data
 
                         if (isAdd) {
                             this.taxcontext.Add<PNLJournalInfo>(PNLJournalInfoData);
-                        } else if (isUpdate) {
+                        } else if (false) {
                             this.taxcontext.Update<PNLJournalInfo>(PNLJournalInfoData);
                         }
 
@@ -7279,10 +7280,19 @@ namespace Report.Data
                         foreach (JToken PNLItemJsonObject in PNLItemArray) {
 
                             string PNLItemObjectID = PNLItemJsonObject.Value<string>("ObjectID");
-                            PNLJournalItem PNLItem = this.taxcontext.PNLJournalItemContext.Local.SingleOrDefault<PNLJournalItem>(p => p.ObjectID == PNLItemObjectID);
-                            if (isAdd) {PNLItem = new PNLJournalItem();}
+                            PNLJournalItem PNLItem = this.taxcontext.PNLJournalItemContext.Local
+                                                                    .SingleOrDefault<PNLJournalItem>(p => p.ObjectID == PNLItemObjectID);
+                            bool isAddItem = isAdd && (PNLItem == null);
+                            bool isUpdateItem = false;
+                            
+                            if (isAddItem) {
+                                PNLItem = new PNLJournalItem();
+                            
+                            } else {
+                                isUpdateItem = isUpdate && (PNLItem != null);
+                            }
 
-                            if (isAdd  || isUpdate) {
+                            if (isAddItem  || isUpdateItem) {
                                 
                                 PNLItem.ObjectID = PNLItemObjectID;
                                 PNLItem.ParentObjectID = PNLJournalInfoData.ObjectID;
@@ -7338,22 +7348,185 @@ namespace Report.Data
 
                             }
 
-                            if (isAdd) {
+                            if (false) {
                                 this.taxcontext.Add<PNLJournalItem>(PNLItem);
-                            } else if (isUpdate) {
+                            } else if (false) {
                                 this.taxcontext.Update<PNLJournalItem>(PNLItem);
                             }
                         }
+                        this.taxcontext.SaveChanges();
                     }
                     
                     
                     skipEntry = skipEntry + 100;
-                    this.taxcontext.SaveChanges();
+                    
                 }
                 
-
+                // this.taxcontext.SaveChanges();
             }
         }
 
-	}
+    public async Task getPNLData(DateOnly tanggalDariString, DateOnly tanggalSampaiString, string coa) 
+        { 
+ 
+            //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss") 
+            string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"); 
+            string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"); 
+ 
+ 
+            Parameters param = new Parameters(); 
+            string auth = Convert.ToBase64String( 
+                                Encoding.ASCII.GetBytes( 
+                                param.securityWorkcenter["Username"] + ":" + 
+                                param.securityWorkcenter["Password"])); 
+
+
+            //Filter COA
+            // -> COA must start with 0-9
+            string coaStart = "";
+
+            if(coa.Length > 0) {
+                coaStart = Char.ToString(coa[0]);
+                bool isNumerical = int.TryParse(coaStart, out _);
+                if (!isNumerical)  {
+                    coa = " ";
+                }
+            }
+           
+ 
+ 
+            using (HttpClient client = new HttpClient()) 
+            { 
+ 
+                // Authorization 
+                client.DefaultRequestHeaders 
+                      .Authorization = new System.Net.Http.Headers 
+                                        .AuthenticationHeaderValue 
+                                        ("Basic", auth); 
+                //Note  
+                // Change le to lt 
+                // less than or equal -> less than 
+                //string uriAPI = String.Concat(param.uriAPI["ProfitnLoss"],  
+                //  "&$expand=Item&$filter=PostingDate ge datetime'{0}' " 
+                //+ "& PostingDate lt datetime'{1}'" 
+                //+ "&$top=100&$skip={2}"); 
+ 
+                string uriAPI = ""; 
+
+
+ 
+                if (coa != null || coa != " "|| coa != "") 
+                { 
+                    uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"], 
+                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and startswith(ChartOfAccountsItemCode, '{3}')" 
+                    + "&$top=100&$skip={2}"); 
+
+                    //Testing
+                    // uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"], 
+                    // "&$filter=(PostingDate ge datetime'{0}' and PostingDate le datetime'{1}') and (startswith(ChartOfAccountsItemCode, '3111') eq 'true')" 
+                    // + "&$top=100&$skip={2}"); 
+                }else { 
+                    uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"], 
+                  "&$filter=PostingDate ge datetime'{0}' and PostingDate lt datetime'{1}'" 
+                + "&$top=100&$skip={2}"); 
+                } 
+                 
+ 
+                int skipEntry = 0; 
+                bool nextData = true; 
+ 
+ 
+                //int entryAmount = 1968; 
+ 
+                while (nextData == true) 
+                { 
+                    string currApiTarget = " "; 
+                    if (coa != null || coa != " ") 
+                    { 
+                        currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry,coaStart); 
+                        // currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry); 
+                    } 
+                    else 
+                    { 
+                        currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry); 
+                    } 
+                         
+ 
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget); 
+                    responseTask.Wait(); 
+ 
+                    HttpResponseMessage result = responseTask.Result; 
+ 
+                    if (!result.IsSuccessStatusCode) 
+                    { 
+                        throw new Exception("Failed to fetch data from OData service."); 
+                    } 
+ 
+                    Task<string> message = result.Content.ReadAsStringAsync(); 
+                    message.Wait(); 
+ 
+                    string jsonRaw = message.Result; 
+                    JObject jsonResponse = JObject.Parse(jsonRaw); 
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"]; 
+ 
+                    if (jsonEnumerableData.Count() == 0) 
+                    { 
+                        nextData = false; 
+                        continue; 
+                    } 
+ 
+                    // How much data we fetch 
+                    //entryAmount = jsonEnumerableData.Count; 
+ 
+                    //data.Value<JToken>("ReleaseStatusCode")?.ToString(); 
+                    foreach (JObject entryData in jsonEnumerableData) 
+                    { 
+                        string ObjectID = entryData.Value<string>("ObjectID") ?? " ";
+                        PNLJournalItem existingjournal = this.taxcontext.PNLJournalItemContext.FirstOrDefault(a => a.ObjectID == ObjectID); 
+ 
+                        if (existingjournal == null) 
+                        { 
+                            existingjournal = new PNLJournalItem(); 
+                            existingjournal.ObjectID = ObjectID; 
+                            existingjournal.ChartOfAccountsCode = entryData.Value<string>("ChartOfAccountsItemCode") ?? " "; 
+                            existingjournal.ChartOfAccountsCodeText = entryData.Value<string>("ChartOfAccountsItemCodeText") ?? " "; 
+                            existingjournal.DebitCreditCode = entryData.Value<string>("DebitCreditCode") ?? " "; 
+                            existingjournal.DebitCreditCodeText = entryData.Value<string>("DebitCreditCodeText") ?? " "; 
+                            existingjournal.LineItemCurrencyAmount = (decimal?)(entryData.Value<JToken>("LineItemCurrencyAmount")) ?? 0; 
+                            existingjournal.LineItemCurrencyCode = entryData.Value<string>("currencyCode") ?? " "; 
+                            existingjournal.LocalCurrencyAmount = (decimal?)(entryData.Value<JToken>("LocalCurrencyAmount")) ?? 0; 
+                            existingjournal.LocalCurrencyCode = entryData.Value<string>("currencyCode1") ?? " "; 
+                            existingjournal.ValuationQuantity = (decimal?)(entryData.Value<JToken>("ValuationQuantity")) ?? 0; 
+                            existingjournal.ValuationQuantityTypeCode = entryData.Value<string>("ValuationQuantityTypeCode") ?? " "; 
+                            existingjournal.ValuationQuantityTypeCodeText = entryData.Value<string>("ValuationQuantityTypeCodeText") ?? " "; 
+                            existingjournal.PostingDate = (DateTime?)(entryData.Value<JToken>("PostingDate")) ?? DateTime.MinValue; 
+ 
+                            this.taxcontext.PNLJournalItemContext.Add(existingjournal); 
+                        } else 
+                        { 
+                            existingjournal.ObjectID = ObjectID; 
+                            existingjournal.ChartOfAccountsCode = entryData.Value<string>("ChartOfAccountsItemCode") ?? " "; 
+                            existingjournal.ChartOfAccountsCodeText = entryData.Value<string>("ChartOfAccountsItemCodeText") ?? " "; 
+                            existingjournal.DebitCreditCode = entryData.Value<string>("DebitCreditCode") ?? " "; 
+                            existingjournal.DebitCreditCodeText = entryData.Value<string>("DebitCreditCodeText") ?? " "; 
+                            existingjournal.LineItemCurrencyAmount = (decimal?)(entryData.Value<JToken>("LineItemCurrencyAmount")) ?? 0; 
+                            existingjournal.LineItemCurrencyCode = entryData.Value<string>("currencyCode") ?? " "; 
+                            existingjournal.LocalCurrencyAmount = (decimal?)(entryData.Value<JToken>("LocalCurrencyAmount")) ?? 0; 
+                            existingjournal.LocalCurrencyCode = entryData.Value<string>("currencyCode1") ?? " "; 
+                            existingjournal.ValuationQuantity = (decimal?)(entryData.Value<JToken>("ValuationQuantity")) ?? 0; 
+                            existingjournal.ValuationQuantityTypeCode = entryData.Value<string>("ValuationQuantityTypeCode") ?? " "; 
+                            existingjournal.ValuationQuantityTypeCodeText = entryData.Value<string>("ValuationQuantityTypeCodeText") ?? " "; 
+                            existingjournal.PostingDate = (DateTime?)(entryData.Value<JToken>("PostingDate")) ?? DateTime.MinValue; 
+ 
+                            this.taxcontext.PNLJournalItemContext.Update(existingjournal); 
+                        } 
+                    } 
+                    skipEntry = skipEntry + 100; 
+                } 
+                this.taxcontext.SaveChanges(); 
+ 
+            } 
+        }
+    
+    }
 }
