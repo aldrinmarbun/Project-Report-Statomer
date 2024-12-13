@@ -5289,7 +5289,7 @@ namespace Report.Data
                         "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
                         "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
                         "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
-                        "&$filter=ShippingPeriod/StartDateTime ge datetimeoffset'{2}' and ShippingPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
+                        "&$filter=ArrivalPeriod/StartDateTime ge datetimeoffset'{2}' and ArrivalPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"));
                     string uriTarget = param.uriAPI["DeliveryNote"] + filter;
 
@@ -5318,6 +5318,10 @@ namespace Report.Data
 
                     foreach (JObject data in jsonEnumerableData)
                     {
+						// Text
+						List<string?> itemTextArrayForce = new List<string?>();
+						
+						
                         DeliveryNote deliverynote = new DeliveryNote();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
@@ -5750,6 +5754,22 @@ namespace Report.Data
                         {
                             foreach (var item in Item)
                             {
+                                
+
+                                // Get all the text regardless of type 
+                                string? iText = null;
+                                JArray itextCont = item.Value<JArray>("ItemText");
+                                for (int i = 0; i < itextCont.Count(); i++) {
+                                    JToken currText = itextCont[i];
+                                    iText = currText.Value<string?>("Text");
+                                }
+
+                                // Add it to array
+								if (iText != null) {
+									itemTextArrayForce.Add(iText);
+								}
+								
+								
                                 List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
                                 List<Dictionary<string, object>> materialData = new List<Dictionary<string, object>>();
 
@@ -6733,7 +6753,41 @@ namespace Report.Data
                                     deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
                                     deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
                                     deliverynoteitem.ItemText_Text = Text["Text"].ToString();
-                                }
+									// deliverynoteitem.ItemText_Text = (string) Text["Text"];
+                                    
+
+
+                                } else {
+                                    // InCase of NULL
+                                    if (deliverynoteitem.ItemText_Text == null 
+									 || deliverynoteitem.ItemText_Text == " " 
+									 || deliverynoteitem.ItemText_Text == "") 
+									{
+                                        if (itemTextArrayForce.Count >= 1) {
+                                            deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
+                                        } else {
+                                            // Failure to get Data -> fallback call so
+                                            string SaleOrderID = deliverynoteitem.ItemReference_ID;
+
+
+                                            // now call other function to get ItemText -> Customer Information
+                                            string? container = DataProcessing.getItemText_FromSalesOrder(this.taxcontext, SaleOrderID);
+
+                                            if (container != null) {
+                                                deliverynoteitem.ItemText_Text = container;
+                                            }
+                                            
+
+
+
+
+
+                                        }
+
+
+                                    }
+									
+								}
 
                                 // DeliveryNoteMaterialDetail
                                 foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)

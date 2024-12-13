@@ -25,11 +25,11 @@ namespace Report.Miscs
             //workcenterURI = "https://my359301.sapbydesign.com/sap/byd/odata/analytics/ds/";
             //customWorkcenterURI = "https://my359301.sapbydesign.com/sap/byd/odata/cust/v1/";
 
-            //workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
-            //customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
-            workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
-            customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            // workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            // customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
             uriAPI = new Dictionary<string, string>();
 
@@ -52,6 +52,14 @@ namespace Report.Miscs
             uriAPI["Inspection"] = customWorkcenterURI + "khinspection/MaterialInspectionCollection?$format=json";
             uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
             uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
+
+
+
+            // Static Strictly for Single Purpose
+            // Accepting only few parameter
+            uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text&$filter=ID eq '{0}'";
+
+
             tableName = new Dictionary<string, string>();
 
             tableName["SupplierInvoice"] = "PLContainer";
