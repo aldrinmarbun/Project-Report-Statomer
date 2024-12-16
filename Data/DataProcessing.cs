@@ -843,7 +843,8 @@ namespace Report.Data {
 			return result;
 		}
 
-		public static int CallSackageFunction(string _cred, string materialID, decimal quantity)
+
+        public static int CallSackageFunction(string _cred, string materialID, decimal quantity)
 		{
 			int result = 0;
 			string connectionString = _cred;
