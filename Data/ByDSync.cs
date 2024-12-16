@@ -7582,6 +7582,91 @@ namespace Report.Data
  
             } 
         }
+        public string? getItemText_FromSalesOrder(string SalesOrderID, int retry = 3) {
+			
+            ReportContext context = this.taxcontext;
+            // Dangerous
+			string? result = null;
+			Parameters param = new Parameters();
+
+			string auth = Convert.ToBase64String( 
+                            Encoding.ASCII.GetBytes( 
+                            param.securityWorkcenter["Username"] + ":" + 
+                            param.securityWorkcenter["Password"])); 
+
+			string uriAPI = String.Format(param.uriAPI["ItemTextFromSalesOrder"], SalesOrderID);
+
+			using (HttpClient client = new HttpClient()) {
+				
+				// Authorization 
+                client.DefaultRequestHeaders 
+                      .Authorization = new System.Net.Http.Headers 
+                                        .AuthenticationHeaderValue 
+                                        ("Basic", auth);
+
+
+				Task<HttpResponseMessage> responseTask = client.GetAsync(uriAPI); 
+                responseTask.Wait(); 
+
+				int tried  = 1;
+				// Try severaltimes
+				while (!responseTask.Result.IsSuccessStatusCode && tried <= retry) {
+					// Retry Part
+					responseTask = client.GetAsync(uriAPI); 
+                	responseTask.Wait(); 
+
+					tried++;
+				}
+
+				HttpResponseMessage httpresult = responseTask.Result;
+				
+				// After retried x times
+				// Still failed throw exception
+                if (!httpresult.IsSuccessStatusCode) 
+                { 
+                    throw new Exception("Failed to fetch data from OData service."); 
+                }
+
+				Task<string> message = httpresult.Content.ReadAsStringAsync(); 
+                message.Wait(); 
+ 
+                string jsonRaw = message.Result; 
+                JObject jsonResponse = JObject.Parse(jsonRaw); 
+                JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+				// Strategy always pick first
+				JObject SalesOrderEntry  = (JObject)jsonEnumerableData.FirstOrDefault();
+				if (SalesOrderEntry != null) {
+					JObject ItemEntry = (JObject)(SalesOrderEntry.SelectToken("Item") as JArray).FirstOrDefault();
+					if (ItemEntry != null) {
+						JObject ItemTextEntry = (JObject)(ItemEntry.SelectToken("ItemText") as JArray).FirstOrDefault();
+						if (ItemTextEntry != null) {
+							result = ItemTextEntry.Value<string?>("Text");
+						}
+					}
+				}
+			
+
+
+				// Iteration HELL
+				//foreach (JObject entryData in jsonEnumerableData) {
+				//	foreach (JObject itemData in (JArray)entryData["Item"]) {
+				//		foreach (JObject itemTextData in (JArray)itemData["ItemText"]) {
+				//			if (result == null) {
+				//				result = itemTextData.Value<string?>("Text");
+				//			}
+				//		}
+				//	}
+				//}
+
+			}
+
+			return result;
+		}
+	
     
     }
+
+
+
 }
