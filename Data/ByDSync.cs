@@ -6972,8 +6972,8 @@ namespace Report.Data
             string cntdata = "";
 
             var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
-            var getSig = taxcontext.Signature.SingleOrDefault(c => true);
-            var getTermName = taxcontext.TermHdContext.SingleOrDefault(a => a.TermCode == term);
+            var getSig = taxcontext.Signature.FirstOrDefault(c => c.Signature_Type == "Invoice");
+            var getTermName = taxcontext.TermHdContext.FirstOrDefault(a => a.TermCode == term);
 
             existingP_Invoice.Note = note;
             existingP_Invoice.ItemNote = itemnote;
@@ -6981,8 +6981,7 @@ namespace Report.Data
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
-            existingP_Invoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,
-                existingP_Invoice.InvoiceDate.Value, term);
+            existingP_Invoice.DueDateCalc = DataProcessing.calcDueDateV2(existingP_Invoice.InvoiceDate.Value, term);
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
             this.taxcontext.Signature.Update(getSig);

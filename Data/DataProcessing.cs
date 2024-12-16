@@ -843,6 +843,10 @@ namespace Report.Data {
 			return result;
 		}
 
+		public static DateTime? calcDueDateV2(DateTime invDate, string TermCode) {
+            return DataProcessing.calculateDueDate(DataProcessing._connectionString, invDate, TermCode);
+        }
+
 
         public static int CallSackageFunction(string _cred, string materialID, decimal quantity)
 		{
