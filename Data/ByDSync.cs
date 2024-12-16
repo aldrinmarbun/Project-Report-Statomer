@@ -3962,9 +3962,6 @@ namespace Report.Data
 
 
 
-
-
-
                     var result = responseTask.Result;
 
                     if (!result.IsSuccessStatusCode)
@@ -5131,18 +5128,21 @@ namespace Report.Data
                                     if (SO_ID != null) {
                                         JObject fetchResult = this.getFullTextContent_FromSalesOrder(SO_ID);
                                         if (fetchResult != null) {
-                                            customerinvoiceitem.ItemText_Content = fetchResult.Value<string?>("Text");
-                                            customerinvoiceitem.ItemText_LanguageCode = fetchResult.Value<string?>("LanguageCode");
-                                            customerinvoiceitem.ItemText_LanguageCodeText = fetchResult.Value<string?>("LanguageCodeText");
-                                            customerinvoiceitem.ItemText_TypeCode = fetchResult.Value<string?>("TypeCode");
-                                            customerinvoiceitem.ItemText_TypeCodeText = fetchResult.Value<string?>("TypeCodeText");
 
-                                            customerinvoiceitem.ItemText_AuthorUUID = fetchResult.Value<string?>("AuthorUUID");
-                                            customerinvoiceitem.ItemText_AuthorName = fetchResult.Value<string?>("AuthorName");
-                                            customerinvoiceitem.ItemText_CreatedOn = fetchResult.Value<DateTime?>("CreatedOn");
-                                            customerinvoiceitem.ItemText_CreatedBy = fetchResult.Value<string?>("CreatedBy");
-                                            customerinvoiceitem.ItemText_UpdatedOn = fetchResult.Value<DateTime?>("UpdatedOn");
-                                            customerinvoiceitem.ItemText_LastUpdatedBy = fetchResult.Value<string?>("LastUpdatedBy");
+                                            if (fetchResult.Value<string?>("TypeCode") == "10024") {
+                                                customerinvoiceitem.ItemText_Content = fetchResult.Value<string?>("Text");
+                                                customerinvoiceitem.ItemText_LanguageCode = fetchResult.Value<string?>("LanguageCode");
+                                                customerinvoiceitem.ItemText_LanguageCodeText = fetchResult.Value<string?>("LanguageCodeText");
+                                                customerinvoiceitem.ItemText_TypeCode = fetchResult.Value<string?>("TypeCode");
+                                                customerinvoiceitem.ItemText_TypeCodeText = fetchResult.Value<string?>("TypeCodeText");
+
+                                                customerinvoiceitem.ItemText_AuthorUUID = fetchResult.Value<string?>("AuthorUUID");
+                                                customerinvoiceitem.ItemText_AuthorName = fetchResult.Value<string?>("AuthorName");
+                                                customerinvoiceitem.ItemText_CreatedOn = fetchResult.Value<DateTime?>("CreatedOn");
+                                                customerinvoiceitem.ItemText_CreatedBy = fetchResult.Value<string?>("CreatedBy");
+                                                customerinvoiceitem.ItemText_UpdatedOn = fetchResult.Value<DateTime?>("UpdatedOn");
+                                                customerinvoiceitem.ItemText_LastUpdatedBy = fetchResult.Value<string?>("LastUpdatedBy");
+                                            }
                                         }
                                     }
                                     
@@ -6981,6 +6981,8 @@ namespace Report.Data
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
+            existingP_Invoice.DueDateCalc = procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,
+                existingP_Invoice.InvoiceDate.Value, term);
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
             this.taxcontext.Signature.Update(getSig);
