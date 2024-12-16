@@ -449,7 +449,7 @@ namespace Report.Data {
 
 				if (resultCustomer != null) {
 					NPWP = resultCustomer.NPWP; // Get First
-					PayType CustomerPayType = context.PayTypeContext.SingleOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
+					PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
 					
 					if (CustomerPayType != null) {
 						RemitTo =  CustomerPayType.PayCode;
@@ -504,9 +504,30 @@ namespace Report.Data {
 					
 				// ItemNote for LC Term Only
 				procInvoice.ItemNote = null;
-				if (procInvoice.TermName.ToUpper().Contains("LC")) { 
-					procInvoice.ItemNote = itemNoteParam;
+				if (procInvoice.TermName.ToUpper().Contains("LC"))
+				{
+					// Searching
+					CustInvoiceItem tempVal = context.CustInvoiceItem.Local.FirstOrDefault<CustInvoiceItem>(cii => cii.Item_InvID == procInvoice.InvoiceID && cii.ItemText_Content != null) ?? null;
+					if (tempVal != null)
+					{
+						procInvoice.ItemNote = tempVal.ItemText_Content;
+					}
+					else
+					{
+						procInvoice.ItemNote = itemNoteParam;
+					}
+
+
 				}
+				else {
+                    // Searching
+                    CustInvoiceItem tempVal = context.CustInvoiceItem.Local.FirstOrDefault<CustInvoiceItem>(cii => cii.Item_InvID == procInvoice.InvoiceID && cii.ItemText_Content != null);
+                    if (tempVal != null)
+                    {
+                        procInvoice.ItemNote = tempVal.ItemText_Content;
+                    }
+
+                }
 
 				// DateTime Calculated -> DueDate
 				// Default: null

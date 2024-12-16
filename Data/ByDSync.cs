@@ -3077,8 +3077,9 @@ namespace Report.Data
                                 foreach (JObject itext in IText)
                                 {
                                     string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                                    //if (ItemText_TypeCode != "10024" && ItemText_TypeCode != "10058")
                                     if (ItemText_TypeCode != "10024")
-                                        continue;
+                                            continue;
                                     JToken IText_Meta = itext.Value<JToken>("__metadata");
                                     var itemData5 = new Dictionary<string, object>
                                     {
@@ -4308,7 +4309,7 @@ namespace Report.Data
                                 foreach (JObject itext in IText)
                                 {
                                     string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
-                                    if (ItemText_TypeCode != "10024")
+                                    if (ItemText_TypeCode != "10024" )
                                         continue;
                                     JToken IText_Meta = itext.Value<JToken>("__metadata");
                                     var itemData5 = new Dictionary<string, object>

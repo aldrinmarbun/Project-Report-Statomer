@@ -427,7 +427,7 @@
         @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
                 @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
-                var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder" };
+                var getSig = Model._GetContext.Signature.SingleOrDefault(s => s.Signature_Type == "Invoice") ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder" ,Signature_Type ="Error"};
                 var remit = Model._GetContext.PayTypeContext.SingleOrDefault(a => a.PayCode == CurrentInvoice.Remit) ?? null;
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
