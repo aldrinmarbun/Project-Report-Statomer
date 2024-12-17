@@ -186,7 +186,7 @@
                     <td>
                         <select class="form-control" id="Bank" name="Bank" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">
                             <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
-                                        @foreach (var bank in Model.BankType)
+                                        @foreach (var bank in Model.getBank())
                                         {
                                 <option value="@bank.BankBranch" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@bank.BankBranch</option>
                                         }
@@ -206,7 +206,7 @@
                     <td>
                         <select class="form-control" id="PaymentTerm" name="PaymentTerm" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">
                             <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
-                                        @foreach (var term in Model.TermList)
+                                        @foreach (var term in Model.getTerm())
                                         {
                                 <option value="@term.TermCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@term.TermName</option>
                                         }
@@ -236,7 +236,11 @@
         </table>
     </div>
     <div class="modal-footer">
-        <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
+@*         <asp:Button ID="btnAskQuestion" runat="server"
+                    Text="Test"
+                    OnClientClick="return editInv();"
+                    OnClick="btnAskQuestion_Click" />Test</asp:button> *@
+        <button type="submit" class="btn btn-primary" name="edit" value="change" runat="server">Edit</button>
         <button type="button" class="btn btn-info" name="edit" value="" onclick="redirectToNewTab()">Preview</button>
         <button type="submit" class="btn btn-info" name="edit" value="print">Export</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -421,13 +425,8 @@
         {
             foreach (var CurrentInvoice in Model.P_CustInvoice)
             {
-                @* var CurrentInvoice = Model._GetContext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == row["InvoiceID"]); *@
-                @* string textContent = CurrentInvoice?.Note ?? "-";
-        string CurrentInvoiceObjectID = CurrentInvoice.ObjectID ?? "No ID";
-        @* var CurrentInvoiceItem = Model._GetContext.CustInvoiceItem.FirstOrDefault(c => c.Item_ParentObjectID == CurrentInvoiceObjectID && c.Item_InvID == CurrentInvoice.InvID); *@
-                @* string item_textContent = CurrentInvoiceItem?.ItemText_Content ??  *@
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
-                var getSig = Model._GetContext.Signature.SingleOrDefault(s => true) ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder" };
+                var getSig = Model._GetContext.Signature.SingleOrDefault(a => a.Signature_Type == "Invoice") ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder",Signature_Type = "Null Place Holder" };
                 var remit = Model._GetContext.PayTypeContext.SingleOrDefault(a => a.PayCode == CurrentInvoice.Remit) ?? null;
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
@@ -440,6 +439,7 @@
                 CurrentInvoice.TotalTaxAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00";
                 var grossamount = CurrentInvoice.TotalGrossAmount.HasValue ?
                 CurrentInvoice.TotalGrossAmount.Value.ToString("C", CultureInfo.GetCultureInfo("id-ID")) : "Rp0,00";
+                string sig = CurrentInvoice.Signature ?? "No Signature";
                 <tr>
                     <td>@RawInvoice.ApprovalStatusCodeText</td>
                     <td>@RawInvoice.ReleaseStatusCodeText</td>
@@ -460,9 +460,9 @@
                         <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
                                 '@CurrentInvoice.InvoiceID',
                                 '@CurrentInvoice.CustomerName',
-                                '@CurrentInvoice.ItemNote',
-                                '@CurrentInvoice.Note',
-                                '@getSig.Name_Signature',
+                                `@CurrentInvoice.ItemNote`,
+                                `@CurrentInvoice.Note`,
+                                '@sig',
                                 '@remit.BankBranch',
                                 '@CurrentInvoice.TermName',
                                 '@CurrentInvoice.TermCode',
@@ -480,11 +480,6 @@
                     </td>
                 </tr>
             }
-        }
-
-        @if (HttpContext.Session.GetString("_Preview") != null)
-        {
-            <embed src="@Url.Action("GetPreview","index")" />
         }
     </tbody>
 </table>

@@ -61,7 +61,7 @@ namespace Report.Pages.Bank
             }
         }
 
-        public ActionResult OnPostBankUpdate(string PayCode, string PayName, string CurrCode, string Bank, string NoRek, string NamaRek, string BankBranch, string BankAddr, string FgNotes)
+        public ActionResult OnPostBankAdd(string PayCode, string PayName, string CurrCode, string Bank, string NoRek, string NamaRek, string BankBranch, string BankAddr, string FgNotes)
         {
             DataProcessing test = new DataProcessing();
             if (FgNotes == null)
@@ -71,7 +71,7 @@ namespace Report.Pages.Bank
             string bank = test.InsertBank(_context,PayCode,PayName,CurrCode,Bank,NoRek,NamaRek,BankBranch,BankAddr,FgNotes);
             HttpContext.Session.SetString(SessionNotif, bank);
 
-            return LocalRedirect("/MasterBank");
+            return LocalRedirect("/CustomerMasterInput");
         }
 
         //public IActionResult OnGetCSV()

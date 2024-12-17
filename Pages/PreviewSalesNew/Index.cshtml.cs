@@ -29,9 +29,9 @@ namespace TaxIdnProject.Pages.PreviewSales
 			string url = "";
 			if (Curr == "USD")
 			{
-				url = "/Reports_Testing/" + "SalesReportV3";
+				url = "/Report_Production/" + "SalesReportV4_USD";
 			}else if (Curr == "IDR"){
-				url = "/Reports_Testing/" + "SalesReportV3_IDR";
+				url = "/Report_Production/" + "SalesReportV4_IDR";
 			}
 			Dictionary<string, object> param2 = new Dictionary<string, object>() {
 				{"FromDate",FromDate},

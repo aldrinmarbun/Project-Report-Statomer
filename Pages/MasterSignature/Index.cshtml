@@ -8,7 +8,7 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
         window.onunload = function () {
@@ -28,7 +28,7 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
     }
 </style>
@@ -52,6 +52,14 @@
     <div class="mb-3">
         <label for="exampleFormControlInput1" class="form-label">Name</label>
         <input type="input" class="form-control" id="Signature" name="Signature" placeholder="ex : Kazunari Watanabe" required>
+        <label for="exampleFormControlInput2" class="form-label">Signature Type</label>
+        <select class="form-control" id="SignatureType" name="SignatureType" required>
+            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+            @foreach (var sig in Model.Signature)
+            {
+                <option value="@sig.Signature_Type" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@sig.Signature_Type</option>
+            }
+        </select>
     </div>
     <button type="submit" class="btn btn-primary">Confirm</button>
 </form>

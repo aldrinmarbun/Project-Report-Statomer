@@ -66,14 +66,14 @@ namespace Report.Pages.Term
             }
         }
 
-        public ActionResult OnPostTermUpdate(string TermCode, string TermName, string TypeRange,int XPeriod, int XRange, string Condition, int AddDay, decimal Percentage, decimal PPn)
+        public ActionResult OnPostTermAdd(string TermCode, string TermName, string TypeRange,int XPeriod, int XRange, string Condition, int AddDay, decimal Percentage, decimal PPn)
         {
 
             DataProcessing test = new DataProcessing();
             string term = test.InsertTerm(_context,TermCode,TermName,TypeRange,XPeriod,XRange,Condition,AddDay,Percentage,PPn);
             HttpContext.Session.SetString(SessionNotif, term);
 
-            return LocalRedirect("/MasterTerm");
+            return LocalRedirect("/CustomerMasterInput");
         }
 
         //public IActionResult OnGetCSV()

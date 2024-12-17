@@ -43,7 +43,7 @@ namespace Report.Data {
 	public class DataProcessing {
 
 		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
-                                                + "Initial Catalog=Report.Data;Integrated Security=True;" ;
+                                                + "Initial Catalog=Report.Production;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
         //SVR-SAP02\STMSERVER2022 for prod connection string
@@ -142,19 +142,36 @@ namespace Report.Data {
 			return 200;
 
 		}	
-		public string updateSignature (ReportContext context, string sig)
+		public string updateSignature (ReportContext context, string sig, string sigtype)
 		{
             ReportContext _context = context;
 
-			var existingSig = _context.Signature.FirstOrDefault();
+			var existingSig = _context.Signature.SingleOrDefault(a => a.Signature_Type == sigtype);
 
 			existingSig.Name_Signature = sig;
 
-			_context.Signature.Update(existingSig);
+			_context.Update<Signature>(existingSig);
 
 			_context.SaveChanges();
 
 			return "Data has been updated";
+
+        }
+
+        public string addSignature(ReportContext context, string sig, string sigtype)
+        {
+            ReportContext _context = context;
+
+			Signature newSig = new Signature();
+
+			newSig.Name_Signature = sig;
+			newSig.Signature_Type = sigtype;
+
+            _context.Add<Signature>(newSig);
+
+            _context.SaveChanges();
+
+            return "Data has been added";
 
         }
 
@@ -182,6 +199,28 @@ namespace Report.Data {
             }
 
             return "tbPayType has been added";
+
+        }
+
+        public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
+        {
+            ReportContext _context = context;
+
+			var existingBank = _context.PayTypeContext.First(p => p.PayCode == paycode);
+
+			existingBank.PayName = payname;
+			existingBank.CurrCode = currcode;
+			existingBank.Bank = bank;
+			existingBank.NoRekening = norek;
+			existingBank.NamaRekening = namarek;
+			existingBank.BankBranch = bankbranch;
+			existingBank.BankAddr = bankaddr;
+			existingBank.FgNotes = fgnotes;
+
+            _context.PayTypeContext.Update(existingBank);
+            _context.SaveChanges();
+
+            return "tbPayType has been updated";
 
         }
 
@@ -217,6 +256,36 @@ namespace Report.Data {
             }
 
             return "tbTermHd and tbTermDt has been added";
+
+        }
+
+        public string UpdateTerm(ReportContext context, string termcode, string termname, string typerange, int xperiod, int xrange, string condition, int addDay, decimal percentage, decimal ppn)
+        {
+            ReportContext _context = context;
+
+			var exTermHd = _context.TermHdContext.First(a => a.TermCode == termcode);
+			var exTermDt = _context.TermDtContext.First(a => a.TermCode == termcode);
+
+			//For TermHd
+			exTermHd.TermName = termname;
+			exTermHd.TypeRange = typerange;
+			exTermHd.XPeriod = xperiod;
+			exTermHd.XRange = xrange;
+			exTermHd.Condition = condition;
+			exTermHd.AddDay = addDay;
+
+			//For TermDt
+			exTermDt.Period = xperiod;
+			exTermDt.TypeRange = typerange;
+			exTermDt.XRange = xrange;
+			exTermDt.Percentage = percentage;
+			exTermDt.PPn = ppn;
+
+			_context.TermHdContext.Update(exTermHd);
+			_context.TermDtContext.Update(exTermDt);
+			_context.SaveChanges();
+
+            return "tbTermHd and tbTermDt has been updated";
 
         }
 
@@ -445,10 +514,17 @@ namespace Report.Data {
 													 //.ToList();
 													 
 				string NPWP = "00.000.000.0-000.000"; // Default Value
-						
-				if (resultCustomer != null) {
+                string RemitTo = "TTPNI"; // Default BTPN IDR
+
+                if (resultCustomer != null) {
 					NPWP = resultCustomer.NPWP; // Get First	
-				}
+                    PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
+
+                    if (CustomerPayType != null)
+                    {
+                        RemitTo = CustomerPayType.PayCode;
+                    }
+                }
 
 				procInvoice.CustomerID =  rawInvoice.ip_PartyID;
 				procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
@@ -458,12 +534,12 @@ namespace Report.Data {
 					
 				// Remit Default Mitzuo USD
 				procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
-				procInvoice.Remit = paytype.Count < 2 ? null : paytype[1].PayCode;
-					
-				// Currently search on CustInvoice
-				// Later : Update to Use tbTermHd n tbTermDt
-				// 		   for termText n DueDate
-				procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
+				procInvoice.Remit = RemitTo;
+
+                // Currently search on CustInvoice
+                // Later : Update to Use tbTermHd n tbTermDt
+                // 		   for termText n DueDate
+                procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
 				procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
 				procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
 					
@@ -509,7 +585,18 @@ namespace Report.Data {
                 procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
 				procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
 
-				context.P_InvoiceContext.Add(procInvoice);
+                // Signature
+                string signature = "No Master Signature";
+
+                Signature invoiceSignature = context.Signature.SingleOrDefault<Signature>(s => s.Signature_Type == "Invoice");
+                if (invoiceSignature != null)
+                {
+                    signature = invoiceSignature.Name_Signature;
+                }
+
+                procInvoice.Signature = signature;
+
+                context.P_InvoiceContext.Add(procInvoice);
 
 
 			} else {
@@ -533,10 +620,17 @@ namespace Report.Data {
 													 //.ToList();
 													 
 					string NPWP = "00.000.000.0-000.000"; // Default Value
-						
-					if (resultCustomer != null) {
+                    string RemitTo = "TTPNI"; // Default BTPN IDR
+
+                    if (resultCustomer != null) {
 						NPWP = resultCustomer.NPWP; // Get First	
-					}
+                        PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
+
+                        if (CustomerPayType != null)
+                        {
+                            RemitTo = CustomerPayType.PayCode;
+                        }
+                    }
 
 					procInvoice.CustomerID =  rawInvoice.ip_PartyID;
 					procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
@@ -546,7 +640,7 @@ namespace Report.Data {
 					
 					// Remit Default Mitzuo USD
 					procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
-					procInvoice.Remit = paytype.Count < 2 ? null : paytype[1].PayCode;
+					procInvoice.Remit = RemitTo;
 					
 					// Currently search on CustInvoice
 					// Later : Update to Use tbTermHd n tbTermDt
@@ -595,8 +689,19 @@ namespace Report.Data {
 					procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
 					procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
 
-					// Update to context not yet commit
-					context.P_InvoiceContext.Update(procInvoice);
+                    // Signature
+                    string signature = "No Master Signature";
+
+                    Signature invoiceSignature = context.Signature.SingleOrDefault<Signature>(s => s.Signature_Type == "Invoice");
+                    if (invoiceSignature != null)
+                    {
+                        signature = invoiceSignature.Name_Signature;
+                    }
+
+                    procInvoice.Signature = signature;
+
+                    // Update to context not yet commit
+                    context.P_InvoiceContext.Update(procInvoice);
 				}
 				// No update
 			}
@@ -718,7 +823,7 @@ namespace Report.Data {
 					_context.P_InvoiceItemContext.Add(procItem);
 			} else {
 				// Update
-				CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.ObjectID == rawInvoiceItem.Item_InvID ) ?? null ;
+				CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.InvID == rawInvoiceItem.Item_InvID ) ?? null ;
 				
 				bool shouldUpdate = true;
 				if (lastChange == null || invoiceInDb == null) { shouldUpdate = true;}
@@ -3193,7 +3298,26 @@ namespace Report.Data {
 			}
 			return 100;
 		}
-	}
+
+        public static int updateP_CustMasterBank(ReportContext context, string companyCode, string BankName)
+        {
+            P_Customer custMaster = context.P_CustomerContext.FirstOrDefault(pcm => pcm.CompanyCode == companyCode);
+
+            if (custMaster == null)
+            {
+                return -1;
+            }
+            else
+            {
+                custMaster.BankName = BankName;
+
+                context.Update<P_Customer>(custMaster);
+                context.SaveChanges();
+                return 1;
+            }
+
+        }
+    }
 }
 
 

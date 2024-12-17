@@ -1,0 +1,52 @@
+﻿@page
+@model Report.Pages.AddSignature.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Master - Add Signature";
+}
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+</style>
+
+
+<h3>Add New Signature</h3>
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+
+<form asp-page-handler="SigAdd" method="post">
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Name</label>
+        <input type="input" class="form-control" id="Signature" name="Signature" placeholder="ex : Kazunari Watanabe" required>
+        <label for="exampleFormControlInput2" class="form-label">Signature Type</label>
+        <input type="input" class="form-control" id="SigType" name="SigType" placeholder="ex : Invoice" required>
+    </div>
+    <button type="submit" class="btn btn-primary">Confirm</button>
+</form>

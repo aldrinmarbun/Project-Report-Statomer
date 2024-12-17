@@ -63,26 +63,26 @@ namespace TaxIdnProject.Pages.PreviewSalesDetail
             {
                 if (Group.Equals("Cust"))
                 {
-                    url = "/Staging/" + "Sales Report Detail - Customer USD";
-                    url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer USD";
+                    url = "/Report_Production/" + "Sales Report Detail - Customer USD";
+                    url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer USD";
                 }
                 else if (Group.Equals("InvID"))
                 {
-                    url = "/Staging/" + "Sales Report Detail - Invoice USD";
-                    url_offgrade = "/Staging/" + "Sales Report Detail OffGrade - Invoice USD";
+                    url = "/Report_Production/" + "Sales Report Detail - Invoice USD";
+                    url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice USD";
                 }
             }
             else if (Curr == "IDR")
             {
                 if (Group.Equals("Cust")) 
                 {
-                    url = "/Staging/" + "Sales Report Detail - Customer IDR";
-                    url_offgrade = "/Staging/" + "Sales Report Detail Offgrade - Customer IDR";
+                    url = "/Report_Production/" + "Sales Report Detail - Customer IDR";
+                    url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer IDR";
                 }
                 else if (Group.Equals("InvID"))
                 {
-                    url = "/Staging/" + "Sales Report Detail - Invoice IDR";
-                    url_offgrade = "/Staging/" + "Sales Report Detail OffGrade - Invoice IDR";
+                    url = "/Report_Production/" + "Sales Report Detail - Invoice IDR";
+                    url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice IDR";
                 }
             }
             Dictionary<string, object> param2 = new Dictionary<string, object>() {

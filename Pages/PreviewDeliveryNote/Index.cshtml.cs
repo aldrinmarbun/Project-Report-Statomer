@@ -27,7 +27,7 @@ namespace TaxIdnProject.Pages.PreviewDeliveryNote
 
         public byte[] GetPDF(string DeliveryNoteID)
         {
-            string url = "/Reports_Testing/" + "DeliveryNote";
+            string url = "/Report_Production/" + "DeliveryNote";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

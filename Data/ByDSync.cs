@@ -53,8 +53,8 @@ namespace Report.Data
             //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             if (!optionsBuilder.IsConfigured)
             {
-                //optionsBuilder.UseSqlServer("Data Source=127.0.0.1\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
         }
@@ -3959,11 +3959,6 @@ namespace Report.Data
 					Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
 					responseTask.Wait();
 
-					
-
-                    
-                    
-
                     var result = responseTask.Result;
 
                     if (!result.IsSuccessStatusCode)
@@ -5142,7 +5137,7 @@ namespace Report.Data
                 int entries= taxcontext.SaveChanges();
                 System.Diagnostics.Debug.WriteLine("Save Changes Called");
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database using v2.";
-                cntData = $"{entries} customer(s) updated.";
+                //cntData = $"{entries} customer(s) updated.";
                 //if (incNumber > 0) {
                 //	 // Task<(int statusCode, string result)> 
                 //	 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
@@ -5289,7 +5284,7 @@ namespace Report.Data
                         "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
                         "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
                         "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
-                        "&$filter=ShippingPeriod/StartDateTime ge datetimeoffset'{2}' and ShippingPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
+                        "&$filter=ArrivalPeriod/StartDateTime ge datetimeoffset'{2}' and ArrivalPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"));
                     string uriTarget = param.uriAPI["DeliveryNote"] + filter;
 
@@ -6893,18 +6888,16 @@ namespace Report.Data
             string cntdata = "";
 
             var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
-            var getSig = taxcontext.Signature.SingleOrDefault(c => true);
             var getTermName = taxcontext.TermHdContext.SingleOrDefault(a => a.TermCode == term);
 
             existingP_Invoice.Note = note;
             existingP_Invoice.ItemNote = itemnote;
-            getSig.Name_Signature = sig;
+            existingP_Invoice.Signature = sig;
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
-            this.taxcontext.Signature.Update(getSig);
 
             taxcontext.SaveChanges();
 
