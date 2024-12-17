@@ -629,10 +629,11 @@ namespace Report.Data {
 					procInvoice.Note = rawInvoice.text_Content;
 					
 					// ItemNote for LC Term Only
-					procInvoice.ItemNote = null;
-					if (procInvoice.TermName.ToUpper().Contains("LC")) { 
-						procInvoice.ItemNote = itemNoteParam.Equals("No Data") ? procInvoice.ItemNote : itemNoteParam;
-					}					
+					//procInvoice.ItemNote = null;
+					//if (procInvoice.TermName.ToUpper().Contains("LC")) {
+					//	//procInvoice.ItemNote = itemNoteParam.Equals("No Data") ? procInvoice.ItemNote : itemNoteParam;
+					//	procInvoice.ItemNote = procInvoice.ItemNote;
+					//}					
 					
 					// DateTime Calculated -> DueDate
 					// Default: null
@@ -3352,6 +3353,37 @@ namespace Report.Data {
 			}
 
 			return result;
+		}
+
+		public string getSAPCredential(DbSet<Credential> CredContext){
+			
+			string result = "ERROR";
+			
+			Credential queryResult = CredContext.FirstOrDefault<Credential>(c =>  c.CredType == "SAP_CRED");
+			if (queryResult != null) {
+				result = queryResult.CredValue;
+			}
+			return result;
+		}
+
+		public int updateSAPCredential(DbSet<Credential> CredContext,string email, string pass) {
+			Credential queryResult = CredContext.FirstOrDefault<Credential>(c =>  c.CredType == "SAP_CRED");
+			bool addCred = false;
+			if (queryResult == null) {
+				queryResult = new Credential();
+				queryResult.CredType = "SAP_CRED";
+				addCred = true;
+			}
+			
+			queryResult.CredValue = email + ":" + pass;
+			if (addCred) {
+				CredContext.Add(queryResult);
+				return 201;	
+			}
+			else {
+				CredContext.Update(queryResult);
+				return 202;
+			}
 		}
 	}
 }

@@ -57,7 +57,7 @@ namespace Report.Miscs
 
             // Static Strictly for Single Purpose
             // Accepting only few parameter
-            uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text&$filter=ID eq '{0}'";
+            uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text,Item/ItemText/TypeCode&$filter=ID eq '{0}'";
 
 
             tableName = new Dictionary<string, string>();

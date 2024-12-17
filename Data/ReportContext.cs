@@ -65,8 +65,17 @@ namespace Report.Data
 		public DbSet<Report.Models.PNLJournalInfo> PNLJournalInfoContext { get; set; } = default!;
 		public DbSet<Report.Models.PNLJournalItem> PNLJournalItemContext { get; set; } = default!;
 
+		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
+
+		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
+			// Cred
+			modelBuilder.Entity<Credential>().ToTable("tbCredential");
+
+
             modelBuilder.Entity<PLContainer>().ToTable("PLContainer");
 
             modelBuilder.Entity<SalesContainer>().ToTable("SalesContainer");

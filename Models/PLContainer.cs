@@ -1985,7 +1985,23 @@ namespace Report.Models
 // MaterialDesc	varchar(64)
 // ProductCat	varchar(32)
 // fgActive	Varchar(1)
+    public class Credential{
 
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "varchar(8)")]
+        public string CredType {get;set;}
+
+        [Column(TypeName = "varchar(1024)")]
+        public string CredValue {get;set;}          // Email:Pass (Usually)
+        
+
+
+    }
 	
 	// Processed Data
 	// -> rawData -----> Filtered to -> procData || Processed Data
