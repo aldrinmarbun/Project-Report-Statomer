@@ -27,8 +27,8 @@ namespace Report.Miscs
 
             workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
-            workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
-            customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            //workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            //customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
             //workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             //customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
@@ -90,7 +90,7 @@ namespace Report.Miscs
 
             //Untuk Production
             securityWorkcenter["Username"] = "yedi@statomer.com";
-            securityWorkcenter["Password"] = "Yedi@123456789";
+            securityWorkcenter["Password"] = "Yedi@23456789";
 		}
     }
 }

@@ -430,7 +430,7 @@
                 var remit = Model._GetContext.PayTypeContext.SingleOrDefault(a => a.PayCode == CurrentInvoice.Remit) ?? null;
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");
-                var duedate = CurrentInvoice.DueDate;
+                var duedate = CurrentInvoice.DueDateCalc == null ? CurrentInvoice.DueDate :  CurrentInvoice.DueDateCalc;
                 var p_duedate = duedate.Value.ToString("MM-dd-yyyy");
                 var p_rate = CurrentInvoice.exchangeRate.ToString().Substring(0, 16);
                 var nettamount = CurrentInvoice.TotalNetAmount.HasValue ?
