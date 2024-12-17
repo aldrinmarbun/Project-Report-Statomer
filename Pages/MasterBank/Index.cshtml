@@ -41,14 +41,14 @@
         };
     </script>
 } *@
-<h3>Bank Update</h3>
+<h3>Add Bank</h3>
 <p>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
 
 
 
-<form asp-page-handler="BankUpdate" method="post">
+<form asp-page-handler="BankAdd" method="post">
     <div class="mb-3">
         <label for="exampleFormControlInput1" class="form-label">Pay Code</label>
         <input type="input" class="form-control" id="PayCode" name="PayCode" placeholder="ex : TBMZI" required>

@@ -61,13 +61,13 @@ namespace Report.Pages.Signature
             }
         }
 
-        public ActionResult OnPostSigUpdate(string Signature)
+        public ActionResult OnPostSigUpdate(string Signature, string SignatureType)
         {
 
             if (!Signature.Equals("") && Signature != null)
             {
                 DataProcessing test = new DataProcessing();
-                string sig = test.updateSignature(_context,Signature);
+                string sig = test.updateSignature(_context,Signature,SignatureType);
                 HttpContext.Session.SetString(SessionNotif, sig);
             }
             else

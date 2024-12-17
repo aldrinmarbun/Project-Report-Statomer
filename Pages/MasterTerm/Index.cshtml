@@ -2,7 +2,7 @@
 @model Report.Pages.Term.IndexModel
 
 @{
-    ViewData["Title"] = "Customer Master - Update Term";
+    ViewData["Title"] = "Customer Master - Add Term";
 }
 
 @if (ViewData["WarningMessage"] != null)
@@ -33,12 +33,12 @@
     }
 </style>
 
-<h3>Term Update</h3>
+<h3>Add Term</h3>
 <p>
     <label></label> @HttpContext.Session.GetString("_cntData")
 </p>
 
-<form asp-page-handler="TermUpdate" method="post">
+<form asp-page-handler="TermAdd" method="post">
     <div class="mb-3">
         <label for="TermCode" class="form-label">Term Code</label>
         <input type="input" class="form-control" id="TermCode" name="TermCode" placeholder="ex : 20NM" required>
@@ -67,7 +67,7 @@
     </div>
     <div class="mb-3">
         <label for="AddDay" class="form-label">Add Day</label>
-        <input type="input" class="form-control" id="AddDay" name="AddDay" placeholder="ex : End Of Month" required>
+        <input type="input" class="form-control" id="AddDay" name="AddDay" placeholder="ex : 0" required>
         <div id="integer-error3" style="color: red; display: none;">Please enter an integer data type</div>
     </div>
     <div class="mb-3">

@@ -53,8 +53,8 @@ namespace Report.Data
             //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             if (!optionsBuilder.IsConfigured)
             {
-                //optionsBuilder.UseSqlServer("Data Source=127.0.0.1\\SQLEXPRESS;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
         }
@@ -3956,11 +3956,9 @@ namespace Report.Data
                         "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
-
-                    Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
-                    responseTask.Wait();
-
-
+					
+					Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
+					responseTask.Wait();
 
                     var result = responseTask.Result;
 
@@ -5167,7 +5165,7 @@ namespace Report.Data
                 int entries = taxcontext.SaveChanges();
                 System.Diagnostics.Debug.WriteLine("Save Changes Called");
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database using v2.";
-                cntData = $"{entries} customer(s) updated.";
+                //cntData = $"{entries} customer(s) updated.";
                 //if (incNumber > 0) {
                 //	 // Task<(int statusCode, string result)> 
                 //	 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
@@ -6977,14 +6975,13 @@ namespace Report.Data
 
             existingP_Invoice.Note = note;
             existingP_Invoice.ItemNote = itemnote;
-            getSig.Name_Signature = sig;
+            existingP_Invoice.Signature = sig;
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
             existingP_Invoice.DueDateCalc = DataProcessing.calcDueDateV2(existingP_Invoice.InvoiceDate.Value, term);
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
-            this.taxcontext.Signature.Update(getSig);
 
             taxcontext.SaveChanges();
 

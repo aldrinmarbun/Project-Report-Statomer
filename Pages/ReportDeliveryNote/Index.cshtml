@@ -274,7 +274,7 @@
                         <td>@data.SP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
                         <td>@data.CancellationStatusCodeText</td>
                         <td>@data.ProcessingTypeCodeText</td>
-                        <td></td>
+                        <td>@P_DelNote.fgPrint</td>
                         <td>
                             <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModalEdit(
                         '@P_DelNote.DeliverNoteID',

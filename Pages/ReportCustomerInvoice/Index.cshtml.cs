@@ -18,6 +18,7 @@ using Microsoft.Data.SqlClient;
 using TaxIdnProject.SSRS;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Policy;
+using DocumentFormat.OpenXml.Presentation;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -164,8 +165,18 @@ namespace Report.Pages.ReportCustomerInvoice
             //}
         }
 
+        public List<PayType> getBank()
+        {
+            return _context.PayTypeContext.ToList();
+        }
+
+        public List<TermHd> getTerm()
+        {
+            return _context.TermHdContext.ToList();
+        }
+
         public ActionResult GetPDF(string invID,string filename) {
-            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
+            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -188,7 +199,7 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public ActionResult GetPreview(string invID, string filename)
         {
-            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
+            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -203,7 +214,7 @@ namespace Report.Pages.ReportCustomerInvoice
         public ActionResult GetPDFV2(string invID)
         {
             string filename = invID + "_CustomerInvoice.pdf";
-            string url = "/Reports_Testing/" + "CustomerInvoiceTemplate - V 3.0";
+            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -228,6 +239,23 @@ namespace Report.Pages.ReportCustomerInvoice
             string URI = InvoiceReportExport + InvIDParameter + invID;
            
             Response.Redirect(URI);
+        }
+
+        protected void btnAskQuestion_Click(object sender, EventArgs e)
+        {
+            //object sender, EventArgs e
+            ByDSync byDSync = new ByDSync(_context);
+
+            string note = Request.Form["TextContent"];
+            string itemnote = Request.Form["ItemTextContent"];
+            string idinvoice = Request.Form["IDInvoiceEdit"];
+            string signature = Request.Form["Signature"];
+            string bank = Request.Form["Bank"];
+            string payment_term = Request.Form["PaymentTerm"];
+            string bankcode = _context.PayTypeContext.FirstOrDefault(p => p.BankBranch == bank).PayCode;
+            string cntdata = byDSync.EditInvoice(note, itemnote, idinvoice, signature, bankcode, payment_term);
+
+            HttpContext.Session.SetString(SessionNotif, cntdata);
         }
 
         public ActionResult OnPostData(string PaymentTerm, string Bank)
@@ -265,6 +293,8 @@ namespace Report.Pages.ReportCustomerInvoice
                 string cntdata = byDSync.EditInvoice(note, itemnote, idinvoice, signature, bankcode, payment_term);
 
                 HttpContext.Session.SetString(SessionNotif, cntdata);
+                return RedirectToPage();
+                //TempData["SuccessMessage"] = "Record Inserted Successfully";
             }
             else if (edit == "print") { 
                 // Printing logic
@@ -302,7 +332,6 @@ namespace Report.Pages.ReportCustomerInvoice
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
 
-                // string cntData = byDSync.UpdateCustomerInvoice(tanggalDari2, tanggalSampai2);
                 string cntData = byDSync.UpdateCustomerInvoiceV2(tanggalDari2, tanggalSampai2);
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
@@ -323,7 +352,9 @@ namespace Report.Pages.ReportCustomerInvoice
                 HttpContext.Session.SetString(SessionTglSampai, tanggalSampai3.ToString());
                 HttpContext.Session.SetString(SessionKdeCustomer, kodeCustomer3);
             }
+
             return LocalRedirect("/ReportCustomerInvoice");
+            
         }
     }
 

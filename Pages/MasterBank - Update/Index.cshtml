@@ -1,0 +1,95 @@
+﻿@page
+@model Report.Pages.UpdateBank.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Master - Update Bank";
+}
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function() {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center{
+        text-align: center;
+    }
+</style>
+
+@* @if (Model.ActionResultMessageText == string.Empty)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@Model.ActionResultErrorMessageText");
+        };
+    </script>
+} *@
+<h3>Bank Update</h3>
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+
+<form asp-page-handler="BankUpdate" method="post">
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Pay Code</label>
+        <select class="form-control" id="PayCode" name="PayCode" required>
+            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+            @foreach (var bank in Model.PayType)
+            {
+                <option value="@bank.PayCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@bank.PayCode - @bank.PayName</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Pay Name</label>
+        <input type="input" class="form-control" id="PayName" name="PayName" placeholder="ex : Transfer Mizuho Bank (IDR)" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Curr Code</label>
+        <input type="input" class="form-control" id="CurrCode" name="CurrCode" placeholder="ex : IDR" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Bank</label>
+        <input type="input" class="form-control" id="Bank" name="Bank" placeholder="ex : BMZI" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">No Rekening</label>
+        <input type="input" class="form-control" id="NoRek" name="NoRek" placeholder="ex : 3002020150" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Nama Rekening</label>
+        <input type="input" class="form-control" id="NamaRek" name="NamaRek" placeholder="ex : PT.Standard Toyo Polymer" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Bank Branch</label>
+        <input type="input" class="form-control" id="BankBranch" name="BankBranch" placeholder="ex : Bank Mizuho Indonesia" required>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Bank Addr</label>
+        <textarea type="input" class="form-control" id="BankAddr" name="BankAddr" placeholder="ex : Gedung Menara Astra" required></textarea>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">FgNotes</label>
+        <input type="input" class="form-control" id="FgNotes" name="FgNotes" placeholder="ex : Transfer Mizuho Bank (IDR)">
+    </div>
+    <button type="submit" class="btn btn-primary">Confirm</button>
+</form>

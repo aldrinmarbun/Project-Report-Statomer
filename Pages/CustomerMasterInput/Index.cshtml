@@ -49,14 +49,38 @@
 </p>
 
 
-<ul class="nav nav-underline d-flex justify-content-center">
-    <li class="nav-item">
-        <a asp-area="" asp-page="/MasterSignature/Index" class="nav-link active" aria-current="page">Signature</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/MasterBank/Index" class="nav-link active">Pay Type</a>
-    </li>
-    <li class="nav-item">
-        <a asp-area="" asp-page="/MasterTerm/Index" class="nav-link active">Term</a>
-    </li>
-</ul>
+<div class="d-flex">
+    <div>
+        <b class="spt">Signature</b>
+        <ul style="margin-top: 1rem">
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterSignature - Add/Index" class="nav-link active" aria-current="page">Add</a>
+            </li>
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterSignature/Index" class="nav-link active" aria-current="page">Update</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Bank Remit</b>
+        <ul style="margin-top: 1rem">
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterBank/Index" class="nav-link active">Add</a>
+            </li>
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterBank - Update/Index" class="nav-link active">Update</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Payment Term</b>
+        <ul style="margin-top: 1rem">
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterTerm/Index" class="nav-link active">Add</a>
+            </li>
+            <li class="nav-item">
+                <a asp-area="" asp-page="/MasterTerm - Update/Index" class="nav-link active">Update</a>
+            </li>
+        </ul>
+    </div>
+</div>

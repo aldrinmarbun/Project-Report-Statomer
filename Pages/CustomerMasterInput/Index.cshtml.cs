@@ -61,23 +61,23 @@ namespace Report.Pages.CustomerMasterInput
             }
         }
 
-        public ActionResult OnPostSigUpdate(string Signature)
-        {
+        //public ActionResult OnPostSigUpdate(string Signature)
+        //{
 
-            if (!Signature.Equals("") && Signature != null)
-            {
-                DataProcessing test = new DataProcessing();
-                string sig = test.updateSignature(_context,Signature);
-                HttpContext.Session.SetString(SessionNotif, sig);
-            }
-            else
-            {
-                string cntData = "No data to update";
-                HttpContext.Session.SetString(SessionNotif, cntData);
-            }
+        //    if (!Signature.Equals("") && Signature != null)
+        //    {
+        //        DataProcessing test = new DataProcessing();
+        //        string sig = test.updateSignature(_context,Signature,);
+        //        HttpContext.Session.SetString(SessionNotif, sig);
+        //    }
+        //    else
+        //    {
+        //        string cntData = "No data to update";
+        //        HttpContext.Session.SetString(SessionNotif, cntData);
+        //    }
 
-            return LocalRedirect("/MasterSignature");
-        }
+        //    return LocalRedirect("/MasterSignature");
+        //}
 
         //public IActionResult OnGetCSV()
         //{

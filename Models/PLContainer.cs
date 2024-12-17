@@ -838,14 +838,12 @@ namespace Report.Models
         [Column(TypeName = "varchar(32)")]
 		public string? StatusCode { get; set; }
 		[Column(TypeName = "varchar(32)")]
-		public string? Status { get; set; }
-		
-		// Signature
+        public string? Status { get; set; }
+        // Signature
         [Column(TypeName = "varchar(128)")]
         public string? Signature { get; set; }
-		
-		// Exchange Rate
-		[Column(TypeName = "decimal(32,25)")]
+        // Exchange Rate
+        [Column(TypeName = "decimal(32,25)")]
 		public decimal? exchangeRate { get; set; }
 		public DateTime? exchangeDate { get; set; }
 		

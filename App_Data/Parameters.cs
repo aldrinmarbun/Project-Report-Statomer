@@ -27,9 +27,11 @@ namespace Report.Miscs
 
             workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
-            // workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
-            // customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            //workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            //customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
             uriAPI = new Dictionary<string, string>();
 
@@ -41,7 +43,6 @@ namespace Report.Miscs
             uriAPI["CustomerInvoice"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json&$expand=BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,CustomerInvoiceTextContent,Item";
             uriAPI["CustomerInvoiceNew"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json";
             //uriAPI["PostNoFakturOut"] = customWorkcenterURI + "khcustomerinvoice/TextCollectionCollection";   
-            uriAPI["PostNoFakturOut"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceTextContentCollection";
             uriAPI["SegmentAddress"] = customWorkcenterURI + "khbusinesspartner/PostalAddressCollection?$expand=&$format=json";
             uriAPI["JournalEntryItem"] = customWorkcenterURI + "khjournalentry/ItemCollection?$format=json";
             uriAPI["JournalEntrySales"] = customWorkcenterURI + "khjournalentry/JournalEntryCollection?$format=json";
@@ -84,13 +85,12 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "@Statomer9!";
 
             //Untuk Testing
-            //securityWorkcenter["Username"] = "ariel.gwyn@bravura.co.id";
-            //securityWorkcenter["Password"] = "H3ndr4Tj04";
+            //securityWorkcenter["Username"] = "aldrin@bravura.co.id";
+            //securityWorkcenter["Password"] = "Marbunaldrin@00";
 
             //Untuk Production
-            securityWorkcenter["Username"] = "aldrin@bravura.co.id";
-            securityWorkcenter["Password"] = "Marbunaldrin@00";
-			//securityWorkcenter["Password"] = "Banmotor@00";
+            securityWorkcenter["Username"] = "yedi@statomer.com";
+            securityWorkcenter["Password"] = "Yedi@123456789";
 		}
     }
 }

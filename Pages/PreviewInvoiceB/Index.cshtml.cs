@@ -28,7 +28,7 @@ namespace TaxIdnProject.Pages.PreviewInvoiceB
 
 		public byte[] GetPDF(string InvoiceId)
 		{
-			string url = "/Reports_Testing/" + "CustomerInvoiceTemplate";
+			string url = "/Report_Production/" + "CustomerInvoiceTemplate";
 			Dictionary<string, object> param = new Dictionary<string, object>();
 
 			// Test param

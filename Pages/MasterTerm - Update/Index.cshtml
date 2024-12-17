@@ -1,0 +1,178 @@
+﻿@page
+@model Report.Pages.UpdateTerm.IndexModel
+
+@{
+    ViewData["Title"] = "Customer Master - Update Term";
+}
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        };
+        window.onunload = function () {
+            window.location.reload();
+        };
+    </script>
+}
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+</style>
+
+<h3>Term Update</h3>
+<p>
+    <label></label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+<form asp-page-handler="TermUpdate" method="post">
+    <div class="mb-3">
+        <label for="TermCode" class="form-label">Term Code</label>
+        <select class="form-control" id="TermCode" name="TermCode" required>
+            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+            @foreach (var term in Model.TermHd)
+            {
+                <option value="@term.TermCode" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@term.TermCode - @term.TermName</option>
+            }
+        </select>
+    </div>
+    <div class="mb-3">
+        <label for="TermName" class="form-label">Term Name</label>
+        <input type="input" class="form-control" id="TermName" name="TermName" placeholder="ex : Date of 20 Next Month" required>
+    </div>
+    <div class="mb-3">
+        <label for="TypeRange" class="form-label">Type Range</label>
+        <input type="input" class="form-control" id="TypeRange" name="TypeRange" placeholder="ex : week" required>
+    </div>
+    <div class="mb-3">
+        <label for="XPeriod" class="form-label">XPeriod</label>
+        <input type="input" class="form-control" id="XPeriod" name="XPeriod" placeholder="ex : 1" required>
+        <div id="integer-error" style="color: red; display: none;">Please enter an integer data type</div>
+    </div>
+    <div class="mb-3">
+        <label for="XRange" class="form-label">XRange</label>
+        <input type="input" class="form-control" id="XRange" name="XRange" placeholder="ex : 1" required>
+        <div id="integer-error2" style="color: red; display: none;">Please enter an integer data type</div>
+    </div>
+    <div class="mb-3">
+        <label for="Condition" class="form-label">Condition</label>
+        <input type="input" class="form-control" id="Condition" name="Condition" placeholder="ex : End Of Month" required>
+    </div>
+    <div class="mb-3">
+        <label for="AddDay" class="form-label">Add Day</label>
+        <input type="input" class="form-control" id="AddDay" name="AddDay" placeholder="ex : 0" required>
+        <div id="integer-error3" style="color: red; display: none;">Please enter an integer data type</div>
+    </div>
+    <div class="mb-3">
+        <label for="Percentage" class="form-label">Percentage</label>
+        <input type="input" class="form-control" id="Percentage" name="Percentage" placeholder="ex : 100" required>
+        <div id="decimal-error" style="color: red; display: none;">Please enter an decimal data type</div>
+    </div>
+    <div class="mb-3">
+        <label for="PPn" class="form-label">PPn</label>
+        <input type="input" class="form-control" id="PPn" name="PPn" placeholder="ex : 100" required>
+        <div id="decimal-error2" style="color: red; display: none;">Please enter an decimal data type</div>
+    </div>
+    <button type="submit" id="submitBtn" class="btn btn-primary" disabled>Confirm</button>
+</form>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        //get button ID
+        const xPeriodInput = document.getElementById("XPeriod");
+        const xRange = document.getElementById("XRange");
+        const addDay = document.getElementById("AddDay");
+        const Percentage = document.getElementById("Percentage");
+        const PPn = document.getElementById("PPn");
+        const submitBtn = document.getElementById("submitBtn");
+
+        //get error ID
+        const integerError = document.getElementById("integer-error");
+        const integerError2 = document.getElementById("integer-error2");
+        const integerError3 = document.getElementById("integer-error3");
+        const decimalError = document.getElementById("decimal-error");
+        const decimalError2 = document.getElementById("decimal-error2");
+
+        // xPeriodInput.addEventListener("input", function () {
+        //     // xPeriod validation to match integer numbers only
+        //     const integerRegex = /^-?\d+$/;
+        //     if (!integerRegex.test(xPeriodInput.value)) {
+        //         integerError.style.display = "block";
+        //     } else {
+        //         integerError.style.display = "none";
+        //     }
+        // });
+        // xRange.addEventListener("input", function () {
+        //     // xRange validation to match integer numbers only
+        //     const integerRegex = /^-?\d+$/;
+        //     if (!integerRegex.test(xRange.value)) {
+        //         integerError2.style.display = "block";
+        //     } else {
+        //         integerError2.style.display = "none";
+        //     }
+        // });
+        // addDay.addEventListener("input", function () {
+        //     // xRange validation to match integer numbers only
+        //     const integerRegex = /^-?\d+$/;
+        //     if (!integerRegex.test(addDay.value)) {
+        //         integerError3.style.display = "block";
+        //     } else {
+        //         integerError3.style.display = "none";
+        //     }
+        // });
+        // Percentage.addEventListener("input", function () {
+        //     // Regular expression to match decimal numbers
+        //     const decimalRegex = /^\d+(\.\d+)?$/;
+        //     if (!decimalRegex.test(Percentage.value)) {
+        //         decimalError.style.display = "block";
+        //     } else {
+        //         decimalError.style.display = "none";
+        //     }
+        // });
+        // PPn.addEventListener("input", function () {
+        //     // Regular expression to match decimal numbers
+        //     const decimalRegex = /^\d+(\.\d+)?$/;
+        //     if (!decimalRegex.test(PPn.value)) {
+        //         decimalError2.style.display = "block";
+        //     } else {
+        //         decimalError2.style.display = "none";
+        //     }
+        // });
+        function validateField(input, errorElement, regex) {
+            if (!regex.test(input.value)) {
+                errorElement.style.display = "block";
+            } else {
+                errorElement.style.display = "none";
+            }
+            checkErrors();
+        }
+
+        function checkErrors() {
+            const hasErrors = [integerError, integerError2, integerError3, decimalError, decimalError2]
+                .some(error => error.style.display === "block");
+            submitBtn.disabled = hasErrors;
+        }
+
+        xPeriodInput.addEventListener("input", () => validateField(xPeriodInput, integerError, /^-?\d+$/));
+        xRange.addEventListener("input", () => validateField(xRange, integerError2, /^-?\d+$/));
+        addDay.addEventListener("input", () => validateField(addDay, integerError3, /^-?\d+$/));
+        Percentage.addEventListener("input", () => validateField(Percentage, decimalError, /^\d+(\.\d+)?$/));
+        PPn.addEventListener("input", () => validateField(PPn, decimalError2, /^\d+(\.\d+)?$/));
+
+        checkErrors(); // Initial check to ensure button is disabled if any errors exist on load
+
+    });
+</script>
