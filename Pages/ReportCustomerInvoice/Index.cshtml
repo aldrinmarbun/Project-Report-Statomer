@@ -80,6 +80,7 @@
 <script>
     function redirectToNewTab() {
         const id = document.getElementById('IDInvoiceEdit').value
+        document.
 
         if (id && id !== "") {
             const url = '/PreviewInvoiceB/' + id;
@@ -88,9 +89,14 @@
     }
 </script>
 
-@* <a href="@Url.Action("GetPDFV2", new { invID = "2015" })">Download PDF</a> *@
-<form asp-page-handler="Data" method="post">
-    @* edit modal *@
+<script>
+    function getDate(fromDate, toDate){
+        document.getElementById('viewFromDate') = fromDate;
+        document.getElementById('viewToDate') = toDate;
+    }
+</script>
+
+<form asp-page-handler="Edit" method="post">
     <div id="EditModal" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -236,11 +242,11 @@
         </table>
     </div>
     <div class="modal-footer">
-@*         <asp:Button ID="btnAskQuestion" runat="server"
-                    Text="Test"
-                    OnClientClick="return editInv();"
-                    OnClick="btnAskQuestion_Click" />Test</asp:button> *@
-        <button type="submit" class="btn btn-primary" name="edit" value="change" runat="server">Edit</button>
+                @*         <asp:Button ID="btnAskQuestion" runat="server"
+        Text="Test"
+        OnClientClick="return editInv();"
+        OnClick="btnAskQuestion_Click" />Test</asp:button> *@
+        <button type="submit" class="btn btn-primary" name="edit" value="change">Edit</button>
         <button type="button" class="btn btn-info" name="edit" value="" onclick="redirectToNewTab()">Preview</button>
         <button type="submit" class="btn btn-info" name="edit" value="print">Export</button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
@@ -248,6 +254,14 @@
     </div>
     </div>
     </div>
+</form>
+
+@* <form asp-page-handler="View" method="post">
+
+</form> *@
+
+<form asp-page-handler="Data" method="post">
+    @* edit modal *@
 
     @* get data *@
 
@@ -295,7 +309,6 @@
     </div>
 
     @* example modal 3 *@
-
     <div id="exampleModal3" class="modal" tabindex="-1" role="dialog">
         <div class="modal-dialog" role="document">
             <div class="modal-content">
@@ -332,7 +345,7 @@
     </div>
     <div class="modal-footer">
                     @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-        <button type="submit" class="btn btn-primary">Confirm</button>
+        <button type="submit" class="btn btn-primary" onclick="getDate('dariTanggal3','sampaiTanggal3')">Confirm </button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
     </div>
     </div>
@@ -344,6 +357,9 @@
 <p>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#GetData">Get Data</button>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">View Data</button>
+    <input class="form-control" type="hidden" id="viewFromDate" name="viewFromDate">
+    <input class="form-control" type="hidden" id="viewToDate" name="viewToDate">
+
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
 
