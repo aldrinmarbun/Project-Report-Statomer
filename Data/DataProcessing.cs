@@ -42,8 +42,8 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		private static string _connectionString = @"Data Source=DESKTOP-TEST;"
-                                                + "Initial Catalog=Report.Production;Integrated Security=True;" ;
+		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+                                                + "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
         //SVR-SAP02\STMSERVER2022 for prod connection string

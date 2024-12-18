@@ -6979,7 +6979,7 @@ namespace Report.Data
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
-            existingP_Invoice.DueDateCalc = DataProcessing.calcDueDateV2(existingP_Invoice.InvoiceDate.Value, term);
+            existingP_Invoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,existingP_Invoice.InvoiceDate.Value, term);
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
 
