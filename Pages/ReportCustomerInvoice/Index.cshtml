@@ -79,20 +79,12 @@
 
 <script>
     function redirectToNewTab() {
-        const id = document.getElementById('IDInvoiceEdit').value
-        document.
+        const id = document.getElementById('IDInvoiceEdit').value;
 
         if (id && id !== "") {
             const url = '/PreviewInvoiceB/' + id;
             window.open(url, '_blank');
         }
-    }
-</script>
-
-<script>
-    function getDate(fromDate, toDate){
-        document.getElementById('viewFromDate') = fromDate;
-        document.getElementById('viewToDate') = toDate;
     }
 </script>
 
@@ -345,7 +337,7 @@
     </div>
     <div class="modal-footer">
                     @* <a class="btn btn-primary" asp-page-handler="CSV">Generate CSV</a> *@
-        <button type="submit" class="btn btn-primary" onclick="getDate('dariTanggal3','sampaiTanggal3')">Confirm </button>
+        <button type="submit" class="btn btn-primary">Confirm </button>
         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
     </div>
     </div>
@@ -357,6 +349,12 @@
 <p>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#GetData">Get Data</button>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">View Data</button>
+    <form asp-page-handler="ClearSession" method="post">
+        @if (Model.P_CustInvoice.Count() != 0 )
+        {
+            <button type="submit" class="btn btn-warning btn-sm">Clear Filter</button>
+        }
+    </form>
     <input class="form-control" type="hidden" id="viewFromDate" name="viewFromDate">
     <input class="form-control" type="hidden" id="viewToDate" name="viewToDate">
 

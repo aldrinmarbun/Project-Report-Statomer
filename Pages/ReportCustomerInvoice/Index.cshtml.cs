@@ -350,7 +350,11 @@ namespace Report.Pages.ReportCustomerInvoice
             return Page();
         }
 
-
+        public IActionResult OnPostClearSession()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToPage();
+        }
 
         public ActionResult OnPostData(string PaymentTerm, string Bank)
         {

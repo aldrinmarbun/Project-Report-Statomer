@@ -106,6 +106,12 @@ namespace Report.Pages.ReportDeliveryNote
         //    }
         //}
 
+        public IActionResult OnPostClearSession()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToPage();
+        }
+
         public ActionResult OnPostData(DateTime FromDate,DateTime ToDate, string namaCustomer)
         {
             ByDSync byDSync = new ByDSync(_context);
