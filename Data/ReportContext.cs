@@ -65,6 +65,8 @@ namespace Report.Data
 		public DbSet<Report.Models.PNLJournalInfo> PNLJournalInfoContext { get; set; } = default!;
 		public DbSet<Report.Models.PNLJournalItem> PNLJournalItemContext { get; set; } = default!;
 
+		public DbSet<Report.Models.PNLReportData> PNLReportContext {get;set;} = default!;
+
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -207,6 +209,7 @@ namespace Report.Data
 			// PNL
 			modelBuilder.Entity<PNLJournalInfo>().ToTable("PNLJournalInfo");
 			modelBuilder.Entity<PNLJournalItem>().ToTable("PNLJournalItem");
+			modelBuilder.Entity<PNLReportData>().ToTable("tbPNLReport");
 
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
