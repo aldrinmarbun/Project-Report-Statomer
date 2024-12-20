@@ -7027,6 +7027,8 @@ namespace Report.Data
 
             client.Dispose();
         }
+        
+
         public string EditInvoice(string note, string itemnote, string invid, string sig, string bank, string term)
         {
             string cntdata = "";
@@ -7062,6 +7064,193 @@ namespace Report.Data
             taxcontext.SaveChanges();
 
 
+        }
+
+        public string getPNLReportData_SAPTReport(int fiscalPeriod, int fiscalYear){
+            
+
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string PNLReport_URI = param.uriAPI["PNLReportURI"];
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    
+                    string currApiTarget = String.Format(PNLReport_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    // Retry 3x
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        
+                        int jsonFiscalPeriod = entryData.Value<int?>("CFISCPER") ?? default;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCAMOUNT_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("RCAMOUNT_CURRCOMP") ?? default;
+                        
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        
+                        bool isInDB = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode));
+
+                        bool isInMem = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                    &&    pnl.FiscalYear == fiscalYear
+                                                                                    &&    pnl.GLCode.Equals(GLCode));
+                        if (isInDB || isInMem) {
+                            // Update
+                            PNLReportData existingEntry = null;
+                            
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.PNLReportContext
+                                                    .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                     &&    pnl.FiscalYear == fiscalYear
+                                                                                     &&    pnl.GLCode.Equals(GLCode));
+                            } else {
+                                existingEntry = this.taxcontext.PNLReportContext.Local
+                                                    .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                     &&    pnl.FiscalYear == fiscalYear
+                                                                                     &&    pnl.GLCode.Equals(GLCode));
+                            }
+
+                            if (existingEntry != null) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.closingStep = closingStep;
+
+                                existingEntry.currencyAmount = currencyAmount;
+                                existingEntry.currencyCode = currencyCode;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+                                
+                                existingEntry.SyncTime = syncTime;
+
+                                this.taxcontext.Update<PNLReportData>(existingEntry);
+                                updateCounter++;
+                            }
+
+                        } 
+                        else if (!isInDB && !isInMem) 
+                        {
+                            // Add
+                            PNLReportData newReportEntry = new PNLReportData();
+
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                    &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode));
+
+                            bool s2 = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                        &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode));
+
+                            if (!s1 && !s2) {
+                                this.taxcontext.Add<PNLReportData>(newReportEntry);
+                                addCounter++;
+                            }
+                        }
+
+
+                    }
+
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+                    
+                }
+
+
+
+
+            }
+
+
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+
+
+            return reutValue;
         }
 
 

@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=DESKTOP-TEST;"
+		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
@@ -622,10 +622,18 @@ namespace Report.Data {
 
 					procInvoice.Signature = signature;
 
-					
-					context.P_InvoiceContext.Add(procInvoice);
-					
+					// Need more safety 
+					// Since multiple ops is possible -> so check it again
+
+					// Not In DB n IN Mem
+					P_CustInvoice s1 = context.P_InvoiceContext.FirstOrDefault(pc => pc.InvoiceID == procInvoice.InvoiceID) ?? null;
+					P_CustInvoice s2 = context.P_InvoiceContext.Local.FirstOrDefault(pc => pc.InvoiceID == procInvoice.InvoiceID) ?? null;
+					if (s1 == null && s2 == null) {
+						context.P_InvoiceContext.Add(procInvoice);
 					}
+					
+					
+				}
 
 
 
@@ -853,12 +861,19 @@ namespace Report.Data {
 					
 					procItem.processDateTime = DateTime.Now;
 
-					_context.P_InvoiceItemContext.Add(procItem);
+					// Not In DB n IN Mem
+					P_CustInvoiceItem? s1 = _context.P_InvoiceItemContext.FirstOrDefault(pc => pc.InvoiceID == procItem.InvoiceID && pc.ItemID == procItem.ItemID) ?? null;
+					P_CustInvoiceItem? s2 = _context.P_InvoiceItemContext.Local.FirstOrDefault(pc => pc.InvoiceID == procItem.InvoiceID && pc.ItemID == procItem.ItemID) ?? null;
+					if (s1 == null && s2 == null) {
+						// context.P_InvoiceContext.Add(procInvoice);
+						_context.P_InvoiceItemContext.Add(procItem);
+					}
+					
 				}
 
 			} else {
 				// Update
-				CustInvoice invoiceInDb = context.CustInvoice.FirstOrDefault( a => a.InvID == rawInvoiceItem.Item_InvID ) ?? null ;
+				CustInvoice invoiceInDb = _context.CustInvoice.FirstOrDefault( a => a.InvID == rawInvoiceItem.Item_InvID ) ?? null ;
 				
 				bool shouldUpdate = true;
 				if (lastChange == null || invoiceInDb == null) { shouldUpdate = true;}

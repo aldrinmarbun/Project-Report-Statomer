@@ -2017,6 +2017,9 @@ namespace Report.Models
         // Year
         public int FiscalYear {get; set;}
 
+        // ClosingStep
+        [Column(TypeName = "varchar(64)")]
+        public string closingStep {get; set;}
 
         // currencyAmount
         [Column(TypeName = "decimal(18,6)")]
