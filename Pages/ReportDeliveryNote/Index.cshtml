@@ -64,7 +64,7 @@
 
 <script>
     function redirectToNewTab() {
-        const id = document.getElementById('DeliveryNoteValue').value
+        const id = document.getElementById('DeliveryNoteValue').value;
 
         if (id && id !== "") {
             const url = '/PreviewDeliveryNote/' + id;
@@ -242,6 +242,12 @@
 <p>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal2">Get Data</button>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#ViewData2">View Data</button>
+    <form asp-page-handler="ClearSession" method="post">
+        @if (Model.DeliveryNote != null)
+        {
+            <button type="submit" class="btn btn-warning btn-sm">Clear Filter</button>
+        }
+    </form>
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
 
@@ -255,7 +261,7 @@
                     <th>Release Status</th>
                     <th>Product Recipient Name</th>
                     <th>Ship From Location ID</th>
-                    <th>Shipment Date</th>
+                    <th>Arrival Date</th>
                     <th>Cancellation Status</th>
                     <th>Delivery Type</th>
                     <th>FgPrint</th>
@@ -271,7 +277,7 @@
                         <td>@data.ReleaseStatusCodeText</td>
                         <td>@data.PRPName_FormattedName</td>
                         <td>@data.SFL_LocationID</td>
-                        <td>@data.SP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
+                        <td>@data.AP_StartDateTime?.ToString("yyyy-MM-dd")</td> <!-- Format date if not null -->
                         <td>@data.CancellationStatusCodeText</td>
                         <td>@data.ProcessingTypeCodeText</td>
                         <td>@P_DelNote.fgPrint</td>

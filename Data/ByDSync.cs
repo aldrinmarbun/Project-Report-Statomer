@@ -53,8 +53,8 @@ namespace Report.Data
             //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             if (!optionsBuilder.IsConfigured)
             {
-                //optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
         }
@@ -4431,8 +4431,6 @@ namespace Report.Data
                         var m = 0;
                         if ((LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear) || (ReleaseStatusCode.Equals("4") || ReleaseStatusCode.Equals("5"))) {
                             UpdateFlag = 1;
-
-
                         };
 
                         if (existingInvoice != null)
@@ -4441,7 +4439,6 @@ namespace Report.Data
                             {
                                 existingInvoice.exchangeRate = exchangeRate;
                                 existingInvoice.exchangeDate = exchangeDate;
-
                                 existingInvoice.ObjectID = ObjectID;
                                 existingInvoice.Date = Date;
                                 existingInvoice.InvID = ID;
@@ -4594,7 +4591,6 @@ namespace Report.Data
                                 existingInvoice.text_TypeCodeText = Text_TypeCodeText;
                                 foreach (var item in itemArray)
                                 {
-                                    CustInvoiceItem existingcustomerinvoiceitem = new CustInvoiceItem();
                                     if (item == null)
                                     {
                                         break;
@@ -4644,6 +4640,8 @@ namespace Report.Data
                                             continue;
                                         }
                                     }
+
+                                    CustInvoiceItem existingcustomerinvoiceitem = taxcontext.CustInvoiceItem.SingleOrDefault(a => a.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
 
                                     if (GeneralItem.Count() > 0)
                                     {
@@ -4773,12 +4771,12 @@ namespace Report.Data
                                         existingcustomerinvoiceitem.ItemText_FormattedText = Text["FormattedText"]?.ToString() ?? " ";
                                     }
 
-                                    taxcontext.CustInvoiceItem.Add(existingcustomerinvoiceitem);
+                                    taxcontext.CustInvoiceItem.Update(existingcustomerinvoiceitem);
                                     Task<int> processTaskOldItem = DataProcessing.processCustInvoiceItemV2(context: taxcontext, existingcustomerinvoiceitem, existingInvoice.LastChangeDateTime);
                                     processTaskOldItem.Wait();
                                 }
 
-                                taxcontext.CustInvoice.Add(existingInvoice);
+                                taxcontext.CustInvoice.Update(existingInvoice);
                                 Task<int> processTaskOldInvoice = DataProcessing.processCustInvoiceV2(context: taxcontext, rawInvoice: existingInvoice);
                                 processTaskOldInvoice.Wait();
                                 incNumber++;
@@ -5164,7 +5162,7 @@ namespace Report.Data
 
                 int entries = taxcontext.SaveChanges();
                 System.Diagnostics.Debug.WriteLine("Save Changes Called");
-                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database using v2.";
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database";
                 //cntData = $"{entries} customer(s) updated.";
                 //if (incNumber > 0) {
                 //	 // Task<(int statusCode, string result)> 
@@ -6103,6 +6101,15 @@ namespace Report.Data
                                     existingDelivNote.STL_UUID = STL_UUID;
                                     existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
                                     existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                    existingDelivNote.STLPA_ObjectID = STLPA_ObjectID;
+                                    existingDelivNote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
+                                    existingDelivNote.STLPA_CityName = STLPA_CityName;
+                                    existingDelivNote.STLPA_CountryCode = STLPA_CountryCode;
+                                    existingDelivNote.STLPA_CountryCodeText = STLPA_CountryCodeText;
+                                    existingDelivNote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
+                                    existingDelivNote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
+                                    existingDelivNote.STLPA_StreetName = STLPA_StreetName;
+                                    existingDelivNote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
                                 }
                                 if (VP_ObjectID != null | VP_ObjectID != "")
                                 {
@@ -6186,16 +6193,14 @@ namespace Report.Data
                                     existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
                                     existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                                 }
+                                existingDelivNote.TN_Text_AEC = Text_AEC;
+                                existingDelivNote.TN_Text_CI = Text_CI;
 
                                 foreach (var item in itemArray)
                                 {
 
-                                    if (item == null)
-                                    {
-                                        break;
-                                    }
-
                                     var GeneralItem = new Dictionary<string, object>();
+
                                     bool stop = false;
                                     for (int i = 0; i < item.Count() && !stop; i++)
                                     {
@@ -6206,12 +6211,16 @@ namespace Report.Data
                                         }
                                     }
 
-                                    // Created only after ObjectID exist
-                                    DeliveryNoteItem deliverynoteitem = this.taxcontext.DeliveryNoteItem.SingleOrDefault(c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
-                                    if (GeneralItem != null)
+                                    DeliveryNoteItem deliverynoteitem = taxcontext.DeliveryNoteItem.SingleOrDefault(c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
+                                    if (item == null)
+                                    {
+                                        break;
+                                    }
+                                    if (GeneralItem.Count() != 0)
                                     {
                                         deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
                                         deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
+                                        deliverynoteitem.Item_UUID = GeneralItem["Item_UUID"].ToString();
                                         deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
                                         deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
                                         deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
@@ -6238,7 +6247,7 @@ namespace Report.Data
                                         }
                                     }
 
-                                    if (Quantity != null)
+                                    if (Quantity.Count() != 0)
                                     {
                                         deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
                                         deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
@@ -6259,13 +6268,14 @@ namespace Report.Data
                                         }
                                     }
 
-                                    if (Reference != null)
+                                    if (Reference.Count() != 0)
                                     {
                                         deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
                                         deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
                                         deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
                                         deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
                                         deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
+                                        deliverynoteitem.ItemReference_PoID = Reference["PO_ID"].ToString();
                                         deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
                                         deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
                                         deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
@@ -6285,7 +6295,7 @@ namespace Report.Data
                                         }
                                     }
 
-                                    if (Seller != null)
+                                    if (Seller.Count() != 0)
                                     {
                                         deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
                                         deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
@@ -6312,7 +6322,7 @@ namespace Report.Data
                                         }
                                     }
 
-                                    if (Buyer != null)
+                                    if (Buyer.Count() != 0)
                                     {
                                         deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
                                         deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
@@ -6338,7 +6348,7 @@ namespace Report.Data
                                         }
                                     }
 
-                                    if (Responsible != null)
+                                    if (Responsible.Count() != 0)
                                     {
                                         deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
                                         deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
@@ -6350,44 +6360,101 @@ namespace Report.Data
                                         deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
                                     }
 
+                                    var Text = new Dictionary<string, object>();
+
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Text")
+                                        {
+                                            Text = item[i];
+                                            stop = true;
+                                        }
+                                    }
+
+                                    if (Text.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
+                                        deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemText_Text = Text["Text"].ToString();
+                                        // deliverynoteitem.ItemText_Text = (string) Text["Text"];
+
+
+
+                                    }
+                                    else
+                                    {
+                                        // InCase of NULL
+                                        if (deliverynoteitem.ItemText_Text == null
+                                         || deliverynoteitem.ItemText_Text == " "
+                                         || deliverynoteitem.ItemText_Text == "")
+                                        {
+                                            if (itemTextArrayForce.Count >= 1)
+                                            {
+                                                deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
+                                            }
+                                            else
+                                            {
+                                                // Failure to get Data -> fallback call so
+                                                string SaleOrderID = deliverynoteitem.ItemReference_ID;
+
+
+                                                // now call other function to get ItemText -> Customer Information
+                                                string? container = this.getItemText_FromSalesOrder(SaleOrderID);
+
+                                                if (container != null)
+                                                {
+                                                    deliverynoteitem.ItemText_Text = container;
+                                                }
+                                            }
+                                        }
+
+                                    }
+
                                     // DeliveryNoteMaterialDetail
                                     foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
                                     {
                                         // itemMaterialDetail contain data necesarry to 
                                         // construct DeliveryNoteMaterialDetail object
-                                        // DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
-                                        DeliveryNoteMaterialDetail materialDetail = this.taxcontext.DeliveryNoteMaterialDetail.SingleOrDefault(c => c.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                        if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
+                                        {
+                                            DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.MaterialQuantity_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                            materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
+                                            materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+                                            materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+                                            materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+                                            materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+                                            materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+                                            materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
 
-                                        materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
-                                        materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
-                                        materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
-                                        materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
-                                        materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
-                                        materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+                                            // Need to be casted into DateTime?
+                                            // from object type
+                                            materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
+                                            materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
 
-                                        // Need to be casted into DateTime?
-                                        // from object type
-                                        materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
-                                        materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+                                            materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+                                            materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+                                            materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+                                            materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
 
-                                        materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
-                                        materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
-                                        materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-                                        materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
-
-                                        // Using DbContext from ByDSync class
-                                        // to add new DeliveryNoteMaterialDetail
-                                        // into localDb
-                                        this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+                                            // Using DbContext from ByDSync class
+                                            // to add new DeliveryNoteMaterialDetail
+                                            // into localDb
+                                            this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+                                            Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
+                                            processTask2.Wait();
+                                        }
                                     }
-
                                     taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
+
                                 }
 
-                                taxcontext.DeliveryNote.Update(existingDelivNote);
+                                taxcontext.DeliveryNote.Update(deliverynote);
+                                Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
+                                processTask.Wait();
                                 incNumber++;
                             }
                         }
@@ -6800,11 +6867,6 @@ namespace Report.Data
                                                 deliverynoteitem.ItemText_Text = container;
                                             }
 
-
-
-
-
-
                                         }
 
 
@@ -6864,7 +6926,7 @@ namespace Report.Data
 
                 taxcontext.SaveChanges();
 
-                cntData = incNumber != 0 ? $"{incNumber} note(s) updated." : "No new data to update.";
+                cntData = incNumber != 0 ? $"{incNumber} note(s) updated." : "Data already in database";
             }
             return cntData;
         }
