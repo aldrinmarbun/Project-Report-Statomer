@@ -60,6 +60,13 @@ namespace Report.Miscs
             // Accepting only few parameter
             uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text,Item/ItemText/TypeCode&$filter=ID eq '{0}'";
 
+            // Report API
+            uriAPI["PNLReportURI"] = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cc_home_analytics.svc/"
+                                    +"RPFINGLAU04_Q0001QueryResults"
+                                    +"?$format=json"
+                                    +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
+                                    +"&$top=50&$skip={2}";
 
             tableName = new Dictionary<string, string>();
 
@@ -85,12 +92,12 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "@Statomer9!";
 
             //Untuk Testing
-            //securityWorkcenter["Username"] = "aldrin@bravura.co.id";
-            //securityWorkcenter["Password"] = "Marbunaldrin@00";
+            securityWorkcenter["Username"] = "aldrin@bravura.co.id";
+            securityWorkcenter["Password"] = "Marbunaldrin@00";
 
             //Untuk Production
-            securityWorkcenter["Username"] = "yedi@statomer.com";
-            securityWorkcenter["Password"] = "Yedi@23456789";
+            //securityWorkcenter["Username"] = "yedi@statomer.com";
+            //securityWorkcenter["Password"] = "Yedi@23456789";
 		}
     }
 }
