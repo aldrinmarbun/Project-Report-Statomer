@@ -7066,6 +7066,36 @@ namespace Report.Data
 
         }
 
+        public string getPNLReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getPNLReportData_SAPTReport(fiscalPeriodEnd, fiscalYear);
+                return "Success";
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getPNLReportData_SAPTReport(start, fiscalYear);
+                    start++;
+                }
+                return "Success";
+            
+            }
+            
+            return "Failed";
+        }
+
         public string getPNLReportData_SAPTReport(int fiscalPeriod, int fiscalYear){
             
 
@@ -7139,12 +7169,17 @@ namespace Report.Data
                         
                         bool isInDB = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
                                                                                 &&    pnl.FiscalYear == fiscalYear
-                                                                                &&    pnl.GLCode.Equals(GLCode));
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
 
-                        bool isInMem = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                        bool isInMem = this.taxcontext.PNLReportContext.Local.Any(pnl =>  pnl.FiscalPeriod == jsonFiscalPeriod
                                                                                     &&    pnl.FiscalYear == fiscalYear
-                                                                                    &&    pnl.GLCode.Equals(GLCode));
-                        if (isInDB || isInMem) {
+                                                                                    &&    pnl.GLCode.Equals(GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
+
+                        bool isSkip = GLCode.Equals("0PLRESULT");
+                        if ((isInDB || isInMem)) {
+                            bool isUpdate = false;
                             // Update
                             PNLReportData existingEntry = null;
                             
@@ -7152,15 +7187,19 @@ namespace Report.Data
                                 existingEntry = this.taxcontext.PNLReportContext
                                                     .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
                                                                                      &&    pnl.FiscalYear == fiscalYear
-                                                                                     &&    pnl.GLCode.Equals(GLCode));
+                                                                                     &&    pnl.GLCode.Equals(GLCode)
+                                                                                     &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
                             } else {
                                 existingEntry = this.taxcontext.PNLReportContext.Local
                                                     .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
                                                                                      &&    pnl.FiscalYear == fiscalYear
-                                                                                     &&    pnl.GLCode.Equals(GLCode));
+                                                                                     &&    pnl.GLCode.Equals(GLCode)
+                                                                                     &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
                             }
 
-                            if (existingEntry != null) {
+                            if (isUpdate) {
                                 
                                 existingEntry.FiscalYear = fiscalYear;
                                 existingEntry.FiscalPeriod = jsonFiscalPeriod;
@@ -7174,13 +7213,14 @@ namespace Report.Data
                                 existingEntry.GLCode = GLCode;
                                 
                                 existingEntry.SyncTime = syncTime;
-
-                                this.taxcontext.Update<PNLReportData>(existingEntry);
-                                updateCounter++;
+                                if (!isSkip) {
+                                    this.taxcontext.Update<PNLReportData>(existingEntry);
+                                    updateCounter++;
+                                }       
                             }
 
                         } 
-                        else if (!isInDB && !isInMem) 
+                        else if (!(isInDB || isInMem)) 
                         {
                             // Add
                             PNLReportData newReportEntry = new PNLReportData();
@@ -7201,13 +7241,15 @@ namespace Report.Data
                             // safety measure
                             bool s1 = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
                                                                                     &&    pnl.FiscalYear == newReportEntry.FiscalYear 
-                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode));
+                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
 
                             bool s2 = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
                                                                                         &&    pnl.FiscalYear == newReportEntry.FiscalYear 
-                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode));
+                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                        &&    pnl.closingStep.Equals(closingStep));
 
-                            if (!s1 && !s2) {
+                            if (!s1 && !s2 && !isSkip) {
                                 this.taxcontext.Add<PNLReportData>(newReportEntry);
                                 addCounter++;
                             }
@@ -7226,6 +7268,8 @@ namespace Report.Data
 
 
             }
+
+            this.taxcontext.SaveChanges();
 
 
             string reutValue = "";
