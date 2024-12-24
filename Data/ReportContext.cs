@@ -62,10 +62,9 @@ namespace Report.Data
         public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
 
 		// PNL
-		public DbSet<Report.Models.PNLJournalInfo> PNLJournalInfoContext { get; set; } = default!;
-		public DbSet<Report.Models.PNLJournalItem> PNLJournalItemContext { get; set; } = default!;
-
 		public DbSet<Report.Models.PNLReportData> PNLReportContext {get;set;} = default!;
+		public DbSet<Report.Models.PNLCoaMaster> PNLCoaContext { get; set; } = default!;
+		// END PNL
 
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
@@ -207,9 +206,8 @@ namespace Report.Data
 			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
 
 			// PNL
-			modelBuilder.Entity<PNLJournalInfo>().ToTable("PNLJournalInfo");
-			modelBuilder.Entity<PNLJournalItem>().ToTable("PNLJournalItem");
 			modelBuilder.Entity<PNLReportData>().ToTable("tbPNLReport");
+			modelBuilder.Entity<PNLCoaMaster>().ToTable("tbPNLCoaMaster");
 
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;

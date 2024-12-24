@@ -68,6 +68,15 @@ namespace Report.Miscs
                                     +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
                                     +"&$top=50&$skip={2}";
 
+            uriAPI["PNLReportAdminURI"] = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cc_home_analytics.svc/"
+                                    + "RPFINGLAU02_Q0001QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CGLACCT,TGLACCT,FCDEBIT_CURRCOMP,FCCREDIT_CURRCOMP,"
+                                    + "RCCREDIT_CURRCOMP,KCBALANCE_CURRCOMP,TCOST_CTR_UUID,"
+                                    + "CCOST_CTR_UUID,CPROFITCTR_UUID,C1COST_CTR_UUIDsPROFITCTR,TCLOSESTEP,UCBALANCE_CURRCOMP"
+                                    + "&$filter=startswith(CGLACCT,'42') and PARA_FISCYEARPER eq 0{0}{1}"
+                                    + "&$top=50&$skip={2}";
+
             tableName = new Dictionary<string, string>();
 
             tableName["SupplierInvoice"] = "PLContainer";
