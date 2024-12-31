@@ -66,6 +66,11 @@ namespace Report.Data
 		public DbSet<Report.Models.PNLCoaMaster> PNLCoaContext { get; set; } = default!;
 		// END PNL
 
+		// RawMat & Finished Goods
+
+		public DbSet<Report.Models.RnFReportData> RnFReportDataContext { get; set; } = default!;
+
+		// RawMat & Finished Goods END
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -208,6 +213,10 @@ namespace Report.Data
 			// PNL
 			modelBuilder.Entity<PNLReportData>().ToTable("tbPNLReport");
 			modelBuilder.Entity<PNLCoaMaster>().ToTable("tbPNLCoaMaster");
+
+			// Raw Material && Finished Goods
+			modelBuilder.Entity<RnFReportData>().ToTable("tbRawMatnFinishedGoods");
+
 
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
