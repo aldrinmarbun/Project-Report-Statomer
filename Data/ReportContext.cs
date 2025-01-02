@@ -215,7 +215,7 @@ namespace Report.Data
 			modelBuilder.Entity<PNLCoaMaster>().ToTable("tbPNLCoaMaster");
 
 			// Raw Material && Finished Goods
-			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialGoods");
+			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialReportData");
 
 
 			// TimeStamp for Seeding
