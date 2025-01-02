@@ -20,6 +20,39 @@ namespace Report.Miscs
         public string workcenterURI;
         public string customWorkcenterURI;
 
+        public string workcenterBaseURI;
+
+        private void PopulateCredentialsFromFile(string filePath = "Credential.txt")
+        {
+            try
+            {
+                if (File.Exists(filePath))
+                {
+                    string[] lines = File.ReadAllLines(filePath);
+
+                    foreach (string line in lines)
+                    {
+                        if (line.StartsWith("Username :"))
+                        {
+                            securityWorkcenter["Username"] = line.Replace("Username :", "").Trim();
+                        }
+                        else if (line.StartsWith("Password :"))
+                        {
+                            securityWorkcenter["Password"] = line.Replace("Password :", "").Trim();
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"File not found: {filePath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error reading credentials file: " + ex.Message);
+                // Handle exceptions appropriately, e.g., log the error
+            }
+        }
         public Parameters()
         {
             //workcenterURI = "https://my359301.sapbydesign.com/sap/byd/odata/analytics/ds/";
@@ -27,6 +60,9 @@ namespace Report.Miscs
 
             workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            workcenterBaseURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/";
+
+
             //workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             //customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
@@ -61,14 +97,14 @@ namespace Report.Miscs
             uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text,Item/ItemText/TypeCode&$filter=ID eq '{0}'";
 
             // Report API
-            uriAPI["PNLReportURI"] = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cc_home_analytics.svc/"
+            uriAPI["PNLReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
                                     +"RPFINGLAU04_Q0001QueryResults"
                                     +"?$format=json"
                                     +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
                                     +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
                                     +"&$top=50&$skip={2}";
 
-            uriAPI["PNLReportAdminURI"] = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cc_home_analytics.svc/"
+            uriAPI["PNLReportAdminURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
                                     + "RPFINGLAU02_Q0001QueryResults"
                                     + "?$format=json"
                                     + "&$select=CGLACCT,TGLACCT,FCDEBIT_CURRCOMP,FCCREDIT_CURRCOMP,"
@@ -76,6 +112,28 @@ namespace Report.Miscs
                                     + "CCOST_CTR_UUID,CPROFITCTR_UUID,C1COST_CTR_UUIDsPROFITCTR,TCLOSESTEP,UCBALANCE_CURRCOMP"
                                     + "&$filter=startswith(CGLACCT,'42') and PARA_FISCYEARPER eq 0{0}{1}"
                                     + "&$top=50&$skip={2}";
+
+            uriAPI["RawMatReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU14_Q0002QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CACCBTT,TACCBTT,CGLACCT,TGLACCT,CMATERIAL,TMATERIAL,KCEND_AMT,"
+                                    + "KCEND_QTY,KCIN_AMT,KCIN_QTY,KCOUT_AMT,KCOUT_QTY,KCOPEN_AMT,KCOPEN_QTY,UCOPEN_QTY,UCOPEN_AMT"
+                                    + "&$top=50&$skip={1}&$inlinecount=allpages"
+                                    + "&$filter=PARA_ACCYEARPER ge {0} and PARA_ACCYEARPER le {0} "
+                                    + "and (PARA_PRDCTGYID eq '3050' or PARA_PRDCTGYID eq '3060' or "
+                                    + "PARA_PRDCTGYID eq '3070' or PARA_PRDCTGYID eq '3080')";
+
+            uriAPI["FinishedGoodsReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU14_Q0002QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CACCBTT,TACCBTT,CGLACCT,TGLACCT,CMATERIAL,TMATERIAL,KCEND_AMT,"
+                                    + "KCEND_QTY,KCIN_AMT,KCIN_QTY,KCOUT_AMT,KCOUT_QTY,KCOPEN_AMT,KCOPEN_QTY,UCOPEN_QTY,UCOPEN_AMT"
+                                    + "&$top=50&$skip={1}&$inlinecount=allpages"
+                                    + "&$filter=PARA_ACCYEARPER ge {0} and PARA_ACCYEARPER le {0} "
+                                    + "and (PARA_PRDCTGYID eq '3010' or PARA_PRDCTGYID eq '3020' or "
+                                    + "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
+
+            // uriAP
 
             tableName = new Dictionary<string, string>();
 
@@ -101,12 +159,14 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "@Statomer9!";
 
             //Untuk Testing
-            securityWorkcenter["Username"] = "aldrin@bravura.co.id";
-            securityWorkcenter["Password"] = "Marbunaldrin@00";
+            // securityWorkcenter["Username"] = "aldrin@bravura.co.id";
+            // securityWorkcenter["Password"] = "Marbunaldrin@00";
 
             //Untuk Production
             //securityWorkcenter["Username"] = "yedi@statomer.com";
             //securityWorkcenter["Password"] = "Yedi@23456789";
+
+            PopulateCredentialsFromFile();
 		}
     }
 }

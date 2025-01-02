@@ -68,7 +68,7 @@ namespace Report.Data
 
 		// RawMat & Finished Goods
 
-		public DbSet<Report.Models.RnFReportData> RnFReportDataContext { get; set; } = default!;
+		public DbSet<Report.Models.RawMaterialReportData> RawMaterialReportDataContext { get; set; } = default!;
 
 		// RawMat & Finished Goods END
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
@@ -215,7 +215,7 @@ namespace Report.Data
 			modelBuilder.Entity<PNLCoaMaster>().ToTable("tbPNLCoaMaster");
 
 			// Raw Material && Finished Goods
-			modelBuilder.Entity<RnFReportData>().ToTable("tbRawMatnFinishedGoods");
+			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialGoods");
 
 
 			// TimeStamp for Seeding

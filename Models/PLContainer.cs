@@ -1905,8 +1905,8 @@ namespace Report.Models
     // On RawData -> Insert / Update
     // Automaticaly add to procData
 
-    // Rawmat & FinishedGoods
-    public class RnFReportData {
+    // Rawmat
+    public class RawMaterialReportData {
         // DB ID
         [Key]
         [Column(TypeName = "int")]
@@ -1918,6 +1918,13 @@ namespace Report.Models
 
         // Year
         public int FiscalYear {get; set;}
+
+        [Column(TypeName = "varchar(16)")]
+        public string transactionTypeCode {get; set;}
+
+        [Column(TypeName = "varchar(128)")]
+        public string transactionTypeText {get; set;}
+
 
         [Column(TypeName = "varchar(128)")]
         public string materialCode {get; set;}
