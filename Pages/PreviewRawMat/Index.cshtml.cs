@@ -16,35 +16,37 @@ namespace TaxIdnProject.Pages.PreviewRawMat
         }
         public string Base64Str = "";
         public string Title = "";
-        public void OnGet(int month, int year, int monthEnd)
+        public void OnGet(int month, int year, int monthEnd, int yearEnd)
         {
-            if (month == monthEnd)
+            if ((month == monthEnd) && (year == yearEnd))
             {
                 monthEnd = 0;
+                yearEnd = 0;
             }
 
             if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
-                this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
+                this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
             }
             else if (monthEnd == 0)
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
-                this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year;
+                this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+                this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year;
             }
         }
 
 
-        public byte[] GetPDFDetail_Interval(int Month, int Year, int MonthEnd)
+        public byte[] GetPDF_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Detail_Interval_V0.1";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
             param["FiscalPeriodStart"] = Month;
             param["FiscalPeriodEnd"] = MonthEnd;
-            param["FiscalYear"] = Year;
+            param["FiscalYearStart"] = Year;
+            param["FiscalYearEnd"] = YearEnd;
             Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
             pdfBytesTask.Wait();
             byte[] pdfBytes = pdfBytesTask.Result;
@@ -52,9 +54,9 @@ namespace TaxIdnProject.Pages.PreviewRawMat
             return pdfBytes;
         }
 
-        public byte[] GetPDFDetail(int Month, int Year)
+        public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Detail";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
