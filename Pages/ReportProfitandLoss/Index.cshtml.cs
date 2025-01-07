@@ -58,8 +58,6 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
                         result = byDSync.getPNLReportData_SAPReport_Interval(month, (int) Endmonth, year);
 
                     }
-                
-                
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
