@@ -1735,6 +1735,8 @@ namespace Report.Models
         [Column(TypeName = "varchar(32)")]
         public string ProposedAcceptanceStatusCode	 { get; set; }
 
+        public DateTime? ProductionDateTime { get; set; }
+
         public DateTime? LastChangeDateTime { get; set; }
         public DateTime? CreationDateTime { get; set; }
 
@@ -1789,6 +1791,10 @@ namespace Report.Models
 
         [Column(TypeName = "varchar(32)")]
         public string FindingMethod { get; set; }
+
+
+        [Column(TypeName = "varchar(1)")]
+        public string fgActive {get; set;}
 
     }
 

@@ -7890,7 +7890,7 @@ namespace Report.Data
                 // Change le to lt
                 // less than or equal -> less than
                 string uriAPI = String.Concat(param.uriAPI["Inspection"],
-                "&$expand=Finding/FindingCategory&$filter=CreationDateTime ge datetimeoffset'{0}' "
+                "&$expand=Finding/FindingCategory,BusinessTransactionDocumentReference&$filter=CreationDateTime ge datetimeoffset'{0}' "
                 + "and CreationDateTime le datetimeoffset'{1}'"
                 + "&$top=100&$skip={2}");
 
@@ -7932,8 +7932,8 @@ namespace Report.Data
 
                         // Check is in taxcontext
                         // on MEM check it too
-                        Inspection inspectionData = this.taxcontext.InspectionContext.Local.SingleOrDefault(i => i.InspectionID == inspectionID);
-                        bool isAdd = inspectionData == null;
+                        Inspection inspectionData = this.taxcontext.InspectionContext.SingleOrDefault(i => i.InspectionID.Equals(inspectionID));
+                        bool isAdd = !this.taxcontext.InspectionContext.Any<Inspection>(ii => ii.InspectionID.Equals(inspectionID));
                         bool isUpdate = false;
                         if (isAdd) {
                             inspectionData = new Inspection();
@@ -7962,6 +7962,17 @@ namespace Report.Data
 
                             inspectionData.CreationDateTime = entryData.Value<DateTime?>("CreationDateTime");
 
+                            //inspectionData.ProductionDateTime = entryData.Value<DateTime?>("EndDate");
+                            DateTime? prodDate = DateTime.MinValue;
+
+                            JArray BTDRArray = entryData.Value<JArray>("BusinessTransactionDocumentReference");
+                            foreach (JToken reff in BTDRArray) {
+                                prodDate = reff.Value<DateTime?>("EndDateTime");
+                            }
+
+                            inspectionData.ProductionDateTime = prodDate;
+
+
                         }
 
                         if (isAdd) {
@@ -7977,7 +7988,7 @@ namespace Report.Data
                         foreach (JToken finding in InspectionFindingArray) {
 
                             string findingID = finding.Value<string>("ID");
-                            InspectionFinding findingInDB = this.taxcontext.InspectionFindingContext.Local.SingleOrDefault<InspectionFinding>(p => p.FindingID == findingID);
+                            InspectionFinding findingInDB = this.taxcontext.InspectionFindingContext.SingleOrDefault<InspectionFinding>(p => p.FindingID.Equals(findingID));
                             if (isAdd) { findingInDB = new InspectionFinding(); }
 
                             if (isAdd || isUpdate) {

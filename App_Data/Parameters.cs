@@ -167,6 +167,13 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "Yedi@23456789";
 
             PopulateCredentialsFromFile();
+
+
+            // OVERRIDE FOR TESTING
+            // REMOVE on PROD
+            uriAPI["Inspection"] = uriAPI["Inspection"].Replace("my434699", "my432668");
+
+
 		}
     }
 }
