@@ -48,7 +48,47 @@
     }
 </style>
 
+<script>
+    function redirectToNewTab() {
+        const month = document.getElementById('month').value;
+        const year = document.getElementById('year').value;
+        const monthEnd = document.getElementById('Endmonth').value;
+        const yearEnd = document.getElementById('Endyear').value;
 
+        //Check if only EndYear has value
+        if (yearEnd && yearEnd !== ""){
+            if ((monthEnd == null || monthEnd == 0)) {
+                alert("Error: EndMonth Range is empty. Please try again!");
+                return; // Stop further execution
+            }
+        }
+
+        //Check if only EndMonth has value or Range is invalid
+        if (monthEnd && monthEnd !== "") {
+            if (yearEnd == null || yearEnd == 0) {
+                alert("Error: EndYear Range is empty. Please try again!");
+                return; // Stop further execution
+            }else if (monthEnd < month) {
+                alert("Error: End month cannot be earlier than start month.");
+                return; 
+            }else if(yearEnd < year){
+                alert("Error: End year cannot be earlier than start year.");
+                return;
+            }
+        }
+
+        //Redirect to new tab
+        if (monthEnd && monthEnd !== "") {
+            const url = '/PreviewRawMat/' + month + '/' + year + '/' + monthEnd + '/' + yearEnd;
+            // const url = '/PreviewInvoiceB/3909';
+            window.open(url, '_blank');
+        } else {
+            const url = '/PreviewRawMat/' + month + '/' + year + '/0/0';
+            // const url = '/PreviewInvoiceB/3909';
+            window.open(url, '_blank');
+        }
+    }
+</script>
 
 <div class="row">
     <form asp-page-handler="SyncData" method="post">
@@ -57,7 +97,13 @@
                 <td>
                     <label for="selectedMonth">Accounting Period:</label>
                     @* <input type="number" class="form-control" asp-for="Month" /> *@
-                    <input type="number" class="form-control" id="month" name="month" min="1" max="12" required/>
+                    <input type="number" class="form-control" id="month" name="month" min="1" max="12" required />
+                </td>
+                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
+                <td>
+                    <label for="selectedMonth">Fiscal Year:</label>
+                    @* <input type="number" class="form-control" asp-for="Year" /> *@
+                    <input type="number" class="form-control" id="year" name="year" min="1" max="9999" required />
                 </td>
                 <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
                 <td>
@@ -67,21 +113,15 @@
                 </td>
                 <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
                 <td>
-                    <label for="selectedMonth">Fiscal Year:</label>
-                    @* <input type="number" class="form-control" asp-for="Year" /> *@
-                    <input type="number" class="form-control" id="year" name="year" min="1" max="9999" required/>
+                    <label for="selectedMonth">End Range Fiscal Year (Optional):</label>
+                    @* <input type="number" class="form-control" asp-for="Month" /> *@
+                    <input type="number" class="form-control" id="Endyear" name="Endyear" min="1" max="9999" />
                 </td>
-                @* <td>
-                    <label class="form-label">Date To</label>
-                    <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}"/>
-                </td>
-                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td> *@
-@*                 <td> 
-                    <label class="form-label">Chart Of Account</label>
-                    <input type="text" id="coa" name="coa" class="form-control" placeholder="ex : 311101">
-                </td> *@
                 <td style="padding-left: 1rem;border-bottom-width: 0px;padding-bottom: 8px;">
-                    <button class="btn btn-primary" style="position: absolute;">Get Data</button>
+                    <button type="submit" class="btn btn-primary">Get Data</button>
+                </td>
+                <td style="padding-left: 1rem;border-bottom-width: 0px;padding-bottom: 8px;">
+                    <button type="button" class="btn btn-secondary" onclick="redirectToNewTab()">Generate Report</button>
                 </td>
                 <label>@HttpContext.Session.GetString("_cntData")</label>
 
