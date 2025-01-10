@@ -71,6 +71,9 @@ namespace Report.Data
 		public DbSet<Report.Models.RawMaterialReportData> RawMaterialReportDataContext { get; set; } = default!;
 
 		// RawMat & Finished Goods END
+
+		// Admin Expense
+		public DbSet<Report.Models.AdminReportData> AdminReportDataContext { get; set; } = default!;
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -217,6 +220,8 @@ namespace Report.Data
 			// Raw Material && Finished Goods
 			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialReportData");
 
+			// Administration Expense
+			modelBuilder.Entity<AdminReportData>().ToTable("tbAdminExpenseData");
 
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;

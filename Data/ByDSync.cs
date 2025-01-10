@@ -7521,7 +7521,235 @@ namespace Report.Data
             return reutValue;
         }
 
+        public string getAdminExpenseData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            bool isValid = true;
 
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getAdminExpenseData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                return "Success";
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getAdminExpenseData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                return "Success";
+            
+            }
+            
+            return "Failed";
+
+        }
+        public string getAdminExpenseData_SAPReport(int fiscalPeriod,  int fiscalYear, int retry = 3) {
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string Admin_URI = param.uriAPI["PNLReportAdminURI"];
+
+            // Container
+            List<AdminReportData> arrayAdminGL = new List<AdminReportData>();
+            
+            // Get Data From API
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    
+                    string currApiTarget = String.Format(Admin_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCBALANCE_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("UCBALANCE_CURRCOMP") ?? default;
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        string costCenterID = entryData.Value<string?>("CCOST_CTR_UUID") ?? default;
+
+                        string profitCenter = entryData.Value<string?>("C1COST_CTR_UUIDsPROFITCTR") ?? default;
+
+                        bool isJKT = costCenterID.StartsWith('1');
+
+
+                        //string CostCenter = isJKT ? "JKT" : "MRK";
+                        string CostCenter = profitCenter.Equals("JKT") ? "JKT" : "MRK";
+
+
+                            // If Already in List<> --> then aggregate
+                            // Else new Entry
+                        bool isInList = arrayAdminGL.Any<AdminReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                              && prd.closingStep.Equals(closingStep)
+                                                                              && prd.CostCenter.Equals(CostCenter)
+                                                                              && prd.FiscalPeriod == jsonFiscalPeriod
+                                                                              && prd.FiscalYear == fiscalYear);
+
+                        if (isInList)
+                        {
+                            AdminReportData inList = arrayAdminGL.Single<AdminReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                                              && prd.closingStep.Equals(closingStep)
+                                                                                              && prd.CostCenter.Equals(CostCenter)
+                                                                                              && prd.FiscalPeriod == jsonFiscalPeriod
+                                                                                              && prd.FiscalYear == fiscalYear);
+
+                            inList.currencyAmount += currencyAmount;
+                        }
+                        else {
+                            // Add
+                            AdminReportData newReportEntry = new AdminReportData();
+
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.CostCenter = CostCenter;
+
+                            newReportEntry.SyncTime = syncTime;
+                            arrayAdminGL.Add(newReportEntry);
+                        }
+
+                    }
+
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+                }
+                
+
+            }
+            
+            
+            //  Process the data now
+            foreach(AdminReportData AdminGL in arrayAdminGL) {
+                
+                bool isInDB = this.taxcontext.AdminReportDataContext
+                        .Any<AdminReportData>(prd => prd.GLCode.Equals(AdminGL.GLCode)
+                                                  && prd.closingStep.Equals(AdminGL.closingStep)
+                                                  && prd.CostCenter.Equals(AdminGL.CostCenter)
+                                                  && prd.FiscalPeriod == AdminGL.FiscalPeriod
+                                                  && prd.FiscalYear == AdminGL.FiscalYear);
+
+                // Add Or Update 
+                // Logic
+                if (!isInDB) {
+                    //  Add 
+                    this.taxcontext.Add<AdminReportData>(AdminGL);
+                    addCounter++;
+                } else {
+                    // UPDATE 
+                    AdminReportData existingEntry = this.taxcontext.AdminReportDataContext
+                        .Single<AdminReportData>(prd => prd.GLCode.Equals(AdminGL.GLCode)
+                                                     && prd.closingStep.Equals(AdminGL.closingStep)
+                                                     && prd.CostCenter.Equals(AdminGL.CostCenter)
+                                                     && prd.FiscalPeriod == AdminGL.FiscalPeriod
+                                                     && prd.FiscalYear == AdminGL.FiscalYear);
+
+                    if (existingEntry.SyncTime != AdminGL.SyncTime) {
+                        
+
+                        existingEntry.FiscalYear = AdminGL.FiscalYear;
+                        existingEntry.FiscalPeriod = AdminGL.FiscalPeriod;
+
+                        existingEntry.closingStep = AdminGL.closingStep;
+
+                        existingEntry.currencyAmount = AdminGL.currencyAmount;
+                        existingEntry.currencyCode = AdminGL.currencyCode;
+
+                        existingEntry.GLText = AdminGL.GLText;
+                        existingEntry.GLCode = AdminGL.GLCode;
+
+                        existingEntry.SyncTime = AdminGL.SyncTime;
+                        
+                        this.taxcontext.Update<AdminReportData>(existingEntry);
+                        updateCounter++;
+                    }
+
+                }
+
+
+            }
+
+            
+            
+            
+            this.taxcontext.SaveChanges();
+
+
+            return "0";
+
+
+
+        }
         public string getRawMaterialReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
             bool isValid = true;
 
