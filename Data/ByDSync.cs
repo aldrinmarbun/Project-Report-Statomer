@@ -5147,7 +5147,7 @@ namespace Report.Data
                                 taxcontext.CustInvoiceItem.Add(customerinvoiceitem);
                                 Task<int> processTask = DataProcessing.processCustInvoiceItemV2(taxcontext, customerinvoiceitem, customerinvoice.LastChangeDateTime);
                                 processTask.Wait();
-                                ; }
+                                }
 
                             taxcontext.CustInvoice.Add(customerinvoice);
                             Task<int> processTaskNewInvoice = DataProcessing.processCustInvoiceV2(context: taxcontext, rawInvoice: customerinvoice);
@@ -8028,6 +8028,217 @@ namespace Report.Data
                 }
 
             }
+            return reutValue;
+        }
+
+
+        public string getBalanceSheetData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getBalanceSheetData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                return "Success";
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getBalanceSheetData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                return "Success";
+            
+            }
+            
+            return "Failed";
+        }
+        public string getBalanceSheetData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3) {
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string BS_URI = param.uriAPI["BalanceSheetReportURI"];
+            
+            using (HttpClient client = new HttpClient()) {
+
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+
+                while (more2Fetch) {
+                    string currApiTarget = String.Format(BS_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach(JObject entryData in jsonEnumerableData) {
+                        int jsonFiscalPeriod = entryData.Value<int?>("CFISCPER") ?? default;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCAMOUNT_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("RCAMOUNT_CURRCOMP") ?? default;
+                        
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        bool isSkip = GLCode.Equals("0BSRESULT");
+                        bool isValidGL = true;
+                        isValidGL &= (GLCode.StartsWith("1") || GLCode.StartsWith("2") || GLCode.StartsWith("45"));
+                    
+                        bool isInDB = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
+
+                        if (isInDB && isValidGL) {
+                            // Update
+                            bool isUpdate = false;
+                            BalanceSheetReportData existingEntry = null;
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.BalanceSheetContext.SingleOrDefault(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.closingStep = closingStep;
+
+                                existingEntry.currencyAmount = currencyAmount;
+                                existingEntry.currencyCode = currencyCode;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                if (!isSkip) {
+                                    this.taxcontext.Update<BalanceSheetReportData>(existingEntry);
+                                    updateCounter++;
+                                }       
+                            }
+
+                        } else if (!isInDB && isValidGL) {
+                            // Add
+                            BalanceSheetReportData newReportEntry = new BalanceSheetReportData();
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                    &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
+
+                            bool s2 = this.taxcontext.BalanceSheetContext.Local.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                        &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                        &&    pnl.closingStep.Equals(closingStep));
+
+                            if (!s1 && !s2 && !isSkip) {
+                                this.taxcontext.Add<BalanceSheetReportData>(newReportEntry);
+                                addCounter++;
+                            }
+
+                        }
+                    
+                    
+                    }
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+
+                }
+
+            }
+            this.taxcontext.SaveChanges();
+
+            //Container
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+
+
             return reutValue;
         }
 

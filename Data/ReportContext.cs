@@ -74,7 +74,10 @@ namespace Report.Data
 
 		// Admin Expense
 		public DbSet<Report.Models.AdminReportData> AdminReportDataContext { get; set; } = default!;
+
+		public DbSet<Report.Models.BalanceSheetReportData> BalanceSheetContext { get; set; } = default!;
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
+
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
 
@@ -223,6 +226,8 @@ namespace Report.Data
 			// Administration Expense
 			modelBuilder.Entity<AdminReportData>().ToTable("tbAdminExpenseData");
 
+			// BalanceSheet Report Data
+			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
 			

@@ -97,6 +97,14 @@ namespace Report.Miscs
             uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text,Item/ItemText/TypeCode&$filter=ID eq '{0}'";
 
             // Report API
+            uriAPI["BalanceSheetReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    +"RPFINGLAU04_Q0001QueryResults"
+                                    +"?$format=json"
+                                    +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI01'"
+                                    +"&$top=50&$skip={2}";
+
+
             uriAPI["PNLReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
                                     +"RPFINGLAU04_Q0001QueryResults"
                                     +"?$format=json"

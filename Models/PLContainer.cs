@@ -2043,6 +2043,50 @@ namespace Report.Models
 
     }
 
+    public class BalanceSheetReportData{
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+
+        // Month    
+        public int FiscalPeriod {get; set;}
+
+
+        // Year
+        public int FiscalYear {get; set;}
+
+        // ClosingStep
+        [Column(TypeName = "varchar(64)")]
+        public string closingStep {get; set;}
+
+        // currencyAmount
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal currencyAmount {get; set;}
+
+        // currencyCode
+        [Column(TypeName = "varchar(8)")]
+        public string currencyCode {get; set;}
+
+
+        // Text -> ex: Petty Cash etc
+        [Column(TypeName = "varchar(128)")]
+        public string GLText {get;set;}
+
+        // Text -> ex: 11110001 etc
+        [Column(TypeName = "varchar(16)")]
+        public string GLCode {get;set;}
+
+        [Column(TypeName = "varchar(128)")]
+        public string? Note { get; set; }
+
+        // When data pulled from SAP
+        public DateTime? SyncTime {get;set;}
+
+    }
+
 
 }
 
