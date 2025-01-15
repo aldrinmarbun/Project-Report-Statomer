@@ -8132,7 +8132,10 @@ namespace Report.Data
 
                         bool isSkip = GLCode.Equals("0BSRESULT");
                         bool isValidGL = true;
-                        isValidGL &= (GLCode.StartsWith("1") || GLCode.StartsWith("2") || GLCode.StartsWith("45"));
+                        isValidGL &= (GLCode.StartsWith("1")    || 
+                                      GLCode.StartsWith("2")    || 
+                                      GLCode.StartsWith("45")   || 
+                                      GLCode.StartsWith("9"));
                     
                         bool isInDB = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
                                                                                 &&    pnl.FiscalYear == fiscalYear
