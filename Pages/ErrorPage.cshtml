@@ -1,0 +1,17 @@
+﻿@page "/ErrorPage/{b64Str?}"
+@model TaxIdnProject.Pages.ErrorPageModel
+@{
+    Layout = null;
+}
+
+<head>
+    <title>
+        @Model.Title
+    </title>
+</head>
+
+<body >
+    @Model.CustomException.errorCode;
+    @Model.CustomException.message;
+    @Model.CustomException.detail;
+</body>

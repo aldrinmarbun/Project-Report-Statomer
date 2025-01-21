@@ -1895,6 +1895,9 @@ namespace Report.Models
         [Column(TypeName = "varchar(128)")]
         public string MajorGroupName { get; set; }
 
+        [Column(TypeName = "varchar(50)")]
+        public string SummaryCategory { get; set; }
+        
 
         [Column(TypeName = "varchar(128)")]
         public string? Note { get; set; }
