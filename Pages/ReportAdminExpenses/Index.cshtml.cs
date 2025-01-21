@@ -62,7 +62,7 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
-            ViewData["WarningMessage"] = result;
+            ViewData["WarningMessage"] = "Loading Complete!";
             return LocalRedirect("/ReportAdminExpenses");
         }
     }

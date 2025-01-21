@@ -52,14 +52,21 @@
     function redirectToNewTab() {
         const month = document.getElementById('month').value;
         const year = document.getElementById('year').value;
+        var endMonth = document.getElementById('endmonth').value;
 
-        // if (monthEnd && monthEnd !== "") {
-        //     if (monthEnd < month) {
-        //         alert("Error: End month cannot be earlier than start month.");
-        //         return; // Stop further execution
-        //     }
-        // }
-        const url = '/PreviewProductionCost/' + month + '/' + year;
+        if (endMonth && endMonth !== "") {
+            if (endMonth < month) {
+                alert("Error: End month cannot be earlier than start month.");
+                return; // Stop further execution
+            }
+        }
+
+        var url = "";
+        if (endMonth && endMonth !== "") {
+            url = '/PreviewProductionCost/' + month + '/' + year + '/' + endMonth;
+        }else{
+            url = '/PreviewProductionCost/' + month + '/' + year + '/0';
+        }
         // const url = '/PreviewInvoiceB/3909';
         window.open(url, '_blank');
     }
@@ -79,6 +86,12 @@
                     <label for="selectedMonth">Fiscal Year:</label>
                     @* <input type="number" class="form-control" asp-for="Year" /> *@
                     <input type="number" class="form-control" id="year" name="year" min="2000" max="9999" required />
+                </td>
+                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
+                <td>
+                    <label for="selectedMonth">End Range Accounting Period (Optional):</label>
+                    @* <input type="number" class="form-control" asp-for="Month" /> *@
+                    <input type="number" class="form-control" id="endmonth" name="endmonth" min="1" max="12" />
                 </td>
                 @* <td>
                 <label class="form-label">Date To</label>

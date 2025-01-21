@@ -51,14 +51,14 @@ namespace Report.Pages.AccountingMenu
             _context = context;
         }
 
-        public IList<Report.Models.Signature> Signature { get;set; } = default!;
+        //public IList<Report.Models.Signature> Signature { get;set; } = default!;
 
         public async Task OnGetAsync()
         {
-            if (_context.Signature != null)
-            {
-                Signature = await _context.Signature.ToListAsync();
-            }
+            //if (_context.Signature != null)
+            //{
+            //    Signature = await _context.Signature.ToListAsync();
+            //}
         }
     }
 }
