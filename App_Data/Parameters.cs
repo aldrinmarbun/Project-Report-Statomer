@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -102,6 +102,7 @@ namespace Report.Miscs
                                     +"?$format=json"
                                     +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
                                     +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI01'"
+                                    +" and PARA_BALSHTYPE eq '2'"
                                     +"&$top=50&$skip={2}";
 
 
