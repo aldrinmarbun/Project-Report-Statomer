@@ -1998,6 +1998,90 @@ namespace Report.Models
 
     }
 
+    // FinishedGoods
+    public class GoodsReportData {
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        // Month    
+        public int FiscalPeriod {get; set;}
+
+        // Year
+        public int FiscalYear {get; set;}
+
+        [Column(TypeName = "varchar(16)")]
+        public string transactionTypeCode {get; set;}
+
+        [Column(TypeName = "varchar(128)")]
+        public string transactionTypeText {get; set;}
+
+
+        [Column(TypeName = "varchar(128)")]
+        public string materialCode {get; set;}
+
+        [Column(TypeName = "varchar(128)")]
+        public string materialText {get; set;}
+
+        // Money 
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal OpeningBalance_Amount {get; set;}
+        
+        // Qty -> kg, ea etc.
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal OpeningBalance_QTY {get; set;}
+
+        // Money 
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal InBalance_Amount {get; set;}
+        
+        // Qty -> kg, ea etc.
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal InBalance_QTY {get; set;}
+
+        // Money 
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal OutBalance_Amount {get; set;}
+        
+        // Qty -> kg, ea etc.
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal OutBalance_QTY {get; set;}
+
+        // Money 
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal EndingBalance_Amount {get; set;}
+        
+        // Qty -> kg, ea etc.
+        [Column(TypeName = "decimal(18,6)")]
+        public decimal EndingBalance_QTY {get; set;}
+
+        // currencyCode
+        [Column(TypeName = "varchar(8)")]
+        public string currencyCode {get; set;}
+
+        // unit of measurement
+        [Column(TypeName = "varchar(8)")]
+        public string UOM {get; set;}
+
+        // Text -> ex: Petty Cash etc
+        [Column(TypeName = "varchar(128)")]
+        public string GLText {get;set;}
+
+        // Text -> ex: 11110001 etc
+        [Column(TypeName = "varchar(16)")]
+        public string GLCode {get;set;}
+
+        [Column(TypeName = "varchar(128)")]
+        public string? Note { get; set; }
+
+        // When data pulled from SAP
+        public DateTime? SyncTime {get;set;}
+
+
+    }
+
 
     public class AdminReportData{
         // DB ID

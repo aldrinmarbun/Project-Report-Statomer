@@ -7347,7 +7347,8 @@ namespace Report.Data
 
                         bool isJKT = costCenterID.StartsWith('1');
 
-                        if (!isJKT)
+                        // Filter More strict only in MRK
+                        if (!isJKT && costCenterID.StartsWith('2'))
                         {
                             // Aggregation Operation
                             actualFOH.currencyAmount += currencyAmount;
@@ -7996,6 +7997,287 @@ namespace Report.Data
 
                             if (!s1 && !s2 ) {
                                 this.taxcontext.Add<RawMaterialReportData>(newReportEntry);
+                                addCounter++;
+                            }
+                        }
+                    }
+
+
+                    skipAmount = skipAmount +  skipStep;
+                }
+            }
+
+            this.taxcontext.SaveChanges();
+
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+            return reutValue;
+        }
+
+        public string getGoodsReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getGoodsReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                return "Success";
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getGoodsReportData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                return "Success";
+            
+            }
+            
+            return "Failed";
+        }
+        public string getGoodsReportData_SAPReport (int fiscalPeriod, int fiscalYear,int retry =3) {
+
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string GoodsReportURI = param.uriAPI["FinishedGoodsReportURI"];
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    string formatedFiscalACCPeriod = fiscalPeriod < 10 ? "0" + fiscalPeriod.ToString()
+                                                                        : fiscalPeriod.ToString();
+                    formatedFiscalACCPeriod  += fiscalYear.ToString();
+                    string currApiTarget = String.Format(GoodsReportURI, formatedFiscalACCPeriod, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+                    
+
+                    foreach (JObject entryData in jsonEnumerableData) { 
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+                        int jsonFiscalYear = fiscalYear;
+
+                        string transactionTypeCode = entryData.Value<string?>("CACCBTT") ?? default;
+                        string transactionTypeText = entryData.Value<string?>("TACCBTT") ?? default;
+
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+                        
+                        string MaterialCode = entryData.Value<string?>("CMATERIAL") ?? default;
+                        string MaterialText = entryData.Value<string?>("TMATERIAL") ?? default;
+
+                        decimal Opening_QTY = entryData.Value<decimal?>("KCOPEN_QTY") ?? default;
+                        decimal Opening_AMT = entryData.Value<decimal?>("KCOPEN_AMT") ?? default;
+
+                        decimal InBalance_QTY = entryData.Value<decimal?>("KCIN_QTY") ?? default;
+                        decimal InBalance_AMT = entryData.Value<decimal?>("KCIN_AMT") ?? default;
+                        
+                        decimal OutBalance_QTY = entryData.Value<decimal?>("KCOUT_QTY") ?? default;
+                        decimal OutBalance_AMT = entryData.Value<decimal?>("KCOUT_AMT") ?? default;
+
+                        decimal End_QTY = entryData.Value<decimal?>("KCEND_QTY") ?? default;
+                        decimal End_AMT = entryData.Value<decimal?>("KCEND_AMT") ?? default;
+
+                        string currencyCode  = entryData.Value<string?>("UCOPEN_AMT") ?? default;
+                        string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
+
+
+                        bool isInDB = this.taxcontext.FinishedGoodsContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                        bool isInMem = this.taxcontext.FinishedGoodsContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                        
+                    
+                        if ((isInDB || isInMem)) {
+                            bool isUpdate = false;
+                            // Update
+                            GoodsReportData existingEntry = null;
+                            
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.FinishedGoodsContext
+                                                    .SingleOrDefault<GoodsReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            } else if (false) { // Always False not valid path
+                                existingEntry = this.taxcontext.FinishedGoodsContext.Local
+                                                    .SingleOrDefault<GoodsReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+
+                                existingEntry.transactionTypeCode = transactionTypeCode;
+                                existingEntry.transactionTypeText = transactionTypeText;
+
+                                existingEntry.materialCode = MaterialCode;
+                                existingEntry.materialText = MaterialText;
+
+                                existingEntry.OpeningBalance_Amount = Opening_AMT;
+                                existingEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                existingEntry.InBalance_Amount = InBalance_AMT;
+                                existingEntry.InBalance_QTY = InBalance_QTY;
+
+                                existingEntry.OutBalance_Amount = OutBalance_AMT;
+                                existingEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                existingEntry.EndingBalance_Amount = End_AMT;
+                                existingEntry.EndingBalance_QTY = End_QTY;
+
+                                existingEntry.currencyCode = currencyCode;
+                                existingEntry.UOM = materialUOM;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                
+                                this.taxcontext.Update<GoodsReportData>(existingEntry);
+                                updateCounter++;
+                                     
+                            }
+
+                        } 
+                        else if (!(isInDB || isInMem)) 
+                        {
+                            // Add
+                            GoodsReportData newReportEntry = new GoodsReportData();
+
+                                newReportEntry.FiscalYear = fiscalYear;
+                                newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                newReportEntry.GLText = GLText;
+                                newReportEntry.GLCode = GLCode;
+
+                                newReportEntry.transactionTypeCode = transactionTypeCode;
+                                newReportEntry.transactionTypeText = transactionTypeText;
+
+                                newReportEntry.materialCode = MaterialCode;
+                                newReportEntry.materialText = MaterialText;
+
+                                newReportEntry.OpeningBalance_Amount = Opening_AMT;
+                                newReportEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                newReportEntry.InBalance_Amount = InBalance_AMT;
+                                newReportEntry.InBalance_QTY = InBalance_QTY;
+
+                                newReportEntry.OutBalance_Amount = OutBalance_AMT;
+                                newReportEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                newReportEntry.EndingBalance_Amount = End_AMT;
+                                newReportEntry.EndingBalance_QTY = End_QTY;
+
+                                newReportEntry.currencyCode = currencyCode;
+                                newReportEntry.UOM = materialUOM;
+                                
+                                newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.FinishedGoodsContext.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            bool s2 = this.taxcontext.FinishedGoodsContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            if (!s1 && !s2 ) {
+                                this.taxcontext.Add<GoodsReportData>(newReportEntry);
                                 addCounter++;
                             }
                         }

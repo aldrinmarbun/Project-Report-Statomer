@@ -142,7 +142,12 @@ namespace Report.Miscs
                                     + "&$top=50&$skip={1}&$inlinecount=allpages"
                                     + "&$filter=PARA_ACCYEARPER ge {0} and PARA_ACCYEARPER le {0} "
                                     + "and (PARA_PRDCTGYID eq '3010' or PARA_PRDCTGYID eq '3020' or "
-                                    + "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
+
+                                    // Without Goods WIP
+                                    + "PARA_PRDCTGYID eq '3030')";
+
+                                    // Inlude Finished Goods WIP  
+                                    //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
 
             // uriAP
 

@@ -70,6 +70,7 @@ namespace Report.Data
 
 		public DbSet<Report.Models.RawMaterialReportData> RawMaterialReportDataContext { get; set; } = default!;
 
+		public DbSet<GoodsReportData> FinishedGoodsContext {get; set;} = default!;
 		// RawMat & Finished Goods END
 
 		// Admin Expense
@@ -222,7 +223,7 @@ namespace Report.Data
 
 			// Raw Material && Finished Goods
 			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialReportData");
-
+			modelBuilder.Entity<GoodsReportData>().ToTable("tbFinishedGoodsData");
 			// Administration Expense
 			modelBuilder.Entity<AdminReportData>().ToTable("tbAdminExpenseData");
 
