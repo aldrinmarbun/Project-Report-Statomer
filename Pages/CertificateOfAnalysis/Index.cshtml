@@ -1,4 +1,4 @@
-﻿@page 
+﻿@page
 @model TaxIdnProject.Pages.CertificateOfAnalysis.IndexModel
 @{
     ViewData["Title"] = "Certificate Of Analysis";
@@ -47,24 +47,91 @@
     }
 </style>
 
+<script>
+    function getValue() {
+        let checkboxes =document.getElementsByName('findingOption');
+        let jsonObject = new Object();
+        let optionalStockId = document.getElementById('optionalStockId').value;
+        jsonObject.COANumber = document.getElementById('coaNum').value;
+        if (optionalStockId && optionalStockId.trim() !== "") {
+            jsonObject.optionalStockId = document.getElementById('optionalStockId').value;
+            jsonObject.StockId = document.getElementById('stockId').value;
+        }
+        else{
+            jsonObject.StockId = document.getElementById('stockId').value;
+        }
+        let result = "";
+        for (var i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+                result += checkboxes[i].value
+                    + ";";
+            }
+        }
+
+        jsonObject.FindingsName = result;
+        document.write("<p> You have selected : "
+            + JSON.stringify(jsonObject) + "</p>");
+    }
+</script>
 
 <div class="row">
     <form asp-page-handler="SyncData" method="post">
-        
-        @* <input class="form-control" asp-for="DateTime"  asp-format="{0:yyyy-MM-ddTHH:mm}" /> *@
-        @* <input id="dariTanggal2" name="dariTanggal2" type="date" />  *@
-        
-        @* <input id="sampaiTanggal2" name="sampaiTanggal2" type="date" /> *@
         <table>
             <tr>
-                <td><input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}"/></td>
+                <td><input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" /></td>
                 <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
-                <td><input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}"/></td>
+                <td><input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" /></td>
                 <td><button class="btn btn-default">Get Data</button></td>
             </tr>
         </table>
-        
-
-        
     </form>
+</div>
+
+
+<h2 style="margin-bottom:20px; margin-top:20px;">Form Preview</h2>
+<div class="form-container">
+    <div class="form-group" style="margin-bottom:10px">
+        <label for="stockId">Identified Stock ID<span style="color: red;">*</span> :</label>
+        <input type="text" id="stockId" name="stockId" placeholder="ex: 24AIF935" required>
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+        <label for="optionalStockId">Identified Stock ID (Optional):</label>
+        <input type="text" id="optionalStockId" name="optionalStockId" placeholder="ex: 24AIF935">
+    </div>
+    <div class="form-group" style="margin-bottom:10px">
+        <label for="coaNum">COA Num<span style="color: red;">*</span> :</label>
+        <input type="text" id="coaNum" name="coaNum" placeholder="ex: 12/XXI/1990" required>
+    </div>
+    <div class="checkbox-group" style="margin-bottom:10px">
+        @foreach (var name in Model.uniqueFinding)
+        {
+            if (Model.tempcontainer.Count < 4)
+            {
+                Model.tempcontainer.Add(name);
+            }
+            else
+            {
+                Model.tempcontainer.Add(name);
+                foreach (string n in Model.tempcontainer)
+                {
+
+                    <label style="margin-bottom:10px"><input type="checkbox" name="findingOption" value="@n" style="margin-bottom:10px;"> @n</label>
+                }
+                <br>
+                Model.tempcontainer = new List<string>();
+            }
+        }
+
+        @if (Model.tempcontainer.Count > 0)
+        {
+            foreach (string n in Model.tempcontainer)
+            {
+
+                <label><input type="checkbox" name="findingOption" value="@n"> @n</label>
+            }
+            <br>
+            Model.tempcontainer = new List<string>();
+        }
+    </div>
+    <button type="button" class="btn btn-primary" onclick="getValue()">Preview</button>
 </div>

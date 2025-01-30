@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using Report.Models;
 
 namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
@@ -14,7 +15,10 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{0:dd-MM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime DateTo { get; set; } //= DateOnly.FromDateTime(DateTime.Now).AddDays(-7);
         private readonly ReportContext _context;
+        public List<tbInspectionMaster> findingmaster { get; set; }
 
+        public List<string> uniqueFinding { get; set; }
+        public List<string> tempcontainer { get; set; }
         public IndexModel(ReportContext context)
         {
             _context = context;
@@ -23,8 +27,19 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public void OnGet()
         {
-            // this.DateFrom = DateOnly.FromDateTime(DateTime.Now);
-            // this.DateTo = this.DateFrom.AddDays(-7);
+            findingmaster = _context.InspectionMasterContext.OrderBy(a => a.FindingName).ToList();
+            uniqueFinding = new List<string>();
+
+
+            foreach (tbInspectionMaster t in findingmaster) {
+
+                if (uniqueFinding.IndexOf(t.FindingName) == -1) { 
+                    uniqueFinding.Add(t.FindingName);
+                }
+            }
+
+            tempcontainer = new List<string>();
+
         }
 
         public ActionResult OnPostSyncData()
