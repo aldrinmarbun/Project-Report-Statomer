@@ -69,8 +69,17 @@
         }
 
         jsonObject.FindingsName = result;
-        document.write("<p> You have selected : "
-            + JSON.stringify(jsonObject) + "</p>");
+
+
+        let b64Param = btoa(JSON.stringify(jsonObject));
+         document.write("<p> You have selected : "
+            + JSON.stringify(jsonObject) + "</p>"
+            +"<p>" + b64Param+"</p>");
+
+        var url = "";
+        url = '/PreviewCOA/' +  b64Param;
+        // const url = '/PreviewInvoiceB/3909';
+        window.open(url, '_blank');
     }
 </script>
 
