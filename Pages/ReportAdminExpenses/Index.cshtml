@@ -47,6 +47,37 @@
         width: 120px;
         height: 26px;
     }
+
+    .form-container {
+        padding-left: 10%;
+    }
+
+    tr.rowform > td {
+        padding-bottom: 1em;
+    }
+
+    .lblcol {
+        padding-right: 20px;
+        width: 30%;
+    }
+
+    .inputcol {
+        width: 70%;
+        padding-left: 20px;
+    }
+
+    .btnsubmit {
+        background-color: #04AA6D;
+        color: #FFFFFF;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .btnsubmit:hover {
+            background-color: #45a049;
+        }
 </style>
 
 <script>
@@ -74,46 +105,45 @@
     }
 </script>
 
-<div class="row">
+<div class="form-container">
     <form asp-page-handler="SyncData" method="post">
         <table>
-            <tr>
-                <td>
-                    <label for="selectedMonth">Accounting Period:</label>
-                    @* <input type="number" class="form-control" asp-for="Month" /> *@
-                    <input type="number" class="form-control" id="month" name="month" min="1" max="12" required />
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedMonth">Accounting Period</label>
                 </td>
-                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
-                <td>
-                    <label for="selectedMonth">Fiscal Year:</label>
-                    @* <input type="number" class="form-control" asp-for="Year" /> *@
-                    <input type="number" class="form-control" id="year" name="year" min="1" max="9999" required />
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="month" name="month" min="1" max="12" required placeholder="Starting Period" />
                 </td>
-                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
-                <td>
-                    <label for="selectedMonth">End Range Accounting Period (Optional):</label>
-                    @* <input type="number" class="form-control" asp-for="Month" /> *@
-                    <input type="number" class="form-control" id="endmonth" name="endmonth" min="1" max="12" />
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedMonth">Accounting Period End <strong>(Optional)</strong></label>
                 </td>
-                @* <td>
-                <label class="form-label">Date To</label>
-                <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}"/>
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="endmonth" name="endmonth" min="1" max="12" placeholder="Ending Period" />
                 </td>
-                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td> *@
-                @*                 <td>
-                <label class="form-label">Chart Of Account</label>
-                <input type="text" id="coa" name="coa" class="form-control" placeholder="ex : 311101">
-                </td> *@
-                <td style="padding-left: 1rem;border-bottom-width: 0px;padding-bottom: 8px;">
-                    <button type="submit" class="btn btn-primary">Get Data</button>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedMonth">Fiscal Year</label>
                 </td>
-                <td style="padding-left: 1rem;border-bottom-width: 0px;padding-bottom: 8px;">
-                    <button type="button" class="btn btn-secondary" onclick="redirectToNewTab()">Generate Report</button>
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="year" name="year" min="1" max="9999" placeholder="Fiscal Year" />
                 </td>
-                <label>@HttpContext.Session.GetString("_cntData")</label>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <button type="submit" class="btnsubmit">Get Data</button>
+                </td>
+                <td class="inputcol">
+                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
+                </td>
             </tr>
         </table>
+
     </form>
 </div>
+
 
 

@@ -63,7 +63,7 @@ namespace TaxIdnProject.Pages.ReportProductionCost
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             ViewData["WarningMessage"] = result;
-            return LocalRedirect("/ReportAdminExpenses");
+            return LocalRedirect("/ReportProductionCost");
         }
     }
 }
