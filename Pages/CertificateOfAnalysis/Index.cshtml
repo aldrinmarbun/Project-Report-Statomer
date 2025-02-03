@@ -60,6 +60,7 @@
     }
 
     .inputcol {
+    /* min-width:100%; */
     width: 70%;
     padding-left: 20px;
     }
@@ -136,7 +137,7 @@
                 <label for="stockId">Identified Stock ID<span style="color: red;">*</span></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="text" id="stockId" name="stockId" placeholder="ex: 24AIF935" required>
+                <input type="text" id="stockId" class="form-control" name="stockId" placeholder="ex: 24AIF935" required>
             </td>
 
         </tr>
@@ -145,7 +146,7 @@
                 <label for="optionalStockId">Identified Stock ID <strong>(Optional)</strong></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="text" id="optionalStockId" name="optionalStockId" placeholder="ex: 24AIF935">
+                <input type="text" id="optionalStockId" class="form-control" name="optionalStockId" placeholder="ex: 24AIF935">
             </td>
         </tr>
         <tr class="rowform">
@@ -153,7 +154,7 @@
                 <label for="coaNum">COA Num<span style="color: red;">*</span></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="text" id="coaNum" name="coaNum" placeholder="ex: 12/XXI/1990" required>
+                <input type="text" id="coaNum" class="form-control" name="coaNum" placeholder="ex: 12/XXI/1990" required>
             </td>
         </tr>
     </table>
@@ -163,7 +164,7 @@
             foreach (string uname in Model.uniqueFinding)
             {
                 containerUname.Add(uname);
-                if (containerUname.Count == 5)
+                if (containerUname.Count == 4)
                 {
                     <tr>
                         @foreach (string tName in containerUname)
