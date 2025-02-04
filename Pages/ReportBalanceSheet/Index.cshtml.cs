@@ -7,6 +7,9 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
 {
     public class IndexModel : PageModel
     {
+        [TempData]
+        public string WarningMessage { get; set; }
+
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{MMM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime MonthPeriod { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
 
@@ -62,7 +65,7 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
-            ViewData["WarningMessage"] = result;
+            WarningMessage = "Loading Complete! | " + result;
             return LocalRedirect("/ReportBalanceSheet");
         }
     }

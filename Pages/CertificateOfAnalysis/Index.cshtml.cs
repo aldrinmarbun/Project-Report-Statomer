@@ -8,6 +8,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
     public class IndexModel : PageModel
     {
+        [TempData]
+        public string Warning { get; set; }
+
         
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{0:dd-MM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime DateFrom { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
@@ -52,6 +55,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             Task a = byDSync.getInspectionData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
             a.Wait();
 
+            Warning = "Loading Complete!";
 
             return LocalRedirect("/CertificateOfAnalysis");
         }

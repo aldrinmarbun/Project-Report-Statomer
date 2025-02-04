@@ -8598,7 +8598,7 @@ namespace Report.Data
             string auth = Convert.ToBase64String(
                                 Encoding.ASCII.GetBytes(
                                 param.securityWorkcenter["Username"] + ":" +
-                                param.securityWorkcenter["Password"]));
+                                "Bravura@2021"));
 
 
 
