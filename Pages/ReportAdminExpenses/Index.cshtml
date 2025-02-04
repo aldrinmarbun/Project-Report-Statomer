@@ -5,11 +5,23 @@
     ViewData["Title"] = "Report Administration Expenses";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@* @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
             alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+} *@
+
+@if (TempData["Message"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@TempData["Message"]");
         }
         window.onunload = function () {
             window.location.reload();

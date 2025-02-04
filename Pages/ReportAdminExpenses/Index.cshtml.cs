@@ -7,6 +7,9 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 {
     public class IndexModel : PageModel
     {
+        [TempData]
+        public string Message { get; set; }
+
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{MMM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime MonthPeriod { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
 
@@ -62,8 +65,8 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
-            ViewData["WarningMessage"] = "Loading Complete!";
-            return LocalRedirect("/ReportAdminExpenses");
+            Message = "Loading Complete!";
+            return RedirectToPage("/ReportAdminExpenses/Index");
         }
     }
 }
