@@ -4,11 +4,11 @@
 @{
     ViewData["Title"] = "Report Production Cost";
 }
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["Message"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+            alert("@TempData["Message"]");
         }
         window.onunload = function () {
             window.location.reload();
