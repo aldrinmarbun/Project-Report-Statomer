@@ -7,6 +7,10 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
 {
     public class IndexModel : PageModel
     {
+        
+        [TempData]
+        public string Message { get; set; }
+
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{MMM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime MonthPeriod { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
 
@@ -65,6 +69,7 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             ViewData["WarningMessage"] = result;
+            this.Message = result;
             return LocalRedirect("/ReportRawMaterial");
         }
     }
