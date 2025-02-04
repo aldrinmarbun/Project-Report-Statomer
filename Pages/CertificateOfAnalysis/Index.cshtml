@@ -81,32 +81,32 @@
 
 <script>
     function getValue() {
-    let checkboxes =document.getElementsByName('findingOption');
-    let jsonObject = new Object();
-    let optionalStockId = document.getElementById('optionalStockId').value;
-    jsonObject.COANumber = document.getElementById('coaNum').value;
-    if (optionalStockId && optionalStockId.trim() !== "") {
-    jsonObject.optionalStockId = document.getElementById('optionalStockId').value;
-    jsonObject.StockId = document.getElementById('stockId').value;
-    }
-    else{
-    jsonObject.StockId = document.getElementById('stockId').value;
-    }
-    let result = "";
-    for (var i = 0; i < checkboxes.length; i++) {
-    if (checkboxes[i].checked) {
-    result += checkboxes[i].value
-    + ";";
-    }
+        let checkboxes =document.getElementsByName('findingOption');
+        let jsonObject = new Object();
+        let optionalStockId = document.getElementById('optionalStockId').value;
+        jsonObject.COANumber = document.getElementById('coaNum').value;
+        if (optionalStockId && optionalStockId.trim() !== "") {
+            jsonObject.optionalStockId = document.getElementById('optionalStockId').value;
+            jsonObject.StockId = document.getElementById('stockId').value;
+        }
+        else{
+            jsonObject.StockId = document.getElementById('stockId').value;
+        }
+        let result = "";
+        for (var i = 0; i < checkboxes.length; i++) {
+            if (checkboxes[i].checked) {
+            result += checkboxes[i].value
+            + ";";
+        }
     }
 
     jsonObject.FindingsName = result;
 
 
     let b64Param = btoa(JSON.stringify(jsonObject));
-    document.write("<p> You have selected : "
-    + JSON.stringify(jsonObject) + "</p>"
-    +"<p>" + b64Param+"</p>");
+    // document.write("<p> You have selected : "
+    // + JSON.stringify(jsonObject) + "</p>"
+    // +"<p>" + b64Param+"</p>");
 
     var url = "";
     url = '/PreviewCOA/' +  b64Param;
@@ -114,20 +114,27 @@
     window.open(url, '_blank');
     }
 </script>
-
-<div class="row">
+<h2 style="margin-bottom:20px; margin-top:20px;">Form Sync SAP Data</h2>
+<div class="form-container">
     <form asp-page-handler="SyncData" method="post">
         <table>
-            <tr>
-                <td><input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" /></td>
-                <td style="padding-left: 1rem; padding-right: 1rem;"> - </td>
-                <td><input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" /></td>
-                <td><button class="btn btn-default">Get Data</button></td>
+            <tr class="rowform">
+                <td >
+                    <input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" />
+                </td>
+                <td style="padding-inline:10px;">
+                    -
+                </td>
+                <td>
+                    <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" />
+                </td>
+                <td style="padding-inline:15px;"><button class="btnsubmit">Get Data</button></td>
             </tr>
+
         </table>
+
     </form>
 </div>
-
 
 <h2 style="margin-bottom:20px; margin-top:20px;">Form Preview</h2>
 <div class="form-container">
@@ -169,7 +176,7 @@
                     <tr>
                         @foreach (string tName in containerUname)
                         {
-                            <td style="padding-right:5px;">
+                            <td style="padding-inline:5px;">
                                 <label style="margin-bottom:10px">
                                     <input type="checkbox" name="findingOption" value="@tName" style="margin-bottom:10px; margin-right:5px;"> @tName
                                 </label>
@@ -187,7 +194,7 @@
                 <tr>
                     @foreach (string tName in containerUname)
                     {
-                        <td style="padding-right:5px;">
+                        <td style="padding-inline:5px;">
                             <label style="margin-bottom:10px">
                                 <input type="checkbox" name="findingOption" value="@tName" style="margin-bottom:10px; margin-right:5px;"> @tName
                             </label>
