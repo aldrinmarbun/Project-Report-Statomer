@@ -7067,6 +7067,9 @@ namespace Report.Data
         }
 
         public string getPNLReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
             bool isValid = true;
 
             isValid = isValid && fiscalPeriodStart > 0;
@@ -7076,7 +7079,8 @@ namespace Report.Data
             if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
             {
                 this.getPNLReportData_SAPTReport(fiscalPeriodEnd, fiscalYear);
-                return "Success";
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
             }
             else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
             {
@@ -7089,14 +7093,19 @@ namespace Report.Data
                     this.getPNLReportData_SAPTReport(start, fiscalYear);
                     start++;
                 }
-                return "Success";
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
             
             }
             
-            return "Failed";
+            return "Failed fetching cause invalid input";
         }
 
-        public string getPNLReportData_SAPTReport(int fiscalPeriod, int fiscalYear){
+        public string getPNLReportData_SAPTReport(int fiscalPeriod, int fiscalYear, int retry = 3){
             
 
             // Month fiscalPeriod 
@@ -7137,7 +7146,18 @@ namespace Report.Data
 
                     HttpResponseMessage result = responseTask.Result;
                     
+                    int tries = 1;
+
                     // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
                     if (!result.IsSuccessStatusCode)
                     {
                         throw new Exception("Failed to fetch data from OData service.");
@@ -7311,8 +7331,21 @@ namespace Report.Data
                     responseTask.Wait();
 
                     HttpResponseMessage result = responseTask.Result;
+                    
+
+                    // SCRUTINY
+                    int tries = 1;
 
                     // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
                     if (!result.IsSuccessStatusCode)
                     {
                         throw new Exception("Failed to fetch data from OData service.");
@@ -7523,6 +7556,10 @@ namespace Report.Data
         }
 
         public string getAdminExpenseData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
             bool isValid = true;
 
             isValid = isValid && fiscalPeriodStart > 0;
@@ -7532,11 +7569,12 @@ namespace Report.Data
             if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
             {
                 this.getAdminExpenseData_SAPReport(fiscalPeriodEnd, fiscalYear);
-                return "Success";
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
             }
             else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
             {
-                return "Failed";
+                return "Failed : Starting Month > Ending Month";
             }
             else if (isValid){
                 int start = fiscalPeriodStart;
@@ -7545,11 +7583,16 @@ namespace Report.Data
                     this.getAdminExpenseData_SAPReport(start, fiscalYear);
                     start++;
                 }
-                return "Success";
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
             
             }
             
-            return "Failed";
+            return "Failed :  Invalid input";
 
         }
         public string getAdminExpenseData_SAPReport(int fiscalPeriod,  int fiscalYear, int retry = 3) {
@@ -7746,12 +7789,16 @@ namespace Report.Data
             this.taxcontext.SaveChanges();
 
 
-            return "0";
+            return "Success : Fetching Data";
 
 
 
         }
         public string getRawMaterialReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
             bool isValid = true;
 
             isValid = isValid && fiscalPeriodStart > 0;
@@ -7761,11 +7808,12 @@ namespace Report.Data
             if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
             {
                 this.getRawMaterialReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
-                return "Success";
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
             }
             else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
             {
-                return "Failed";
+                return "Failed : Starting Month > Ending Month";
             }
             else if (isValid){
                 int start = fiscalPeriodStart;
@@ -7774,11 +7822,16 @@ namespace Report.Data
                     this.getRawMaterialReportData_SAPReport(start, fiscalYear);
                     start++;
                 }
-                return "Success";
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
             
             }
             
-            return "Failed";
+            return "Failed :  Invalid input";
         }
         public string getRawMaterialReportData_SAPReport (int fiscalPeriod, int fiscalYear,int retry =3) {
 
@@ -8033,6 +8086,9 @@ namespace Report.Data
         }
 
         public string getGoodsReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
             bool isValid = true;
 
             isValid = isValid && fiscalPeriodStart > 0;
@@ -8042,11 +8098,12 @@ namespace Report.Data
             if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
             {
                 this.getGoodsReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
-                return "Success";
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
             }
             else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
             {
-                return "Failed";
+                return "Failed : Starting Month > Ending Month";
             }
             else if (isValid){
                 int start = fiscalPeriodStart;
@@ -8055,11 +8112,16 @@ namespace Report.Data
                     this.getGoodsReportData_SAPReport(start, fiscalYear);
                     start++;
                 }
-                return "Success";
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
             
             }
             
-            return "Failed";
+            return "Failed :  Invalid input";
         }
         public string getGoodsReportData_SAPReport (int fiscalPeriod, int fiscalYear,int retry =3) {
 
@@ -8315,6 +8377,10 @@ namespace Report.Data
 
 
         public string getBalanceSheetData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
             bool isValid = true;
 
             isValid = isValid && fiscalPeriodStart > 0;
@@ -8324,11 +8390,12 @@ namespace Report.Data
             if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
             {
                 this.getBalanceSheetData_SAPReport(fiscalPeriodEnd, fiscalYear);
-                return "Success";
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
             }
             else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
             {
-                return "Failed";
+                return "Failed : Starting Month > Ending Month";
             }
             else if (isValid){
                 int start = fiscalPeriodStart;
@@ -8337,11 +8404,16 @@ namespace Report.Data
                     this.getBalanceSheetData_SAPReport(start, fiscalYear);
                     start++;
                 }
-                return "Success";
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
             
             }
             
-            return "Failed";
+            return "Failed :  Invalid input";
         }
         public string getBalanceSheetData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3) {
             // Month fiscalPeriod 
@@ -8378,17 +8450,27 @@ namespace Report.Data
                     Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
                     responseTask.Wait();
 
+
+
                     HttpResponseMessage result = responseTask.Result;
                     
                     int tries = 1;
-                    // Retry 3x
 
+                    // Retry 3x
                     while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
                         responseTask = client.GetAsync(currApiTarget);
                         responseTask.Wait();
 
                         tries ++;
                     }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
                     Task<string> message = result.Content.ReadAsStringAsync();
                     message.Wait();
 
@@ -8587,7 +8669,7 @@ namespace Report.Data
         }
 
 
-        public async Task getInspectionData(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+        public async Task getInspectionData(DateOnly tanggalDariString, DateOnly tanggalSampaiString,int retry = 3) {
 
             //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss")
             string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ");
@@ -8598,7 +8680,7 @@ namespace Report.Data
             string auth = Convert.ToBase64String(
                                 Encoding.ASCII.GetBytes(
                                 param.securityWorkcenter["Username"] + ":" +
-                                "Bravura@2021"));
+                                param.securityWorkcenter["Password"]));
 
 
 
@@ -8632,7 +8714,19 @@ namespace Report.Data
                     responseTask.Wait();
 
                     HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
 
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
                     if (!result.IsSuccessStatusCode)
                     {
                         throw new Exception("Failed to fetch data from OData service.");
