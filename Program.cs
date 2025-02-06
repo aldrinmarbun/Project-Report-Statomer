@@ -2,10 +2,17 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Report.Data;
+using Microsoft.Extensions.Logging;
+using System.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using TaxIdnProject.Models;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
+
+
 
 // Configure DbContext and logging
 builder.Services.AddDbContext<ReportContext>(options =>
@@ -16,6 +23,8 @@ builder.Logging.ClearProviders();
 
 // Configure logging
 builder.Logging.AddConsole();
+
+
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -28,19 +37,103 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 
+
 var app = builder.Build();
+
+// Ensure routing and other middlewares are set up before error handling
+app.UseRouting();
+
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Error");
+    // app.UseExceptionHandler("/Error");
+    /// BLOCK Prod Error
+    app.UseExceptionHandler(appError =>
+    {
+        appError.Run(async context =>
+        {
+            // Get the exception from the context features
+            var exceptionFeature = context.Features.Get<IExceptionHandlerPathFeature>();
+            var exception = exceptionFeature?.Error;
+
+            // Get the request ID (from the current activity or trace identifier)
+            var requestId = Activity.Current?.Id ?? context.TraceIdentifier;
+
+            // Store the exception and request ID in context items
+            context.Items["Exception"] = exception;
+            context.Items["RequestId"] = requestId;
+
+
+            Console.WriteLine($"Request ID         : {requestId}");
+            Console.WriteLine($"Exception Message  : {exception?.Message}");
+
+            CustomException cex = new CustomException();
+            cex.errorCode = 194;
+            cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}/{context.Request.Path}";
+            cex.message = context.Request.Path.ToString().TrimStart('/');
+            cex.detail = exception?.Message;
+
+            Console.WriteLine($"Back URL            : {cex.backUrl}");
+            var redirectUrl = $"/Error?errorCode={cex.getSerializedB64()}";
+            // Now, you can pass the exception and request ID to the error page
+            //context.Response.Redirect("/Error");
+            context.Response.Redirect(redirectUrl);
+        });
+    });
+    ///
     app.UseHsts();
 }
 else
 {
-    app.UseDeveloperExceptionPage();
-    app.UseMigrationsEndPoint();
+
+
+
+    //app.UseDeveloperExceptionPage();
+    
+    /// BLOCK Prod Error
+    app.UseExceptionHandler(appError =>
+    {
+        appError.Run(async context =>
+        {
+            // Get the exception from the context features
+            var exceptionFeature = context.Features.Get<IExceptionHandlerPathFeature>();
+            var exception = exceptionFeature?.Error;
+
+            // Get the request ID (from the current activity or trace identifier)
+            var requestId = Activity.Current?.Id ?? context.TraceIdentifier;
+
+            // Store the exception and request ID in context items
+            context.Items["Exception"] = exception;
+            context.Items["RequestId"] = requestId;
+
+
+            Console.WriteLine($"Request ID         : {requestId}");
+            Console.WriteLine($"Exception Message  : {exception?.Message}");
+
+            CustomException cex = new CustomException();
+            cex.errorCode = 194;
+            cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}/{context.Request.Path}";
+            cex.message = context.Request.Path.ToString().TrimStart('/');
+            cex.detail = exception?.Message;
+
+            Console.WriteLine($"Back URL            : {cex.backUrl}");
+            var redirectUrl = $"/Error?errorCode={cex.getSerializedB64()}";
+            // Now, you can pass the exception and request ID to the error page
+            //context.Response.Redirect("/Error");
+            context.Response.Redirect(redirectUrl);
+        });
+    });
+    /// 
+
+
+
+    //app.UseMigrationsEndPoint();
+    app.UseHsts();
 }
+
 
 // Database initialization
 using (var scope = app.Services.CreateScope())
@@ -50,10 +143,23 @@ using (var scope = app.Services.CreateScope())
     // DbInitializer.Initialize(context);
 }
 
+//app.Use(async (context, next) =>
+//{
+
+//    var activityId = Activity.Current?.Id;
+//    var traceId = context.TraceIdentifier;
+//    Console.WriteLine($"ActivityId: {activityId}, TraceId: {traceId}");
+//    string n = context.Features.Get<IExceptionHandlerPathFeature>()?.Error.Message ?? "No Exception";
+//    Console.WriteLine($"Exception Message : {n}");
+//    await next();
+//});
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
-app.UseRouting();
+//app.UseRouting();
 app.UseAuthorization();
 app.UseSession();
 app.MapRazorPages();
+
+
 app.Run();
