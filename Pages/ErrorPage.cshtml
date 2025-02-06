@@ -3,6 +3,14 @@
 @{
     Layout = null;
 }
+@* @{
+    
+    
+    string nn  = $"{@Model.HttpContext.Request.Scheme}://{@Model.HttpContext.Request.Host}/{Model.HttpContext.Request.Path}";
+
+} *@
+
+
 <style>
     html, body {
         height: 100%;
@@ -31,23 +39,37 @@
         align-items: flex-start; /* Align text to the left */
     }
 
+    .btnsubmit {
+        background-color: #04AA6D;
+        color: #FFFFFF;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+    .btnsubmit:hover {
+            background-color: #45a049;
+    }
+
 </style>
 <head>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <div>
-
-        @* <h1 style="margin-bottom: 20px;">@Model.Title</h1> *@
-    </div>
+    <title>@Model.Title</title>
 </head>
 
 
 <div class="maindiv">
     <img src="~/Image/Warning - No BG.png" class="img">
-    <div class="center-div">
-        <div>
-            <h4><span> Error Code  : </span> @Model.CustomException.errorCode</h4>
-            <a><span> Error Title : </span> @Model.CustomException.message</a> </br>
-            <a><span> Error Message : </span> @Model.CustomException.detail</a>
+        <div class="center-div">
+            <div>
+                <h4><span> Error Code  : </span> @Model.CustomException.errorCode</h4>
+                <a> <span> Error Title : </span> @Model.CustomException.message</a> </br>
+                <a> <span> Error Message : </span> @Model.CustomException.detail</a>
+            </div>
+        <a style="padding-top:10px;" href=@Model.CustomException.backUrl>
+            <button class="btnsubmit">Back</button>
+        </a>
         </div>
-    </div>
+
 </div>
