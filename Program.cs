@@ -72,11 +72,12 @@ if (!app.Environment.IsDevelopment())
 
             CustomException cex = new CustomException();
             cex.errorCode = 194;
-            cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}/{context.Request.Path}";
+            cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}{context.Request.Path.ToString().TrimStart('/')}";
             cex.message = context.Request.Path.ToString().TrimStart('/');
             cex.detail = exception?.Message;
 
             Console.WriteLine($"Back URL            : {cex.backUrl}");
+            Console.WriteLine($"Path Eq             : {context.Request.Path}");
             var redirectUrl = $"/Error?errorCode={cex.getSerializedB64()}";
             // Now, you can pass the exception and request ID to the error page
             //context.Response.Redirect("/Error");

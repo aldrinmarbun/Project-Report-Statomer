@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using System.Diagnostics;
 using TaxIdnProject.Models;
 using static System.Net.WebRequestMethods;
+using Report.Miscs;
 
 namespace Report.Pages
 {
@@ -25,6 +26,9 @@ namespace Report.Pages
 
         // Custom ExceptionContainer
         public CustomException? Cex { get; set; }
+
+        public string? auth = "";
+
         public ErrorModel(ILogger<ErrorModel> logger)
         {
             _logger = logger;
@@ -36,6 +40,10 @@ namespace Report.Pages
 
             // Get values from query parameters
             string? errorCode = Request.Query["errorCode"];
+
+            Parameters p = new Parameters();
+            this.auth = p.Credential;
+
 
             if (string.IsNullOrWhiteSpace(errorCode)) {
                 this.Cex = new CustomException();
