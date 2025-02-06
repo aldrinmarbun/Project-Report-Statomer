@@ -70,9 +70,26 @@
             <a> <span> Error Title : </span> @Model.Cex.message</a> </br>
             <a> <span> Error Message : </span> @Model.Cex.detail</a>
         </div>
-        <a style="padding-top:10px;" href=@Model.Cex.backUrl>
-            <button class="btnsubmit">Back</button>
-        </a>
+        <table>
+            <tr>
+                <td>
+                    <a style="padding-top:10px;" href=@Model.Cex.backUrl>
+                        <button class="btnsubmit">Back</button>
+                    </a>
+                </td>
+                <td>
+                    <a style="padding-top:10px; padding-inline:10px" href=@Model.HomeUrl>
+                        <button class="btnsubmit">Home</button>
+                    </a>
+
+                </td>
+            </tr>
+        </table>
+
+
+
+        
+
     </div>
 
 </div>

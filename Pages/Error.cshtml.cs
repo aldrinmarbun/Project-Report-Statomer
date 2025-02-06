@@ -18,6 +18,7 @@ namespace Report.Pages
         public bool ShowRequestId => !string.IsNullOrEmpty(RequestId);
         //public bool ShowRequestId = true;
 
+        public string HomeUrl = "";
         private readonly ILogger<ErrorModel> _logger;
 
         //public string ExceptionMessage { get; set; }
@@ -43,16 +44,32 @@ namespace Report.Pages
                 this.Cex.message = "Error";
                 this.Cex.detail = "Unidentified Error Happend";
                 this.Cex.backUrl= $"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}";
+
                 this.Cex.requestId = null;
             }
             else
             {
                 this.Cex= new CustomException(errorCode);
                 this.Cex.backUrl = this.Cex.backUrl ?? $"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}";
+                this.Cex.backUrl = this.Cex.backUrl.Replace("//", "/").Replace(":/", "://");
+
+                //string tempBack = this.Cex.backUrl.Replace($"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}", "");
+                //// --> [/Page/param]
+                //// --> remove /Param
+
+                //if (!string.IsNullOrWhiteSpace(tempBack)) { 
+                //    tempBack = tempBack.LastIndexOf('/') == -1 
+                //             ? tempBack 
+                //             : tempBack.Substring(0, tempBack.LastIndexOf("/"));
+
+                //    this.Cex.backUrl = $"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}{tempBack}";
+                //}
+
+                
             }
 
             this.RequestId = this.Cex.requestId;
-
+            this.HomeUrl = $"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}";
 
             //RequestId = Request.Query["requestId"];
             //ExceptionMessage = Request.Query["exceptionMessage"];
