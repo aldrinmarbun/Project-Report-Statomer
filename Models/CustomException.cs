@@ -12,6 +12,9 @@ namespace TaxIdnProject.Models
         public string message;
         public string detail;
 
+        public string? backUrl = null;
+        public string? requestId = null;
+
         public string base64Object;
 
         public CustomException(int errorCode, string stringText, string detail) {
@@ -19,6 +22,14 @@ namespace TaxIdnProject.Models
             this.errorCode = errorCode;
             this.message = stringText;
             this.detail = detail;
+        }
+
+        public CustomException(int errorCode, string stringText, string detail, string url) {
+            // Arbiterary
+            this.errorCode = errorCode;
+            this.message = stringText;
+            this.detail = detail;
+            this.backUrl = url;
         }
 
         public CustomException(string b64) {
@@ -29,7 +40,8 @@ namespace TaxIdnProject.Models
                 this.errorCode = e.errorCode;
                 this.message = e.message;
                 this.detail = e.detail;
-
+                this.backUrl = e.backUrl;
+                this.requestId = e.requestId;
             } catch {
                 this.errorCode = -1;
                 this.message = "Malformed Error";
@@ -49,6 +61,8 @@ namespace TaxIdnProject.Models
             ee.message = this.message;
             ee.detail = this.detail;
             ee.errorCode = this.errorCode;
+            ee.backUrl = this.backUrl;
+            ee.requestId = this.requestId;
 
             return Convert.ToBase64String(Encoding.ASCII.GetBytes(JsonConvert.SerializeObject(ee)));
         }
