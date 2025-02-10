@@ -109,11 +109,11 @@
 
         //Redirect to new tab
         if (monthEnd && monthEnd !== "") {
-            const url = '/PreviewRawMat/' + month + '/' + year + '/' + monthEnd + '/' + yearEnd;
+            const url = '/PreviewFinishedGoods/' + month + '/' + year + '/' + monthEnd + '/' + yearEnd;
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         } else {
-            const url = '/PreviewRawMat/' + month + '/' + year + '/0/0';
+            const url = '/PreviewFinishedGoods/' + month + '/' + year + '/0/0';
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         }

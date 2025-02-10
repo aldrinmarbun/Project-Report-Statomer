@@ -39,7 +39,7 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
         public byte[] GetPDF_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -56,7 +56,7 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
         public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly_V2";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

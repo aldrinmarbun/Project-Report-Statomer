@@ -70,7 +70,7 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             ViewData["WarningMessage"] = result;
             this.Message = result;
-            return LocalRedirect("/ReportRawMaterial");
+            return LocalRedirect("/ReportFinishedGoods");
         }
     }
 }
