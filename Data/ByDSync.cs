@@ -7443,13 +7443,19 @@ namespace Report.Data
                                                                             && pnl.GLCode.Equals(actualFOH.GLCode)
                                                                             && pnl.closingStep.Equals(actualFOH.closingStep));
 
-                if (!inDBFOH || !inMemFOH)
+                //  inDB        | inMEM     | (!inDB || !inMem)     | (!inDB && !inMem)
+                //      T       |   T       |   F                   |       T  
+                //      T       |   F       |   T                   |       
+                //      F       |   T       |   T
+                //      F       |   F       |   T
+                //
+                if (!inDBFOH)
                 {
                     // ADD
                     this.taxcontext.Add<PNLReportData>(actualFOH);
                     addCounter++;
                 }
-                else if  (inDBFOH && !inMemFOH) {
+                else if  (inDBFOH) {
                     // Update Scenario
                     // inDBFOH = true  && inMemFOH = false ---- > Update
                     // inDBFOH = true  && inMemFOH = true  ---- > skip
@@ -7487,13 +7493,13 @@ namespace Report.Data
                                                                                 && pnl.GLCode.Equals(adminEntry.GLCode)
                                                                                 && pnl.closingStep.Equals(adminEntry.closingStep));
 
-                    if (!inDB || !inMem)
+                    if (!inDB)
                     {
                         // ADD
                         this.taxcontext.Add<PNLReportData>(adminEntry);
                         addCounter++;
                     }
-                    else if (inDB && !inMem)
+                    else if (inDB)
                     {
                         // Update Scenario
                         // inDB = true  && inMem = false ---- > Update
