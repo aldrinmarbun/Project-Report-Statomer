@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NuGet.ProjectModel;
+using PdfSharp.Pdf.Content.Objects;
 using Report.Data;
 using Report.Models;
 using TaxIdnProject.Models;
@@ -25,132 +26,411 @@ namespace TaxIdnProject.Pages.PreviewCOA
 		{
 			_context = context;
 		}
-		public IActionResult OnGet(string? b64Str)
-		{
-			bool isIdentifiedStockValid = true;
-			bool isGradeEqual = true;
-			CustomException ee = new CustomException();
-			ee.errorCode = 899;
-			ee.message = "Error : Preview Coa Report";
-			if (b64Str == null)
+
+		public IActionResult OnGet(string? b64Str) {
+			// @param for ssrs report
+			// ~IdentifiedStock
+			// ~CoaNumber
+			// ~FindingNames
+			string	IdentifiedStock_Param	= "";
+			string	CoaNumber_Param			= "";
+			string? FindingNames_Param		= null;
+
+
+
+            // Get Identified Stock
+            // Inspection ID		as key
+            // Identified Stock ID	as value
+            Dictionary<string, string> inspectionDictionary = new Dictionary<string, string>();
+
+			// List of IdentifiedStockIDs
+			List<string> identifiedStockIDList = new List<string>();
+
+            // Try to parse the intpu @b64Str
+            string b = Encoding.ASCII.GetString(Convert.FromBase64String(b64Str));
+            JObject jObj = JObject.Parse(b);
+
+            string firstID = jObj.ContainsKey("StockId")
+                            ? jObj.Value<string>("StockId") ?? ""
+                            : "";
+
+			string secondID = jObj.ContainsKey("optionalStockId") 
+							? jObj.Value<string>("optionalStockId") ?? ""
+							: "";
+
+			string coaNumber = jObj.ContainsKey("COANumber")
+							 ? jObj.Value<string>("COANumber") ?? ""
+							 : "";
+
+			FindingNames_Param = (jObj.Value<string>("FindingsName") ?? default)?.TrimEnd(';');
+
+            // First Error Condition
+            if (string.IsNullOrWhiteSpace(coaNumber)) {
+
+                throw new Exception("Invalid : COA Number is empty");
+            }
+
+			CoaNumber_Param = coaNumber;
+
+
+			// Identified Stock List
+			if (this._context.InspectionContext
+					.Any<Inspection>(ii => ii.IdentifiedStockID == firstID) 
+				&& !string.IsNullOrEmpty(firstID))
 			{
-				ee.detail = "Null refference as parameter";
-				return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+				identifiedStockIDList.Add(firstID);
 			}
-			else
+
+			if (this._context.InspectionContext
+					.Any<Inspection>(ii => ii.IdentifiedStockID == secondID) 
+				&& !string.IsNullOrEmpty(secondID)) 
 			{
-				string identifiedStoksId = "";
-				string coaNumber = "";
-				string findingNames = "";
+				identifiedStockIDList.Add(secondID);
+            }
 
-
-				string firstId = "";
-				string secondId = "";
-
-				try
-				{
-
-					string b = Encoding.ASCII.GetString(Convert.FromBase64String(b64Str));
-					JObject jObj = JObject.Parse(b);
-					firstId = jObj.Value<string>("StockId") ?? default;
-
-					bool isFirstValid = _context.InspectionContext.Any<Inspection>(i => i.IdentifiedStockID == firstId);
-					string firstGrade = isFirstValid ? _context
-														.InspectionContext
-														.Where<Inspection>(i => i.IdentifiedStockID == firstId)
-														.Select(i => i.MaterialID)
-														.FirstOrDefault<string>()
-													  : "None";
-
-
-					coaNumber = jObj.Value<string>("COANumber") ?? default;
-					findingNames = jObj.Value<string>("FindingsName") ?? default;
-					char[] test = { ';' };
-					findingNames = findingNames.TrimEnd(test);
-					if (!jObj.ContainsKey("COANumber"))
-					{
-						ee.detail = "COA Number is required!";
-						return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
-					}
-
-					if (jObj.ContainsKey("optionalStockId"))
-					{
-						bool isSecondValid = true;
-						string secondGrade = "None";
-						secondId = jObj.Value<string>("optionalStockId") ?? default;
-						isSecondValid = _context.InspectionContext.Any<Inspection>(i => i.IdentifiedStockID == secondId);
-						secondGrade = isSecondValid ? _context
-														.InspectionContext
-														.Where<Inspection>(i => i.IdentifiedStockID == secondId)
-														.Select(i => i.MaterialID)
-														.FirstOrDefault<string>()
-													  : "None";
-
-						if ((isSecondValid && isFirstValid) && firstGrade.Equals(secondGrade))
-						{
-							//Tinggal cetakassign  Base64Str
-							this.Base64Str = Convert.ToBase64String(this.GetPDF_Double(firstId + ';' + secondId, coaNumber, findingNames));
-							this.Title = "P";
-						}
-						// Error Handling
-						else
-						{
-							if (!(isSecondValid && isFirstValid))
-							{
-								ee.detail = "One of Identified Stock is Not in Database";
-								return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
-							}
-							else if (!firstGrade.Equals(secondGrade))
-							{
-								ee.detail = "The IdentifiedStocks consist of two different material";
-								return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
-							}
-							else
-							{
-								throw new Exception();
-							}
-						}
-					}
-					else
-					{
-						// If Only one key
-						//Tinggal cetakassign  Base64Str
-						this.Base64Str = Convert.ToBase64String(this.GetPDF_Single(firstId, coaNumber, findingNames));
-						this.Title = "P";
-					}
-
-
-
-
-
-				}
-				catch (Exception e)
-					when (e is ArgumentException ||
-						  e is ArgumentNullException ||
-						  e is FormatException ||
-						  e is DecoderFallbackException)
-				{
-					ee.detail = "Invalid Parameter as Input";
-
-				}
-				catch (Exception e)
-					when (e is JsonReaderException)
-				{
-					ee.detail = "Invalid Json Object, mallformed inpput";
-				}
-				catch (Exception e)
-				{
-					ee.detail = "Unidentified error have occured";
-					return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
-				}
-
-
-
-				return null;
+			if (identifiedStockIDList.Count == 0)
+			{
+				throw new Exception("Invalid : IdentifiedStock ID is(are) invalid");
 			}
+			else {
+				foreach (string identifiedID in identifiedStockIDList) {
+					List<string> inspectionIDList = this._context.InspectionContext
+													    .Where(ii => ii.IdentifiedStockID.Equals(identifiedID))
+														.Select(ii => ii.InspectionID)
+														.ToList<string>();
+					foreach (string inspectionID in inspectionIDList) {
+						inspectionDictionary.Add(inspectionID, identifiedID);
+
+                    }
+				}
+			}
+
+			// Is Dictionary Empty
+			if (inspectionDictionary.Count == 0)
+			{
+				throw new Exception("Invalid : Identified Stock ID is not In Database");
+
+			}
+
+			string currInspectionID = "";
+			bool isGradeValid = true;
+			foreach (string inspectionID in inspectionDictionary.Keys.ToList<string>())
+			{
+				if (string.IsNullOrEmpty(currInspectionID))
+				{
+					currInspectionID = inspectionID;
+				}
+				else {
+					isGradeValid = isGradeValid && (inspectionID.Equals(currInspectionID));
+					currInspectionID = inspectionID;
+				}
+
+			}
+
+			// If grade  not valid throw error
+			if (!isGradeValid) { 
+				
+				throw new Exception(" Identified Stocks need to have the same grade");
+			
+			}
+
+
+            List<(string stock_Param, string coa_Param, string? Finding_Param)> k = new List<(string stock_Param, string coa_Param, string? Finding_Param)>();
+
+
+            List<string> identifiedStockInDict = inspectionDictionary.Values.Distinct<string>().ToList(); ;
+
+			if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
+			{
+				// Simple
+				IdentifiedStock_Param += $"{inspectionDictionary[identifiedStockInDict.First<string>()]}({identifiedStockInDict.First<string>()})";
+				k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+			}
+            else if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count > 1)
+            {
+				List<string> tempStockContainer = new List<string>();
+                // Loop through it on a custom
+                foreach (KeyValuePair<string, string> pair in inspectionDictionary)
+                {
+                    //IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+					tempStockContainer.Add($"{pair.Value}({pair.Key});");
+					if (tempStockContainer.Count == 2) {
+						IdentifiedStock_Param = (tempStockContainer[0] + tempStockContainer[1]).TrimEnd(';');
+						k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+                        IdentifiedStock_Param = "";
+						tempStockContainer = new List<string>();
+					}
+
+                }
+
+            }
+            else if (identifiedStockInDict.Count == 2 && inspectionDictionary.Count == 2) {
+				// Loop through
+				foreach (KeyValuePair<string, string> pair in inspectionDictionary) {
+					IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+                }
+				IdentifiedStock_Param = IdentifiedStock_Param.TrimEnd(';');
+                k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+
+            } else {
+				throw new Exception("Error, One or More Identified ID inputed consist of more than one Inspection ID");
+			}
+
+
+            this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(k));
+            this.Title = $"Certificate of Analysis - {coaNumber}";
+
+
+
+            return null;
 		}
 
-		public byte[] GetPDF_Single(string IdentifiedStocks, string coaNumber, string? FindingNames)
+        public byte[] Get_PDFCOA_Central(List<(string stock_Param, string coa_Param, string? Finding_Param)> input) {
+            // Task:
+            //  Determines what types of report is this
+            //  1, 2, or multiple 1s?
+
+            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V3";
+            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V4";
+
+
+            if (input.Count == 0)
+            {
+
+                throw new Exception("Failure to Parse Input COA");
+            }
+            else if (input.Count == 1)
+            {
+                if (input[0].stock_Param.Contains(';'))
+                {
+                    // Two Coa then
+                    Dictionary<string, object> param = new Dictionary<string, object>();
+
+                    // Test param
+                    param["COANumber"] = input[0].coa_Param;
+                    param["FindingNames"] = input[0].Finding_Param;
+                    param["IdentifiedStockID"] = input[0].stock_Param;
+                    Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Double, param);
+                    pdfBytesTask.Wait();
+                    byte[] pdfBytes = pdfBytesTask.Result;
+
+                    return pdfBytes;
+                }
+                else
+                {
+                    // One Coa Then
+                    // Two Coa then
+                    Dictionary<string, object> param = new Dictionary<string, object>();
+
+                    // Test param
+                    param["COANumber"] = input[0].coa_Param;
+                    param["FindingNames"] = input[0].Finding_Param;
+                    param["IdentifiedStockID"] = input[0].stock_Param;
+                    Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Single, param);
+                    pdfBytesTask.Wait();
+                    byte[] pdfBytes = pdfBytesTask.Result;
+
+                    return pdfBytes;
+                }
+
+
+            }
+            else if (input.Count > 1) {
+                string pgNum = $"Page {0} of {1}";
+                int totalPage = Convert.ToInt32(Math.Ceiling(Convert.ToDecimal(input.Count / 2)));
+                int currentPage = 1;
+
+                foreach ((string stock_Param, string coa_Param, string? Finding_Param) par_value in input) {
+                    if (par_value.stock_Param.Contains(';'))
+                    {
+                        // Two Coa then
+                        Dictionary<string, object> param = new Dictionary<string, object>();
+
+                        // Test param
+                        param["COANumber"] = par_value.coa_Param;
+                        param["FindingNames"] = par_value.Finding_Param;
+                        param["IdentifiedStockID"] = par_value.stock_Param;
+                        param["pageNumber"] = string.Format(pgNum, currentPage, totalPage);
+                        Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Double, param);
+                        pdfBytesTask.Wait();
+                        byte[] pdfBytes = pdfBytesTask.Result;
+
+                        return pdfBytes;
+                    }
+                    else
+                    {
+                        // One Coa Then
+                        // Two Coa then
+                        Dictionary<string, object> param = new Dictionary<string, object>();
+
+                        // Test param
+                        param["COANumber"] = par_value.coa_Param;
+                        param["FindingNames"] = par_value.Finding_Param;
+                        param["IdentifiedStockID"] = par_value.stock_Param;
+                        param["pageNumber"] = string.Format(pgNum, currentPage, totalPage);
+                        Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Single, param);
+                        pdfBytesTask.Wait();
+                        byte[] pdfBytes = pdfBytesTask.Result;
+
+                        return pdfBytes;
+                    }
+
+                    currentPage++;
+                }
+            
+            
+            }
+
+
+
+            //Dictionary<string, object> param = new Dictionary<string, object>();
+
+            //// Test param
+            //param["COANumber"] = coaNumber;
+            //param["FindingNames"] = FindingNames;
+            //param["IdentifiedStockID"] = IdentifiedStocks;
+            //Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            //pdfBytesTask.Wait();
+            //byte[] pdfBytes = pdfBytesTask.Result;
+
+            //return pdfBytes;
+
+
+
+
+            return new byte[] { };
+        }
+
+
+
+  //      public IActionResult OnGet(string? b64Str)
+  //{
+  //	bool isIdentifiedStockValid = true;
+  //	bool isGradeEqual = true;
+  //	CustomException ee = new CustomException();
+  //	ee.errorCode = 899;
+  //	ee.message = "Error : Preview Coa Report";
+  //	if (b64Str == null)
+  //	{
+  //		ee.detail = "Null refference as parameter";
+  //		return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+  //	}
+  //	else
+  //	{
+  //		string identifiedStoksId = "";
+  //		string coaNumber = "";
+  //		string findingNames = "";
+
+
+        //		string firstId = "";
+        //		string secondId = "";
+
+        //		try
+        //		{
+
+        //			string b = Encoding.ASCII.GetString(Convert.FromBase64String(b64Str));
+        //			JObject jObj = JObject.Parse(b);
+        //			firstId = jObj.Value<string>("StockId") ?? default;
+
+        //			bool isFirstValid = _context.InspectionContext.Any<Inspection>(i => i.IdentifiedStockID == firstId);
+        //			string firstGrade = isFirstValid ? _context
+        //												.InspectionContext
+        //												.Where<Inspection>(i => i.IdentifiedStockID == firstId)
+        //												.Select(i => i.MaterialID)
+        //												.FirstOrDefault<string>()
+        //											  : "None";
+
+
+        //			coaNumber = jObj.Value<string>("COANumber") ?? default;
+        //			findingNames = jObj.Value<string>("FindingsName") ?? default;
+        //			char[] test = { ';' };
+        //			findingNames = findingNames.TrimEnd(test);
+        //			if (!jObj.ContainsKey("COANumber"))
+        //			{
+        //				ee.detail = "COA Number is required!";
+        //				return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+        //			}
+
+        //			if (jObj.ContainsKey("optionalStockId"))
+        //			{
+        //				bool isSecondValid = true;
+        //				string secondGrade = "None";
+        //				secondId = jObj.Value<string>("optionalStockId") ?? default;
+        //				isSecondValid = _context.InspectionContext.Any<Inspection>(i => i.IdentifiedStockID == secondId);
+        //				secondGrade = isSecondValid ? _context
+        //												.InspectionContext
+        //												.Where<Inspection>(i => i.IdentifiedStockID == secondId)
+        //												.Select(i => i.MaterialID)
+        //												.FirstOrDefault<string>()
+        //											  : "None";
+
+        //				if ((isSecondValid && isFirstValid) && firstGrade.Equals(secondGrade))
+        //				{
+        //					//Tinggal cetakassign  Base64Str
+        //					this.Base64Str = Convert.ToBase64String(this.GetPDF_Double(firstId + ';' + secondId, coaNumber, findingNames));
+        //					this.Title = "P";
+        //				}
+        //				// Error Handling
+        //				else
+        //				{
+        //					if (!(isSecondValid && isFirstValid))
+        //					{
+        //						ee.detail = "One of Identified Stock is Not in Database";
+        //						return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+        //					}
+        //					else if (!firstGrade.Equals(secondGrade))
+        //					{
+        //						ee.detail = "The IdentifiedStocks consist of two different material";
+        //						return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+        //					}
+        //					else
+        //					{
+        //						throw new Exception();
+        //					}
+        //				}
+        //			}
+        //			else
+        //			{
+        //				// If Only one key
+        //				//Tinggal cetakassign  Base64Str
+        //				this.Base64Str = Convert.ToBase64String(this.GetPDF_Single(firstId, coaNumber, findingNames));
+        //				this.Title = "P";
+        //			}
+
+
+
+
+
+        //		}
+        //		catch (Exception e)
+        //			when (e is ArgumentException ||
+        //				  e is ArgumentNullException ||
+        //				  e is FormatException ||
+        //				  e is DecoderFallbackException)
+        //		{
+        //			ee.detail = "Invalid Parameter as Input";
+
+        //		}
+        //		catch (Exception e)
+        //			when (e is JsonReaderException)
+        //		{
+        //			ee.detail = "Invalid Json Object, mallformed inpput";
+        //		}
+        //		catch (Exception e)
+        //		{
+        //			ee.detail = "Unidentified error have occured";
+        //			return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+        //		}
+
+
+
+        //		return null;
+        //	}
+        //}
+
+
+
+        public byte[] GetPDF_Single(string IdentifiedStocks, string coaNumber, string? FindingNames)
 		{
 			string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID";
 			Dictionary<string, object> param = new Dictionary<string, object>();
