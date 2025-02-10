@@ -52,7 +52,7 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
 
         public byte[] GetPDFDetail_Interval(int Month, int Year, int MonthEnd)
         {
-            string url = "/Reports_Testing/" + "BalanceSheet_Detail_Interval";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Interval";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -68,7 +68,7 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
 
         public byte[] GetPDFSummary_Interval(int Month, int Year, int MonthEnd)
         {
-            string url = "/Reports_Testing/" + "BalanceSheet_Summary_Interval";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Interval";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -84,7 +84,7 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
 
         public byte[] GetPDFDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/" + "BalanceSheet_Detail_Monthly";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Monthly";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -99,7 +99,7 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
 
         public byte[] GetPDFSummary(int Month, int Year)
         {
-            string url = "/Reports_Testing/" + "BalanceSheet_Summary_Monthly";
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Monthly";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
