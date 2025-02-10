@@ -104,11 +104,11 @@
         }
 
         if (monthEnd && monthEnd !== "") {
-            const url = '/PreviewPnL/' + month + '/' + year + '/' + monthEnd + '/' + ReportType;
+            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/' + monthEnd + '/' + ReportType;
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         } else {
-            const url = '/PreviewPnL/' + month + '/' + year + '/0' + '/' + ReportType;
+            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/0' + '/' + ReportType;
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         }
