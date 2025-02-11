@@ -139,6 +139,24 @@
 
     }
 </script>
+
+<script>
+    function selectAll() {
+        let checkboxes = document.getElementsByName('findingOption');
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = true;
+        }
+    }
+</script>
+
+<script>
+    function deselectAll() {
+        let checkboxes = document.getElementsByName('findingOption');
+        for (var i = 0; i < checkboxes.length; i++) {
+            checkboxes[i].checked = false;
+        }
+    }
+</script>
 <h2 style="margin-bottom:20px; margin-top:20px;">Form Sync SAP Data</h2>
 <div class="form-container">
     <form asp-page-handler="SyncData" method="post">
@@ -236,6 +254,8 @@
         <tr class="rowform">
             <td>
                 <button type="button" class="btn btn-primary" onclick="getValue()">Preview</button>
+                <button type="button" class="btn btn-warning" onclick="selectAll()">Select All</button>
+                <button type="button" class="btn btn-danger" onclick="deselectAll()">Deselect All</button>
             </td>
         </tr>
 
