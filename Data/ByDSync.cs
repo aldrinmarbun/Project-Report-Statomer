@@ -7381,7 +7381,7 @@ namespace Report.Data
                         bool isJKT = costCenterID.StartsWith('1');
 
                         // Filter More strict only in MRK
-                        if (!isJKT && costCenterID.StartsWith('2'))
+                        if (!isJKT)
                         {
                             // Aggregation Operation
                             actualFOH.currencyAmount += currencyAmount;
