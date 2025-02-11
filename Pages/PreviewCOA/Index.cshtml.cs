@@ -1,11 +1,13 @@
 using System.Text;
 using DocumentFormat.OpenXml.Bibliography;
+using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using NuGet.ProjectModel;
 using PdfSharp.Pdf.Content.Objects;
+using PdfSharp.Pdf.IO;
 using Report.Data;
 using Report.Models;
 using TaxIdnProject.Models;
@@ -114,14 +116,17 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 			string currInspectionID = "";
 			bool isGradeValid = true;
-			foreach (string inspectionID in inspectionDictionary.Keys.ToList<string>())
+ 
+            foreach (string inspectionID in inspectionDictionary.Keys.ToList<string>())
 			{
 				if (string.IsNullOrEmpty(currInspectionID))
 				{
 					currInspectionID = inspectionID;
 				}
 				else {
-					isGradeValid = isGradeValid && (inspectionID.Equals(currInspectionID));
+                    string a = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == currInspectionID)?.Single<Inspection>()?.MaterialID ?? "a";
+                    string bb = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == inspectionID)?.Single<Inspection>()?.MaterialID ?? "b";
+                    isGradeValid = isGradeValid && (bb.Equals(a));
 					currInspectionID = inspectionID;
 				}
 
@@ -142,8 +147,13 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 			if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
 			{
-				// Simple
-				IdentifiedStock_Param += $"{inspectionDictionary[identifiedStockInDict.First<string>()]}({identifiedStockInDict.First<string>()})";
+                string key_Inspection = inspectionDictionary.Keys.ToList<string>().First();
+                // Simple
+                //IdentifiedStock_Param += $"{inspectionDictionary[identifiedStockInDict.First<string>()]}({identifiedStockInDict.First<string>()})";
+                IdentifiedStock_Param = $"{inspectionDictionary[key_Inspection]}({key_Inspection})";
+
+                foreach (KeyValuePair<string, string> pair in inspectionDictionary) {}
+
 				k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
 			}
             else if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count > 1)
@@ -186,7 +196,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
 		}
 
         public byte[] Get_PDFCOA_Central(List<(string stock_Param, string coa_Param, string? Finding_Param)> input) {
-            // Task:
+            //  Task:
             //  Determines what types of report is this
             //  1, 2, or multiple 1s?
 
@@ -240,6 +250,8 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 int totalPage = Convert.ToInt32(Math.Ceiling(Convert.ToDecimal(input.Count / 2)));
                 int currentPage = 1;
 
+
+                List<byte[]> pdfs = new List<byte[]>();
                 foreach ((string stock_Param, string coa_Param, string? Finding_Param) par_value in input) {
                     if (par_value.stock_Param.Contains(';'))
                     {
@@ -251,16 +263,17 @@ namespace TaxIdnProject.Pages.PreviewCOA
                         param["FindingNames"] = par_value.Finding_Param;
                         param["IdentifiedStockID"] = par_value.stock_Param;
                         param["pageNumber"] = string.Format(pgNum, currentPage, totalPage);
+                        
                         Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Double, param);
                         pdfBytesTask.Wait();
                         byte[] pdfBytes = pdfBytesTask.Result;
 
-                        return pdfBytes;
+                        pdfs.Add(pdfBytes);
+                        //return pdfBytes;
                     }
                     else
                     {
                         // One Coa Then
-                        // Two Coa then
                         Dictionary<string, object> param = new Dictionary<string, object>();
 
                         // Test param
@@ -268,58 +281,48 @@ namespace TaxIdnProject.Pages.PreviewCOA
                         param["FindingNames"] = par_value.Finding_Param;
                         param["IdentifiedStockID"] = par_value.stock_Param;
                         param["pageNumber"] = string.Format(pgNum, currentPage, totalPage);
+                        
                         Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url_Single, param);
                         pdfBytesTask.Wait();
                         byte[] pdfBytes = pdfBytesTask.Result;
-
-                        return pdfBytes;
+                        
+                        pdfs.Add(pdfBytes);
+                        
+                        //return pdfBytes;
                     }
 
                     currentPage++;
                 }
-            
-            
+
+                return MergePdf(pdfs);
             }
-
-
-
-            //Dictionary<string, object> param = new Dictionary<string, object>();
-
-            //// Test param
-            //param["COANumber"] = coaNumber;
-            //param["FindingNames"] = FindingNames;
-            //param["IdentifiedStockID"] = IdentifiedStocks;
-            //Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
-            //pdfBytesTask.Wait();
-            //byte[] pdfBytes = pdfBytesTask.Result;
-
-            //return pdfBytes;
-
-
-
-
+            
+            // Incase it all fails
+            // Return empty byte aray
             return new byte[] { };
         }
 
 
 
-  //      public IActionResult OnGet(string? b64Str)
-  //{
-  //	bool isIdentifiedStockValid = true;
-  //	bool isGradeEqual = true;
-  //	CustomException ee = new CustomException();
-  //	ee.errorCode = 899;
-  //	ee.message = "Error : Preview Coa Report";
-  //	if (b64Str == null)
-  //	{
-  //		ee.detail = "Null refference as parameter";
-  //		return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
-  //	}
-  //	else
-  //	{
-  //		string identifiedStoksId = "";
-  //		string coaNumber = "";
-  //		string findingNames = "";
+
+
+        //      public IActionResult OnGet(string? b64Str)
+        //{
+        //	bool isIdentifiedStockValid = true;
+        //	bool isGradeEqual = true;
+        //	CustomException ee = new CustomException();
+        //	ee.errorCode = 899;
+        //	ee.message = "Error : Preview Coa Report";
+        //	if (b64Str == null)
+        //	{
+        //		ee.detail = "Null refference as parameter";
+        //		return LocalRedirect("/ErrorPage/" + ee.getSerializedB64());
+        //	}
+        //	else
+        //	{
+        //		string identifiedStoksId = "";
+        //		string coaNumber = "";
+        //		string findingNames = "";
 
 
         //		string firstId = "";
@@ -428,8 +431,34 @@ namespace TaxIdnProject.Pages.PreviewCOA
         //	}
         //}
 
+        public static byte[] MergePdf(List<byte[]> pdfs)
+        {
+            List<PdfSharp.Pdf.PdfDocument> lstDocuments = new List<PdfSharp.Pdf.PdfDocument>();
+            foreach (var pdf in pdfs)
+            {
+                lstDocuments.Add(PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import));
+            }
+
+            using (PdfSharp.Pdf.PdfDocument outPdf = new PdfSharp.Pdf.PdfDocument())
+            {
+                for (int i = 1; i <= lstDocuments.Count; i++)
+                {
+                    foreach (PdfSharp.Pdf.PdfPage page in lstDocuments[i - 1].Pages)
+                    {
+                        outPdf.AddPage(page);
+                    }
+                }
+
+                MemoryStream stream = new MemoryStream();
+                outPdf.Save(stream, false);
+                byte[] bytes = stream.ToArray();
+
+                return bytes;
+            }
+        }
 
 
+        // OBSELETE Function
         public byte[] GetPDF_Single(string IdentifiedStocks, string coaNumber, string? FindingNames)
 		{
 			string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID";
@@ -460,5 +489,6 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 			return pdfBytes;
 		}
-	}
+	
+    }
 }
