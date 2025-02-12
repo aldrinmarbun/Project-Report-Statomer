@@ -10,6 +10,7 @@ using PdfSharp.Pdf.Content.Objects;
 using PdfSharp.Pdf.IO;
 using Report.Data;
 using Report.Models;
+using TaxIdnProject.Data;
 using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
 
@@ -47,6 +48,15 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 			// List of IdentifiedStockIDs
 			List<string> identifiedStockIDList = new List<string>();
+
+
+            if (string.IsNullOrEmpty(b64Str)) {
+                throw new Exception("Empty parameter for COA Preview");
+            }
+
+            // Convert B64URL to B64
+            b64Str = B64Manipulation.DecodeB64URLToB64Base(b64Str);
+
 
             // Try to parse the intpu @b64Str
             string b = Encoding.ASCII.GetString(Convert.FromBase64String(b64Str));
