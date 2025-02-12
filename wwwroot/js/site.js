@@ -2,7 +2,7 @@
 // for details on configuring this project to bundle and minify static web assets.
 
 // Write your JavaScript code.
-function encodeB64BaseToB64URL(b64String:string) {
+function encodeB64BaseToB64URL(b64String) {
 
     // Replace [+] to [%2B]
     var b64_BaseChar62 = "+";
@@ -30,7 +30,7 @@ function encodeB64BaseToB64URL(b64String:string) {
 }
 
 
-function decodeB64URLToB64Base(b64UrlEncoded: string) {
+function decodeB64URLToB64Base(b64UrlEncoded) {
     
     // Replace [+] to [%2B]
     var b64_BaseChar62 = "+";
