@@ -7,6 +7,7 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using TaxIdnProject.Models;
+using TaxIdnProject.Data;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -78,7 +79,10 @@ if (!app.Environment.IsDevelopment())
 
             Console.WriteLine($"Back URL            : {cex.backUrl}");
             Console.WriteLine($"Path Eq             : {context.Request.Path}");
-            var redirectUrl = $"/Error?errorCode={cex.getSerializedB64()}";
+
+
+            string b64URL = B64Manipulation.EncodeB64BaseToB64URL(cex.getSerializedB64());
+            var redirectUrl = $"/Error?errorCode={b64URL}";
             // Now, you can pass the exception and request ID to the error page
             //context.Response.Redirect("/Error");
             context.Response.Redirect(redirectUrl);

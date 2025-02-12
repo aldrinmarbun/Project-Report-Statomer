@@ -7,6 +7,7 @@ using System.Diagnostics;
 using TaxIdnProject.Models;
 using static System.Net.WebRequestMethods;
 using Report.Miscs;
+using TaxIdnProject.Data;
 
 namespace Report.Pages
 {
@@ -57,6 +58,7 @@ namespace Report.Pages
             }
             else
             {
+                errorCode = B64Manipulation.DecodeB64URLToB64Base(errorCode);
                 this.Cex= new CustomException(errorCode);
                 this.Cex.backUrl = this.Cex.backUrl ?? $"{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}";
                 this.Cex.backUrl = this.Cex.backUrl.Replace("//", "/").Replace(":/", "://");
