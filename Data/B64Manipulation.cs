@@ -24,6 +24,8 @@
                                             .Replace(b64_BaseChar63, b64_URLChar63)
                                             .Replace(b64_BaseCharPadding, b64_URLCharPadding);
 
+
+
             return b64UrlEncoded;
 
         }
