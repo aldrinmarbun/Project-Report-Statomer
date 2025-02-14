@@ -68,7 +68,19 @@
         <div>
             <h4><span> Error Code  : </span> @Model.Cex.errorCode</h4>
             <a> <span> Error Title : </span> @Model.Cex.message</a> </br>
-            <a> <span> Error Message : </span> @Model.Cex.detail.Substring(0,100)</a> </br>
+            <a> <span> Error Message : </span> @{
+                    if (Model.Cex.detail.Length > 100)
+                    {
+                        @Model.Cex.detail.Substring(0, 100)
+                    }
+                    else
+                    {
+                        @Model.Cex.detail    
+                    
+                    
+                    }
+
+            }</a> </br>
         </div>
         <table>
             <tr>

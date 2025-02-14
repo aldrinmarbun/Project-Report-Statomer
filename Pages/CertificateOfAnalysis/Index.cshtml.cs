@@ -1,8 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using Report.Data;
-using Report.Models;
+using Report.Models; 
 
 namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
@@ -30,19 +31,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public void OnGet()
         {
-            findingmaster = _context.InspectionMasterContext.OrderBy(a => a.FindingName).ToList();
-            uniqueFinding = new List<string>();
-
-
-            foreach (tbInspectionMaster t in findingmaster) {
-
-                if (uniqueFinding.IndexOf(t.FindingName) == -1) { 
-                    uniqueFinding.Add(t.FindingName);
-                }
-            }
-
-            tempcontainer = new List<string>();
-
+            findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
         }
 
         public ActionResult OnPostSyncData()
