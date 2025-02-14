@@ -125,7 +125,8 @@ else
             cex.detail = exception?.Message;
 
             Console.WriteLine($"Back URL            : {cex.backUrl}");
-            var redirectUrl = $"/Error?errorCode={cex.getSerializedB64()}";
+            string b64URL = B64Manipulation.EncodeB64BaseToB64URL(cex.getSerializedB64());
+            var redirectUrl = $"/Error?errorCode={b64URL}";
             // Now, you can pass the exception and request ID to the error page
             //context.Response.Redirect("/Error");
             context.Response.Redirect(redirectUrl);
