@@ -31,6 +31,7 @@ using Microsoft.CodeAnalysis;
 using static System.Net.Mime.MediaTypeNames;
 using Microsoft.VisualBasic;
 using NuGet.Protocol;
+using Microsoft.CodeAnalysis.FlowAnalysis.DataFlow;
 
 namespace Report.Data
 {
@@ -7800,6 +7801,81 @@ namespace Report.Data
 
 
         }
+
+        public (decimal? amount, decimal? qty) checkRawMaterialAndFinishedGoods(int FiscalPeriod, int FiscalYear, string MaterialID, 
+                                                    string BussinessTransaction, HttpClient ethClient, string baseAPIFix, int retry = 3) {
+
+
+
+            (decimal? amount, decimal? qty) result = (amount: null, qty: null);
+            string formatedFiscalPeriod = FiscalPeriod < 10 ? "0" + FiscalPeriod.ToString()
+                                                            : FiscalPeriod.ToString();
+            string formatedFiscalYear = FiscalYear.ToString();
+            if (formatedFiscalYear.Length > 4)
+            {
+                formatedFiscalYear = formatedFiscalYear.Substring(formatedFiscalYear.Length - 4);
+            }
+            else if (formatedFiscalYear.Length < 4) {
+                while (formatedFiscalYear.Length < 4) {
+                    formatedFiscalYear = "0" + formatedFiscalYear;
+                }
+            }
+
+
+            string currFixAPI = String.Format(baseAPIFix, formatedFiscalPeriod, formatedFiscalYear, MaterialID, BussinessTransaction);
+
+            Task<HttpResponseMessage> responseTask = ethClient.GetAsync(currFixAPI);
+            responseTask.Wait();
+
+            HttpResponseMessage resultHttp = responseTask.Result;
+
+            int tries = 1;
+            // Retry 3x
+
+            while ((tries <= retry) && (!resultHttp.IsSuccessStatusCode))
+            {
+                responseTask = ethClient.GetAsync(currFixAPI);
+                responseTask.Wait();
+
+                tries++;
+            }
+
+
+            if (!resultHttp.IsSuccessStatusCode)
+            {
+                throw new Exception("Failed to fetch data from OData service. For Data Fixing.");
+            }
+
+            Task<string> message = resultHttp.Content.ReadAsStringAsync();
+            message.Wait();
+
+            string jsonRaw = message.Result;
+            JObject jsonResponse = JObject.Parse(jsonRaw);
+            JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+            if (jsonEnumerableData.Count <= 0)
+            {
+                throw new Exception($"No Data Received Error. Journal Entry Mismatch for {MaterialID} & {BussinessTransaction}");
+            }
+            else {
+                decimal? amount = null;
+                decimal? qty = null;
+                foreach (JObject entry in jsonEnumerableData) {
+                    if (!amount.HasValue) { 
+                        amount = entry.Value<decimal?>("KCAMTCOMP") ?? default;
+                    }
+
+                    if (!qty.HasValue) { 
+                        qty = entry.Value<decimal?>("KCVALUQTY") ?? default;
+
+                    }
+                
+                }
+
+                result = (amount: amount, qty: qty);
+                return result;
+            }
+        }
         public string getRawMaterialReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
             
             string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
@@ -7856,6 +7932,7 @@ namespace Report.Data
                                   param.securityWorkcenter["Password"]));
 
             string RawMatReportURI = param.uriAPI["RawMatReportURI"];
+            string fixRawMaterial = param.uriAPI["FixRM_FG_URI"];
             using (HttpClient client = new HttpClient()) {
                 
                 client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
@@ -7939,6 +8016,50 @@ namespace Report.Data
                         string currencyCode  = entryData.Value<string?>("UCOPEN_AMT") ?? default;
                         string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
 
+                        //  301	Goods Receipt from Supplier					[ IN]
+                        if (transactionTypeCode.Equals("301"))
+                        {
+                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                            if (x.amount.HasValue)
+                            {
+                                InBalance_AMT = x.amount.GetValueOrDefault();
+                            }
+
+                            if (x.qty.HasValue)
+                            {
+                                InBalance_QTY = x.qty.GetValueOrDefault();
+                            }
+                        }
+                        // 344	Goods Issue for Production					[OUT]
+                        // 345	Goods Issue for Consumption					[OUT]
+                        else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        {
+                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                            if (x.amount.HasValue)
+                            {
+                                OutBalance_AMT = x.amount.GetValueOrDefault();
+                            }
+
+                            if (x.qty.HasValue)
+                            {
+                                OutBalance_QTY = x.qty.GetValueOrDefault();
+                            }
+                        }
+  
+
+
+
+                                
+
+
+                           
+
+
+
+
+                        
 
                         bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear

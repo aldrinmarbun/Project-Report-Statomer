@@ -134,6 +134,22 @@ namespace Report.Miscs
                                     + "and (PARA_PRDCTGYID eq '3050' or PARA_PRDCTGYID eq '3060' or "
                                     + "PARA_PRDCTGYID eq '3070' or PARA_PRDCTGYID eq '3080')";
 
+            // Double Check the Amount for Finished Goods and Raw Material
+            // Will have the correct amount for transaction type
+            // Since it will have price adjustment and reverse 
+            // NEED 4 Parameter :
+            // {0}   [2] -> 01 to 12 ->      string      | FiscalPeriod
+            // {1}   [4] -> 0000 to 9999 ->  int         | FiscalYear
+            // {2}  [40] -> string                       | MaterialID
+            // {3}   [4] -> string                       | Business Transaction Type ID (Same As in RawMatReportURI)
+            uriAPI["FixRM_FG_URI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU01_Q0001QueryResults"
+                                    + "?$format=json" 
+                                    + "&$select=CMATERIAL,TMATERIAL,KCAMTCOMP,RCAMTCOMP,TACCBTT,CACCBTT,KCVALUQTY,UCVALUQTY"
+                                    + "&$filter=PARA_FISCYEARPER eq 0{0}{1}and CMATERIAL eq '{2}' and CACCBTT eq '{3}' "
+                                    + "and PARA_SETOFBKS eq 'USD'"
+                                    + "&$top=50&$skip=0&$inlinecount=allpages";
+
             uriAPI["FinishedGoodsReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
                                     + "RPFININVU14_Q0002QueryResults"
                                     + "?$format=json"
