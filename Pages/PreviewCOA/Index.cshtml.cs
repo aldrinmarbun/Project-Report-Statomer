@@ -30,6 +30,38 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			_context = context;
 		}
 
+        private string? SwitchCode2Name(string? codeName) {
+
+            if (codeName == null)
+            {
+                return null;
+
+            }
+            else if (string.IsNullOrEmpty(codeName))
+            {
+                return codeName;
+            }
+            else {
+                string tempCode = "";
+                while (codeName.Contains(';')) {
+
+                    int indexMark = codeName.IndexOf(";");
+                    string singleCode = codeName.Substring(0, indexMark);
+
+                    tempCode += this._context.InspectionMasterContext.Where<tbInspectionMaster>(a => a.FindingCode == singleCode)
+                                             .Single<tbInspectionMaster>().FindingName + ';';
+
+                    codeName = codeName.Substring(indexMark + 1);
+                }
+
+                return tempCode;
+            
+            }
+
+
+            return null;
+        }
+
 		public IActionResult OnGet(string? b64Str) {
 			// @param for ssrs report
 			// ~IdentifiedStock
@@ -74,7 +106,12 @@ namespace TaxIdnProject.Pages.PreviewCOA
 							 ? jObj.Value<string>("COANumber") ?? ""
 							 : "";
 
-			FindingNames_Param = (jObj.Value<string>("FindingsName") ?? default)?.TrimEnd(';');
+			FindingNames_Param =    this.SwitchCode2Name((jObj.Value<string>("FindingsName") ?? default));
+
+
+
+
+            // "S57_1;S57_10;S57_2;S57_3;S57_4;S57_5;S57_6;S57_7;S57_8;S57_9;57_7;57_8;CA_43;CA_44;CA_45;"
 
             // First Error Condition
             if (string.IsNullOrWhiteSpace(coaNumber)) {
