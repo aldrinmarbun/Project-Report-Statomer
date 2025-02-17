@@ -1,7 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using ClosedXML.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using OfficeOpenXml.Table.PivotTable;
 using Report.Data;
+using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportBalanceSheet
 {
@@ -67,6 +70,106 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             WarningMessage = "Loading Complete! | " + result;
             return LocalRedirect("/ReportBalanceSheet");
+        }
+
+        public ActionResult OnPostGetExcel(int month, int? Endmonth, int year, string reportType)
+        {
+
+            byte[] excelByteTask = null;
+
+            if (reportType == "detail")
+            {
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                }
+                else if (Endmonth == null)
+                {
+                    excelByteTask = this.GetExcDetail(month, year);
+                }
+            }
+            else if (reportType == "summary")
+            {
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                }
+                else if (Endmonth == null)
+                {
+                    excelByteTask = this.GetExcSummary(month, year);
+                }
+            }
+
+
+            string fName = Endmonth != null
+                         ? String.Format("Balance Sheets For Period {0} Until {1} Year {2}",month,Endmonth,year)
+                         : String.Format("Balance Sheets For Period {0} Year {1}", month, year);
+
+
+
+            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+        }
+
+        public byte[] GetExcDetail_Interval(int Month, int Year, int? Endmonth)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = Endmonth;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExcSummary_Interval(int Month, int Year, int? Endmonth)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = Endmonth;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExcDetail(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Monthly";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExcSummary(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Monthly";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
         }
     }
 }

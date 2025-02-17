@@ -91,7 +91,7 @@
 </style>
 
 <script>
-    function redirectToNewTab(ReportType) {
+    function redirectToNewTab(ReportType,ReportOutput) {
         const month = document.getElementById('month').value;
         const year = document.getElementById('year').value;
         const monthEnd = document.getElementById('Endmonth').value;
@@ -104,11 +104,11 @@
         }
 
         if (monthEnd && monthEnd !== "") {
-            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/' + monthEnd + '/' + ReportType;
+            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/' + monthEnd + '/' + ReportType + '/' + ReportOutput;
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         } else {
-            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/0' + '/' + ReportType;
+            const url = '/PreviewBalanceSheet/' + month + '/' + year + '/0' + '/' + ReportType + '/' + ReportOutput;
             // const url = '/PreviewInvoiceB/3909';
             window.open(url, '_blank');
         }
@@ -117,9 +117,8 @@
 
 
 <div class="form-container">
-    <form asp-page-handler="SyncData" method="post">
+    <form method="post">
         <table>
-
             <tr class="rowform">
                 <td class="lblcol">
                     <label for="selectedMonth">Accounting Period</label>
@@ -149,9 +148,11 @@
             </tr>
             <tr class="rowform">
                 <td class="inputcol" style="padding-left:0px;" colspan="2">
-                    <button type="submit" class="btnsubmit" >Get Data</button>
-                    <button type="button" class="btnsubmit" style="float:right; margin-left:10px;" onclick="redirectToNewTab('Detail')">Generate Report (Detail)</button>
-                    <button type="button" class="btnsubmit" style="float:right; margin-left:10px" onclick="redirectToNewTab('Summary')">Generate Report (Summary)</button>
+                    <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
+                    <button type="button" class="btnsubmit" style="float:right; margin-left:10px;" onclick="redirectToNewTab('Detail','PDF')">Detail (PDF)</button>
+                    <button type="submit" asp-page-handler="GetExcel" name="reportType" value="detail" class="btn btn-info" style="float:right; margin-left:10px;">Detail (Excel)</button>
+                    <button type="button" class="btnsubmit" style="float:right; margin-left:10px" onclick="redirectToNewTab('Summary','PDF')">Summary (PDF)</button>
+                    <button type="submit" asp-page-handler="GetExcel" name="reportType" value="summary" class="btn btn-info" style="float:right; margin-left:10px;">Summary (Excel)</button>
                 </td>
             </tr>
         </table>
