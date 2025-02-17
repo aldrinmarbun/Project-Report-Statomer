@@ -146,7 +146,7 @@ namespace Report.Miscs
                                     + "RPFININVU01_Q0001QueryResults"
                                     + "?$format=json" 
                                     + "&$select=CMATERIAL,TMATERIAL,KCAMTCOMP,RCAMTCOMP,TACCBTT,CACCBTT,KCVALUQTY,UCVALUQTY"
-                                    + "&$filter=PARA_FISCYEARPER eq 0{0}{1}and CMATERIAL eq '{2}' and CACCBTT eq '{3}' "
+                                    + "&$filter=PARA_FISCYEARPER eq 0{0}{1} and CMATERIAL eq '{2}' and CACCBTT eq '{3}' "
                                     + "and PARA_SETOFBKS eq 'USD'"
                                     + "&$top=50&$skip=0&$inlinecount=allpages";
 

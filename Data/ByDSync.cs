@@ -7855,7 +7855,8 @@ namespace Report.Data
 
             if (jsonEnumerableData.Count <= 0)
             {
-                throw new Exception($"No Data Received Error. Journal Entry Mismatch for {MaterialID} & {BussinessTransaction}");
+                return (amount: null, qty: null);
+                //throw new Exception($"No Data Received Error. Journal Entry Mismatch for {MaterialID} & {BussinessTransaction}");
             }
             else {
                 decimal? amount = null;
@@ -8032,8 +8033,9 @@ namespace Report.Data
                             }
                         }
                         // 344	Goods Issue for Production					[OUT]
-                        // 345	Goods Issue for Consumption					[OUT]
-                        else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        // 345	Goods Issue for Consumption					[OUT]  --> GL Line Item Might be Emtpy
+                        //else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        else if (transactionTypeCode.Equals("344"))
                         {
                             (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
 
@@ -8047,19 +8049,6 @@ namespace Report.Data
                                 OutBalance_QTY = x.qty.GetValueOrDefault();
                             }
                         }
-  
-
-
-
-                                
-
-
-                           
-
-
-
-
-                        
 
                         bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
