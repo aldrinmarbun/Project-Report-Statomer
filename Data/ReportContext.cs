@@ -71,10 +71,12 @@ namespace Report.Data
 		public DbSet<Report.Models.RawMaterialReportData> RawMaterialReportDataContext { get; set; } = default!;
 
 		public DbSet<GoodsReportData> FinishedGoodsContext {get; set;} = default!;
-		// RawMat & Finished Goods END
 
-		// Admin Expense
-		public DbSet<Report.Models.AdminReportData> AdminReportDataContext { get; set; } = default!;
+		public DbSet<Report.Models.RawMaterialMaster> RawMaterialMaster { get; set; } = default!;
+        // RawMat & Finished Goods END
+
+        // Admin Expense
+        public DbSet<Report.Models.AdminReportData> AdminReportDataContext { get; set; } = default!;
 
 		public DbSet<Report.Models.BalanceSheetReportData> BalanceSheetContext { get; set; } = default!;
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
@@ -135,8 +137,9 @@ namespace Report.Data
 
             modelBuilder.Entity<DeliveryNoteMaterialDetail>().ToTable("DeliveryNoteMaterialDetail");
 
+            modelBuilder.Entity<RawMaterialMaster>().ToTable("tbRawMaterialMaster");
 
-			// Processed Data
+            // Processed Data
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
 			modelBuilder.Entity<Company>().ToTable("tbCompany");
 			modelBuilder.Entity<User>().ToTable("tbUsers");

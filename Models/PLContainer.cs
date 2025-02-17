@@ -1998,6 +1998,30 @@ namespace Report.Models
 
     }
 
+    //RawMatMaster
+    public class RawMaterialMaster {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        //MaterialCode
+        [Column(TypeName = "varchar(32)")]
+        public string MaterialID { get; set; }
+
+        //Material Desc
+        [Column(TypeName = "varchar(128)")]
+        public string Description { get; set; }
+
+        //Product Category
+        [Column(TypeName = "varchar(128)")]
+        public string ProductCategory { get; set; }
+
+        //Is Item Active Indicator
+        [Column(TypeName = "varchar(1)")]
+        public string fgActive { get; set; }
+    }
+
     // FinishedGoods
     public class GoodsReportData {
         // DB ID

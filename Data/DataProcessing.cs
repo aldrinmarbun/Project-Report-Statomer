@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
+		public static string _connectionString = @"Data Source=DESKTOP-TEST;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
 
         // localhost\SQLEXPRESS;
@@ -200,6 +200,41 @@ namespace Report.Data {
 
             return "tbPayType has been added";
 
+        }
+
+		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+		{
+            //ReportContext _context = context;
+            using (var test = context)
+            {
+				var adjust = new RawMaterialReportData
+				{
+					FiscalPeriod = Period,
+					FiscalYear = Year,
+					transactionTypeCode = "999",
+					transactionTypeText = "Manual Adjustment",
+					materialCode = material,
+					materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+					OpeningBalance_Amount = OpAmount,
+					OpeningBalance_QTY = OpQuantity,
+					InBalance_Amount = InAmount,
+					InBalance_QTY = InQUantiy,
+					OutBalance_Amount = OutAMount,
+					OutBalance_QTY = OutQuantity,
+					EndingBalance_Amount = EdAmount,
+					EndingBalance_QTY = EdQuantity,
+					currencyCode = "USD",
+					UOM = uom ?? "KG",
+					GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+					GLCode = "999999",
+					Note = note,
+					SyncTime = DateTime.Now
+                };
+                context.RawMaterialReportDataContext.Add(adjust);
+                context.SaveChanges();
+            }
+
+			return "Adjustment for Raw Material has been added";
         }
 
         public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
