@@ -20,9 +20,6 @@ namespace TaxIdnProject.API
             _context = context;
         }
 
-
-
-
         // GET: api/<InspectionData>
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Inspection>>> Get()
@@ -31,28 +28,35 @@ namespace TaxIdnProject.API
         }
 
         // GET api/<InspectionData>/5
-        [HttpGet("byId/{id}")]
+        [HttpGet("GetInspectionDatabyID/{id}")]
         public async Task<ActionResult<Inspection>> Get(string id)
         {
 
-            return NotFound();
+            Inspection hu = await _context.InspectionContext.Where<Inspection>(a => a.IdentifiedStockID == id).SingleOrDefaultAsync<Inspection>();
+            if (hu == null)
+            {
+                return NotFound();
+            }
+            else {
+
+                return hu;
+            }
+            
         }
 
-        [HttpGet("GetIdentifiedStock/{matId}")]
+        [HttpGet("GetMaterialID/{matId}")]
         public async Task<ActionResult<IEnumerable<string>>> GetIdentifiedStock(string matId) {
 
-            List<string> Identifieds_StockId_List = await _context.InspectionContext.Where<Inspection>(a => a.MaterialID.ToUpper().Contains(matId.ToUpper())).Select(ii => ii.MaterialID).ToListAsync();
+            List<string> Identifieds_StockId_List = await _context.InspectionContext.Where<Inspection>(a => a.MaterialID.ToUpper().Contains(matId.ToUpper()))
+                                                                  .Select(ii => ii.MaterialID).Distinct().OrderBy(x =>  x).ToListAsync();
 
             if (Identifieds_StockId_List?.Count == 0 || Identifieds_StockId_List == null)
             {
                 return new List<string>() ;
-
             }
             else {
-                return Identifieds_StockId_List.Distinct().ToList();
-
+                return Identifieds_StockId_List;
             }
-            
         }
 
         //// POST api/<InspectionData>
