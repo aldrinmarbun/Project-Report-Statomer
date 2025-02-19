@@ -8,12 +8,15 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using TaxIdnProject.Models;
 using TaxIdnProject.Data;
+using TaxIdnProject.API;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorPages();
 
 
+builder.Services.AddControllers();
 
 // Configure DbContext and logging
 builder.Services.AddDbContext<ReportContext>(options =>
@@ -166,6 +169,7 @@ app.UseStaticFiles();
 app.UseAuthorization();
 app.UseSession();
 app.MapRazorPages();
+app.MapControllers();
 
 
 app.Run();
