@@ -1875,7 +1875,7 @@ namespace Report.Data
             return taxcontext.CustMaster.Any(pl => pl.BusinessPartnerName == Name);
         }
 
-        public string UpdateCustomerMasters()
+        public string UpdateCustomerMasters(bool overwriteAll = false)
         {
             int incNumber = 0;
             string cntData = "";
@@ -2688,7 +2688,7 @@ namespace Report.Data
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
                 if (incNumber > 0) {
                     // Task<(int statusCode, string result)> 
-                    Task<int> processTask = DataProcessing.processCustMaster(taxcontext);
+                    Task<int> processTask = DataProcessing.processCustMaster(taxcontext, overwriteAll);
                     processTask.Wait();
 
 

@@ -42,13 +42,13 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=DESKTOP-TEST;"
+		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
-
+        // DESKTOP-TEST;
         // localhost\SQLEXPRESS;
-        //SVR-SAP02\STMSERVER2022 for prod connection string
+        // SVR-SAP02\STMSERVER2022 for prod connection string
 
-        public static async Task<int> processCustMaster (ReportContext context) {
+        public static async Task<int> processCustMaster(ReportContext context, bool overwriteAll = false) {
 			// Slim down - CustMaster
 			ReportContext _context = context;
 			// _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
@@ -126,11 +126,19 @@ namespace Report.Data {
 				}
 				
 				if (addCust) {
+					procCust.isOverwritable = "y";
 					_context.P_CustomerContext.Add(procCust);
 					// Update processDateTime == to localLastChange
 					_context.CustMaster.Update(rawCust);						
 				} else if (updateCust) {
-					_context.P_CustomerContext.Update(procCust);
+					if (procCust.isOverwritable == null) {
+						procCust.isOverwritable = "y";
+					}
+
+					if (procCust.Equals("y")) {
+                        _context.P_CustomerContext.Update(procCust);
+                    }
+
 					// Update processDateTime == to localLastChange
 					_context.CustMaster.Update(rawCust);
 				}

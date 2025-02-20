@@ -481,6 +481,12 @@ namespace Report.Models
         [Column(TypeName = "varchar(128)")]
         public string? BankName { get; set; }
 
+
+        [Column(TypeName = "varchar(1)")]
+        public string? isOverwritable { get; set; }
+        // Behaviour : null, y ->  can be overwritten on sync       :: [if null -> will changed to y on next fetch]
+        //             n       ->  can not be overwritten on sync   
+
         public DateTime? CreationDate { get; set; }
 		public DateTime? DateModified { get; set; }
 		
