@@ -7,6 +7,47 @@
 
 <h1>Customer Master</h1>
 
+<script>
+    const showingModalDetail_PCust = (compCode) => {
+        //console.log(compCode);
+        //console.log("Button Pressed");
+        let apiAddress = @Model.p_custdetailAPI_byCompCode;
+        apiAddress = apiAddress.concat(compCode);
+        let ajaxRequest  = new XMLHttpRequest();
+ 
+
+        ajaxRequest.onreadystatechange = function() {
+            if (ajaxRequest.readyState == 4){
+                if (ajaxRequest.status == 200) {
+                    console.log(ajaxRequest.responseText);
+                    respText = ajaxRequest.responseText;
+                    let messagesArray = JSON.parse(respText);
+
+                    // console.log(messagesArray);
+
+                    let compCodeModalVal = document.getElementById("compCode_TextModal");
+                    let compNameModalVal = document.getElementById("compName_TextModal");
+                    
+                    compCodeModalVal.innerHTML = messagesArray.companyCode;
+                    compNameModalVal.innerHTML = messagesArray.companyName;
+                }
+            
+            }
+        
+        }
+
+
+        ajaxRequest.open('GET', apiAddress);
+        ajaxRequest.send();
+        
+
+    }
+    
+
+
+
+</script>
+
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
@@ -48,6 +89,7 @@
     <p>
         @* <button type="submit" class="btn btn-primary" name="action" value="GetData">Get Data</button> *@
         <button type="submit" class="btn btn-primary" name="action" value="UpdateData">Update Data</button>
+        <input type="checkbox" value="y" name=""> Overwrite All Data? </input>
     </p>
 </form>
 
@@ -74,9 +116,9 @@
             <th>
                 Address
             </th>
-            <th>
+@*             <th>
                 Payment Terms
-            </th>
+            </th> *@
             <th>
                 Email
             </th>
@@ -86,14 +128,61 @@
             <th>
                 NPWP
             </th>
+            <th>Action?</th>
         </tr>
     </thead>
     <tbody>
-@*         @foreach (var group in Model.CustMasters)
+         @foreach (var group in Model.P_Customers)
         {
-            <td>
-                @Html.DisplayFor(group => group.)
-            </td>
-        } *@
+            <tr>
+                <td>@group.CompanyCode</td>
+                <td>@group.CompanyName</td>
+                <td>@group.Address</td>
+                <td>@group.Email</td>
+                <td>@group.PhoneNumber1</td>
+                <td>@group.NPWP</td>
+                <td>
+                    <button onclick="showingModalDetail_PCust('@group.CompanyCode')"  data-toggle="modal" data-target="#custDetailModal">Action</button>
+                </td>
+            </tr>
+
+                
+            
+        } 
     </tbody>
 </table>
+
+<div class="modal fade" id="custDetailModal" role="dialog" aria-labelledby="custDetailModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="custDetailModalLabel">Cust Detail Modal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+               <table>
+                   <tr>
+                       <td>
+                            <span id="compCode_LabelModal">Company Code : </span>
+                       </td>
+                        <td><span id="compCode_TextModal"></span></td>
+                   </tr>
+                    <tr>
+                        <td>
+                            <span id="compName_LabelModal">Company Name : </span>
+                        </td>
+                        <td><span id="compName_TextModal"></span></td>
+                    </tr>
+               </table>
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+
+    </div>
+
+</div>

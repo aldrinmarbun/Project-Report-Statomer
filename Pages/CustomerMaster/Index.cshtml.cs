@@ -45,19 +45,24 @@ namespace Report.Pages.CustomerMaster
 
         private readonly ReportContext _context;
 
+        public string p_custdetailAPI_byCompCode = "";
         public IndexModel(ReportContext context)
         {
             _context = context;
         }
 
         public IList<CustMaster> CustMasters { get;set; } = default!;
+        public IList<P_Customer> P_Customers { get; set; } = default!;
 
         public async Task OnGetAsync()
         {
+            this.p_custdetailAPI_byCompCode = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/P_CustomerAPI/`";
             if (_context.CustMaster != null)
             {
                 CustMasters = await _context.CustMaster.ToListAsync();
             }
+
+            P_Customers = (_context.P_CustomerContext != null) ? await _context.P_CustomerContext.Where<P_Customer>(p =>  !p.CompanyCode.StartsWith("COM-NAR-")).ToListAsync() : null;
         }
 
         //public async Task OnGetAsync()
@@ -124,6 +129,12 @@ namespace Report.Pages.CustomerMaster
             }
 
             return LocalRedirect("/CustomerMaster");
+        }
+
+        public void OnPostEditCust(string? compCode) { 
+            
+            
+        
         }
 
         //public IActionResult OnGetCSV()
