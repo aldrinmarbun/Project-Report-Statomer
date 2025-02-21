@@ -1768,6 +1768,33 @@ namespace Report.Models
 
     }
 
+    public class InspectionFull
+    {
+        [Column(TypeName = "varchar(16)")]
+        public string InspectionID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string MaterialID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string Description { get; set; }
+
+        // KGM, Ltr etc
+        [Column(TypeName = "varchar(32)")]
+        public string UnitCode { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string FindingName { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string? FindingValue { get; set; }
+
+        public DateTime? CreationDateTime { get; set; }
+    }
+
     public class tbInspectionMaster {
         // Maintained manually 
         // Must be manually configured
