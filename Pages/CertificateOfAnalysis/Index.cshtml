@@ -218,7 +218,7 @@
                         {
                             if (!string.IsNullOrEmpty(matName))
                             {
-                                <option value=@matName> @matName </option>
+                                                                                                        <option value=@matName> @matName </option>
 
                             }
 
@@ -243,15 +243,17 @@
                 <select id="stockSelectField" required class="form-control">
                     <option value="" selected disabled hidden> Pilih Identified Stock... </option>
                 </select>
-                @* <input type="text" id="stockId" class="form-control" name="stockId" placeholder="ex: 24AIF935" required> *@
             </td>
         </tr>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="optionalStockId">Identified Stock ID <strong>(Optional)</strong></label>
+                <label for="stock2SelectField">Identified Stock ID <strong>(Optional)</strong></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="text" id="optionalStockId" class="form-control" name="optionalStockId" placeholder="ex: 24AIF935">
+                <select id="stock2SelectField" class="form-control">
+                    <option value="" selected disabled hidden> Pilih Identified Stock... </option>
+                </select>
+                @* <input type="text" id="optionalStockId" class="form-control" name="optionalStockId" placeholder="ex: 24AIF935"> *@
             </td>
         </tr>
         <tr class="rowform">
@@ -272,35 +274,35 @@
                 containerUname.Add(finding);
                 if (containerUname.Count == 4)
                 {
-                    <tr>
-                        @foreach (tbInspectionMaster name in containerUname)
+                                                                                            <tr>
+                                                                                                @foreach (tbInspectionMaster name in containerUname)
                         {
-                            <td style="padding-inline:5px;">
-                                <label style="margin-bottom:10px">
-                                    <input type="checkbox" name="findingOption" value="@name.FindingCode" style="margin-bottom:10px; margin-right:5px;"> @name.FindingName
-                                </label>
-                            </td>
+                                                                                                    <td style="padding-inline:5px;">
+                                                                                                        <label style="margin-bottom:10px">
+                                                                                                            <input type="checkbox" name="findingOption" value="@name.FindingCode" style="margin-bottom:10px; margin-right:5px;"> @name.FindingName
+                                                                                                        </label>
+                                                                                                    </td>
 
                         }
 
-                    </tr>
+                                                                                            </tr>
                     containerUname = new List<tbInspectionMaster>();
                 }
             }
 
             if (containerUname.Count > 0)
             {
-                <tr>
-                    @foreach (tbInspectionMaster name in containerUname)
+                                                                                        <tr>
+                                                                                            @foreach (tbInspectionMaster name in containerUname)
                     {
-                        <td style="padding-inline:5px;">
-                            <label style="margin-bottom:10px">
-                                <input type="checkbox" name="findingOption" value="@name.FindingCode" style="margin-bottom:10px; margin-right:5px;"> @name.FindingName
-                            </label>
-                        </td>
+                                                                                                <td style="padding-inline:5px;">
+                                                                                                    <label style="margin-bottom:10px">
+                                                                                                        <input type="checkbox" name="findingOption" value="@name.FindingCode" style="margin-bottom:10px; margin-right:5px;"> @name.FindingName
+                                                                                                    </label>
+                                                                                                </td>
 
                     }
-                </tr>
+                                                                                        </tr>
             }
 
 
@@ -318,45 +320,135 @@
 
 
 <script>
-        let apiAddress = @Model.getIdentifiedStockbyMatURL;
+    let apiAddress = @Model.getIdentifiedStockbyMatURL;
 
 
-        const selectMaterialID = document.getElementById('matInputSelect');
-        const selectIdentifiedStockID = document.getElementById('stockSelectField');
+    const selectMaterialID = document.getElementById('matInputSelect');
+    const selectIdentifiedStockID = document.getElementById('stockSelectField');
+    const selectIdentifiedStockID2 = document.getElementById('stock2SelectField');
 
-        const stDate = document.getElementById('dateStart');
-        const edDate = document.getElementById('dateEnd');
+    const stDate = document.getElementById('dateStart');
+    const edDate = document.getElementById('dateEnd');
 
-        // Material ID -> Select
-        selectMaterialID.addEventListener('change', async () => {
-            resetStock1();
-            let compApi  = apiAddress.concat(selectMaterialID.value);
-            compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
+
+    // refresh identifiedStock Select --> both
+    // Klo ada listener pasti ada Emmiter
+    // Pke dispatchEvent -> raw JS
+    const identifiedStockRefreshEmitter = () => {
+            console.log("Try to trigger event change on matInputSelect");
+            selectMaterialID.dispatchEvent(new Event('change'));
+    };
+
+
+    // Add intervention on if it invalid 
+    // eg startingDate > endingDate
+    // etc.
+    stDate.addEventListener('change', () => {
+            if (!(selectMaterialID.value === null || selectMaterialID.value === '')) {
+                console.log("Starting date changed, Trigger IdentifiedStockID update");
+                identifiedStockRefreshEmitter();
+            }
             
-            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+    });
+
+    edDate.addEventListener('change', () => {
+            if (!(selectMaterialID.value === null || selectMaterialID.value === '')) {
+                console.log("Ending date changed, Trigger IdentifiedStockID update");
+                identifiedStockRefreshEmitter();
+            }
+    });
+    
+
+    
+
+    // Material ID -> Select
+    selectMaterialID.addEventListener('change', async () => {
+        resetStock1();
+        resetStock2();
+        let compApi  = apiAddress.concat(selectMaterialID.value);
+        compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
             
-            await fetch(compApi)
-                 .then(res => res.json())
-                 .then(data => {
-                    console.log(data);
-                    for (let i = 0; i < data.length; i++) {
-                        console.log(data[i]);
-                        let options = document.createElement('option');
-                        options.text = data[i];
-                        options.value = data[i];
+        console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            
+        await fetch(compApi)
+             .then(res => res.json())
+             .then(data => {
+                console.log(data);
+                for (let i = 0; i < data.length; i++) {
+                    let currData = JSON.parse(data[i]);
+                    console.log(data[i]);
 
-                        selectIdentifiedStockID.appendChild(options);
+                    let options = document.createElement('option');
+                    // [temp] Ini text nya nunjukin semua data 
+                    // Seharusnya lebih singkat tapi udah malem gk tau gw
 
-                    }
-                 })
-                 .catch(err => {console.log(`error : ${err}`)})
-        });
+                    // Pke options.title ==> untuk pas hover ada bubble suggestion nya
+                    // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
+                    // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
+                    // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
+                    // Pas di hover option nya keliatan title nya
 
-        //disabled hidden
-        // Function Reset Stock1 selection
-        const resetStock1 = () => {
-            $("#stockSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
-            $("#stockSelectField").filter(() => {return !this.value || $.trim(this.value).length == 0}).prop('selected', true).prop('disabled', true).prop('hidden', true);
+                    // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
+                    // semoga user perhatian
+                    options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                    options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+
+                    selectIdentifiedStockID.appendChild(options);
+                    selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                }
+             })
+             .catch(err => {console.log(`error : ${err}`)})
+    });
+
+    // manual verification on selectIdentifiedStockID2
+    // a bit janky
+    // so it make the       #stock2SelectField (stock2)
+    // cant be chosen until #stockSelectField have a valid value
+    selectIdentifiedStockID2.addEventListener('change', () => {
+        if (!(selectIdentifiedStockID.value === null || selectIdentifiedStockID.value === '')) {
+            if (selectIdentifiedStockID.value == selectIdentifiedStockID2.value) {
+                    $("#stock2SelectField option[value='']")
+                        .prop('selected', true);
+            }
+        } else {
+            // klo mau milih stock kedua sebelom stock pertama
+
+            console.log("Stock1 empty, stock2 cant be selected");
+            $("#stock2SelectField option[value='']")
+                    .prop('selected', true);
+        }
+    
+    });
+
+    //disabled hidden
+    // Function Reset Stock1 selection
+    const resetStock1 = () => {
+        // Clear it prev values then Append empty child 
+        $("#stockSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+        
+        // Then select, disabled, and make it hidden from user
+        $("#stockSelectField option[value='']")
+            .prop('selected', true)
+            .prop('disabled', true)
+            .prop('hidden', true);
+           
+        // 
         };
+
+
+    const resetStock2 = () => {
+        // Clear it prev values then Append empty child
+        $("#stock2SelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+
+        // Then select, disabled, and make it hidden from user
+        $("#stock2SelectField option[value='']")
+            .prop('selected', true)
+            .prop('disabled', true)
+            .prop('hidden', true);
+
+            //
+    };
+
+
 
 </script>
