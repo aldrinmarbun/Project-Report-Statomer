@@ -23,6 +23,10 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public List<string> uniqueFinding { get; set; }
         public List<string> tempcontainer { get; set; }
+
+        public List<string> materialSuggestion { get; set; }
+
+        public string getIdentifiedStockbyMatURL { get; set; }
         public IndexModel(ReportContext context)
         {
             _context = context;
@@ -31,6 +35,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public void OnGet()
         {
+            this.getIdentifiedStockbyMatURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetIDbyMaterial/v2/`";
+            this.materialSuggestion = this._context.InspectionContext.Select(ii => ii.MaterialID).Distinct().OrderBy(x => x).ToList();
             findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
         }
 

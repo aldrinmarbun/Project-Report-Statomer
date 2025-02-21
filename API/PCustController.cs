@@ -43,6 +43,10 @@ namespace TaxIdnProject.API
             }
         }
 
+
+        //[HttpPatch("{id}")]
+        //public asyn
+
         //// POST api/<PCustController>
         //[HttpPost]
         //public void Post([FromBody] string value)
