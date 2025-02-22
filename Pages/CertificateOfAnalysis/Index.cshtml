@@ -365,39 +365,47 @@
     selectMaterialID.addEventListener('change', async () => {
         resetStock1();
         resetStock2();
-        let compApi  = apiAddress.concat(selectMaterialID.value);
-        compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
-            
-        console.log(` [${Date.now()}] (Log) => ${compApi}`);
-            
-        await fetch(compApi)
-             .then(res => res.json())
-             .then(data => {
-                console.log(data);
-                for (let i = 0; i < data.length; i++) {
-                    let currData = JSON.parse(data[i]);
-                    console.log(data[i]);
 
-                    let options = document.createElement('option');
-                    // [temp] Ini text nya nunjukin semua data 
-                    // Seharusnya lebih singkat tapi udah malem gk tau gw
+        // incase preview clicked selectMaterialID.value should reset to ""
+        // using $("#matInputSelect option[value='']").prop('selected', true);
+        // and not refresh Stock1 and stock2 field using ajax since it will result to a bad response from API
+        // --> the api behaviour will either send 400 BadRequest or query All Inspection Finding in the dateRange production datetime
+        if (!(selectMaterialID.value == null || selectMaterialID.value == '')) {
+            let compApi  = apiAddress.concat(selectMaterialID.value);
+            compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
+                
+            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+                
+            await fetch(compApi)
+                .then(res => res.json())
+                .then(data => {
+                    console.log(data);
+                    for (let i = 0; i < data.length; i++) {
+                        let currData = JSON.parse(data[i]);
+                        console.log(data[i]);
 
-                    // Pke options.title ==> untuk pas hover ada bubble suggestion nya
-                    // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
-                    // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
-                    // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
-                    // Pas di hover option nya keliatan title nya
+                        let options = document.createElement('option');
+                        // [temp] Ini text nya nunjukin semua data 
+                        // Seharusnya lebih singkat tapi udah malem gk tau gw
 
-                    // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
-                    // semoga user perhatian
-                    options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
-                    options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+                        // Pke options.title ==> untuk pas hover ada bubble suggestion nya
+                        // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
+                        // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
+                        // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
+                        // Pas di hover option nya keliatan title nya
 
-                    selectIdentifiedStockID.appendChild(options);
-                    selectIdentifiedStockID2.appendChild(options.cloneNode(true));
-                }
-             })
-             .catch(err => {console.log(`error : ${err}`)})
+                        // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
+                        // semoga user perhatian
+                        options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                        options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+
+                        selectIdentifiedStockID.appendChild(options);
+                        selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                    }
+                })
+            .catch(err => {console.log(`error : ${err}`)});
+        }
+
     });
 
     // manual verification on selectIdentifiedStockID2
