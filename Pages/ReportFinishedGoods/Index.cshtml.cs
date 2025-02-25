@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportFinishedGoods
 {
@@ -72,5 +73,62 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
             this.Message = result;
             return LocalRedirect("/ReportFinishedGoods");
         }
+
+        public ActionResult OnPostGetExcel(int month, int Endmonth, int year, int Endyear)
+        {
+
+            byte[] excelByteTask = null;
+
+            if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
+            {
+                excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+            }
+            else
+            {
+                excelByteTask = this.GetExc(month, year);
+            }
+
+
+            string fName = Endmonth != null && Endmonth != 0
+                         ? String.Format("Finished Goods Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
+                         : String.Format("Finished Goods Report For Period {0} Year {1}.xlsx", month, year);
+
+
+
+            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+        }
+
+        public byte[] GetExc_Interval(int Month, int Year, int MonthEnd, int YearEnd)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = MonthEnd;
+            param["FiscalYearStart"] = Year;
+            param["FiscalYearEnd"] = YearEnd;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExc(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Monthly";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
     }
 }

@@ -114,7 +114,7 @@
     }
 </script>
 <div class="form-container">
-    <form asp-page-handler="SyncData" method="post">
+    <form method="post">
         <table>
             <tr class="rowform">
                 <td class="lblcol">
@@ -142,10 +142,11 @@
             </tr>
             <tr class="rowform">
                 <td class="lblcol">
-                    <button type="submit" class="btnsubmit">Get Data</button>
+                    <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
                 </td>
                 <td class="inputcol">
                     <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
+                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" style="float:right;margin-right:12px;">Generate Excel</button>
                 </td>
             </tr>
         </table>

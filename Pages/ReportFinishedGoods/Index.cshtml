@@ -120,7 +120,7 @@
     }
 </script>
 <div class="form-container">
-    <form asp-page-handler="SyncData" method="post">
+    <form method="post">
         <table>
 
             <tr class="rowform">
@@ -162,8 +162,9 @@
             </tr>
             <tr class="rowform">
                 <td class="inputcol" style="padding-left:0px;" colspan="2">
-                    <button type="submit" class="btnsubmit">Get Data</button>
+                    <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
                     <button type="button" class="btnsubmit" style= "float:right;" onclick="redirectToNewTabFinishedGoods()">Generate Report</button>
+                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" style="float:right; margin-right: 12px;">Generate Report</button>
 @*                     <button type="button" class="btnsubmit" style="float:right; margin-left:10px;" onclick="redirectToNewTab('Detail')">Generate Report (Detail)</button>
                     <button type="button" class="btnsubmit" style="float:right; margin-left:10px" onclick="redirectToNewTab('Summary')">Generate Report (Summary)</button> *@
                 </td>

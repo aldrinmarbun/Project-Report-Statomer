@@ -122,19 +122,36 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			CoaNumber_Param = coaNumber;
 
 
-			// Identified Stock List
-			if (this._context.InspectionContext
-					.Any<Inspection>(ii => ii.IdentifiedStockID == firstID) 
-				&& !string.IsNullOrEmpty(firstID))
+            //IdentifiedStockID Trimming
+            int index1 = firstID.IndexOf(")");
+            int index2 = secondID.IndexOf(")");  
+            string firstIDtrim = "";
+            string secondIDtrim = "";
+
+            if (index1 >= 0)
+            {
+                firstIDtrim = firstID.Substring(index1 + 1); 
+            }
+
+
+            if (index2 >= 0)
+            {
+                secondIDtrim = secondID.Substring(index2 + 1); 
+            }
+
+            // Identified Stock List
+            if (this._context.InspectionContext
+					.Any<Inspection>(ii => ii.IdentifiedStockID == firstIDtrim) 
+				&& !string.IsNullOrEmpty(firstIDtrim))
 			{
-				identifiedStockIDList.Add(firstID);
+				identifiedStockIDList.Add(firstIDtrim);
 			}
 
 			if (this._context.InspectionContext
-					.Any<Inspection>(ii => ii.IdentifiedStockID == secondID) 
-				&& !string.IsNullOrEmpty(secondID)) 
+					.Any<Inspection>(ii => ii.IdentifiedStockID == secondIDtrim) 
+				&& !string.IsNullOrEmpty(secondIDtrim)) 
 			{
-				identifiedStockIDList.Add(secondID);
+				identifiedStockIDList.Add(secondIDtrim);
             }
 
 			if (identifiedStockIDList.Count == 0)
@@ -247,7 +264,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
             //  Determines what types of report is this
             //  1, 2, or multiple 1s?
 
-            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V3";
+            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V4P";
             string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V4";
 
 

@@ -20,7 +20,9 @@
 </head>
 <body>
     <!-- Input Field -->
+    <label>Start Date</label>
     <input type="date" id="startDateInput" class="form-control" value="@DateTime.Now.AddDays(-30).ToString("yyyy'-'MM'-'dd")" />
+    <label>End Date</label>
     <input type="date" id="endDateInput" class="form-control" value="@DateTime.Now.ToString("yyyy'-'MM'-'dd")" />
 
     <label for="inputFieldMaterial">Masukkan Material:</label>
