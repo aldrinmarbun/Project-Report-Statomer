@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Office.CoverPageProps;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Build.ObjectModelRemoting;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Security.Permissions;
@@ -1773,6 +1774,16 @@ namespace Report.Models
 
 
     }
+
+    [Keyless]
+    public class COANumberArchive {
+
+        [Column(TypeName = "int")]
+        public int COANum { get; set; }
+        public DateTime RequestTimeStamp { get; set; }
+
+    }
+
 
     public class InspectionFull
     {

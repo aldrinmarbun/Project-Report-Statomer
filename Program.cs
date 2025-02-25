@@ -28,7 +28,7 @@ builder.Logging.ClearProviders();
 // Configure logging
 builder.Logging.AddConsole();
 
-
+builder.Services.AddSingleton<COANumberService>();
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
