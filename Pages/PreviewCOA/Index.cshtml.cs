@@ -265,7 +265,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
             //  1, 2, or multiple 1s?
 
             string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V4P";
-            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V4";
+            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V5P";
 
 
             if (input.Count == 0)
