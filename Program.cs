@@ -23,12 +23,15 @@ builder.Services.AddDbContext<ReportContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ReportContext") ?? throw new InvalidOperationException("Connection string 'ReportContext' not found."))
 );
 
+string _conn = builder.Configuration.GetConnectionString("ReportContext") ?? throw new InvalidOperationException("Connection string 'ReportContext' not found.");
+
 builder.Logging.ClearProviders();
 
 // Configure logging
 builder.Logging.AddConsole();
 
-builder.Services.AddSingleton<COANumberService>();
+// ini mungkin error
+builder.Services.AddSingleton<COANumberService>(sp => { return new COANumberService(_conn); });
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 

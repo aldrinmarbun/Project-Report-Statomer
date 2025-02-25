@@ -24,11 +24,14 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 		//For processing the inputs
 		private readonly ReportContext _context;
+        private readonly COANumberService _coaNum;
 
-		public IndexModel(ReportContext context)
+        public IndexModel(ReportContext context, COANumberService coaNum)
 		{
 			_context = context;
-		}
+            _coaNum = coaNum;
+
+        }
 
         private string? SwitchCode2Name(string? codeName) {
 
@@ -67,11 +70,14 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			// ~IdentifiedStock
 			// ~CoaNumber
 			// ~FindingNames
+            
+            // ~TimeStamp ---> now
+
 			string	IdentifiedStock_Param	= "";
 			string	CoaNumber_Param			= "";
 			string? FindingNames_Param		= null;
 
-
+            DateTime _TimeStamp = DateTime.Now;
 
             // Get Identified Stock
             // Inspection ID		as key
@@ -119,7 +125,15 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 throw new Exception("Invalid : COA Number is empty");
             }
 
-			CoaNumber_Param = coaNumber;
+            
+            // OnlyTake Last 4 char
+            int _c = _coaNum.getNewCOANumber(_TimeStamp);
+            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
+            formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
+
+            
+
+            CoaNumber_Param = $"{formatedCoaNumber}/STM/IC/{_TimeStamp.ToString("MMM/yyyy").ToUpper()}";
 
 
             //IdentifiedStockID Trimming

@@ -37,7 +37,7 @@ namespace Report.Data
 		public DbSet<Report.Models.InspectionFinding> InspectionFindingContext { get; set; } = default!;
 		public DbSet<Report.Models.tbInspectionMaster> InspectionMasterContext { get; set; } = default!;
 
-		public DbSet<Report.Models.COANumberArchive> CoaNumberContext { get; set; } = default!;
+		//public DbSet<Report.Models.COANumberArchive> CoaNumberContext { get; set; } = default!;
 
 		// Toyo Info
 		public DbSet<Report.Models.Company> Company { get; set; } = default!;
@@ -221,7 +221,7 @@ namespace Report.Data
 			modelBuilder.Entity<Inspection>().ToTable("Inspection");
 			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
 			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
-            modelBuilder.Entity<COANumberArchive>().ToTable("tbInspectionCOA_Archive");
+            //modelBuilder.Entity<COANumberArchive>().ToTable("tbInspectionCOA_Archive");
 
             // PNL
             modelBuilder.Entity<PNLReportData>().ToTable("tbPNLReport");

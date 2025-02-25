@@ -1775,8 +1775,12 @@ namespace Report.Models
 
     }
 
-    [Keyless]
     public class COANumberArchive {
+
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
 
         [Column(TypeName = "int")]
         public int COANum { get; set; }
