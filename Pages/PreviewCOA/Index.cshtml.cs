@@ -159,7 +159,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
 				throw new Exception("Invalid : IdentifiedStock ID is(are) invalid");
 			}
 			else {
-				foreach (string identifiedID in identifiedStockIDList) {
+				foreach (string identifiedID in identifiedStockIDList.Distinct()) {
 					List<string> inspectionIDList = this._context.InspectionContext
 													    .Where(ii => ii.IdentifiedStockID.Equals(identifiedID))
 														.Select(ii => ii.InspectionID)
