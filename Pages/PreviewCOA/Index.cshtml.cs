@@ -26,6 +26,8 @@ namespace TaxIdnProject.Pages.PreviewCOA
 		private readonly ReportContext _context;
         private readonly COANumberService _coaNum;
 
+        public List<Report.Models.CertificateOfAnalysis> COA { get; set; }
+
         public IndexModel(ReportContext context, COANumberService coaNum)
 		{
 			_context = context;
@@ -131,17 +133,21 @@ namespace TaxIdnProject.Pages.PreviewCOA
             int index1 = firstID.IndexOf(")");
             int index2 = secondID.IndexOf(")");  
             string firstIDtrim = "";
-            string secondIDtrim = "";
+            string firstInspectID = "";
+            string? secondIDtrim = "";
+            string? secondInspectID = "";
 
             if (index1 >= 0)
             {
-                firstIDtrim = firstID.Substring(index1 + 1); 
+                firstIDtrim = firstID.Substring(index1 + 1);
+                firstInspectID = firstID.Substring(1, index1 - 1);
             }
 
 
             if (index2 >= 0)
             {
-                secondIDtrim = secondID.Substring(index2 + 1); 
+                secondIDtrim = secondID.Substring(index2 + 1);
+                secondInspectID = secondID.Substring(1, index2 -1);
             }
 
             // Identified Stock List
@@ -265,7 +271,10 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 
             this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(k));
-            this.Title = $"Certificate of Analysis - {coaNumber}";
+            DataProcessing p = new DataProcessing();
+            string result = p.InsertCOA(_context, k, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim);
+            this.Title = $"Certificate of Analysis - {CoaNumber_Param}";
+
 
 
 

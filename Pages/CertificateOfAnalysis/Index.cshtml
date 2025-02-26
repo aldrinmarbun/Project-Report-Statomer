@@ -116,11 +116,11 @@
         //     }
         // }
 
-        let DocFormat = document.getElementById('format');
-        if (DocFormat == "1") {
-            result = "S57_1;S57_2;S57_3;S57_4;S57_5";
-        } else if (DocFormat == "2") { 
-            result = "S57_1;S57_2;S57_3;S57_4;S57_5;CA_38;S57_10;CA_44;CA_45;S57_8";
+        let DocFormat = document.getElementById('COAformat').value;
+        if (DocFormat == 1) {
+            result = "S57_1;S57_2;S57_3;S57_4;S57_5;";
+        } else if (DocFormat == 2) { 
+            result = "S57_1;S57_2;S57_3;S57_4;S57_5;CA_38;S57_10;CA_44;CA_45;S57_8;";
         } else {
             result = "S57_1;S57_10;S57_2;S57_3;S57_4;S57_5;S57_6;S57_7;S57_8;S57_9;57_7;57_8;CA_43;CA_44;CA_45;";
         }
@@ -145,9 +145,9 @@
             }
         }, 500);
         
-        document.getElementById('coaNum').value = '';
-        document.getElementById('stockId').value = '';
-        document.getElementById('optionalStockId').value = '';
+        // document.getElementById('coaNum').value = '';
+        // document.getElementById('stockId').value = '';
+        // document.getElementById('optionalStockId').value = '';
 
     }
 </script>
@@ -268,10 +268,10 @@
         </tr>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="coaNum">COA Format<span style="color: red;">*</span></label>
+                <label for="COAformat">COA Format<span style="color: red;">*</span></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <select id="format" class="form-control">
+                <select id="COAformat" class="form-control">
                     <option value="1" selected> 1 </option>
                     <option value="2" > 2 </option>
                 </select>

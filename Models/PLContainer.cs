@@ -1818,8 +1818,9 @@ namespace Report.Models
 
     public class CertificateOfAnalysis {
 
-        [Column(TypeName = "int")]
-        public int COAnum { get; set; }
+        [Key]
+        [Column(TypeName = "varchar32")]
+        public string COAnum { get; set; }
 
         [Column(TypeName = "varchar(16)")]
         public string InspectionID { get; set; }
@@ -1827,7 +1828,7 @@ namespace Report.Models
         [Column(TypeName = "varchar(32)")]
         public string IdentifiedStockID { get; set; }
 
-        [Column(TypeName = "varchar(32)")]
+        [Column(TypeName = "varchar(MAX)")]
         public string MaterialID { get; set; }
 
         [Column(TypeName = "varchar(32)")]
