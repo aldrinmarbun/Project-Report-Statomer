@@ -1,0 +1,175 @@
+﻿@page
+@model TaxIdnProject.Pages.ReportFinishedGoods.IndexModel
+@{
+    ViewData["Title"] = "Report Finished Goods";
+}
+@if (TempData["Message"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@TempData["Message"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <div>
+        <a asp-area="" asp-page="/AccountingMenu/Index">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+        <h1 style="margin-bottom: 20px;">Report Finished Goods</h1>
+    </div>
+</head>
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+
+    .label-modal {
+        width: 120px;
+        height: 26px;
+    }
+
+    .form-container {
+        padding-left: 10%;
+    }
+
+    tr.rowform > td {
+        padding-bottom: 1em;
+    }
+
+    .lblcol {
+        padding-right: 20px;
+        width: 30%;
+    }
+
+    .inputcol {
+        width: 70%;
+        padding-left: 20px;
+    }
+
+    .btnsubmit {
+        background-color: #04AA6D;
+        color: #FFFFFF;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+    }
+
+        .btnsubmit:hover {
+            background-color: #45a049;
+        }
+</style>
+
+<script>
+    function redirectToNewTabFinishedGoods() {
+        const month = document.getElementById('month').value;
+        const year = document.getElementById('year').value;
+        const monthEnd = document.getElementById('Endmonth').value;
+        const yearEnd = document.getElementById('Endyear').value;
+
+        //Check if only EndYear has value
+        if (yearEnd && yearEnd !== ""){
+            if ((monthEnd == null || monthEnd == 0)) {
+                alert("Error: EndMonth Range is empty. Please try again!");
+                return; // Stop further execution
+            }
+        }
+
+        //Check if only EndMonth has value or Range is invalid
+        if (monthEnd && monthEnd !== "") {
+            if (yearEnd == null || yearEnd == 0) {
+                alert("Error: EndYear Range is empty. Please try again!");
+                return; // Stop further execution
+            }else if (monthEnd < month) {
+                alert("Error: End month cannot be earlier than start month.");
+                return;
+            }else if(yearEnd < year){
+                alert("Error: End year cannot be earlier than start year.");
+                return;
+            }
+        }
+
+        //Redirect to new tab
+        if (monthEnd && monthEnd !== "") {
+            const url = '/PreviewFinishedGoods/' + month + '/' + year + '/' + monthEnd + '/' + yearEnd;
+            // const url = '/PreviewInvoiceB/3909';
+            window.open(url, '_blank');
+        } else {
+            const url = '/PreviewFinishedGoods/' + month + '/' + year + '/0/0';
+            // const url = '/PreviewInvoiceB/3909';
+            window.open(url, '_blank');
+        }
+    }
+</script>
+<div class="form-container">
+    <form method="post">
+        <table>
+
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedMonth">Accounting Period</label>
+                </td>
+
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="month" name="month" min="1" max="12" required placeholder="Starting Period" />
+                </td>
+            </tr>
+
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="year">Fiscal Year</label>
+                </td>
+
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="year" name="year" min="1" max="9999" placeholder="Fiscal Year" />
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="Endmonth">Accounting Period End <strong>(Optional)</strong></label>
+                </td>
+
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="Endmonth" name="Endmonth" min="1" max="12" placeholder="Optional Ending Period" />
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="Endyear">Fiscal Year End <strong>(Optional)</strong></label>
+                </td>
+
+                <td class="inputcol">
+                    <input type="number" class="form-control" id="Endyear" name="Endyear" min="1" max="9999" placeholder="Optional Fiscal Year End"/>
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="inputcol" style="padding-left:0px;" colspan="2">
+                    <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
+                    <button type="button" class="btnsubmit" style= "float:right;" onclick="redirectToNewTabFinishedGoods()">Generate Report</button>
+                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" style="float:right; margin-right: 12px;">Generate Report</button>
+@*                     <button type="button" class="btnsubmit" style="float:right; margin-left:10px;" onclick="redirectToNewTab('Detail')">Generate Report (Detail)</button>
+                    <button type="button" class="btnsubmit" style="float:right; margin-left:10px" onclick="redirectToNewTab('Summary')">Generate Report (Summary)</button> *@
+                </td>
+            </tr>
+        </table>
+
+    </form>
+</div>

@@ -1,0 +1,92 @@
+﻿@page
+@model TaxIdnProject.Pages.ReportRawMaterialAdjust.IndexModel
+
+@{
+    ViewData["Title"] = "Report Raw Material - Manual Adjustment";
+}
+@if (TempData["Message"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@TempData["Message"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <div>
+        <a asp-area="" asp-page="/AccountingMenu/Index">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+        <h1 style="margin-bottom: 20px;">Report Raw Material</h1>
+    </div>
+</head>
+
+<style>
+    .accordion-header .d-flex {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .px-2 {
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
+    }
+
+    .center {
+        text-align: center;
+    }
+</style>
+
+<form asp-page-handler="AddData" method="post">
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Fiscal Period</label>
+        <input type="number" class="form-control" id="Period" name="Period" placeholder="ex : 1" min="1" max="12" required>
+        <label for="exampleFormControlInput2" class="form-label">Fiscal Year</label>
+        <input type="number" class="form-control" id="Year" name="Year" placeholder="ex : 2024" min="1900" required>
+        @* transaction type code *@
+        @* transaction type text *@
+        <label for="exampleFormControlInput2" class="form-label">Material Name</label>
+        <select class="form-control" id="material" name="material" required>
+            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+            @foreach (var sig in Model.getRawMaster())
+            {
+                <option value="@sig.MaterialID" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@sig.Description</option>
+            }
+        </select>
+        <label for="exampleFormControlInput2" class="form-label">Opening Amount : </label>
+        <input type="number" class="form-control" id="OpAmount" name="OpAmount" placeholder="ex : 20000" required>
+        <label for="exampleFormControlInput2" class="form-label">Opening Quantity : </label>
+        <input type="number" class="form-control" id="OpQuantity" name="OpQuantity" placeholder="ex : 1000" required>
+        <label for="exampleFormControlInput2" class="form-label">In Balance Amount : </label>
+        <input type="number" class="form-control" id="InAmount" name="InAmount" placeholder="ex : 20000" required>
+        <label for="exampleFormControlInput2" class="form-label">In Balance Quantity : </label>
+        <input type="number" class="form-control" id="InQuantity" name="InQuantity" placeholder="ex : 2000" required>
+        <label for="exampleFormControlInput2" class="form-label">Out Balance Amount : </label>
+        <input type="number" class="form-control" id="OutAmount" name="OutAmount" placeholder="ex : 20000" required>
+        <label for="exampleFormControlInput2" class="form-label">Out Balance Quantity : </label>
+        <input type="number" class="form-control" id="OutQuantity" name="OutQuantity" placeholder="ex : 2000" required>
+        <label for="exampleFormControlInput2" class="form-label">Ending Balance Amount : </label>
+        <input type="number" class="form-control" id="EdAmount" name="EdAmount" placeholder="ex : 20000" required>
+        <label for="exampleFormControlInput2" class="form-label">Ending Balance Quantity : </label>
+        <input type="number" class="form-control" id="EdQuantity" name="EdQuantity" placeholder="ex : 2000" required>
+        <label for="exampleFormControlInput2" class="form-label">Unit Of Measurement : </label>
+        <input type="input" class="form-control" id="uom" name="uom" placeholder="ex : KG (Default KG)" required>
+        <label for="exampleFormControlInput2" class="form-label">Adjustment Notes : </label>
+        <input type="input" class="form-control" id="note" name="note" placeholder="ex : Input Mistake" required>
+@*         <select class="form-control" id="SignatureType" name="SignatureType" required>
+            <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
+            @foreach (var sig in Model.Signature)
+            {
+                <option value="@sig.Signature_Type" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@sig.Signature_Type</option>
+            }
+        </select> *@
+    </div>
+    <button type="submit" class="btn btn-primary">Confirm</button>
+</form>
+

@@ -53,13 +53,13 @@ namespace Report.Pages.CustomerMasterInput
 
         public IList<Report.Models.Signature> Signature { get;set; } = default!;
 
-        public async Task OnGetAsync()
-        {
-            if (_context.Signature != null)
-            {
-                Signature = await _context.Signature.ToListAsync();
-            }
-        }
+        //public async Task OnGetAsync()
+        //{
+        //    if (_context.Signature != null)
+        //    {
+        //        Signature = await _context.Signature.ToListAsync();
+        //    }
+        //}
 
         //public ActionResult OnPostSigUpdate(string Signature)
         //{

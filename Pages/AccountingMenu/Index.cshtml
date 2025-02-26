@@ -1,0 +1,58 @@
+﻿@page
+@model Report.Pages.AccountingMenu.IndexModel
+
+@{
+    ViewData["Title"] = "Accounting Menu";
+}
+
+<h1>Accounting Menu</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .spt {
+        margin-right: 150px;
+    }
+</style>
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Report List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportProfitandLoss/Index" class="nav-link active">Report Profit and Loss</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportBalanceSheet/Index" class="nav-link active">Report Balance Sheet</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportRawMaterial/Index" class="nav-link active">Report Raw Material</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportFinishedGoods/Index" class="nav-link active">Report Finished Goods</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportAdminExpenses/Index" class="nav-link active">Report Admin Expenses</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportProductionCost/Index" class="nav-link active">Report Production Cost</a>
+            </li>
+        </ul>
+    </div>
+</div>

@@ -70,7 +70,7 @@ namespace Report.Pages.ReportDeliveryNote
                 if (FromDate != null && ToDate != null)
                 {
                     DeliveryNote = await _context.DeliveryNote
-                        .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime <= ToDate)
+                        .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime < ToDate.Value.AddDays(1))
                         .OrderBy(a => a.ID)
                         .ToListAsync();
                 }
@@ -105,6 +105,12 @@ namespace Report.Pages.ReportDeliveryNote
         //        }
         //    }
         //}
+
+        public IActionResult OnPostClearSession()
+        {
+            HttpContext.Session.Clear();
+            return RedirectToPage();
+        }
 
         public ActionResult OnPostData(DateTime FromDate,DateTime ToDate, string namaCustomer)
         {

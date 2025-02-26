@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -20,6 +20,39 @@ namespace Report.Miscs
         public string workcenterURI;
         public string customWorkcenterURI;
 
+        public string workcenterBaseURI;
+
+        private void PopulateCredentialsFromFile(string filePath = "Credential.txt")
+        {
+            try
+            {
+                if (File.Exists(filePath))
+                {
+                    string[] lines = File.ReadAllLines(filePath);
+
+                    foreach (string line in lines)
+                    {
+                        if (line.StartsWith("Username :"))
+                        {
+                            securityWorkcenter["Username"] = line.Replace("Username :", "").Trim();
+                        }
+                        else if (line.StartsWith("Password :"))
+                        {
+                            securityWorkcenter["Password"] = line.Replace("Password :", "").Trim();
+                        }
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"File not found: {filePath}");
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error reading credentials file: " + ex.Message);
+                // Handle exceptions appropriately, e.g., log the error
+            }
+        }
         public Parameters()
         {
             //workcenterURI = "https://my359301.sapbydesign.com/sap/byd/odata/analytics/ds/";
@@ -27,6 +60,11 @@ namespace Report.Miscs
 
             workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            workcenterBaseURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/";
+
+
+            //workcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
+            //customWorkcenterURI = "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
 
             //workcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/analytics/ds/";
             //customWorkcenterURI = "https://my432668.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
@@ -48,6 +86,87 @@ namespace Report.Miscs
             uriAPI["DeliveryNote"] = customWorkcenterURI + "khoutbondlogistic/OutboundDeliveryCollection?$format=json";
             uriAPI["ExchangeRate"] = customWorkcenterURI + "khjournalentry/JournalEntryCollection?$format=json&$select=FormattedID,Rate,CurrencyConversionDate&$filter=SetOfBooksID eq 'USD' and TypeCode eq '00025' and FormattedID eq '{0}'";
 			
+            uriAPI["Inspection"] = customWorkcenterURI + "khinspection/MaterialInspectionCollection?$format=json";
+            uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
+            uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
+
+
+
+            // Static Strictly for Single Purpose
+            // Accepting only few parameter
+            uriAPI["ItemTextFromSalesOrder"] = customWorkcenterURI + "khsalesorder/SalesOrderCollection?$format=json&$expand=Item,Item/ItemText&$select=ID,Item/ItemText/Text,Item/ItemText/TypeCode&$filter=ID eq '{0}'";
+
+            // Report API
+            uriAPI["BalanceSheetReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    +"RPFINGLAU04_Q0001QueryResults"
+                                    +"?$format=json"
+                                    +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI01'"
+                                    // Balshtype -> 2 : current month movement
+                                    //              1 : cummulative
+                                    //+" and PARA_BALSHTYPE eq '1'"
+                                    +"&$top=50&$skip={2}";
+
+
+            uriAPI["PNLReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    +"RPFINGLAU04_Q0001QueryResults"
+                                    +"?$format=json"
+                                    +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
+                                    +"&$top=50&$skip={2}";
+
+            uriAPI["PNLReportAdminURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFINGLAU02_Q0001QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CGLACCT,TGLACCT,FCDEBIT_CURRCOMP,FCCREDIT_CURRCOMP,"
+                                    + "RCCREDIT_CURRCOMP,KCBALANCE_CURRCOMP,TCOST_CTR_UUID,"
+                                    + "CCOST_CTR_UUID,CPROFITCTR_UUID,C1COST_CTR_UUIDsPROFITCTR,TCLOSESTEP,UCBALANCE_CURRCOMP"
+                                    + "&$filter=startswith(CGLACCT,'42') and PARA_FISCYEARPER eq 0{0}{1}"
+                                    + "&$top=50&$skip={2}";
+
+            uriAPI["RawMatReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU14_Q0002QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CACCBTT,TACCBTT,CGLACCT,TGLACCT,CMATERIAL,TMATERIAL,KCEND_AMT,"
+                                    + "KCEND_QTY,KCIN_AMT,KCIN_QTY,KCOUT_AMT,KCOUT_QTY,KCOPEN_AMT,KCOPEN_QTY,UCOPEN_QTY,UCOPEN_AMT"
+                                    + "&$top=50&$skip={1}&$inlinecount=allpages"
+                                    + "&$filter=PARA_ACCYEARPER ge {0} and PARA_ACCYEARPER le {0} "
+                                    + "and (PARA_PRDCTGYID eq '3050' or PARA_PRDCTGYID eq '3060' or "
+                                    + "PARA_PRDCTGYID eq '3070' or PARA_PRDCTGYID eq '3080')";
+
+            // Double Check the Amount for Finished Goods and Raw Material
+            // Will have the correct amount for transaction type
+            // Since it will have price adjustment and reverse 
+            // NEED 4 Parameter :
+            // {0}   [2] -> 01 to 12 ->      string      | FiscalPeriod
+            // {1}   [4] -> 0000 to 9999 ->  int         | FiscalYear
+            // {2}  [40] -> string                       | MaterialID
+            // {3}   [4] -> string                       | Business Transaction Type ID (Same As in RawMatReportURI)
+            uriAPI["FixRM_FG_URI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU01_Q0001QueryResults"
+                                    + "?$format=json" 
+                                    + "&$select=CMATERIAL,TMATERIAL,KCAMTCOMP,RCAMTCOMP,TACCBTT,CACCBTT,KCVALUQTY,UCVALUQTY"
+                                    + "&$filter=PARA_FISCYEARPER eq 0{0}{1} and CMATERIAL eq '{2}' and CACCBTT eq '{3}' "
+                                    + "and PARA_SETOFBKS eq 'USD'"
+                                    + "&$top=50&$skip=0&$inlinecount=allpages";
+
+            uriAPI["FinishedGoodsReportURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
+                                    + "RPFININVU14_Q0002QueryResults"
+                                    + "?$format=json"
+                                    + "&$select=CACCBTT,TACCBTT,CGLACCT,TGLACCT,CMATERIAL,TMATERIAL,KCEND_AMT,"
+                                    + "KCEND_QTY,KCIN_AMT,KCIN_QTY,KCOUT_AMT,KCOUT_QTY,KCOPEN_AMT,KCOPEN_QTY,UCOPEN_QTY,UCOPEN_AMT"
+                                    + "&$top=50&$skip={1}&$inlinecount=allpages"
+                                    + "&$filter=PARA_ACCYEARPER ge {0} and PARA_ACCYEARPER le {0} "
+                                    + "and (PARA_PRDCTGYID eq '3010' or PARA_PRDCTGYID eq '3020' or "
+
+                                    // Without Goods WIP
+                                    + "PARA_PRDCTGYID eq '3030')";
+
+                                    // Inlude Finished Goods WIP  
+                                    //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
+
+            // uriAP
+
             tableName = new Dictionary<string, string>();
 
             tableName["SupplierInvoice"] = "PLContainer";
@@ -72,12 +191,21 @@ namespace Report.Miscs
             //securityWorkcenter["Password"] = "@Statomer9!";
 
             //Untuk Testing
-            //securityWorkcenter["Username"] = "aldrin@bravura.co.id";
-            //securityWorkcenter["Password"] = "Marbunaldrin@00";
+            // securityWorkcenter["Username"] = "aldrin@bravura.co.id";
+            // securityWorkcenter["Password"] = "Marbunaldrin@00";
 
             //Untuk Production
-            securityWorkcenter["Username"] = "yedi@statomer.com";
-            securityWorkcenter["Password"] = "Yedi@123456789";
+            //securityWorkcenter["Username"] = "yedi@statomer.com";
+            //securityWorkcenter["Password"] = "Yedi@23456789";
+
+            PopulateCredentialsFromFile();
+
+
+            // OVERRIDE FOR TESTING
+            // REMOVE on PROD
+            // uriAPI["Inspection"] = uriAPI["Inspection"].Replace("my434699", "my432668");
+
+
 		}
     }
 }

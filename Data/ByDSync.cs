@@ -31,6 +31,7 @@ using Microsoft.CodeAnalysis;
 using static System.Net.Mime.MediaTypeNames;
 using Microsoft.VisualBasic;
 using NuGet.Protocol;
+using Microsoft.CodeAnalysis.FlowAnalysis.DataFlow;
 
 namespace Report.Data
 {
@@ -53,8 +54,8 @@ namespace Report.Data
             //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             if (!optionsBuilder.IsConfigured)
             {
-                //optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
-                optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                //optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
         }
@@ -1349,516 +1350,516 @@ namespace Report.Data
             return cntData;
         }
 
-    //    public string? populateReportSales(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
-    //    {
-    //        int incNumber = 0;
-    //        string cntData = "";
+        //    public string? populateReportSales(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+        //    {
+        //        int incNumber = 0;
+        //        string cntData = "";
 
-    //        Parameters param = new Parameters();
-    //        Utils utils = new Utils();
+        //        Parameters param = new Parameters();
+        //        Utils utils = new Utils();
 
-    //        string tanggal;
-    //        DateTime date = DateTime.MinValue;
+        //        string tanggal;
+        //        DateTime date = DateTime.MinValue;
 
-    //        using (var client = new HttpClient())
-    //        {
-    //            var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
-    //            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+        //        using (var client = new HttpClient())
+        //        {
+        //            var byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+        //            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
 
-    //            //string filter = String.Format("&$expand=Item,Item/MaterialIdentification&$filter=TypeCodeText eq 'Customer Invoice' and PostingDate ge datetime'{0}' and PostingDate le datetime'{1}'",
-    //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
-    //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
+        //            //string filter = String.Format("&$expand=Item,Item/MaterialIdentification&$filter=TypeCodeText eq 'Customer Invoice' and PostingDate ge datetime'{0}' and PostingDate le datetime'{1}'",
+        //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"), 
+        //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd"));
 
-    //            // string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
-    //                // "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
-    //                // "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
-    //                // "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-    //                // tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-    //                // tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
-					
-    //            string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon" +
-    //                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-    //                tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-    //                tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+        //            // string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon&" +
+        //                // "$select=Item/ObjectID,PostingDate,Item/FormattedID,TypeCodeText,Item/ValuationQuantity,Item/LocalCurrencyAmount,Item/LineItemCurrencyAmount,ID,SetOfBooksID,Item/currencyCode," +
+        //                // "Item/currencyCode1,Item/ChartOfAccountsItemCode,Item/InternalID,Item/Description,Item/BusinessPartnerCommon,Rate" +
+        //                // "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+        //                // tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+        //                // tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 
-    //            //string filter = String.Format("&$expand=CancelledDocument,Item,Item/EntitlementProductCustomerInformation,Item/BusinessPartnerCommon,Item/BusinessPartnerTaxNumber,Item/AddressSnapshot,Item/Item_TaxLedger" +
-    //            //    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
-    //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
-    //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+        //            string filter = String.Format("&$expand=Item,Item/BusinessPartnerCommon" +
+        //                    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+        //                tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+        //                tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+
+        //            //string filter = String.Format("&$expand=CancelledDocument,Item,Item/EntitlementProductCustomerInformation,Item/BusinessPartnerCommon,Item/BusinessPartnerTaxNumber,Item/AddressSnapshot,Item/Item_TaxLedger" +
+        //            //    "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice'",
+        //            //    tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+        //            //    tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
 
 
-    //            string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
-				
-				//// Get HTTP
-    //            var responseTask = client.GetAsync(uriTarget);
-    //            responseTask.Wait();
+        //            string uriTarget = param.uriAPI["JournalEntrySales"] + filter;
 
-    //            var result = responseTask.Result;
+        //// Get HTTP
+        //            var responseTask = client.GetAsync(uriTarget);
+        //            responseTask.Wait();
 
-    //            if (!result.IsSuccessStatusCode)
-    //            {
-    //                throw new Exception();
-    //            }
+        //            var result = responseTask.Result;
 
-    //            var message = result.Content.ReadAsStringAsync();
-    //            message.Wait();
+        //            if (!result.IsSuccessStatusCode)
+        //            {
+        //                throw new Exception();
+        //            }
 
-    //            string jsonRaw = message.Result;
-    //            JArray jsonEnumerableData = utils.parseJson(jsonRaw);
+        //            var message = result.Content.ReadAsStringAsync();
+        //            message.Wait();
 
-    //            List<SalesContainer> db = new List<SalesContainer>();
+        //            string jsonRaw = message.Result;
+        //            JArray jsonEnumerableData = utils.parseJson(jsonRaw);
 
-    //            var groupMappings = taxcontext.GroupMapping.ToList();
+        //            List<SalesContainer> db = new List<SalesContainer>();
 
-    //            var custmaster = taxcontext.CustMaster.ToList();
+        //            var groupMappings = taxcontext.GroupMapping.ToList();
 
-				//// Enumerate - Each element of Journal Entry
-    //            foreach (JObject data in jsonEnumerableData)
-    //            {
-    //                SalesContainer salesContainer = new SalesContainer();
+        //            var custmaster = taxcontext.CustMaster.ToList();
 
-    //                string? ID = data.Value<JToken>("ID")?.ToString();
-    //                string? PostingDate = data.Value<JToken>("PostingDate")?.ToString();
-    //                if (PostingDate != "")
-    //                    date = DateTime.Parse(PostingDate);
-    //                //date = DateTime.Parse(PostingDate.Substring(0, 10));
+        //// Enumerate - Each element of Journal Entry
+        //            foreach (JObject data in jsonEnumerableData)
+        //            {
+        //                SalesContainer salesContainer = new SalesContainer();
 
-    //                string SetofBooks = data.Value<JToken>("SetOfBooksID")?.ToString();
-    //                if (SetofBooks != "USD")
-    //                    continue;
+        //                string? ID = data.Value<JToken>("ID")?.ToString();
+        //                string? PostingDate = data.Value<JToken>("PostingDate")?.ToString();
+        //                if (PostingDate != "")
+        //                    date = DateTime.Parse(PostingDate);
+        //                //date = DateTime.Parse(PostingDate.Substring(0, 10));
 
-    //                decimal? rate = data.Value<decimal?>("Rate");
+        //                string SetofBooks = data.Value<JToken>("SetOfBooksID")?.ToString();
+        //                if (SetofBooks != "USD")
+        //                    continue;
 
-    //                string? ObjectID = "";
-    //                string? InvoiceNum = "";
-    //                string? CodeDesc = "";
-    //                decimal? AmountUSD = 0;
-    //                decimal? AmountIDR = 0;
-    //                decimal? VAT = 0;
-    //                string? Group = "";
-    //                string? term = "";
+        //                decimal? rate = data.Value<decimal?>("Rate");
 
-    //                JArray? Items = data["Item"] as JArray;
-    //                if (Items != null)
-    //                {
-    //                    var filteredItems = Items.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101");
-    //                    foreach (JObject item in filteredItems)
-    //                    {
-    //                        ObjectID = item.Value<JToken>("ObjectID")?.ToString();
-    //                        InvoiceNum = item.Value<JToken>("FormattedID")?.ToString();
-    //                        CodeDesc = item.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
-    //                        if (CodeDesc != "311101")
-    //                            continue;
+        //                string? ObjectID = "";
+        //                string? InvoiceNum = "";
+        //                string? CodeDesc = "";
+        //                decimal? AmountUSD = 0;
+        //                decimal? AmountIDR = 0;
+        //                decimal? VAT = 0;
+        //                string? Group = "";
+        //                string? term = "";
 
-    //                        JToken? BusinessPartnerCommon = item?.Value<JToken>("BusinessPartnerCommon");
-    //                        string? BusinessPartnerName = BusinessPartnerCommon?.First().Value<JToken>("BusinessPartnerName").ToString();
-    //                        decimal? Quantity = (decimal?)item.Value<JToken>("ValuationQuantity");
-    //                        if (Quantity < 0)
-    //                            Quantity = Quantity * -1;
-    //                        string? CodeItem = item.Value<JToken>("InternalID")?.ToString();
-    //                        string? DescItem = item.Value<JToken>("Description")?.ToString();
-    //                        Group = groupMappings.FirstOrDefault(mapping => mapping.ItemDescription == DescItem)?.GroupType ?? "Other";
+        //                JArray? Items = data["Item"] as JArray;
+        //                if (Items != null)
+        //                {
+        //                    var filteredItems = Items.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101");
+        //                    foreach (JObject item in filteredItems)
+        //                    {
+        //                        ObjectID = item.Value<JToken>("ObjectID")?.ToString();
+        //                        InvoiceNum = item.Value<JToken>("FormattedID")?.ToString();
+        //                        CodeDesc = item.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+        //                        if (CodeDesc != "311101")
+        //                            continue;
 
-    //                        //term = custmaster.FirstOrDefault(x => x.Name == BusinessPartnerName)?.PaymentTerms ?? " ";
+        //                        JToken? BusinessPartnerCommon = item?.Value<JToken>("BusinessPartnerCommon");
+        //                        string? BusinessPartnerName = BusinessPartnerCommon?.First().Value<JToken>("BusinessPartnerName").ToString();
+        //                        decimal? Quantity = (decimal?)item.Value<JToken>("ValuationQuantity");
+        //                        if (Quantity < 0)
+        //                            Quantity = Quantity * -1;
+        //                        string? CodeItem = item.Value<JToken>("InternalID")?.ToString();
+        //                        string? DescItem = item.Value<JToken>("Description")?.ToString();
+        //                        Group = groupMappings.FirstOrDefault(mapping => mapping.ItemDescription == DescItem)?.GroupType ?? "Other";
 
-    //                        string? ItemText = CodeItem + " - " + DescItem;
-    //                        AmountUSD = (decimal?)item.Value<JToken>("LocalCurrencyAmount");
-    //                        if (AmountUSD < 0)
-    //                            AmountUSD = AmountUSD * -1;
-    //                        AmountIDR = (decimal?)item.Value<JToken>("LineItemCurrencyAmount");
-    //                        if (AmountIDR < 0)
-    //                            AmountIDR = AmountIDR * -1;
-    //                        //int? NormalAmountUSD = Convert.ToInt32(AmountUSD.Value);
-    //                        //int? NormalQuantity = Convert.ToInt32(Quantity.Value);
+        //                        //term = custmaster.FirstOrDefault(x => x.Name == BusinessPartnerName)?.PaymentTerms ?? " ";
 
-    //                        VAT = AmountUSD * 0.11m;
+        //                        string? ItemText = CodeItem + " - " + DescItem;
+        //                        AmountUSD = (decimal?)item.Value<JToken>("LocalCurrencyAmount");
+        //                        if (AmountUSD < 0)
+        //                            AmountUSD = AmountUSD * -1;
+        //                        AmountIDR = (decimal?)item.Value<JToken>("LineItemCurrencyAmount");
+        //                        if (AmountIDR < 0)
+        //                            AmountIDR = AmountIDR * -1;
+        //                        //int? NormalAmountUSD = Convert.ToInt32(AmountUSD.Value);
+        //                        //int? NormalQuantity = Convert.ToInt32(Quantity.Value);
 
-    //                        decimal? AverageTotalAmount = AmountUSD / Quantity;
-    //                        if (IsDataInDatabaseSales(taxcontext, ObjectID, InvoiceNum) == false)
-    //                        {
-    //                            if (salesContainer != null)
-    //                            {
-    //                                SalesContainer newsalesContainer = new SalesContainer();
-    //                                newsalesContainer.JournalID = ID;
-    //                                newsalesContainer.ObjectID = ObjectID;
-    //                                newsalesContainer.PostingDate = date;
-    //                                newsalesContainer.Item_FormattedID = InvoiceNum;
-    //                                newsalesContainer.TypeCode = CodeDesc;
-    //                                newsalesContainer.ExRate = rate;
-    //                                newsalesContainer.TaxRate = rate;
-    //                                newsalesContainer.SetofBooks = SetofBooks;
-    //                                newsalesContainer.Item_InternalID = CodeItem;
-    //                                newsalesContainer.Item_Description = DescItem;
-    //                                newsalesContainer.ItemGroup = Group;
-    //                                newsalesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
-    //                                newsalesContainer.Item_ValuationQuantity = Quantity;
-    //                                newsalesContainer.AmountUSD = AmountUSD;
-    //                                newsalesContainer.AmountIDR = AmountIDR;
-    //                                newsalesContainer.VAT = VAT;
-    //                                newsalesContainer.TotalAmountUSD = AmountUSD + VAT;
-    //                                newsalesContainer.AverageTotalAmount = AverageTotalAmount;
+        //                        VAT = AmountUSD * 0.11m;
 
-    //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
-    //                                if (isDuplicate)
-    //                                {
-    //                                    continue;
-    //                                }
-    //                                else
-    //                                {
-    //                                    db.Add(newsalesContainer);
-    //                                }
-    //                            }
-    //                            else
-    //                            {
-    //                                salesContainer.JournalID = ID;
-    //                                salesContainer.ObjectID = ObjectID;
-    //                                salesContainer.PostingDate = date;
-    //                                salesContainer.Item_FormattedID = InvoiceNum;
-    //                                salesContainer.TypeCode = CodeDesc;
-    //                                salesContainer.ExRate = rate;
-    //                                salesContainer.TaxRate = rate;
-    //                                salesContainer.SetofBooks = SetofBooks;
-    //                                salesContainer.Item_InternalID = CodeItem;
-    //                                salesContainer.Item_Description = DescItem;
-    //                                salesContainer.ItemGroup = Group;
-    //                                salesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
-    //                                salesContainer.Item_ValuationQuantity = Quantity;
-    //                                salesContainer.AmountUSD = AmountUSD;
-    //                                salesContainer.AmountIDR = AmountIDR;
-    //                                salesContainer.VAT = VAT;
-    //                                salesContainer.TotalAmountUSD = AmountUSD + VAT;
-    //                                salesContainer.AverageTotalAmount = AverageTotalAmount;
+        //                        decimal? AverageTotalAmount = AmountUSD / Quantity;
+        //                        if (IsDataInDatabaseSales(taxcontext, ObjectID, InvoiceNum) == false)
+        //                        {
+        //                            if (salesContainer != null)
+        //                            {
+        //                                SalesContainer newsalesContainer = new SalesContainer();
+        //                                newsalesContainer.JournalID = ID;
+        //                                newsalesContainer.ObjectID = ObjectID;
+        //                                newsalesContainer.PostingDate = date;
+        //                                newsalesContainer.Item_FormattedID = InvoiceNum;
+        //                                newsalesContainer.TypeCode = CodeDesc;
+        //                                newsalesContainer.ExRate = rate;
+        //                                newsalesContainer.TaxRate = rate;
+        //                                newsalesContainer.SetofBooks = SetofBooks;
+        //                                newsalesContainer.Item_InternalID = CodeItem;
+        //                                newsalesContainer.Item_Description = DescItem;
+        //                                newsalesContainer.ItemGroup = Group;
+        //                                newsalesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+        //                                newsalesContainer.Item_ValuationQuantity = Quantity;
+        //                                newsalesContainer.AmountUSD = AmountUSD;
+        //                                newsalesContainer.AmountIDR = AmountIDR;
+        //                                newsalesContainer.VAT = VAT;
+        //                                newsalesContainer.TotalAmountUSD = AmountUSD + VAT;
+        //                                newsalesContainer.AverageTotalAmount = AverageTotalAmount;
 
-    //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
-    //                                if (isDuplicate)
-    //                                {
-    //                                    continue;
-    //                                }
-    //                                else
-    //                                {
-    //                                    db.Add(salesContainer);
-    //                                }
-    //                            }
+        //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+        //                                if (isDuplicate)
+        //                                {
+        //                                    continue;
+        //                                }
+        //                                else
+        //                                {
+        //                                    db.Add(newsalesContainer);
+        //                                }
+        //                            }
+        //                            else
+        //                            {
+        //                                salesContainer.JournalID = ID;
+        //                                salesContainer.ObjectID = ObjectID;
+        //                                salesContainer.PostingDate = date;
+        //                                salesContainer.Item_FormattedID = InvoiceNum;
+        //                                salesContainer.TypeCode = CodeDesc;
+        //                                salesContainer.ExRate = rate;
+        //                                salesContainer.TaxRate = rate;
+        //                                salesContainer.SetofBooks = SetofBooks;
+        //                                salesContainer.Item_InternalID = CodeItem;
+        //                                salesContainer.Item_Description = DescItem;
+        //                                salesContainer.ItemGroup = Group;
+        //                                salesContainer.BPCommon_BusinessPartnerName = BusinessPartnerName;
+        //                                salesContainer.Item_ValuationQuantity = Quantity;
+        //                                salesContainer.AmountUSD = AmountUSD;
+        //                                salesContainer.AmountIDR = AmountIDR;
+        //                                salesContainer.VAT = VAT;
+        //                                salesContainer.TotalAmountUSD = AmountUSD + VAT;
+        //                                salesContainer.AverageTotalAmount = AverageTotalAmount;
 
-    //                        }
-    //                    }
-    //                }
-    //                //if (!IsDataInDatabaseSales(taxcontext, ObjectID))
-    //                //{
-    //                //    salesContainer.ObjectID = ObjectID;
-    //                //    salesContainer.PostingDate = date;
-    //                //    salesContainer.InvoiceNum = InvoiceNum;
-    //                //    salesContainer.TypeCode = CodeDesc;
-    //                //    salesContainer.Item = ItemText;
-    //                //    salesContainer.Quantity = Quantity;
-    //                //    salesContainer.Amount = Amount;
-    //                //    salesContainer.AverageTotalAmount = AverageTotalAmount;
+        //                                bool isDuplicate = db.Any(a => a.ObjectID == ObjectID && a.Item_FormattedID == InvoiceNum);
+        //                                if (isDuplicate)
+        //                                {
+        //                                    continue;
+        //                                }
+        //                                else
+        //                                {
+        //                                    db.Add(salesContainer);
+        //                                }
+        //                            }
 
-    //                //    db.Add(salesContainer);
+        //                        }
+        //                    }
+        //                }
+        //                //if (!IsDataInDatabaseSales(taxcontext, ObjectID))
+        //                //{
+        //                //    salesContainer.ObjectID = ObjectID;
+        //                //    salesContainer.PostingDate = date;
+        //                //    salesContainer.InvoiceNum = InvoiceNum;
+        //                //    salesContainer.TypeCode = CodeDesc;
+        //                //    salesContainer.Item = ItemText;
+        //                //    salesContainer.Quantity = Quantity;
+        //                //    salesContainer.Amount = Amount;
+        //                //    salesContainer.AverageTotalAmount = AverageTotalAmount;
 
-    //                //    incNumber++;
-    //                //}
-    //                incNumber = db.Count;
-    //                if (incNumber != 0)
-    //                {
-    //                    cntData = incNumber.ToString() + " new Sales Data has been downloaded.";
-    //                }
-    //                else
-    //                {
-    //                    cntData = "No data downloaded.";
-    //                }
-    //            }
-    //            taxcontext.SalesContainer.AddRange(db);
-    //            taxcontext.SaveChanges();
-    //        }
+        //                //    db.Add(salesContainer);
 
-    //        return cntData;
-    //    }
+        //                //    incNumber++;
+        //                //}
+        //                incNumber = db.Count;
+        //                if (incNumber != 0)
+        //                {
+        //                    cntData = incNumber.ToString() + " new Sales Data has been downloaded.";
+        //                }
+        //                else
+        //                {
+        //                    cntData = "No data downloaded.";
+        //                }
+        //            }
+        //            taxcontext.SalesContainer.AddRange(db);
+        //            taxcontext.SaveChanges();
+        //        }
 
-		public async Task<string>  populateReportSales2 (DateTime tanggalDari, DateTime tanggalSampai) {
-			
-			// Result 
-			string result = "";
-			// Counter for Journal Entry
-			int itemCounter = 0; 
-			
-			// Generate - Parameter
-			Parameters param = new Parameters();
-			
-			// Create Auth
-			byte[] bAuth = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
-			string authString = Convert.ToBase64String(bAuth) ;
-			
-			// Skip - > OData max 100 data
-			int skip = 0;
-			
-			
-			// uriApi -> API end point
-			string uriApi = param.uriAPI["JournalEntrySales"];
-			
-			// Filter -> Uri Expansion
-			string filter = "&$expand=Item" +
-							"&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice' " +
-							"&$top={2}&$skip={3}";
-			
-			
-			// stop -> condition
-			bool stop = false;
+        //        return cntData;
+        //    }
+
+        public async Task<string> populateReportSales2(DateTime tanggalDari, DateTime tanggalSampai) {
+
+            // Result 
+            string result = "";
+            // Counter for Journal Entry
+            int itemCounter = 0;
+
+            // Generate - Parameter
+            Parameters param = new Parameters();
+
+            // Create Auth
+            byte[] bAuth = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+            string authString = Convert.ToBase64String(bAuth);
+
+            // Skip - > OData max 100 data
+            int skip = 0;
+
+
+            // uriApi -> API end point
+            string uriApi = param.uriAPI["JournalEntrySales"];
+
+            // Filter -> Uri Expansion
+            string filter = "&$expand=Item" +
+                            "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and TypeCodeText eq 'Customer Invoice' " +
+                            "&$top={2}&$skip={3}";
+
+
+            // stop -> condition
+            bool stop = false;
 
             // Invoke HttpClient
             int incNumber = 0;
-			using(HttpClient client = new HttpClient()) {
-				// Set Client Auth
-				client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
-				
-				// loop until stop
-				while (!stop) {
-					// Uri Target
-					string uriTarget = uriApi + String.Format(filter, 
-														  tanggalDari.ToString("yyyy'-'MM'-'dd'T'00':'00':'00"),
-														  tanggalSampai.ToString("yyyy'-'MM'-'dd'T'23':'59':'59"),
-														  100, skip);
-					// Skip -> data amount
-					skip = skip + 100;
-					
-					HttpResponseMessage responseMessage = await client.GetAsync(uriTarget);
-					
-					if (!responseMessage.IsSuccessStatusCode) {
-						// Quit from function
-						// n dispose -> httpClient
-						throw new Exception("Failed to fetch data from OData service.");						
-					}
-					
-					// A success
-					string jsonRaw = await responseMessage.Content.ReadAsStringAsync();
-					// JsonEnumerable -> JArray
-					JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
-					
-					// Inspect jsonEnumerableData len
-					// if len < 100
-					// no more data left to fetch
-					stop = jsonEnumerableData.Count <= 100;
-					
-					
-					foreach(JObject jData in jsonEnumerableData) {
-						
-						// Sales container
-						SalesContainer sc = this.taxcontext.SalesContainer.FirstOrDefault(c =>  jData.Value<JToken>("ObjectID").ToString().Equals(c.ObjectID))?? null;
-						bool addEntrySalesJournal = sc == null; // Condition add new Entry database using .Add
-						bool updateEntrySalesJournal = false;
-						
-						// if addEntrySalesJournal or updateEntrySalesJournal = True
-						// Start parsing
-						if (addEntrySalesJournal) {
-							// if true create new Sales Container Instance
-							sc = new SalesContainer();
-						} else {
-							// If exist check update
-							DateTime? lastChangeSAP  =  (jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.Now);
-							// Compare Date to LastChangeDate in DB
-							updateEntrySalesJournal = sc.LastChangeDateTime < lastChangeSAP;
-						}
+            using (HttpClient client = new HttpClient()) {
+                // Set Client Auth
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", authString);
 
-						if (addEntrySalesJournal || updateEntrySalesJournal) {
-							// Parsing.ToString()
-							// ID's
-							sc.JournalID = jData.Value<string?>("ID") ?? "";
-							sc.ObjectID = jData.Value<string?>("ObjectID") ?? "";
-							
-							
-							sc.SetofBooks = jData.Value<string?>("SetOfBooksID") ?? "";
-							
-							// Confirmation to Functional Person
-							// Whether default should be assign true or false
-							sc.CancellationDocumentIndicator = jData.Value<bool?>("CancellationDocumentIndicator") ?? false;
-							
-							sc.TypeCode = jData.Value<string?>("TypeCode") ?? "";
-							sc.TypeCodeText = jData.Value<string?>("TypeCodeText") ?? "";
+                // loop until stop
+                while (!stop) {
+                    // Uri Target
+                    string uriTarget = uriApi + String.Format(filter,
+                                                          tanggalDari.ToString("yyyy'-'MM'-'dd'T'00':'00':'00"),
+                                                          tanggalSampai.ToString("yyyy'-'MM'-'dd'T'23':'59':'59"),
+                                                          100, skip);
+                    // Skip -> data amount
+                    skip = skip + 100;
 
-							sc.Item_FormattedID = jData.Value<JToken>("FormattedID")?.ToString();
-							
-							sc.TaxRate = jData.Value<decimal?>("Rate");
-							
-							
-							sc.PostingDate = jData.Value<DateTime?>("PostingDate") ?? DateTime.MinValue;
-							
-							
-							sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
-							// sc.TaxRate = sc.ExRate;
-							
-							sc.ObjectNodeTypeCodeText =  jData.Value<string?>("ObjectNodeTypeCodeText") ?? "";
-							sc.AccountingClosingStepCodeText =  jData.Value<string?>("AccountingClosingStepCodeText") ?? "";
-							
-							sc.CompanyUUID =  jData.Value<string?>("CompanyUUID") ?? "";
-							sc.FiscalYearID =  jData.Value<string?>("FiscalYearID") ?? "";
-							
-							// Redundance ?? 
-							sc.FiscalYearID1 =  jData.Value<string?>("FiscalYearID1") ?? ""; // Redundance ?					
-							sc.ID2 =  jData.Value<string?>("ID2") ?? "";
-							
-							sc.Note =  jData.Value<string?>("Note") ?? "";
-							sc.OriginalEntryDocumentDate = jData.Value<DateTime?>("OriginalEntryDocumentDate") ?? DateTime.MinValue;
-							
-							sc.OriginalEntryDocumentLegalID = jData.Value<string?>("OriginalEntryDocumentLegalID") ?? "";
-							sc.OriginalEntryDocumentLegalIDTypeCode = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCode") ?? "";
-							sc.OriginalEntryDocumentLegalIDTypeCodeText = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCodeText") ?? "";
-							sc.OriginalEntryDocumentPartnerID = jData.Value<string?>("OriginalEntryDocumentPartnerID") ?? "";
-							
-							
-							sc.CreationDateTime = jData.Value<DateTime?>("CreationDateTime") ?? DateTime.MinValue;
-							sc.CreationIdentityUUID = jData.Value<string?>("CreationIdentityUUID") ?? "";
-							sc.LastChangeIdentityUUID = jData.Value<string?>("LastChangeIdentityUUID") ?? "";
-							
-							
-							sc.LastChangeDateTime = jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.MinValue;
-							sc.UUID = jData.Value<string?>("UUID") ?? "";
-							sc.OriginalEntryDocumentCreationIdentityUUID = jData.Value<string?>("OriginalEntryDocumentCreationIdentityUUID") ?? "";
-							
-							if (addEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
-								this.taxcontext.SalesContainer.Add(sc);
-							} else if (updateEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
-								this.taxcontext.SalesContainer.Update(sc);
-							}				
-							
-						}
-						
-						
-						// bool checkItemUpdate = false;
-						// Item Parsing
-						JArray jItemArray = sc.SetofBooks.Equals("USD") 
-								? jData.Value<JArray>("Item") ?? new JArray() 
-								: new JArray() ;
-						
-						
-						
-						// Sales Item
-						// Where ChartOfAccountsItemCode == 311101
-						foreach (JObject itemData in jItemArray.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101") ?? new JArray()) {
-							// Check if it exist in DB first
-							// --> 
-							SalesItem salesItem = this.taxcontext.SalesItem.SingleOrDefault(si => si.ObjectID == itemData.Value<string>("ObjectID")) ?? null;
-							
-							bool addSalesItem = false;
-							bool updateSalesItem = false;
-							
-							if (salesItem == null) {
-								// Add 
-								addSalesItem = true;
-								salesItem = new SalesItem();
-								
-							} else {
-								// Update if not null
-								updateSalesItem = true;
-								
-							}
-							
-							if (addSalesItem || updateSalesItem) {
-								
-								salesItem.ObjectID = itemData.Value<string?>("ObjectID") ?? "";
-								salesItem.ParentObjectID = itemData.Value<string?>("ParentObjectID") ?? "";
-								
+                    HttpResponseMessage responseMessage = await client.GetAsync(uriTarget);
 
-								salesItem.ChartOfAccountsCode = itemData.Value<JToken>("ChartOfAccountsCode")?.ToString();
-								salesItem.ChartOfAccountsCodeText = itemData.Value<JToken>("ChartOfAccountsCodeText")?.ToString();
-								
-								salesItem.ChartOfAccountsItemCode = itemData.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
-								salesItem.ChartOfAccountsItemCodeText = itemData.Value<JToken>("ChartOfAccountsItemCodeText")?.ToString();
-								
-								salesItem.ObjectTypeCode = itemData.Value<JToken>("ObjectTypeCode")?.ToString();
-								salesItem.ObjectTypeCodeText = itemData.Value<JToken>("ObjectTypeCodeText")?.ToString();
+                    if (!responseMessage.IsSuccessStatusCode) {
+                        // Quit from function
+                        // n dispose -> httpClient
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
 
-								salesItem.ValuationQuantity = (itemData.Value<decimal?>("ValuationQuantity") ?? 0) > 0 
-										? itemData.Value<decimal?>("ValuationQuantity") 
-										: -1 * itemData.Value<decimal?>("ValuationQuantity");
-								
-								
-								// Get from UOM_Mapping
-								// Remove
-								// uomMapping um = this.taxcontext.uomMapping.SingleOrDefault(u => u.SAP_UOM == (itemData.Value<JToken>("unitCode").ToString()));
-								
-								// if (um == null) {
-									// salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
-									// salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
-									
-									
-								// } else {
-									// salesItem.unitCode = um.USER_UOM;
-									// salesItem.unitCodeText = um.SAP_Description;	
-									
-								// }
-								
-								
-								salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
-								salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
-									
-									
-								salesItem.LineItemCurrencyAmount = (itemData.Value<decimal?>("LineItemCurrencyAmount") ?? 0) > 0 
-										? itemData.Value<decimal?>("LineItemCurrencyAmount") 
-										: -1 * itemData.Value<decimal?>("LineItemCurrencyAmount");
-										
-								salesItem.currencyCode = itemData.Value<JToken>("currencyCode")?.ToString();
-								salesItem.currencyCodeText = itemData.Value<JToken>("currencyCodeText")?.ToString();
+                    // A success
+                    string jsonRaw = await responseMessage.Content.ReadAsStringAsync();
+                    // JsonEnumerable -> JArray
+                    JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
 
-								salesItem.LocalCurrencyAmount = (itemData.Value<decimal?>("LocalCurrencyAmount") ?? 0) > 0 
-										? itemData.Value<decimal?>("LocalCurrencyAmount") 
-										: -1 * itemData.Value<decimal?>("LocalCurrencyAmount");
-								
-								salesItem.AmountUSD = salesItem.LocalCurrencyAmount;
-								
-								salesItem.VAT = salesItem.AmountUSD * 0.11m;
-								salesItem.TotalAmountUSD = salesItem.AmountUSD + salesItem.VAT;
-								salesItem.AverageTotalAmount = salesItem.AmountUSD / salesItem.ValuationQuantity;
-								
-										
-										
-								
-								
-								salesItem.InternalID = itemData.Value<JToken>("InternalID")?.ToString();
-								salesItem.Description = itemData.Value<JToken>("Description")?.ToString();
-								salesItem.ItemGroup= this.taxcontext.GroupMapping.FirstOrDefault(mapping => mapping.ItemDescription == salesItem.Description)?.GroupType ?? "Other";
-								
-								salesItem.DebitCreditCode = itemData.Value<JToken>("DebitCreditCode")?.ToString();
-								salesItem.DebitCreditCodeText = itemData.Value<JToken>("DebitCreditCodeText")?.ToString();
-								
-						
-								
-							}
-							
-							
-							if (addSalesItem) {
-								this.taxcontext.SalesItem.Add(salesItem);
-							} else if (updateSalesItem) {
-								
-								this.taxcontext.SalesItem.Update(salesItem);
-							}
-								
-							
-						}				
-						
-					}
-					
-					
-				}
-				
-				this.taxcontext.SaveChanges();
+                    // Inspect jsonEnumerableData len
+                    // if len < 100
+                    // no more data left to fetch
+                    stop = jsonEnumerableData.Count <= 100;
 
-				
-				
-				
-				
-			}
 
-			
+                    foreach (JObject jData in jsonEnumerableData) {
 
-			
-			
-			taxcontext.SaveChanges();
-			
-		
-			
-			
-			if (incNumber != 0) {
-				result = incNumber.ToString() + " new Sales Data has been downloaded.";
+                        // Sales container
+                        SalesContainer sc = this.taxcontext.SalesContainer.FirstOrDefault(c => jData.Value<JToken>("ObjectID").ToString().Equals(c.ObjectID)) ?? null;
+                        bool addEntrySalesJournal = sc == null; // Condition add new Entry database using .Add
+                        bool updateEntrySalesJournal = false;
+
+                        // if addEntrySalesJournal or updateEntrySalesJournal = True
+                        // Start parsing
+                        if (addEntrySalesJournal) {
+                            // if true create new Sales Container Instance
+                            sc = new SalesContainer();
+                        } else {
+                            // If exist check update
+                            DateTime? lastChangeSAP = (jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.Now);
+                            // Compare Date to LastChangeDate in DB
+                            updateEntrySalesJournal = sc.LastChangeDateTime < lastChangeSAP;
+                        }
+
+                        if (addEntrySalesJournal || updateEntrySalesJournal) {
+                            // Parsing.ToString()
+                            // ID's
+                            sc.JournalID = jData.Value<string?>("ID") ?? "";
+                            sc.ObjectID = jData.Value<string?>("ObjectID") ?? "";
+
+
+                            sc.SetofBooks = jData.Value<string?>("SetOfBooksID") ?? "";
+
+                            // Confirmation to Functional Person
+                            // Whether default should be assign true or false
+                            sc.CancellationDocumentIndicator = jData.Value<bool?>("CancellationDocumentIndicator") ?? false;
+
+                            sc.TypeCode = jData.Value<string?>("TypeCode") ?? "";
+                            sc.TypeCodeText = jData.Value<string?>("TypeCodeText") ?? "";
+
+                            sc.Item_FormattedID = jData.Value<JToken>("FormattedID")?.ToString();
+
+                            sc.TaxRate = jData.Value<decimal?>("Rate");
+
+
+                            sc.PostingDate = jData.Value<DateTime?>("PostingDate") ?? DateTime.MinValue;
+
+
+                            sc.ExRate = jData.Value<decimal?>("Rate") ?? 0;
+                            // sc.TaxRate = sc.ExRate;
+
+                            sc.ObjectNodeTypeCodeText = jData.Value<string?>("ObjectNodeTypeCodeText") ?? "";
+                            sc.AccountingClosingStepCodeText = jData.Value<string?>("AccountingClosingStepCodeText") ?? "";
+
+                            sc.CompanyUUID = jData.Value<string?>("CompanyUUID") ?? "";
+                            sc.FiscalYearID = jData.Value<string?>("FiscalYearID") ?? "";
+
+                            // Redundance ?? 
+                            sc.FiscalYearID1 = jData.Value<string?>("FiscalYearID1") ?? ""; // Redundance ?					
+                            sc.ID2 = jData.Value<string?>("ID2") ?? "";
+
+                            sc.Note = jData.Value<string?>("Note") ?? "";
+                            sc.OriginalEntryDocumentDate = jData.Value<DateTime?>("OriginalEntryDocumentDate") ?? DateTime.MinValue;
+
+                            sc.OriginalEntryDocumentLegalID = jData.Value<string?>("OriginalEntryDocumentLegalID") ?? "";
+                            sc.OriginalEntryDocumentLegalIDTypeCode = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCode") ?? "";
+                            sc.OriginalEntryDocumentLegalIDTypeCodeText = jData.Value<string?>("OriginalEntryDocumentLegalIDTypeCodeText") ?? "";
+                            sc.OriginalEntryDocumentPartnerID = jData.Value<string?>("OriginalEntryDocumentPartnerID") ?? "";
+
+
+                            sc.CreationDateTime = jData.Value<DateTime?>("CreationDateTime") ?? DateTime.MinValue;
+                            sc.CreationIdentityUUID = jData.Value<string?>("CreationIdentityUUID") ?? "";
+                            sc.LastChangeIdentityUUID = jData.Value<string?>("LastChangeIdentityUUID") ?? "";
+
+
+                            sc.LastChangeDateTime = jData.Value<DateTime?>("LastChangeDateTime") ?? DateTime.MinValue;
+                            sc.UUID = jData.Value<string?>("UUID") ?? "";
+                            sc.OriginalEntryDocumentCreationIdentityUUID = jData.Value<string?>("OriginalEntryDocumentCreationIdentityUUID") ?? "";
+
+                            if (addEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
+                                this.taxcontext.SalesContainer.Add(sc);
+                            } else if (updateEntrySalesJournal && sc.SetofBooks.Equals("USD")) {
+                                this.taxcontext.SalesContainer.Update(sc);
+                            }
+
+                        }
+
+
+                        // bool checkItemUpdate = false;
+                        // Item Parsing
+                        JArray jItemArray = sc.SetofBooks.Equals("USD")
+                                ? jData.Value<JArray>("Item") ?? new JArray()
+                                : new JArray();
+
+
+
+                        // Sales Item
+                        // Where ChartOfAccountsItemCode == 311101
+                        foreach (JObject itemData in jItemArray.Where(item => item.Value<string>("ChartOfAccountsItemCode") == "311101") ?? new JArray()) {
+                            // Check if it exist in DB first
+                            // --> 
+                            SalesItem salesItem = this.taxcontext.SalesItem.SingleOrDefault(si => si.ObjectID == itemData.Value<string>("ObjectID")) ?? null;
+
+                            bool addSalesItem = false;
+                            bool updateSalesItem = false;
+
+                            if (salesItem == null) {
+                                // Add 
+                                addSalesItem = true;
+                                salesItem = new SalesItem();
+
+                            } else {
+                                // Update if not null
+                                updateSalesItem = true;
+
+                            }
+
+                            if (addSalesItem || updateSalesItem) {
+
+                                salesItem.ObjectID = itemData.Value<string?>("ObjectID") ?? "";
+                                salesItem.ParentObjectID = itemData.Value<string?>("ParentObjectID") ?? "";
+
+
+                                salesItem.ChartOfAccountsCode = itemData.Value<JToken>("ChartOfAccountsCode")?.ToString();
+                                salesItem.ChartOfAccountsCodeText = itemData.Value<JToken>("ChartOfAccountsCodeText")?.ToString();
+
+                                salesItem.ChartOfAccountsItemCode = itemData.Value<JToken>("ChartOfAccountsItemCode")?.ToString();
+                                salesItem.ChartOfAccountsItemCodeText = itemData.Value<JToken>("ChartOfAccountsItemCodeText")?.ToString();
+
+                                salesItem.ObjectTypeCode = itemData.Value<JToken>("ObjectTypeCode")?.ToString();
+                                salesItem.ObjectTypeCodeText = itemData.Value<JToken>("ObjectTypeCodeText")?.ToString();
+
+                                salesItem.ValuationQuantity = (itemData.Value<decimal?>("ValuationQuantity") ?? 0) > 0
+                                        ? itemData.Value<decimal?>("ValuationQuantity")
+                                        : -1 * itemData.Value<decimal?>("ValuationQuantity");
+
+
+                                // Get from UOM_Mapping
+                                // Remove
+                                // uomMapping um = this.taxcontext.uomMapping.SingleOrDefault(u => u.SAP_UOM == (itemData.Value<JToken>("unitCode").ToString()));
+
+                                // if (um == null) {
+                                // salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
+                                // salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();		
+
+
+                                // } else {
+                                // salesItem.unitCode = um.USER_UOM;
+                                // salesItem.unitCodeText = um.SAP_Description;	
+
+                                // }
+
+
+                                salesItem.unitCode = itemData.Value<JToken>("unitCode")?.ToString();
+                                salesItem.unitCodeText = itemData.Value<JToken>("unitCodeText")?.ToString();
+
+
+                                salesItem.LineItemCurrencyAmount = (itemData.Value<decimal?>("LineItemCurrencyAmount") ?? 0) > 0
+                                        ? itemData.Value<decimal?>("LineItemCurrencyAmount")
+                                        : -1 * itemData.Value<decimal?>("LineItemCurrencyAmount");
+
+                                salesItem.currencyCode = itemData.Value<JToken>("currencyCode")?.ToString();
+                                salesItem.currencyCodeText = itemData.Value<JToken>("currencyCodeText")?.ToString();
+
+                                salesItem.LocalCurrencyAmount = (itemData.Value<decimal?>("LocalCurrencyAmount") ?? 0) > 0
+                                        ? itemData.Value<decimal?>("LocalCurrencyAmount")
+                                        : -1 * itemData.Value<decimal?>("LocalCurrencyAmount");
+
+                                salesItem.AmountUSD = salesItem.LocalCurrencyAmount;
+
+                                salesItem.VAT = salesItem.AmountUSD * 0.11m;
+                                salesItem.TotalAmountUSD = salesItem.AmountUSD + salesItem.VAT;
+                                salesItem.AverageTotalAmount = salesItem.AmountUSD / salesItem.ValuationQuantity;
+
+
+
+
+
+                                salesItem.InternalID = itemData.Value<JToken>("InternalID")?.ToString();
+                                salesItem.Description = itemData.Value<JToken>("Description")?.ToString();
+                                salesItem.ItemGroup = this.taxcontext.GroupMapping.FirstOrDefault(mapping => mapping.ItemDescription == salesItem.Description)?.GroupType ?? "Other";
+
+                                salesItem.DebitCreditCode = itemData.Value<JToken>("DebitCreditCode")?.ToString();
+                                salesItem.DebitCreditCodeText = itemData.Value<JToken>("DebitCreditCodeText")?.ToString();
+
+
+
+                            }
+
+
+                            if (addSalesItem) {
+                                this.taxcontext.SalesItem.Add(salesItem);
+                            } else if (updateSalesItem) {
+
+                                this.taxcontext.SalesItem.Update(salesItem);
+                            }
+
+
+                        }
+
+                    }
+
+
+                }
+
+                this.taxcontext.SaveChanges();
+
+
+
+
+
+            }
+
+
+
+
+
+            taxcontext.SaveChanges();
+
+
+
+
+            if (incNumber != 0) {
+                result = incNumber.ToString() + " new Sales Data has been downloaded.";
             }
             else
             {
@@ -1866,15 +1867,15 @@ namespace Report.Data
             }
 
 
-			return result;
-		}
-       
-     	private bool IsDataInDatabaseCustomer(ReportContext taxcontext, string? Name)
+            return result;
+        }
+
+        private bool IsDataInDatabaseCustomer(ReportContext taxcontext, string? Name)
         {
             return taxcontext.CustMaster.Any(pl => pl.BusinessPartnerName == Name);
         }
 
-        public string UpdateCustomerMasters()
+        public string UpdateCustomerMasters(bool overwriteAll = false)
         {
             int incNumber = 0;
             string cntData = "";
@@ -2050,7 +2051,7 @@ namespace Report.Data
                         string? StreetPrefixNamePostalAddress = address?.Value<JToken>("StreetPrefixName")?.ToString() ?? " ";
                         string? StreetNamePostalAddress = address?.Value<JToken>("StreetName")?.ToString() ?? " ";
                         string? StreetSuffixNamePostalAddress = address?.Value<JToken>("StreetSuffixName")?.ToString() ?? " ";
-						string? StreetAdditionalSuffixNamePostalAddress = address?.Value<JToken>("AdditionalStreetSuffixName")?.ToString() ?? "";
+                        string? StreetAdditionalSuffixNamePostalAddress = address?.Value<JToken>("AdditionalStreetSuffixName")?.ToString() ?? "";
                         string? HouseIDPostalAddress = address?.Value<JToken>("HouseID")?.ToString() ?? " ";
                         string? CityNamePostalAddress = address?.Value<JToken>("CityName")?.ToString() ?? " ";
                         string? DifferentCityNamePostalAddress = address?.Value<JToken>("DifferentCityName")?.ToString() ?? " ";
@@ -2565,7 +2566,7 @@ namespace Report.Data
                             customermaster.aiPostalAddress_StreetPrefixName = StreetPrefixNamePostalAddress;
                             customermaster.aiPostalAddress_StreetName = StreetNamePostalAddress;
                             customermaster.aiPostalAddress_StreetSuffixName = StreetSuffixNamePostalAddress;
-							customermaster.aiPostalAddress_AdditionalStreetSuffixName = StreetAdditionalSuffixNamePostalAddress;
+                            customermaster.aiPostalAddress_AdditionalStreetSuffixName = StreetAdditionalSuffixNamePostalAddress;
                             customermaster.aiPostalAddress_HouseID = HouseIDPostalAddress;
                             customermaster.aiPostalAddress_CityName = CityNamePostalAddress;
                             customermaster.aiPostalAddress_DifferentCityName = DifferentCityNamePostalAddress;
@@ -2671,9 +2672,9 @@ namespace Report.Data
                             customermaster.aiFacsimile_FormattedNumberDescription = FormattedFacsimile;
                             customermaster.aiEmail_NormalisedURI = NormalisedURIEmail;
                             customermaster.aiEmail_URI = URI;
-							customermaster.processDateTime = DateTime.MinValue;
-							customermaster.localLastChange = DateTime.Now;
-							
+                            customermaster.processDateTime = DateTime.MinValue;
+                            customermaster.localLastChange = DateTime.Now;
+
 
                             taxcontext.CustMaster.Add(customermaster);
                             incNumber++;
@@ -2685,14 +2686,14 @@ namespace Report.Data
                 taxcontext.SaveChanges();
 
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
-				if (incNumber > 0) {
-					 // Task<(int statusCode, string result)> 
-					 Task<int> processTask = DataProcessing.processCustMaster(taxcontext);
-					 processTask.Wait();
-					 
-					
-				}
-				
+                if (incNumber > 0) {
+                    // Task<(int statusCode, string result)> 
+                    Task<int> processTask = DataProcessing.processCustMaster(taxcontext, overwriteAll);
+                    processTask.Wait();
+
+
+                }
+
             }
 
             return cntData;
@@ -2730,14 +2731,14 @@ namespace Report.Data
                         "&$filter=Date ge datetime'{2}' and Date le datetime'{3}'&$top={0}&$skip={1}",
                         top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
                     string uriTarget = param.uriAPI["CustomerInvoiceNew"] + filter;
-					
-					Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
-					responseTask.Wait();
 
-					
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(uriTarget);
+                    responseTask.Wait();
 
-                    
-                    
+
+
+
+
 
                     var result = responseTask.Result;
 
@@ -2767,7 +2768,7 @@ namespace Report.Data
                         string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
-                        if (!(ProcessingTypeCodeText.Equals("Invoice")) || !(ReleaseStatusCode.Equals("3")) || !(ReleaseStatusCode.Equals("4")) || !(ReleaseStatusCode.Equals("5")) ||  !(CancellationDocumentIndicator.Equals("False")))
+                        if (!(ProcessingTypeCodeText.Equals("Invoice")) || !(ReleaseStatusCode.Equals("3")) || !(ReleaseStatusCode.Equals("4")) || !(ReleaseStatusCode.Equals("5")) || !(CancellationDocumentIndicator.Equals("False")))
                             continue;
                         string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
                         DateTime Date = data.Value<DateTime>("Date");
@@ -2776,7 +2777,7 @@ namespace Report.Data
                         string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
                         string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
                         string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
-                        
+
                         DateTime? DeviatingPostingDate = data.Value<DateTime?>("DeviatingPostingDate") ?? DateTime.MinValue;
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
                         string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
@@ -2979,8 +2980,8 @@ namespace Report.Data
                                 { "WithholdingTaxationCharacteristicsCodeText_Item", IPTC.Value<JToken>("WithholdingTaxationCharacteristicsCodeText")?.ToString() ?? " " },
                             };
                             itemsData.Add(itemData2);
-							
-							JToken TD = IPTC.Value<JToken>("ItemTaxDetail");
+
+                            JToken TD = IPTC.Value<JToken>("ItemTaxDetail");
                             JToken TD_Meta = TD.First().Value<JToken>("__metadata");
                             var itemDataTax = new Dictionary<string, object>
                             {
@@ -3001,13 +3002,13 @@ namespace Report.Data
                             foreach (JObject data4 in Reference)
                             {
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
-								//Get ID for Purchase Order ID
+                                //Get ID for Purchase Order ID
                                 // if (typecode != "001")
-                                    // continue;
+                                // continue;
 
                                 foreach (JObject data5 in Reference)
                                 {
-                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "73"){
+                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "73") {
                                         OutBoundDelivID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
                                     }
                                     if (data5.Value<JToken>("TypeCode")?.ToString() == "114")
@@ -3027,7 +3028,7 @@ namespace Report.Data
                                     { "ID", data4.Value<JToken>("ID")?.ToString() ?? " " },
                                     { "OutboundDeliveryID", OutBoundDelivID},
                                     { "SalesOrderID", SalesOrderID },
-									{ "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
+                                    { "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
                                     { "ItemTypeCode", data4.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
                                     { "ItemTypeCodeText", data4.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
                                     { "TypeCode", data4.Value<JToken>("TypeCode")?.ToString() ?? " " },
@@ -3072,11 +3073,12 @@ namespace Report.Data
                             itemsData.Add(itemData4);
 
                             JToken IText = data3.Value<JToken>("ItemText");
-                            if ( IText.Count() > 0 )
+                            if (IText.Count() > 0)
                             {
                                 foreach (JObject itext in IText)
                                 {
                                     string? ItemText_TypeCode = itext.Value<JToken>("TypeCode")?.ToString() ?? " ";
+                                    //if (ItemText_TypeCode != "10024" && ItemText_TypeCode != "10058")
                                     if (ItemText_TypeCode != "10024")
                                         continue;
                                     JToken IText_Meta = itext.Value<JToken>("__metadata");
@@ -3160,38 +3162,38 @@ namespace Report.Data
                                 Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
                             }
                         }
-						
-						// Fetch Rate
-						decimal? exchangeRate = 0;
-						DateTime? exchangeDate = DateTime.MinValue;
-						
-						// Get exchange rate
-						using (HttpClient clientRate = new HttpClient()) {
-							clientRate.DefaultRequestHeaders.Authorization =  new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
-							string uriRateTarget = String.Format(param.uriAPI["ExchangeRate"], ID);
 
-							var responseRateTask = clientRate.GetAsync(uriRateTarget);
-							responseRateTask.Wait();
-							
-							var resultRate = responseRateTask.Result;
-							
-							if (resultRate.IsSuccessStatusCode)
-							{
-								var messageRate = resultRate.Content.ReadAsStringAsync();
-								messageRate.Wait();
+                        // Fetch Rate
+                        decimal? exchangeRate = 0;
+                        DateTime? exchangeDate = DateTime.MinValue;
 
-								string jsonRawRate = messageRate.Result;
-								JObject jsonResponseRate = JObject.Parse(jsonRawRate);
-								JArray jsonRateEnumerableData = (JArray)jsonResponseRate["d"]["results"];
-								
-								if (jsonRateEnumerableData.Count > 0) {
-									exchangeRate = jsonRateEnumerableData[0].Value<decimal?>("Rate") ?? 0;
-									exchangeDate = jsonRateEnumerableData[0].Value<DateTime?>("CurrencyConversionDate");
-								}
-							}
+                        // Get exchange rate
+                        using (HttpClient clientRate = new HttpClient()) {
+                            clientRate.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+                            string uriRateTarget = String.Format(param.uriAPI["ExchangeRate"], ID);
 
-						}
-						
+                            var responseRateTask = clientRate.GetAsync(uriRateTarget);
+                            responseRateTask.Wait();
+
+                            var resultRate = responseRateTask.Result;
+
+                            if (resultRate.IsSuccessStatusCode)
+                            {
+                                var messageRate = resultRate.Content.ReadAsStringAsync();
+                                messageRate.Wait();
+
+                                string jsonRawRate = messageRate.Result;
+                                JObject jsonResponseRate = JObject.Parse(jsonRawRate);
+                                JArray jsonRateEnumerableData = (JArray)jsonResponseRate["d"]["results"];
+
+                                if (jsonRateEnumerableData.Count > 0) {
+                                    exchangeRate = jsonRateEnumerableData[0].Value<decimal?>("Rate") ?? 0;
+                                    exchangeDate = jsonRateEnumerableData[0].Value<DateTime?>("CurrencyConversionDate");
+                                }
+                            }
+
+                        }
+
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
@@ -3202,11 +3204,11 @@ namespace Report.Data
 
                         var UpdateFlag = 0;
                         var m = 0;
-                        if ( (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear) || (ReleaseStatusCode.Equals("4") || ReleaseStatusCode.Equals("5")) ) {
-							UpdateFlag = 1;
-							
-							
-						};
+                        if ((LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear) || (ReleaseStatusCode.Equals("4") || ReleaseStatusCode.Equals("5"))) {
+                            UpdateFlag = 1;
+
+
+                        };
 
                         if (existingInvoice != null)
                         {
@@ -3225,7 +3227,7 @@ namespace Report.Data
                                 existingInvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
 
                                 // Be CI -> Customer Invoice in Processing TypeCode
-                                if (!existingInvoice.ProcessingTypeCode.Equals("CI") || !existingInvoice.ReleaseStatusCode.Equals("3") || !(ReleaseStatusCode.Equals("4") || !(ReleaseStatusCode.Equals("5"))) )
+                                if (!existingInvoice.ProcessingTypeCode.Equals("CI") || !existingInvoice.ReleaseStatusCode.Equals("3") || !(ReleaseStatusCode.Equals("4") || !(ReleaseStatusCode.Equals("5"))))
                                 {
                                     continue;
 
@@ -3555,23 +3557,23 @@ namespace Report.Data
                         }
                         else
                         {
-							customerinvoice.exchangeRate = exchangeRate;
-							customerinvoice.exchangeDate = exchangeDate;
-							
+                            customerinvoice.exchangeRate = exchangeRate;
+                            customerinvoice.exchangeDate = exchangeDate;
+
                             customerinvoice.ObjectID = ObjectID;
                             customerinvoice.Date = Date;
                             customerinvoice.InvID = ID;
                             customerinvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                             customerinvoice.ProcessingTypeCode = ProcessingTypeCode;
                             customerinvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
-							customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
+                            customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
                             customerinvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
-								
-							// Be CI -> Customer Invoice in Processing TypeCode
-							if (!customerinvoice.ProcessingTypeCode.Equals("CI")  || !customerinvoice.ReleaseStatusCode.Equals("3")) {
-								continue;
-									
-							}
+
+                            // Be CI -> Customer Invoice in Processing TypeCode
+                            if (!customerinvoice.ProcessingTypeCode.Equals("CI") || !customerinvoice.ReleaseStatusCode.Equals("3")) {
+                                continue;
+
+                            }
                             customerinvoice.TypeCode = TypeCode;
                             customerinvoice.TypeCodeText = TypeCodeText;
                             customerinvoice.CancellationDocumentIndicator = CancellationDocumentIndicator;
@@ -3719,7 +3721,7 @@ namespace Report.Data
                                 var Calculation = new Dictionary<string, object>();
                                 var Reference = new Dictionary<string, object>();
                                 var MainPrice = new Dictionary<string, object>();
-								var Tax = new Dictionary<string, object>();
+                                var Tax = new Dictionary<string, object>();
                                 var Text = new Dictionary<string, object>();
 
                                 foreach (var entry in item)
@@ -3753,7 +3755,7 @@ namespace Report.Data
                                         Text = entry;
                                         continue;
                                     }
-									if (entry["Type"].Equals("cust.ItemTaxDetail"))
+                                    if (entry["Type"].Equals("cust.ItemTaxDetail"))
                                     {
                                         Tax = entry;
                                         continue;
@@ -3818,7 +3820,7 @@ namespace Report.Data
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = Calculation["WithholdingTaxationCharacteristicsCode_Item"].ToString();
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = Calculation["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
                                 }
-								if (Tax.Count() > 0)
+                                if (Tax.Count() > 0)
                                 {
                                     customerinvoiceitem.ItemTAX_ObjectID = Tax["ObjectID"].ToString();
                                     customerinvoiceitem.ItemTAX_ParentObjectID = Tax["ParentObjectID"].ToString();
@@ -3901,17 +3903,17 @@ namespace Report.Data
                 taxcontext.SaveChanges();
 
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database.";
-				
-				if (incNumber > 0) {
-					 // Task<(int statusCode, string result)> 
-					 Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
-					 processTask.Wait();
-					 
-					 Task<int> processItem = DataProcessing.processCustInvoiceItem(taxcontext);
-					 processItem.Wait();
-					 
-					
-				}
+
+                if (incNumber > 0) {
+                    // Task<(int statusCode, string result)> 
+                    Task<int> processTask = DataProcessing.processCustInvoice(taxcontext);
+                    processTask.Wait();
+
+                    Task<int> processItem = DataProcessing.processCustInvoiceItem(taxcontext);
+                    processItem.Wait();
+
+
+                }
             }
 
             return cntData;
@@ -3987,11 +3989,11 @@ namespace Report.Data
                         string? CancellationDocumentIndicator = data.Value<JToken>("CancellationDocumentIndicator")?.ToString();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText").ToString();
-                        
+
                         // True = Bad
                         bool skipEntry = false;
                         skipEntry = !(ProcessingTypeCodeText.Equals("Invoice") && (allowedStatusCode.Contains<string>(ReleaseStatusCode.ToString())));
-                        
+
 
                         if (skipEntry)
                             continue;
@@ -4002,7 +4004,7 @@ namespace Report.Data
                         string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
                         string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
                         string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
-                        
+
                         DateTime? DeviatingPostingDate = data.Value<DateTime?>("DeviatingPostingDate") ?? DateTime.MinValue;
                         DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
                         string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
@@ -4205,8 +4207,8 @@ namespace Report.Data
                                 { "WithholdingTaxationCharacteristicsCodeText_Item", IPTC.Value<JToken>("WithholdingTaxationCharacteristicsCodeText")?.ToString() ?? " " },
                             };
                             itemsData.Add(itemData2);
-							
-							JToken TD = IPTC.Value<JToken>("ItemTaxDetail");
+
+                            JToken TD = IPTC.Value<JToken>("ItemTaxDetail");
                             JToken TD_Meta = TD.First().Value<JToken>("__metadata");
                             var itemDataTax = new Dictionary<string, object>
                             {
@@ -4227,13 +4229,13 @@ namespace Report.Data
                             foreach (JObject data4 in Reference)
                             {
                                 string typecode = data4.Value<JToken>("TypeCode")?.ToString();
-								//Get ID for Purchase Order ID
+                                //Get ID for Purchase Order ID
                                 // if (typecode != "001")
-                                    // continue;
+                                // continue;
 
                                 foreach (JObject data5 in Reference)
                                 {
-                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "73"){
+                                    if (data5.Value<JToken>("TypeCode")?.ToString() == "73") {
                                         OutBoundDelivID = data5.Value<JToken>("ID")?.ToString() ?? "Empty";
                                     }
                                     if (data5.Value<JToken>("TypeCode")?.ToString() == "114")
@@ -4253,7 +4255,7 @@ namespace Report.Data
                                     { "ID", data4.Value<JToken>("ID")?.ToString() ?? " " },
                                     { "OutboundDeliveryID", OutBoundDelivID},
                                     { "SalesOrderID", SalesOrderID },
-									{ "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
+                                    { "ItemID", data4.Value<JToken>("ItemID")?.ToString() ?? " " },
                                     { "ItemTypeCode", data4.Value<JToken>("ItemTypeCode")?.ToString() ?? " " },
                                     { "ItemTypeCodeText", data4.Value<JToken>("ItemTypeCodeText")?.ToString() ?? " " },
                                     { "TypeCode", data4.Value<JToken>("TypeCode")?.ToString() ?? " " },
@@ -4298,7 +4300,7 @@ namespace Report.Data
                             itemsData.Add(itemData4);
 
                             JToken IText = data3.Value<JToken>("ItemText");
-                            if ( IText.Count() > 0 )
+                            if (IText.Count() > 0)
                             {
                                 foreach (JObject itext in IText)
                                 {
@@ -4386,38 +4388,38 @@ namespace Report.Data
                                 Text_TypeCodeText = text2.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
                             }
                         }
-						
-						// Fetch Rate
-						decimal? exchangeRate = 0;
-						DateTime? exchangeDate = DateTime.MinValue;
-						
-						// Get exchange rate
-						using (HttpClient clientRate = new HttpClient()) {
-							clientRate.DefaultRequestHeaders.Authorization =  new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
-							string uriRateTarget = String.Format(param.uriAPI["ExchangeRate"], ID);
 
-							var responseRateTask = clientRate.GetAsync(uriRateTarget);
-							responseRateTask.Wait();
-							
-							var resultRate = responseRateTask.Result;
-							
-							if (resultRate.IsSuccessStatusCode)
-							{
-								var messageRate = resultRate.Content.ReadAsStringAsync();
-								messageRate.Wait();
+                        // Fetch Rate
+                        decimal? exchangeRate = 0;
+                        DateTime? exchangeDate = DateTime.MinValue;
 
-								string jsonRawRate = messageRate.Result;
-								JObject jsonResponseRate = JObject.Parse(jsonRawRate);
-								JArray jsonRateEnumerableData = (JArray)jsonResponseRate["d"]["results"];
-								
-								if (jsonRateEnumerableData.Count > 0) {
-									exchangeRate = jsonRateEnumerableData[0].Value<decimal?>("Rate") ?? 0;
-									exchangeDate = jsonRateEnumerableData[0].Value<DateTime?>("CurrencyConversionDate");
-								}
-							}
+                        // Get exchange rate
+                        using (HttpClient clientRate = new HttpClient()) {
+                            clientRate.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+                            string uriRateTarget = String.Format(param.uriAPI["ExchangeRate"], ID);
 
-						}
-						
+                            var responseRateTask = clientRate.GetAsync(uriRateTarget);
+                            responseRateTask.Wait();
+
+                            var resultRate = responseRateTask.Result;
+
+                            if (resultRate.IsSuccessStatusCode)
+                            {
+                                var messageRate = resultRate.Content.ReadAsStringAsync();
+                                messageRate.Wait();
+
+                                string jsonRawRate = messageRate.Result;
+                                JObject jsonResponseRate = JObject.Parse(jsonRawRate);
+                                JArray jsonRateEnumerableData = (JArray)jsonResponseRate["d"]["results"];
+
+                                if (jsonRateEnumerableData.Count > 0) {
+                                    exchangeRate = jsonRateEnumerableData[0].Value<decimal?>("Rate") ?? 0;
+                                    exchangeDate = jsonRateEnumerableData[0].Value<DateTime?>("CurrencyConversionDate");
+                                }
+                            }
+
+                        }
+
                         var existingInvoice = taxcontext.CustInvoice.SingleOrDefault(c => c.ObjectID == ObjectID);
                         //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
@@ -4428,11 +4430,9 @@ namespace Report.Data
 
                         var UpdateFlag = 0;
                         var m = 0;
-                        if ( (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear) || (ReleaseStatusCode.Equals("4") || ReleaseStatusCode.Equals("5")) ) {
-							UpdateFlag = 1;
-							
-							
-						};
+                        if ((LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear) || (ReleaseStatusCode.Equals("4") || ReleaseStatusCode.Equals("5"))) {
+                            UpdateFlag = 1;
+                        };
 
                         if (existingInvoice != null)
                         {
@@ -4440,7 +4440,6 @@ namespace Report.Data
                             {
                                 existingInvoice.exchangeRate = exchangeRate;
                                 existingInvoice.exchangeDate = exchangeDate;
-
                                 existingInvoice.ObjectID = ObjectID;
                                 existingInvoice.Date = Date;
                                 existingInvoice.InvID = ID;
@@ -4451,7 +4450,7 @@ namespace Report.Data
                                 existingInvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
 
                                 // Be CI -> Customer Invoice in Processing TypeCode
-                                if (!existingInvoice.ProcessingTypeCode.Equals("CI") || !existingInvoice.ReleaseStatusCode.Equals("3") || !(ReleaseStatusCode.Equals("4") || !(ReleaseStatusCode.Equals("5"))) )
+                                if (!existingInvoice.ProcessingTypeCode.Equals("CI") || !existingInvoice.ReleaseStatusCode.Equals("3") || !(ReleaseStatusCode.Equals("4") || !(ReleaseStatusCode.Equals("5"))))
                                 {
                                     continue;
 
@@ -4593,7 +4592,6 @@ namespace Report.Data
                                 existingInvoice.text_TypeCodeText = Text_TypeCodeText;
                                 foreach (var item in itemArray)
                                 {
-                                    CustInvoiceItem existingcustomerinvoiceitem = new CustInvoiceItem();
                                     if (item == null)
                                     {
                                         break;
@@ -4643,6 +4641,8 @@ namespace Report.Data
                                             continue;
                                         }
                                     }
+
+                                    CustInvoiceItem existingcustomerinvoiceitem = taxcontext.CustInvoiceItem.SingleOrDefault(a => a.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
 
                                     if (GeneralItem.Count() > 0)
                                     {
@@ -4772,36 +4772,36 @@ namespace Report.Data
                                         existingcustomerinvoiceitem.ItemText_FormattedText = Text["FormattedText"]?.ToString() ?? " ";
                                     }
 
-                                    taxcontext.CustInvoiceItem.Add(existingcustomerinvoiceitem);
-                                    Task<int> processTaskOldItem = DataProcessing.processCustInvoiceItemV2(context:taxcontext, existingcustomerinvoiceitem, existingInvoice.LastChangeDateTime);
+                                    taxcontext.CustInvoiceItem.Update(existingcustomerinvoiceitem);
+                                    Task<int> processTaskOldItem = DataProcessing.processCustInvoiceItemV2(context: taxcontext, existingcustomerinvoiceitem, existingInvoice.LastChangeDateTime);
                                     processTaskOldItem.Wait();
                                 }
 
-                                taxcontext.CustInvoice.Add(existingInvoice);
-                                Task<int> processTaskOldInvoice = DataProcessing.processCustInvoiceV2(context:taxcontext, rawInvoice:existingInvoice);
+                                taxcontext.CustInvoice.Update(existingInvoice);
+                                Task<int> processTaskOldInvoice = DataProcessing.processCustInvoiceV2(context: taxcontext, rawInvoice: existingInvoice);
                                 processTaskOldInvoice.Wait();
                                 incNumber++;
                             }
                         }
                         else
                         {
-							customerinvoice.exchangeRate = exchangeRate;
-							customerinvoice.exchangeDate = exchangeDate;
-							
+                            customerinvoice.exchangeRate = exchangeRate;
+                            customerinvoice.exchangeDate = exchangeDate;
+
                             customerinvoice.ObjectID = ObjectID;
                             customerinvoice.Date = Date;
                             customerinvoice.InvID = ID;
                             customerinvoice.ReferenceBusinessTransactionDocumentID = ReferenceBusinessTransactionDocumentID;
                             customerinvoice.ProcessingTypeCode = ProcessingTypeCode;
                             customerinvoice.ProcessingTypeCodeText = ProcessingTypeCodeText;
-							customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
+                            customerinvoice.ReleaseStatusCode = ReleaseStatusCode;
                             customerinvoice.ReleaseStatusCodeText = ReleaseStatusCodeText;
-								
-							// Be CI -> Customer Invoice in Processing TypeCode
-							if (!customerinvoice.ProcessingTypeCode.Equals("CI")  || !customerinvoice.ReleaseStatusCode.Equals("3")) {
-								continue;
-									
-							}
+
+                            // Be CI -> Customer Invoice in Processing TypeCode
+                            if (!customerinvoice.ProcessingTypeCode.Equals("CI") || !customerinvoice.ReleaseStatusCode.Equals("3")) {
+                                continue;
+
+                            }
                             customerinvoice.TypeCode = TypeCode;
                             customerinvoice.TypeCodeText = TypeCodeText;
                             customerinvoice.CancellationDocumentIndicator = CancellationDocumentIndicator;
@@ -4949,7 +4949,7 @@ namespace Report.Data
                                 var Calculation = new Dictionary<string, object>();
                                 var Reference = new Dictionary<string, object>();
                                 var MainPrice = new Dictionary<string, object>();
-								var Tax = new Dictionary<string, object>();
+                                var Tax = new Dictionary<string, object>();
                                 var Text = new Dictionary<string, object>();
 
                                 foreach (var entry in item)
@@ -4983,7 +4983,7 @@ namespace Report.Data
                                         Text = entry;
                                         continue;
                                     }
-									if (entry["Type"].Equals("cust.ItemTaxDetail"))
+                                    if (entry["Type"].Equals("cust.ItemTaxDetail"))
                                     {
                                         Tax = entry;
                                         continue;
@@ -5048,7 +5048,7 @@ namespace Report.Data
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCode = Calculation["WithholdingTaxationCharacteristicsCode_Item"].ToString();
                                     customerinvoiceitem.ItemPATC_WTaxationCharacteristicsCodeText = Calculation["WithholdingTaxationCharacteristicsCodeText_Item"].ToString();
                                 }
-								if (Tax.Count() > 0)
+                                if (Tax.Count() > 0)
                                 {
                                     customerinvoiceitem.ItemTAX_ObjectID = Tax["ObjectID"].ToString();
                                     customerinvoiceitem.ItemTAX_ParentObjectID = Tax["ParentObjectID"].ToString();
@@ -5117,11 +5117,38 @@ namespace Report.Data
                                     customerinvoiceitem.ItemText_LastUpdatedBy = Text["LastUpdatedBy"]?.ToString() ?? " ";
                                     customerinvoiceitem.ItemText_FormattedText = Text["FormattedText"]?.ToString() ?? " ";
                                 }
+                                else {
+                                    customerinvoiceitem.ItemText_ObjectID = null;
+                                    customerinvoiceitem.ItemText_ParentObjectID = null;
+
+                                    string? SO_ID = customerinvoiceitem.ItemBTDR_SalesOrderID;
+                                    if (SO_ID != null) {
+                                        JObject fetchResult = this.getFullTextContent_FromSalesOrder(SO_ID);
+                                        if (fetchResult != null) {
+
+                                            if (fetchResult.Value<string?>("TypeCode") == "10024") {
+                                                customerinvoiceitem.ItemText_Content = fetchResult.Value<string?>("Text");
+                                                customerinvoiceitem.ItemText_LanguageCode = fetchResult.Value<string?>("LanguageCode");
+                                                customerinvoiceitem.ItemText_LanguageCodeText = fetchResult.Value<string?>("LanguageCodeText");
+                                                customerinvoiceitem.ItemText_TypeCode = fetchResult.Value<string?>("TypeCode");
+                                                customerinvoiceitem.ItemText_TypeCodeText = fetchResult.Value<string?>("TypeCodeText");
+
+                                                customerinvoiceitem.ItemText_AuthorUUID = fetchResult.Value<string?>("AuthorUUID");
+                                                customerinvoiceitem.ItemText_AuthorName = fetchResult.Value<string?>("AuthorName");
+                                                customerinvoiceitem.ItemText_CreatedOn = fetchResult.Value<DateTime?>("CreatedOn");
+                                                customerinvoiceitem.ItemText_CreatedBy = fetchResult.Value<string?>("CreatedBy");
+                                                customerinvoiceitem.ItemText_UpdatedOn = fetchResult.Value<DateTime?>("UpdatedOn");
+                                                customerinvoiceitem.ItemText_LastUpdatedBy = fetchResult.Value<string?>("LastUpdatedBy");
+                                            }
+                                        }
+                                    }
+                                    
+                                }
 
                                 taxcontext.CustInvoiceItem.Add(customerinvoiceitem);
                                 Task<int> processTask = DataProcessing.processCustInvoiceItemV2(taxcontext, customerinvoiceitem, customerinvoice.LastChangeDateTime);
                                 processTask.Wait();
-;                            }
+                                }
 
                             taxcontext.CustInvoice.Add(customerinvoice);
                             Task<int> processTaskNewInvoice = DataProcessing.processCustInvoiceV2(context: taxcontext, rawInvoice: customerinvoice);
@@ -5133,10 +5160,10 @@ namespace Report.Data
                 }
 
 
-                
-                int entries= taxcontext.SaveChanges();
+
+                int entries = taxcontext.SaveChanges();
                 System.Diagnostics.Debug.WriteLine("Save Changes Called");
-                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database using v2.";
+                cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "Data already in database";
                 //cntData = $"{entries} customer(s) updated.";
                 //if (incNumber > 0) {
                 //	 // Task<(int statusCode, string result)> 
@@ -5154,34 +5181,34 @@ namespace Report.Data
         }
 
 
-		public string UpdateCustomerInvoiceAlt(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+        public string UpdateCustomerInvoiceAlt(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
 
-            
+
             tanggalSampaiString = tanggalSampaiString.AddDays(1);
             Parameters param = new Parameters();
 
 
             string auth = Convert.ToBase64String(Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]));
-			string url = param.uriAPI["CustomerInvoiceNew"];
-			
-			url = url + "&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference,";
-			url = url + "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference,";
-			url = url + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail";
-			url = url +  String.Format("&$filter=Date ge datetime'{0}' and Date le datetime'{1}'", 
-										tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"), 
-										tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
-                        
+            string url = param.uriAPI["CustomerInvoiceNew"];
+
+            url = url + "&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference,";
+            url = url + "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference,";
+            url = url + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail";
+            url = url + String.Format("&$filter=Date ge datetime'{0}' and Date le datetime'{1}'",
+                                        tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"),
+                                        tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss"));
+
             url = url + "&$top=100";
-			url = url + "&$skip={0}";
-			
-			int skip = 0;
-			
-			
-			string tempUrl = "";
-			
-			
-			using(HttpClient client = new HttpClient()) {
-				client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+            url = url + "&$skip={0}";
+
+            int skip = 0;
+
+
+            string tempUrl = "";
+
+
+            using (HttpClient client = new HttpClient()) {
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
 
                 bool moreRecords = true;
 
@@ -5246,7 +5273,7 @@ namespace Report.Data
                     skip = skip + 100;
                 }
 
-			}
+            }
 
 
             return "200";
@@ -5313,6 +5340,10 @@ namespace Report.Data
 
                     foreach (JObject data in jsonEnumerableData)
                     {
+                        // Text
+                        List<string?> itemTextArrayForce = new List<string?>();
+
+
                         DeliveryNote deliverynote = new DeliveryNote();
                         List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
                         List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
@@ -5422,8 +5453,8 @@ namespace Report.Data
                                 }
 
                             }
-                            
-                            
+
+
                             PRP_languageCode = PRP.Value<JToken>("languageCode")?.ToString();
                             PRP_languageCodeText = PRP.Value<JToken>("languageCodeText")?.ToString();
                             PRP_UUID = PRP.Value<JToken>("UUID")?.ToString();
@@ -5718,7 +5749,7 @@ namespace Report.Data
                                 }
                             }
                         }
-                        
+
 
                         //Item
                         int n = 0;
@@ -5745,6 +5776,22 @@ namespace Report.Data
                         {
                             foreach (var item in Item)
                             {
+
+
+                                // Get all the text regardless of type 
+                                string? iText = null;
+                                JArray itextCont = item.Value<JArray>("ItemText");
+                                for (int i = 0; i < itextCont.Count(); i++) {
+                                    JToken currText = itextCont[i];
+                                    iText = currText.Value<string?>("Text");
+                                }
+
+                                // Add it to array
+                                if (iText != null) {
+                                    itemTextArrayForce.Add(iText);
+                                }
+
+
                                 List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
                                 List<Dictionary<string, object>> materialData = new List<Dictionary<string, object>>();
 
@@ -5900,7 +5947,7 @@ namespace Report.Data
                                     {
                                         { "ItemID", NoteID },
                                         { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
-                                        { "LineItemID", LineItemID }, 
+                                        { "LineItemID", LineItemID },
                                         { "ID", jsonMaterialInfo.Value<JToken>("ID")?.ToString() ?? " " }, // Double Check : Material_IdentifiedStockID ??
                                         { "ItemUUID", jsonMaterialInfo.Value<JToken>("ItemUUID")?.ToString() ?? " " },
                                         { "IdentifiedStockTypeCode", jsonMaterialInfo.Value<JToken>("IdentifiedStockTypeCode")?.ToString() ?? " " },
@@ -6053,8 +6100,17 @@ namespace Report.Data
                                     existingDelivNote.STL_RoleCategoryCode = STL_RoleCategoryCode;
                                     existingDelivNote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
                                     existingDelivNote.STL_UUID = STL_UUID;
-									existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
-									existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                    existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
+                                    existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                    existingDelivNote.STLPA_ObjectID = STLPA_ObjectID;
+                                    existingDelivNote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
+                                    existingDelivNote.STLPA_CityName = STLPA_CityName;
+                                    existingDelivNote.STLPA_CountryCode = STLPA_CountryCode;
+                                    existingDelivNote.STLPA_CountryCodeText = STLPA_CountryCodeText;
+                                    existingDelivNote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
+                                    existingDelivNote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
+                                    existingDelivNote.STLPA_StreetName = STLPA_StreetName;
+                                    existingDelivNote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
                                 }
                                 if (VP_ObjectID != null | VP_ObjectID != "")
                                 {
@@ -6138,208 +6194,268 @@ namespace Report.Data
                                     existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
                                     existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                                 }
+                                existingDelivNote.TN_Text_AEC = Text_AEC;
+                                existingDelivNote.TN_Text_CI = Text_CI;
 
-								foreach (var item in itemArray)
-								{
-									
-									if (item == null)
-									{
-										break;
-									}
-									
-									var GeneralItem = new Dictionary<string, object>();
-									bool stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "General")
-										{
-											GeneralItem = item[i];
-											stop = true;
-										}
-									}
-									
-									// Created only after ObjectID exist
-									DeliveryNoteItem deliverynoteitem = this.taxcontext.DeliveryNoteItem.SingleOrDefault (c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
-									if (GeneralItem != null)
-									{
-										deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
-										deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
-										deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
-										deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
-										deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
-										deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
-										deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
-										deliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
-										deliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
-										deliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
-										deliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
-										deliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
-										deliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
-										deliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
-									}
+                                foreach (var item in itemArray)
+                                {
 
-									var Quantity = new Dictionary<string, object>();
+                                    var GeneralItem = new Dictionary<string, object>();
 
-									stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "Quantity")
-										{
-											Quantity = item[i];
-											stop = true;
-										}
-									}
+                                    bool stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "General")
+                                        {
+                                            GeneralItem = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-									if (Quantity != null)
-									{
-										deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
-										deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
-										deliverynoteitem.ItemQuantity_unitCode = Quantity["UnitCode"].ToString();
-										deliverynoteitem.ItemQuantity_unitCodeText = Quantity["UnitCode"].ToString();
-										deliverynoteitem.ItemQuantity_Quantity = Quantity["Quantity"].ToString();
-									}
+                                    DeliveryNoteItem deliverynoteitem = taxcontext.DeliveryNoteItem.SingleOrDefault(c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
+                                    if (item == null)
+                                    {
+                                        break;
+                                    }
+                                    if (GeneralItem.Count() != 0)
+                                    {
+                                        deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
+                                        deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
+                                        deliverynoteitem.Item_UUID = GeneralItem["Item_UUID"].ToString();
+                                        deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
+                                        deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
+                                        deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
+                                        deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
+                                        deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
+                                        deliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
+                                        deliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
+                                        deliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
+                                        deliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
+                                        deliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
+                                        deliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
+                                        deliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
+                                    }
 
-									var Reference = new Dictionary<string, object>();
+                                    var Quantity = new Dictionary<string, object>();
 
-									stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "Reference")
-										{
-											Reference = item[i];
-											stop = true;
-										}
-									}
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Quantity")
+                                        {
+                                            Quantity = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-									if (Reference != null)
-									{
-										deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
-										deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
-										deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
-										deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
-										deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
-										deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
-										deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
-										deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
-										deliverynoteitem.ItemReference_TypeCode = Reference["TypeCode"].ToString();
-										deliverynoteitem.ItemReference_TypeCodeText = Reference["TypeCodeText"].ToString();
-									}
+                                    if (Quantity.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
+                                        deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemQuantity_unitCode = Quantity["UnitCode"].ToString();
+                                        deliverynoteitem.ItemQuantity_unitCodeText = Quantity["UnitCode"].ToString();
+                                        deliverynoteitem.ItemQuantity_Quantity = Quantity["Quantity"].ToString();
+                                    }
 
-									var Seller = new Dictionary<string, object>();
+                                    var Reference = new Dictionary<string, object>();
 
-									stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "Seller")
-										{
-											Seller = item[i];
-											stop = true;
-										}
-									}
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Reference")
+                                        {
+                                            Reference = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-									if (Seller != null)
-									{
-										deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
-										deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
-										deliverynoteitem.ItemSP_PartyID = Seller["PartyID"].ToString();
-										deliverynoteitem.ItemSP_PartyTypeCode = Seller["PartyTypeCode"].ToString();
-										deliverynoteitem.ItemSP_PartyTypeCodeText = Seller["PartyTypeCodeText"].ToString();
-										deliverynoteitem.ItemSP_UUID = Seller["UUID"].ToString();
-										deliverynoteitem.ItemSPName_ObjectID = Seller["Name_ObjectID"].ToString();
-										deliverynoteitem.ItemSPName_FirstLineName = Seller["Name_FirstLineName"].ToString();
-										deliverynoteitem.ItemSPName_FourthLineName = Seller["Name_FourthLineName"].ToString();
-										deliverynoteitem.ItemSPName_SecondLineName = Seller["Name_SecondLineName"].ToString();
-										deliverynoteitem.ItemSPName_ThirdLineName = Seller["Name_ThirdLineName"].ToString();
-									}
+                                    if (Reference.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
+                                        deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
+                                        deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+                                        deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+                                        deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
+                                        deliverynoteitem.ItemReference_PoID = Reference["PO_ID"].ToString();
+                                        deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
+                                        deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
+                                        deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
+                                        deliverynoteitem.ItemReference_TypeCode = Reference["TypeCode"].ToString();
+                                        deliverynoteitem.ItemReference_TypeCodeText = Reference["TypeCodeText"].ToString();
+                                    }
 
-									var Buyer = new Dictionary<string, object>();
+                                    var Seller = new Dictionary<string, object>();
 
-									stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "Buyer")
-										{
-											Buyer = item[i];
-											stop = true;
-										}
-									}
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Seller")
+                                        {
+                                            Seller = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-									if (Buyer != null)
-									{
-										deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
-										deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
-										deliverynoteitem.ItemBP_PartyID = Buyer["PartyID"].ToString();
-										deliverynoteitem.ItemBP_PartyTypeCode = Buyer["PartyTypeCode"].ToString();
-										deliverynoteitem.ItemBP_PartyTypeCodeText = Buyer["PartyTypeCodeText"].ToString();
-										deliverynoteitem.ItemBP_UUID = Buyer["UUID"].ToString();
-										deliverynoteitem.ItemBPName_ObjectID = Buyer["ObjectID_Name"].ToString();
-										deliverynoteitem.ItemBPName_FormattedName = Buyer["FormattedName_Name"].ToString();
-										deliverynoteitem.ItemBPName_LanguageCode = Buyer["languageCode"].ToString();
-										deliverynoteitem.ItemBPName_LanguageCodeText = Buyer["languageCodeText"].ToString();
-									}
+                                    if (Seller.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
+                                        deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemSP_PartyID = Seller["PartyID"].ToString();
+                                        deliverynoteitem.ItemSP_PartyTypeCode = Seller["PartyTypeCode"].ToString();
+                                        deliverynoteitem.ItemSP_PartyTypeCodeText = Seller["PartyTypeCodeText"].ToString();
+                                        deliverynoteitem.ItemSP_UUID = Seller["UUID"].ToString();
+                                        deliverynoteitem.ItemSPName_ObjectID = Seller["Name_ObjectID"].ToString();
+                                        deliverynoteitem.ItemSPName_FirstLineName = Seller["Name_FirstLineName"].ToString();
+                                        deliverynoteitem.ItemSPName_FourthLineName = Seller["Name_FourthLineName"].ToString();
+                                        deliverynoteitem.ItemSPName_SecondLineName = Seller["Name_SecondLineName"].ToString();
+                                        deliverynoteitem.ItemSPName_ThirdLineName = Seller["Name_ThirdLineName"].ToString();
+                                    }
 
-									var Responsible = new Dictionary<string, object>();
+                                    var Buyer = new Dictionary<string, object>();
 
-									stop = false;
-									for (int i = 0; i < item.Count() && !stop; i++)
-									{
-										if (item[i]["Type"] == "Responsible")
-										{
-											Responsible = item[i];
-											stop = true;
-										}
-									}
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Buyer")
+                                        {
+                                            Buyer = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-									if (Responsible != null)
-									{
-										deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
-										deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
-										deliverynoteitem.ItemRP_PartyID = Responsible["PartyID"].ToString();
-										deliverynoteitem.ItemRP_PartyTypeCode = Responsible["PartyTypeCode"].ToString();
-										deliverynoteitem.ItemRP_PartyTypeCodeText = Responsible["PartyTypeCodeText"].ToString();
-										deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
-										deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
-										deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
-									}
+                                    if (Buyer.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
+                                        deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemBP_PartyID = Buyer["PartyID"].ToString();
+                                        deliverynoteitem.ItemBP_PartyTypeCode = Buyer["PartyTypeCode"].ToString();
+                                        deliverynoteitem.ItemBP_PartyTypeCodeText = Buyer["PartyTypeCodeText"].ToString();
+                                        deliverynoteitem.ItemBP_UUID = Buyer["UUID"].ToString();
+                                        deliverynoteitem.ItemBPName_ObjectID = Buyer["ObjectID_Name"].ToString();
+                                        deliverynoteitem.ItemBPName_FormattedName = Buyer["FormattedName_Name"].ToString();
+                                        deliverynoteitem.ItemBPName_LanguageCode = Buyer["languageCode"].ToString();
+                                        deliverynoteitem.ItemBPName_LanguageCodeText = Buyer["languageCodeText"].ToString();
+                                    }
 
-									// DeliveryNoteMaterialDetail
-									foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
-									{
-										// itemMaterialDetail contain data necesarry to 
-										// construct DeliveryNoteMaterialDetail object
-										// DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
-										DeliveryNoteMaterialDetail materialDetail = this.taxcontext.DeliveryNoteMaterialDetail.SingleOrDefault(c => c.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
-										
-										materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
-										materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
-										materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
-										materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
-										materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
-										materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
-										materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
-										materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+                                    var Responsible = new Dictionary<string, object>();
 
-										// Need to be casted into DateTime?
-										// from object type
-										materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
-										materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
-										materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Responsible")
+                                        {
+                                            Responsible = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-										materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
-										materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
-										materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-										materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
+                                    if (Responsible.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
+                                        deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemRP_PartyID = Responsible["PartyID"].ToString();
+                                        deliverynoteitem.ItemRP_PartyTypeCode = Responsible["PartyTypeCode"].ToString();
+                                        deliverynoteitem.ItemRP_PartyTypeCodeText = Responsible["PartyTypeCodeText"].ToString();
+                                        deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
+                                        deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
+                                        deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
+                                    }
 
-										// Using DbContext from ByDSync class
-										// to add new DeliveryNoteMaterialDetail
-										// into localDb
-										this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
-									}
+                                    var Text = new Dictionary<string, object>();
 
-									taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
-								}
+                                    stop = false;
+                                    for (int i = 0; i < item.Count() && !stop; i++)
+                                    {
+                                        if (item[i]["Type"] == "Text")
+                                        {
+                                            Text = item[i];
+                                            stop = true;
+                                        }
+                                    }
 
-                                taxcontext.DeliveryNote.Update(existingDelivNote);
+                                    if (Text.Count() != 0)
+                                    {
+                                        deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
+                                        deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
+                                        deliverynoteitem.ItemText_Text = Text["Text"].ToString();
+                                        // deliverynoteitem.ItemText_Text = (string) Text["Text"];
+
+
+
+                                    }
+                                    else
+                                    {
+                                        // InCase of NULL
+                                        if (deliverynoteitem.ItemText_Text == null
+                                         || deliverynoteitem.ItemText_Text == " "
+                                         || deliverynoteitem.ItemText_Text == "")
+                                        {
+                                            if (itemTextArrayForce.Count >= 1)
+                                            {
+                                                deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
+                                            }
+                                            else
+                                            {
+                                                // Failure to get Data -> fallback call so
+                                                string SaleOrderID = deliverynoteitem.ItemReference_ID;
+
+
+                                                // now call other function to get ItemText -> Customer Information
+                                                string? container = this.getItemText_FromSalesOrder(SaleOrderID);
+
+                                                if (container != null)
+                                                {
+                                                    deliverynoteitem.ItemText_Text = container;
+                                                }
+                                            }
+                                        }
+
+                                    }
+
+                                    // DeliveryNoteMaterialDetail
+                                    foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
+                                    {
+                                        // itemMaterialDetail contain data necesarry to 
+                                        // construct DeliveryNoteMaterialDetail object
+                                        if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
+                                        {
+                                            DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.MaterialQuantity_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                            materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
+                                            materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+                                            materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+                                            materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+                                            materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+                                            materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+                                            materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+
+                                            // Need to be casted into DateTime?
+                                            // from object type
+                                            materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
+                                            materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+                                            materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+
+                                            materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+                                            materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+                                            materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+                                            materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
+
+                                            // Using DbContext from ByDSync class
+                                            // to add new DeliveryNoteMaterialDetail
+                                            // into localDb
+                                            this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+                                            Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
+                                            processTask2.Wait();
+                                        }
+                                    }
+                                    taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
+
+                                }
+
+                                taxcontext.DeliveryNote.Update(deliverynote);
+                                Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
+                                processTask.Wait();
                                 incNumber++;
                             }
                         }
@@ -6451,8 +6567,8 @@ namespace Report.Data
                                 deliverynote.STL_RoleCategoryCode = STL_RoleCategoryCode;
                                 deliverynote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
                                 deliverynote.STL_UUID = STL_UUID;
-								deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
-								deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
+                                deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
                                 deliverynote.STLPA_ObjectID = STLPA_ObjectID;
                                 deliverynote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
                                 deliverynote.STLPA_CityName = STLPA_CityName;
@@ -6723,11 +6839,40 @@ namespace Report.Data
                                     }
                                 }
 
-                                if (Text.Count() != 0 )
+                                if (Text.Count() != 0)
                                 {
                                     deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
                                     deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
                                     deliverynoteitem.ItemText_Text = Text["Text"].ToString();
+                                    // deliverynoteitem.ItemText_Text = (string) Text["Text"];
+
+
+
+                                } else {
+                                    // InCase of NULL
+                                    if (deliverynoteitem.ItemText_Text == null
+                                     || deliverynoteitem.ItemText_Text == " "
+                                     || deliverynoteitem.ItemText_Text == "")
+                                    {
+                                        if (itemTextArrayForce.Count >= 1) {
+                                            deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
+                                        } else {
+                                            // Failure to get Data -> fallback call so
+                                            string SaleOrderID = deliverynoteitem.ItemReference_ID;
+
+
+                                            // now call other function to get ItemText -> Customer Information
+                                            string? container = this.getItemText_FromSalesOrder(SaleOrderID);
+
+                                            if (container != null) {
+                                                deliverynoteitem.ItemText_Text = container;
+                                            }
+
+                                        }
+
+
+                                    }
+
                                 }
 
                                 // DeliveryNoteMaterialDetail
@@ -6768,7 +6913,7 @@ namespace Report.Data
                                     }
                                 }
                                 taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
-                                
+
                             }
 
                             taxcontext.DeliveryNote.Add(deliverynote);
@@ -6782,7 +6927,7 @@ namespace Report.Data
 
                 taxcontext.SaveChanges();
 
-                cntData = incNumber != 0 ? $"{incNumber} note(s) updated." : "No new data to update.";
+                cntData = incNumber != 0 ? $"{incNumber} note(s) updated." : "Data already in database";
             }
             return cntData;
         }
@@ -6814,7 +6959,7 @@ namespace Report.Data
                 email = jsonArrayCustomer?.First()?.Value<JToken>("URI")?.ToString() ?? "Empty";
             }
             return email;
-			
+
         }
 
         public async Task getUOMfromSAP2()
@@ -6883,12 +7028,15 @@ namespace Report.Data
 
             client.Dispose();
         }
+        
+
         public string EditInvoice(string note, string itemnote, string invid, string sig, string bank, string term)
         {
             string cntdata = "";
 
             var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
-            var getTermName = taxcontext.TermHdContext.SingleOrDefault(a => a.TermCode == term);
+            var getSig = taxcontext.Signature.FirstOrDefault(c => c.Signature_Type == "Invoice");
+            var getTermName = taxcontext.TermHdContext.FirstOrDefault(a => a.TermCode == term);
 
             existingP_Invoice.Note = note;
             existingP_Invoice.ItemNote = itemnote;
@@ -6896,6 +7044,7 @@ namespace Report.Data
             existingP_Invoice.Remit = bank;
             existingP_Invoice.TermCode = term;
             existingP_Invoice.TermName = getTermName.TermName;
+            existingP_Invoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString,existingP_Invoice.InvoiceDate.Value, term);
 
             this.taxcontext.P_InvoiceContext.Update(existingP_Invoice);
 
@@ -6905,9 +7054,9 @@ namespace Report.Data
 
             return cntdata;
         }
-		
-		public void UpdateInvoicePrint(string invid) {
-			var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
+
+        public void UpdateInvoicePrint(string invid) {
+            var existingP_Invoice = taxcontext.P_InvoiceContext.SingleOrDefault(c => c.InvoiceID == invid);
 
             existingP_Invoice.fgPrint = existingP_Invoice.fgPrint + 1;
 
@@ -6915,72 +7064,2467 @@ namespace Report.Data
 
             taxcontext.SaveChanges();
 
-			
-		}
 
+        }
 
-        public async Task getUOMfromSAP()
-		{
+        public string getPNLReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getPNLReportData_SAPTReport(fiscalPeriodEnd, fiscalYear);
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getPNLReportData_SAPTReport(start, fiscalYear);
+                    start++;
+                }
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
+            
+            }
+            
+            return "Failed fetching cause invalid input";
+        }
+
+        public string getPNLReportData_SAPTReport(int fiscalPeriod, int fiscalYear, int retry = 3){
+            
+
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
 
             // Get param
-			Parameters param = new Parameters();
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string PNLReport_URI = param.uriAPI["PNLReportURI"];
+            string PNLAdmin_URI = param.uriAPI["PNLReportAdminURI"];
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    
+                    string currApiTarget = String.Format(PNLReport_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        bool isValidInPNL = true;
+
+                        int jsonFiscalPeriod = entryData.Value<int?>("CFISCPER") ?? default;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCAMOUNT_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("RCAMOUNT_CURRCOMP") ?? default;
+                        
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+
+                        isValidInPNL = isValidInPNL && (GLCode.StartsWith("4") || GLCode.StartsWith("3"));
+                        isValidInPNL = isValidInPNL && !(GLCode.StartsWith("42"));
+                        
+                        bool isInDB = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
+
+                        bool isInMem = this.taxcontext.PNLReportContext.Local.Any(pnl =>  pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                    &&    pnl.FiscalYear == fiscalYear
+                                                                                    &&    pnl.GLCode.Equals(GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
+
+                        bool isSkip = GLCode.Equals("0PLRESULT");
+                        if ((isInDB || isInMem) && isValidInPNL) {
+                            bool isUpdate = false;
+                            // Update
+                            PNLReportData existingEntry = null;
+                            
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.PNLReportContext
+                                                    .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                     &&    pnl.FiscalYear == fiscalYear
+                                                                                     &&    pnl.GLCode.Equals(GLCode)
+                                                                                     &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
+                            } else {
+                                existingEntry = this.taxcontext.PNLReportContext.Local
+                                                    .SingleOrDefault<PNLReportData>(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                     &&    pnl.FiscalYear == fiscalYear
+                                                                                     &&    pnl.GLCode.Equals(GLCode)
+                                                                                     &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.closingStep = closingStep;
+
+                                existingEntry.currencyAmount = currencyAmount;
+                                existingEntry.currencyCode = currencyCode;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                if (!isSkip) {
+                                    this.taxcontext.Update<PNLReportData>(existingEntry);
+                                    updateCounter++;
+                                }       
+                            }
+
+                        } 
+                        else if (!(isInDB || isInMem) && isValidInPNL) 
+                        {
+                            // Add
+                            PNLReportData newReportEntry = new PNLReportData();
+
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                    &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
+
+                            bool s2 = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                        &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                        &&    pnl.closingStep.Equals(closingStep));
+
+                            if (!s1 && !s2 && !isSkip) {
+                                this.taxcontext.Add<PNLReportData>(newReportEntry);
+                                addCounter++;
+                            }
+                        }
+
+
+                    }
+
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+                    
+                }
+
+
+
+
+
+                // RESET for picking up using G/L Item
+                // FOR Administration Expense
+                more2Fetch = true;
+                skipAmount = 0;
+
+                // Need to Buffer this
+                // Contain aggregation from MERAK Administration Expense
+                PNLCoaMaster actualCOA = this.taxcontext.PNLCoaContext.SingleOrDefault<PNLCoaMaster>(pcm => pcm.GLCode.Equals("451150"));
+                PNLReportData actualFOH = new PNLReportData();
+
+                actualFOH.FiscalPeriod = fiscalPeriod;
+                actualFOH.FiscalYear = fiscalYear;
+
+                // SETOFBOOKS -> USD by Default
+                actualFOH.currencyCode = "USD";
+                actualFOH.currencyAmount = 0;
+
+                actualFOH.closingStep = "Calculated";
+                actualFOH.GLCode = actualCOA == null ? "451150" : actualCOA.GLCode ;
+                actualFOH.GLText = actualCOA == null ? "Actual Cost FOH" : actualCOA.GLText;
+
+
+                actualFOH.Note = "Aggreation from Administration COA FiscalPer: " + fiscalPeriod + ", FiscalYear: " + fiscalYear;
+                actualFOH.SyncTime = (DateTime?) syncTime;
+
+                // List containing PNLReportData
+                // FROM JKT (startwith '1' in Cost Center ID)
+                List<PNLReportData> arrayAdminGL = new List<PNLReportData>();
+
+                while (more2Fetch) {
+                    string formatedFiscalPeriod = fiscalPeriod < 10 ? "0" + fiscalPeriod.ToString()
+                                                                    : fiscalPeriod.ToString();
+
+                    string currApiTarget = String.Format(PNLAdmin_URI, formatedFiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+
+                    // SCRUTINY
+                    int tries = 1;
+
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCBALANCE_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("UCBALANCE_CURRCOMP") ?? default;
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        string costCenterID = entryData.Value<string?>("CCOST_CTR_UUID") ?? default;
+
+
+                        bool isJKT = costCenterID.StartsWith('1');
+
+                        // Filter More strict only in MRK
+                        if (!isJKT)
+                        {
+                            // Aggregation Operation
+                            actualFOH.currencyAmount += currencyAmount;
+                        }
+                        else { 
+                            // If Already in List<> --> then aggregate
+                            // Else new Entry
+                            bool isInList = arrayAdminGL.Any<PNLReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                                && prd.closingStep.Equals(closingStep));
+
+                            if (isInList)
+                            {
+                                PNLReportData inList = arrayAdminGL.Single<PNLReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                                              && prd.closingStep.Equals(closingStep));
+
+                                inList.currencyAmount += currencyAmount;
+                            }
+                            else {
+                                // Add
+                                PNLReportData newReportEntry = new PNLReportData();
+
+                                newReportEntry.FiscalYear = fiscalYear;
+                                newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                newReportEntry.closingStep = closingStep;
+
+                                newReportEntry.currencyAmount = currencyAmount;
+                                newReportEntry.currencyCode = currencyCode;
+
+                                newReportEntry.GLText = GLText;
+                                newReportEntry.GLCode = GLCode;
+
+                                newReportEntry.SyncTime = syncTime;
+
+                                arrayAdminGL.Add(newReportEntry);
+                            }
+
+
+                        }
+
+                    
+                    }
+
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+                }
+
+
+                // Eval each Entry and Actual FOH
+                // safety measure for FOH
+                bool inDBFOH = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == actualFOH.FiscalPeriod
+                                                                        && pnl.FiscalYear == actualFOH.FiscalYear
+                                                                        && pnl.GLCode.Equals(actualFOH.GLCode)
+                                                                        && pnl.closingStep.Equals(actualFOH.closingStep));
+
+                bool inMemFOH = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == actualFOH.FiscalPeriod
+                                                                            && pnl.FiscalYear == actualFOH.FiscalYear
+                                                                            && pnl.GLCode.Equals(actualFOH.GLCode)
+                                                                            && pnl.closingStep.Equals(actualFOH.closingStep));
+
+                //  inDB        | inMEM     | (!inDB || !inMem)     | (!inDB && !inMem)
+                //      T       |   T       |   F                   |       T  
+                //      T       |   F       |   T                   |       
+                //      F       |   T       |   T
+                //      F       |   F       |   T
+                //
+                if (!inDBFOH)
+                {
+                    // ADD
+                    this.taxcontext.Add<PNLReportData>(actualFOH);
+                    addCounter++;
+                }
+                else if  (inDBFOH) {
+                    // Update Scenario
+                    // inDBFOH = true  && inMemFOH = false ---- > Update
+                    // inDBFOH = true  && inMemFOH = true  ---- > skip
+                    
+                    PNLReportData existingFOH = this.taxcontext.PNLReportContext.Single(pnl => pnl.FiscalPeriod == actualFOH.FiscalPeriod
+                                                                                             && pnl.FiscalYear == actualFOH.FiscalYear
+                                                                                             && pnl.GLCode.Equals(actualFOH.GLCode)
+                                                                                             && pnl.closingStep.Equals(actualFOH.closingStep));
+
+                    existingFOH.FiscalYear = actualFOH.FiscalYear;
+                    existingFOH.FiscalPeriod = actualFOH.FiscalPeriod;
+
+                    existingFOH.closingStep = actualFOH.closingStep;
+
+                    existingFOH.currencyAmount = actualFOH.currencyAmount;
+                    existingFOH.currencyCode = actualFOH.currencyCode;
+
+                    existingFOH.GLText = actualFOH.GLText;
+                    existingFOH.GLCode = actualFOH.GLCode;
+
+                    existingFOH.SyncTime = syncTime;
+
+                    this.taxcontext.Update<PNLReportData>(existingFOH);
+                    updateCounter++;
+                }
+
+                foreach (PNLReportData adminEntry in arrayAdminGL) {
+                    bool inDB = this.taxcontext.PNLReportContext.Any(pnl => pnl.FiscalPeriod == adminEntry.FiscalPeriod
+                                                        && pnl.FiscalYear == adminEntry.FiscalYear
+                                                        && pnl.GLCode.Equals(adminEntry.GLCode)
+                                                        && pnl.closingStep.Equals(adminEntry.closingStep));
+
+                    bool inMem = this.taxcontext.PNLReportContext.Local.Any(pnl => pnl.FiscalPeriod == adminEntry.FiscalPeriod
+                                                                                && pnl.FiscalYear == adminEntry.FiscalYear
+                                                                                && pnl.GLCode.Equals(adminEntry.GLCode)
+                                                                                && pnl.closingStep.Equals(adminEntry.closingStep));
+
+                    if (!inDB)
+                    {
+                        // ADD
+                        this.taxcontext.Add<PNLReportData>(adminEntry);
+                        addCounter++;
+                    }
+                    else if (inDB)
+                    {
+                        // Update Scenario
+                        // inDB = true  && inMem = false ---- > Update
+                        // inDB = true  && inMem = true  ---- > skip
+
+                        PNLReportData existingEntry = this.taxcontext.PNLReportContext.Single(pnl => pnl.FiscalPeriod == adminEntry.FiscalPeriod
+                                                                                                 && pnl.FiscalYear == adminEntry.FiscalYear
+                                                                                                 && pnl.GLCode.Equals(adminEntry.GLCode)
+                                                                                                 && pnl.closingStep.Equals(adminEntry.closingStep));
+
+                        existingEntry.FiscalYear = adminEntry.FiscalYear;
+                        existingEntry.FiscalPeriod = adminEntry.FiscalPeriod;
+
+                        existingEntry.closingStep = adminEntry.closingStep;
+
+                        existingEntry.currencyAmount = adminEntry.currencyAmount;
+                        existingEntry.currencyCode = adminEntry.currencyCode;
+
+                        existingEntry.GLText = adminEntry.GLText;
+                        existingEntry.GLCode = adminEntry.GLCode;
+
+                        existingEntry.SyncTime = syncTime;
+
+                        this.taxcontext.Update<PNLReportData>(existingEntry);
+                        updateCounter++;
+                    }
+
+
+
+                }
+
+            }
+
+            this.taxcontext.SaveChanges();
+
+
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+
+
+            return reutValue;
+        }
+
+        public string getAdminExpenseData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getAdminExpenseData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getAdminExpenseData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
+            
+            }
+            
+            return "Failed :  Invalid input";
+
+        }
+        public string getAdminExpenseData_SAPReport(int fiscalPeriod,  int fiscalYear, int retry = 3) {
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string Admin_URI = param.uriAPI["PNLReportAdminURI"];
+
+            // Container
+            List<AdminReportData> arrayAdminGL = new List<AdminReportData>();
+            
+            // Get Data From API
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    
+                    string currApiTarget = String.Format(Admin_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCBALANCE_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("UCBALANCE_CURRCOMP") ?? default;
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        string costCenterID = entryData.Value<string?>("CCOST_CTR_UUID") ?? default;
+
+                        string profitCenter = entryData.Value<string?>("C1COST_CTR_UUIDsPROFITCTR") ?? default;
+
+                        bool isJKT = costCenterID.StartsWith('1');
+
+
+                        //string CostCenter = isJKT ? "JKT" : "MRK";
+                        string CostCenter = profitCenter.Equals("JKT") ? "JKT" : "MRK";
+
+
+                            // If Already in List<> --> then aggregate
+                            // Else new Entry
+                        bool isInList = arrayAdminGL.Any<AdminReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                              && prd.closingStep.Equals(closingStep)
+                                                                              && prd.CostCenter.Equals(CostCenter)
+                                                                              && prd.FiscalPeriod == jsonFiscalPeriod
+                                                                              && prd.FiscalYear == fiscalYear);
+
+                        if (isInList)
+                        {
+                            AdminReportData inList = arrayAdminGL.Single<AdminReportData>(prd => prd.GLCode.Equals(GLCode)
+                                                                                              && prd.closingStep.Equals(closingStep)
+                                                                                              && prd.CostCenter.Equals(CostCenter)
+                                                                                              && prd.FiscalPeriod == jsonFiscalPeriod
+                                                                                              && prd.FiscalYear == fiscalYear);
+
+                            inList.currencyAmount += currencyAmount;
+                        }
+                        else {
+                            // Add
+                            AdminReportData newReportEntry = new AdminReportData();
+
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.CostCenter = CostCenter;
+
+                            newReportEntry.SyncTime = syncTime;
+                            arrayAdminGL.Add(newReportEntry);
+                        }
+
+                    }
+
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+                }
+                
+
+            }
+            
+            
+            //  Process the data now
+            foreach(AdminReportData AdminGL in arrayAdminGL) {
+                
+                bool isInDB = this.taxcontext.AdminReportDataContext
+                        .Any<AdminReportData>(prd => prd.GLCode.Equals(AdminGL.GLCode)
+                                                  && prd.closingStep.Equals(AdminGL.closingStep)
+                                                  && prd.CostCenter.Equals(AdminGL.CostCenter)
+                                                  && prd.FiscalPeriod == AdminGL.FiscalPeriod
+                                                  && prd.FiscalYear == AdminGL.FiscalYear);
+
+                // Add Or Update 
+                // Logic
+                if (!isInDB) {
+                    //  Add 
+                    this.taxcontext.Add<AdminReportData>(AdminGL);
+                    addCounter++;
+                } else {
+                    // UPDATE 
+                    AdminReportData existingEntry = this.taxcontext.AdminReportDataContext
+                        .Single<AdminReportData>(prd => prd.GLCode.Equals(AdminGL.GLCode)
+                                                     && prd.closingStep.Equals(AdminGL.closingStep)
+                                                     && prd.CostCenter.Equals(AdminGL.CostCenter)
+                                                     && prd.FiscalPeriod == AdminGL.FiscalPeriod
+                                                     && prd.FiscalYear == AdminGL.FiscalYear);
+
+                    if (existingEntry.SyncTime != AdminGL.SyncTime) {
+                        
+
+                        existingEntry.FiscalYear = AdminGL.FiscalYear;
+                        existingEntry.FiscalPeriod = AdminGL.FiscalPeriod;
+
+                        existingEntry.closingStep = AdminGL.closingStep;
+
+                        existingEntry.currencyAmount = AdminGL.currencyAmount;
+                        existingEntry.currencyCode = AdminGL.currencyCode;
+
+                        existingEntry.GLText = AdminGL.GLText;
+                        existingEntry.GLCode = AdminGL.GLCode;
+
+                        existingEntry.SyncTime = AdminGL.SyncTime;
+                        
+                        this.taxcontext.Update<AdminReportData>(existingEntry);
+                        updateCounter++;
+                    }
+
+                }
+
+
+            }
+
+            
+            
+            
+            this.taxcontext.SaveChanges();
+
+
+            return "Success : Fetching Data";
+
+
+
+        }
+
+        public (decimal? amount, decimal? qty) checkRawMaterialAndFinishedGoods(int FiscalPeriod, int FiscalYear, string MaterialID, 
+                                                    string BussinessTransaction, HttpClient ethClient, string baseAPIFix, int retry = 3) {
+
+
+
+            (decimal? amount, decimal? qty) result = (amount: null, qty: null);
+            string formatedFiscalPeriod = FiscalPeriod < 10 ? "0" + FiscalPeriod.ToString()
+                                                            : FiscalPeriod.ToString();
+            string formatedFiscalYear = FiscalYear.ToString();
+            if (formatedFiscalYear.Length > 4)
+            {
+                formatedFiscalYear = formatedFiscalYear.Substring(formatedFiscalYear.Length - 4);
+            }
+            else if (formatedFiscalYear.Length < 4) {
+                while (formatedFiscalYear.Length < 4) {
+                    formatedFiscalYear = "0" + formatedFiscalYear;
+                }
+            }
+
+
+            string currFixAPI = String.Format(baseAPIFix, formatedFiscalPeriod, formatedFiscalYear, MaterialID, BussinessTransaction);
+
+            Task<HttpResponseMessage> responseTask = ethClient.GetAsync(currFixAPI);
+            responseTask.Wait();
+
+            HttpResponseMessage resultHttp = responseTask.Result;
+
+            int tries = 1;
+            // Retry 3x
+
+            while ((tries <= retry) && (!resultHttp.IsSuccessStatusCode))
+            {
+                responseTask = ethClient.GetAsync(currFixAPI);
+                responseTask.Wait();
+
+                tries++;
+            }
+
+
+            if (!resultHttp.IsSuccessStatusCode)
+            {
+                throw new Exception("Failed to fetch data from OData service. For Data Fixing.");
+            }
+
+            Task<string> message = resultHttp.Content.ReadAsStringAsync();
+            message.Wait();
+
+            string jsonRaw = message.Result;
+            JObject jsonResponse = JObject.Parse(jsonRaw);
+            JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+            if (jsonEnumerableData.Count <= 0)
+            {
+                return (amount: null, qty: null);
+                //throw new Exception($"No Data Received Error. Journal Entry Mismatch for {MaterialID} & {BussinessTransaction}");
+            }
+            else {
+                decimal? amount = null;
+                decimal? qty = null;
+                foreach (JObject entry in jsonEnumerableData) {
+                    if (!amount.HasValue) { 
+                        amount = entry.Value<decimal?>("KCAMTCOMP") ?? default;
+                    }
+
+                    if (!qty.HasValue) { 
+                        qty = entry.Value<decimal?>("KCVALUQTY") ?? default;
+
+                    }
+                
+                }
+
+                result = (amount: amount, qty: qty);
+                return result;
+            }
+        }
+        public string getRawMaterialReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getRawMaterialReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getRawMaterialReportData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
+            
+            }
+            
+            return "Failed :  Invalid input";
+        }
+        public string getRawMaterialReportData_SAPReport (int fiscalPeriod, int fiscalYear,int retry =3) {
+
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string RawMatReportURI = param.uriAPI["RawMatReportURI"];
+            string fixRawMaterial = param.uriAPI["FixRM_FG_URI"];
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    string formatedFiscalACCPeriod = fiscalPeriod < 10 ? "0" + fiscalPeriod.ToString()
+                                                                        : fiscalPeriod.ToString();
+                    formatedFiscalACCPeriod  += fiscalYear.ToString();
+                    string currApiTarget = String.Format(RawMatReportURI, formatedFiscalACCPeriod, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+                    
+
+                    foreach (JObject entryData in jsonEnumerableData) { 
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+                        int jsonFiscalYear = fiscalYear;
+
+                        string transactionTypeCode = entryData.Value<string?>("CACCBTT") ?? default;
+                        string transactionTypeText = entryData.Value<string?>("TACCBTT") ?? default;
+
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+                        
+                        string MaterialCode = entryData.Value<string?>("CMATERIAL") ?? default;
+                        string MaterialText = entryData.Value<string?>("TMATERIAL") ?? default;
+
+                        decimal Opening_QTY = entryData.Value<decimal?>("KCOPEN_QTY") ?? default;
+                        decimal Opening_AMT = entryData.Value<decimal?>("KCOPEN_AMT") ?? default;
+
+                        decimal InBalance_QTY = entryData.Value<decimal?>("KCIN_QTY") ?? default;
+                        decimal InBalance_AMT = entryData.Value<decimal?>("KCIN_AMT") ?? default;
+                        
+                        decimal OutBalance_QTY = entryData.Value<decimal?>("KCOUT_QTY") ?? default;
+                        decimal OutBalance_AMT = entryData.Value<decimal?>("KCOUT_AMT") ?? default;
+
+                        decimal End_QTY = entryData.Value<decimal?>("KCEND_QTY") ?? default;
+                        decimal End_AMT = entryData.Value<decimal?>("KCEND_AMT") ?? default;
+
+                        string currencyCode  = entryData.Value<string?>("UCOPEN_AMT") ?? default;
+                        string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
+
+                        //  301	Goods Receipt from Supplier					[ IN]
+                        if (transactionTypeCode.Equals("301"))
+                        {
+                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                            if (x.amount.HasValue)
+                            {
+                                InBalance_AMT = x.amount.GetValueOrDefault();
+                            }
+
+                            if (x.qty.HasValue)
+                            {
+                                InBalance_QTY = x.qty.GetValueOrDefault();
+                            }
+                        }
+                        // 344	Goods Issue for Production					[OUT]
+                        // 345	Goods Issue for Consumption					[OUT]  --> GL Line Item Might be Emtpy
+                        //else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        else if (transactionTypeCode.Equals("344"))
+                        {
+                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                            if (x.amount.HasValue)
+                            {
+                                OutBalance_AMT = x.amount.GetValueOrDefault();
+                            }
+
+                            if (x.qty.HasValue)
+                            {
+                                OutBalance_QTY = x.qty.GetValueOrDefault();
+                            }
+                        }
+
+                        bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                        bool isInMem = this.taxcontext.RawMaterialReportDataContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                        
+                    
+                        if ((isInDB || isInMem)) {
+                            bool isUpdate = false;
+                            // Update
+                            RawMaterialReportData existingEntry = null;
+                            
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.RawMaterialReportDataContext
+                                                    .SingleOrDefault<RawMaterialReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            } else if (false) { // Always False not valid path
+                                existingEntry = this.taxcontext.RawMaterialReportDataContext.Local
+                                                    .SingleOrDefault<RawMaterialReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+
+                                existingEntry.transactionTypeCode = transactionTypeCode;
+                                existingEntry.transactionTypeText = transactionTypeText;
+
+                                existingEntry.materialCode = MaterialCode;
+                                existingEntry.materialText = MaterialText;
+
+                                existingEntry.OpeningBalance_Amount = Opening_AMT;
+                                existingEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                existingEntry.InBalance_Amount = InBalance_AMT;
+                                existingEntry.InBalance_QTY = InBalance_QTY;
+
+                                existingEntry.OutBalance_Amount = OutBalance_AMT;
+                                existingEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                existingEntry.EndingBalance_Amount = End_AMT;
+                                existingEntry.EndingBalance_QTY = End_QTY;
+
+                                existingEntry.currencyCode = currencyCode;
+                                existingEntry.UOM = materialUOM;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                
+                                this.taxcontext.Update<RawMaterialReportData>(existingEntry);
+                                updateCounter++;
+                                     
+                            }
+
+                        } 
+                        else if (!(isInDB || isInMem)) 
+                        {
+                            // Add
+                            RawMaterialReportData newReportEntry = new RawMaterialReportData();
+
+                                newReportEntry.FiscalYear = fiscalYear;
+                                newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                newReportEntry.GLText = GLText;
+                                newReportEntry.GLCode = GLCode;
+
+                                newReportEntry.transactionTypeCode = transactionTypeCode;
+                                newReportEntry.transactionTypeText = transactionTypeText;
+
+                                newReportEntry.materialCode = MaterialCode;
+                                newReportEntry.materialText = MaterialText;
+
+                                newReportEntry.OpeningBalance_Amount = Opening_AMT;
+                                newReportEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                newReportEntry.InBalance_Amount = InBalance_AMT;
+                                newReportEntry.InBalance_QTY = InBalance_QTY;
+
+                                newReportEntry.OutBalance_Amount = OutBalance_AMT;
+                                newReportEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                newReportEntry.EndingBalance_Amount = End_AMT;
+                                newReportEntry.EndingBalance_QTY = End_QTY;
+
+                                newReportEntry.currencyCode = currencyCode;
+                                newReportEntry.UOM = materialUOM;
+                                
+                                newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.RawMaterialReportDataContext.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            bool s2 = this.taxcontext.RawMaterialReportDataContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            if (!s1 && !s2 ) {
+                                this.taxcontext.Add<RawMaterialReportData>(newReportEntry);
+                                addCounter++;
+                            }
+                        }
+                    }
+
+
+                    skipAmount = skipAmount +  skipStep;
+                }
+            }
+
+            this.taxcontext.SaveChanges();
+
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+            return reutValue;
+        }
+
+        public string getGoodsReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getGoodsReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getGoodsReportData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
+            
+            }
+            
+            return "Failed :  Invalid input";
+        }
+        public string getGoodsReportData_SAPReport (int fiscalPeriod, int fiscalYear,int retry =3) {
+
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string GoodsReportURI = param.uriAPI["FinishedGoodsReportURI"];
+            using (HttpClient client = new HttpClient()) {
+                
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch) {
+                    string formatedFiscalACCPeriod = fiscalPeriod < 10 ? "0" + fiscalPeriod.ToString()
+                                                                        : fiscalPeriod.ToString();
+                    formatedFiscalACCPeriod  += fiscalYear.ToString();
+                    string currApiTarget = String.Format(GoodsReportURI, formatedFiscalACCPeriod, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+                    
+
+                    foreach (JObject entryData in jsonEnumerableData) { 
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+                        int jsonFiscalYear = fiscalYear;
+
+                        string transactionTypeCode = entryData.Value<string?>("CACCBTT") ?? default;
+                        string transactionTypeText = entryData.Value<string?>("TACCBTT") ?? default;
+
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+                        
+                        string MaterialCode = entryData.Value<string?>("CMATERIAL") ?? default;
+                        string MaterialText = entryData.Value<string?>("TMATERIAL") ?? default;
+
+                        decimal Opening_QTY = entryData.Value<decimal?>("KCOPEN_QTY") ?? default;
+                        decimal Opening_AMT = entryData.Value<decimal?>("KCOPEN_AMT") ?? default;
+
+                        decimal InBalance_QTY = entryData.Value<decimal?>("KCIN_QTY") ?? default;
+                        decimal InBalance_AMT = entryData.Value<decimal?>("KCIN_AMT") ?? default;
+                        
+                        decimal OutBalance_QTY = entryData.Value<decimal?>("KCOUT_QTY") ?? default;
+                        decimal OutBalance_AMT = entryData.Value<decimal?>("KCOUT_AMT") ?? default;
+
+                        decimal End_QTY = entryData.Value<decimal?>("KCEND_QTY") ?? default;
+                        decimal End_AMT = entryData.Value<decimal?>("KCEND_AMT") ?? default;
+
+                        string currencyCode  = entryData.Value<string?>("UCOPEN_AMT") ?? default;
+                        string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
+
+
+                        bool isInDB = this.taxcontext.FinishedGoodsContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                        bool isInMem = this.taxcontext.FinishedGoodsContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                        
+                    
+                        if ((isInDB || isInMem)) {
+                            bool isUpdate = false;
+                            // Update
+                            GoodsReportData existingEntry = null;
+                            
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.FinishedGoodsContext
+                                                    .SingleOrDefault<GoodsReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            } else if (false) { // Always False not valid path
+                                existingEntry = this.taxcontext.FinishedGoodsContext.Local
+                                                    .SingleOrDefault<GoodsReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+
+                                existingEntry.transactionTypeCode = transactionTypeCode;
+                                existingEntry.transactionTypeText = transactionTypeText;
+
+                                existingEntry.materialCode = MaterialCode;
+                                existingEntry.materialText = MaterialText;
+
+                                existingEntry.OpeningBalance_Amount = Opening_AMT;
+                                existingEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                existingEntry.InBalance_Amount = InBalance_AMT;
+                                existingEntry.InBalance_QTY = InBalance_QTY;
+
+                                existingEntry.OutBalance_Amount = OutBalance_AMT;
+                                existingEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                existingEntry.EndingBalance_Amount = End_AMT;
+                                existingEntry.EndingBalance_QTY = End_QTY;
+
+                                existingEntry.currencyCode = currencyCode;
+                                existingEntry.UOM = materialUOM;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                
+                                this.taxcontext.Update<GoodsReportData>(existingEntry);
+                                updateCounter++;
+                                     
+                            }
+
+                        } 
+                        else if (!(isInDB || isInMem)) 
+                        {
+                            // Add
+                            GoodsReportData newReportEntry = new GoodsReportData();
+
+                                newReportEntry.FiscalYear = fiscalYear;
+                                newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                newReportEntry.GLText = GLText;
+                                newReportEntry.GLCode = GLCode;
+
+                                newReportEntry.transactionTypeCode = transactionTypeCode;
+                                newReportEntry.transactionTypeText = transactionTypeText;
+
+                                newReportEntry.materialCode = MaterialCode;
+                                newReportEntry.materialText = MaterialText;
+
+                                newReportEntry.OpeningBalance_Amount = Opening_AMT;
+                                newReportEntry.OpeningBalance_QTY = Opening_QTY;
+
+                                newReportEntry.InBalance_Amount = InBalance_AMT;
+                                newReportEntry.InBalance_QTY = InBalance_QTY;
+
+                                newReportEntry.OutBalance_Amount = OutBalance_AMT;
+                                newReportEntry.OutBalance_QTY = OutBalance_QTY;
+
+                                newReportEntry.EndingBalance_Amount = End_AMT;
+                                newReportEntry.EndingBalance_QTY = End_QTY;
+
+                                newReportEntry.currencyCode = currencyCode;
+                                newReportEntry.UOM = materialUOM;
+                                
+                                newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.FinishedGoodsContext.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            bool s2 = this.taxcontext.FinishedGoodsContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
+                                                                                        &&    rmt.FiscalYear == fiscalYear
+                                                                                        &&    rmt.materialCode.Equals(MaterialCode)
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+
+                            if (!s1 && !s2 ) {
+                                this.taxcontext.Add<GoodsReportData>(newReportEntry);
+                                addCounter++;
+                            }
+                        }
+                    }
+
+
+                    skipAmount = skipAmount +  skipStep;
+                }
+            }
+
+            this.taxcontext.SaveChanges();
+
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+            return reutValue;
+        }
+
+
+        public string getBalanceSheetData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear) {
+
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                this.getBalanceSheetData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                string result = "Success fetching data for " + startingMonthName + " " + fiscalYear;
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid){
+                int start = fiscalPeriodStart;
+
+                while (start <= fiscalPeriodEnd) {
+                    this.getBalanceSheetData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                string result = "Success fetching data from " 
+                              + startingMonthName 
+                              + " - " 
+                              + endingMonthName 
+                              + " " + fiscalYear;
+                return result  ;
+            
+            }
+            
+            return "Failed :  Invalid input";
+        }
+        public string getBalanceSheetData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3) {
+            // Month fiscalPeriod 
+            // Year  fiscalYear
+
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string BS_URI = param.uriAPI["BalanceSheetReportURI"];
+            
+            using (HttpClient client = new HttpClient()) {
+
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+
+                while (more2Fetch) {
+                    string currApiTarget = String.Format(BS_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach(JObject entryData in jsonEnumerableData) {
+                        int jsonFiscalPeriod = entryData.Value<int?>("CFISCPER") ?? default;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCAMOUNT_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("RCAMOUNT_CURRCOMP") ?? default;
+                        
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        bool isSkip = GLCode.Equals("0BSRESULT");
+                        bool isValidGL = true;
+                        isValidGL &= (GLCode.StartsWith("1")        || 
+                                      GLCode.StartsWith("2")        || 
+                                      GLCode.StartsWith("4")        || 
+                                      GLCode.StartsWith("9"));
+                    
+                        bool isInDB = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
+
+                        if (isInDB && isValidGL) {
+                            // Update
+                            bool isUpdate = false;
+                            BalanceSheetReportData existingEntry = null;
+                            if (isInDB) {
+                                existingEntry = this.taxcontext.BalanceSheetContext.SingleOrDefault(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                &&    pnl.FiscalYear == fiscalYear
+                                                                                &&    pnl.GLCode.Equals(GLCode)
+                                                                                &&    pnl.closingStep.Equals(closingStep));
+                                isUpdate = true;
+                            }
+
+                            if (isUpdate) {
+                                
+                                existingEntry.FiscalYear = fiscalYear;
+                                existingEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                                existingEntry.closingStep = closingStep;
+
+                                existingEntry.currencyAmount = currencyAmount;
+                                existingEntry.currencyCode = currencyCode;
+
+                                existingEntry.GLText = GLText;
+                                existingEntry.GLCode = GLCode;
+                                
+                                existingEntry.SyncTime = syncTime;
+                                if (!isSkip) {
+                                    this.taxcontext.Update<BalanceSheetReportData>(existingEntry);
+                                    updateCounter++;
+                                }       
+                            }
+
+                        } else if (!isInDB && isValidGL) {
+                            // Add
+                            BalanceSheetReportData newReportEntry = new BalanceSheetReportData();
+                            newReportEntry.FiscalYear = fiscalYear;
+                            newReportEntry.FiscalPeriod = jsonFiscalPeriod;
+
+                            newReportEntry.closingStep = closingStep;
+
+                            newReportEntry.currencyAmount = currencyAmount;
+                            newReportEntry.currencyCode = currencyCode;
+
+                            newReportEntry.GLText = GLText;
+                            newReportEntry.GLCode = GLCode;
+                            
+                            newReportEntry.SyncTime = syncTime;
+
+                            // safety measure
+                            bool s1 = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                    &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                    &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                    &&    pnl.closingStep.Equals(closingStep));
+
+                            bool s2 = this.taxcontext.BalanceSheetContext.Local.Any(pnl => pnl.FiscalPeriod == newReportEntry.FiscalPeriod
+                                                                                        &&    pnl.FiscalYear == newReportEntry.FiscalYear 
+                                                                                        &&    pnl.GLCode.Equals(newReportEntry.GLCode)
+                                                                                        &&    pnl.closingStep.Equals(closingStep));
+
+                            if (!s1 && !s2 && !isSkip) {
+                                this.taxcontext.Add<BalanceSheetReportData>(newReportEntry);
+                                addCounter++;
+                            }
+
+                        }
+                    
+                    
+                    }
+
+                    // Skip amount
+                    skipAmount = skipAmount + skipStep;
+
+                }
+
+            }
+            this.taxcontext.SaveChanges();
+
+            //Container
+            string reutValue = "";
+            
+            if ((addCounter + updateCounter) == 0) {
+                reutValue = "Data Already in Database.";
+            } else {
+                string a = String.Concat(addCounter.ToString(), " new Data(s) added");
+                string u = String.Concat(updateCounter.ToString(), " Data(s) updated");
+
+                if  (addCounter > 0 && updateCounter > 0) {
+                    reutValue = a +", "+ u + ".";
+                } else {
+                    if (addCounter > 0) {
+                        reutValue = a + ".";
+                    } else {
+                        reutValue = u + ".";
+                    }
+
+                }
+
+            }
+
+
+            return reutValue;
+        }
+
+        public async Task getUOMfromSAP()
+        {
+
+            // Get param
+            Parameters param = new Parameters();
 
             // Create HttpClient
-			HttpClient client = new HttpClient();
-			byte[] byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
-			client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
+            HttpClient client = new HttpClient();
+            byte[] byteArray = Encoding.ASCII.GetBytes(param.securityWorkcenter["Username"] + ":" + param.securityWorkcenter["Password"]);
+            client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", Convert.ToBase64String(byteArray));
 
 
-			// Dispose param object
-			param = null;
+            // Dispose param object
+            param = null;
 
             // UnitCodeCollection
             string uriTarget = "https://my432668.businessbydesign.cloud.sap/sap/byd" +
-                               "/odata/cust/v1/khcustomerinvoice" + 
+                               "/odata/cust/v1/khcustomerinvoice" +
                                "/ItemMainPriceMeasureUnitCodeCollection?$format=json";
 
             // await the result
             HttpResponseMessage responseMessage = await client.GetAsync(uriTarget);
-			
+
 
             // if Success
-			if (!responseMessage.IsSuccessStatusCode) {
+            if (!responseMessage.IsSuccessStatusCode) {
                 throw new Exception("Failed Fethcing SAP : Unit of Measurement Data. \nCheck Internet Cnnection.");
-			}
-			
+            }
+
             // Change httpResponseMessage to string
-			string jsonRaw =  await responseMessage.Content.ReadAsStringAsync();
-			JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
-			
-			DateTime currTime = DateTime.Now;
-			foreach (JObject UOMEntry in jsonEnumerableData) {				
-				uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c =>  UOMEntry.Value<JToken>("Code").ToString().Equals(c.SAP_UOM)) ?? null;
-				if (nMap == null) {
-					nMap = new uomMapping();
-					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
-					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					nMap.edited_by = "Admin@Bravura";
-					nMap.Last_Modified =  currTime;
-					this.taxcontext.uomMapping.Add(nMap);
-				} else {
-					nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
-					nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
-					nMap.Last_Modified =  currTime;
-					nMap.edited_by = "Admin@Bravura";
+            string jsonRaw = await responseMessage.Content.ReadAsStringAsync();
+            JArray? jsonEnumerableData = ((JArray)JObject.Parse(jsonRaw)["d"]["results"]) ?? new JArray();
 
-					this.taxcontext.uomMapping.Update(nMap);				
-				}
-			}
-			
-			this.taxcontext.SaveChanges();
+            DateTime currTime = DateTime.Now;
+            foreach (JObject UOMEntry in jsonEnumerableData) {
+                uomMapping nMap = this.taxcontext.uomMapping.FirstOrDefault(c => UOMEntry.Value<JToken>("Code").ToString().Equals(c.SAP_UOM)) ?? null;
+                if (nMap == null) {
+                    nMap = new uomMapping();
+                    nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+                    nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
+                    nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+                    nMap.edited_by = "Admin@Bravura";
+                    nMap.Last_Modified = currTime;
+                    this.taxcontext.uomMapping.Add(nMap);
+                } else {
+                    nMap.SAP_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+                    nMap.SAP_Description = (UOMEntry.Value<JToken>("Description") ?? "ERROR - DESC -" + DateTime.Now).ToString();
+                    nMap.USER_UOM = (UOMEntry.Value<JToken>("Code") ?? "ERROR - SAP_UOM" + DateTime.Now).ToString();
+                    nMap.Last_Modified = currTime;
+                    nMap.edited_by = "Admin@Bravura";
+
+                    this.taxcontext.uomMapping.Update(nMap);
+                }
+            }
+
+            this.taxcontext.SaveChanges();
             client.Dispose();
-		}
+        }
 
+
+        public async Task getInspectionData(DateOnly tanggalDariString, DateOnly tanggalSampaiString,int retry = 3) {
+
+            //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss")
+            string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ");
+            string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ");
+
+
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                Encoding.ASCII.GetBytes(
+                                param.securityWorkcenter["Username"] + ":" +
+                                param.securityWorkcenter["Password"]));
+
+
+
+            using (HttpClient client = new HttpClient()) {
+
+                // Authorization
+                client.DefaultRequestHeaders
+                      .Authorization = new System.Net.Http.Headers
+                                        .AuthenticationHeaderValue
+                                        ("Basic", auth);
+
+                //Note 
+                // Change le to lt
+                // less than or equal -> less than
+                string uriAPI = String.Concat(param.uriAPI["Inspection"],
+                "&$expand=Finding/FindingCategory,BusinessTransactionDocumentReference&$filter=CreationDateTime ge datetimeoffset'{0}' "
+                + "and CreationDateTime le datetimeoffset'{1}'"
+                + "&$top=100&$skip={2}");
+
+
+                int skipEntry = 0;
+
+
+                int entryAmount = 1968;
+
+                while (entryAmount >= 100) {
+                    string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
+
+
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+                    
+                    int tries = 1;
+
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode)) {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries ++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    entryAmount = jsonEnumerableData.Count;
+
+                    //data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                    foreach (JObject entryData in jsonEnumerableData) {
+                        string? inspectionID = entryData.Value<string?>("ID");
+                        DateTime? lastChange = entryData.Value<DateTime?>("LastChangeDateTime");
+
+                        // Check is in taxcontext
+                        // on MEM check it too
+                        Inspection inspectionData = this.taxcontext.InspectionContext.SingleOrDefault(i => i.InspectionID.Equals(inspectionID));
+                        bool isAdd = !this.taxcontext.InspectionContext.Any<Inspection>(ii => ii.InspectionID.Equals(inspectionID));
+                        bool isUpdate = false;
+                        if (isAdd) {
+                            inspectionData = new Inspection();
+                        } else {
+                            isUpdate = inspectionData.LastChangeDateTime != lastChange;
+                        }
+
+                        if (isAdd || isUpdate) {
+                            inspectionData.InspectionID = inspectionID ?? "ERROR NO INSPECTION ID";
+                            inspectionData.LastChangeDateTime = lastChange;
+
+                            // RAW Json Parsing
+                            inspectionData.IdentifiedStockID = entryData.Value<string>("ID1") ?? "NO STOCK ID";
+                            inspectionData.MaterialID = entryData.Value<string>("ProductID");
+
+                            inspectionData.InspectionQuantity = entryData.Value<decimal?>("InspectionQuantity");
+                            inspectionData.SampleQuantity = entryData.Value<decimal?>("SampleDrawingQuantity");
+
+                            inspectionData.UnitCode = entryData.Value<string>("unitCode");
+                            inspectionData.Description = entryData.Value<string>("Description");
+
+                            inspectionData.LifeCycleStatusCode = entryData.Value<string?>("LifeCycleStatusCode");
+                            inspectionData.SkippingStatusCode = entryData.Value<string?>("SkippingStatusCode");
+
+                            inspectionData.ProposedAcceptanceStatusCode = entryData.Value<string>("ProposedAcceptanceStatusCode");
+
+                            inspectionData.CreationDateTime = entryData.Value<DateTime?>("CreationDateTime");
+
+                            //inspectionData.ProductionDateTime = entryData.Value<DateTime?>("EndDate");
+                            DateTime? prodDate = DateTime.MinValue;
+
+                            JArray BTDRArray = entryData.Value<JArray>("BusinessTransactionDocumentReference");
+                            foreach (JToken reff in BTDRArray) {
+                                prodDate = reff.Value<DateTime?>("EndDateTime");
+                            }
+
+                            inspectionData.ProductionDateTime = prodDate;
+
+
+                        }
+
+                        if (isAdd) {
+                            this.taxcontext.Add<Inspection>(inspectionData);
+                        } else if (isUpdate) {
+                            this.taxcontext.Update<Inspection>(inspectionData);
+                        }
+
+                        // Now Inspection Finding
+                        // .Value<JArray>("PRPDisplayName");
+                        JArray InspectionFindingArray = entryData.Value<JArray>("Finding");
+
+                        foreach (JToken finding in InspectionFindingArray) {
+
+                            string findingID = finding.Value<string>("ID");
+                            InspectionFinding findingInDB = this.taxcontext.InspectionFindingContext.SingleOrDefault<InspectionFinding>(p => p.FindingID.Equals(findingID));
+                            if (isAdd) { findingInDB = new InspectionFinding(); }
+
+                            if (isAdd || isUpdate) {
+
+                                findingInDB.FindingID = findingID;
+
+                                findingInDB.InspectionID = inspectionData.InspectionID;
+                                findingInDB.IdentifiedStockID = inspectionData.IdentifiedStockID;
+
+                                findingInDB.FindingValue = finding.Value<string?>("Description");
+
+                                // Try 
+                                findingInDB.FindingCode = finding.Value<JArray>("FindingCategory")[0].Value<string>("ID");
+                                findingInDB.FindingName = finding.Value<JArray>("FindingCategory")[0].Value<string>("Name");
+
+                            }
+
+                            if (isAdd) {
+                                this.taxcontext.Add<InspectionFinding>(findingInDB);
+                            } else if (isUpdate) {
+                                this.taxcontext.Update<InspectionFinding>(findingInDB);
+                            }
+
+
+                        }
+
+
+                    }
+
+
+                    skipEntry = skipEntry + 100;
+                }
+
+
+
+                this.taxcontext.SaveChanges();
+
+            }
+
+
+
+        }
 
 
 
         // Test Update Using already existed data only test Data Processing processInvoice
-	}
+
+        //public async Task getPNLData_OBSELETE(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+
+
+
+        //    //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss")
+        //    string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+        //    string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+
+
+        //    Parameters param = new Parameters();
+        //    string auth = Convert.ToBase64String(
+        //                        Encoding.ASCII.GetBytes(
+        //                        param.securityWorkcenter["Username"] + ":" +
+        //                        param.securityWorkcenter["Password"]));
+
+
+
+        //    using (HttpClient client = new HttpClient()) {
+
+        //        // Authorization
+        //        client.DefaultRequestHeaders
+        //              .Authorization = new System.Net.Http.Headers
+        //                                .AuthenticationHeaderValue
+        //                                ("Basic", auth);
+        //        //Note 
+        //        // Change le to lt
+        //        // less than or equal -> less than
+        //        string uriAPI = String.Concat(param.uriAPI["ProfitnLoss"],
+        //          "&$expand=Item&$filter=PostingDate ge datetime'{0}' "
+        //        + "and PostingDate le datetime'{1}'"
+        //        + "&$top=100&$skip={2}");
+
+        //        int skipEntry = 0;
+
+
+        //        int entryAmount = 0;
+
+        //        bool latch = true;
+        //        while (entryAmount == 100 || latch) {
+        //            latch = false;
+        //            string currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
+
+
+        //            Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+        //            responseTask.Wait();
+
+        //            HttpResponseMessage result = responseTask.Result;
+
+        //            if (!result.IsSuccessStatusCode)
+        //            {
+        //                throw new Exception("Failed to fetch data from OData service.");
+        //            }
+
+        //            Task<string> message = result.Content.ReadAsStringAsync();
+        //            message.Wait();
+
+        //            string jsonRaw = message.Result;
+        //            JObject jsonResponse = JObject.Parse(jsonRaw);
+        //            JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+        //            // How much data we fetch
+        //            entryAmount = jsonEnumerableData.Count;
+
+        //            //data.Value<JToken>("ReleaseStatusCode")?.ToString();
+        //            foreach (JObject entryData in jsonEnumerableData) {
+        //                string? ObjectID = entryData.Value<string?>("ObjectID");
+        //                DateTime? lastChange = entryData.Value<DateTime?>("LastChangeDateTime");
+
+        //                // Check is in taxcontext
+        //                // on MEM check it too
+        //                PNLJournalInfo PNLJournalInfoData = this.taxcontext.PNLJournalInfoContext.Local.SingleOrDefault<PNLJournalInfo>(i => i.ObjectID == ObjectID) ?? null;
+
+
+        //                bool isAdd = PNLJournalInfoData == null;
+        //                bool isUpdate = false;
+        //                if (isAdd) {
+        //                    PNLJournalInfoData = new PNLJournalInfo();
+        //                } else {
+        //                    isUpdate = PNLJournalInfoData.LastChangeDateTime != lastChange;
+        //                }
+
+        //                if (isAdd || isUpdate) {
+        //                    PNLJournalInfoData.ObjectID = ObjectID ?? "ERROR NO OBJECT ID";
+        //                    PNLJournalInfoData.LastChangeDateTime = lastChange;
+
+        //                    // RAW Json Parsing
+        //                    PNLJournalInfoData.PNLJournalID = entryData.Value<string>("ID") ?? "";
+        //                    PNLJournalInfoData.CurrencyConversionDate = entryData.Value<DateTime?>("CurrencyConversionDate") ?? DateTime.MinValue;
+
+        //                    PNLJournalInfoData.CancellationDocumentIndicator = entryData.Value<bool?>("CancellationDocumentIndicator");
+
+        //                    PNLJournalInfoData.OriginalEntryDocumentDate = entryData.Value<DateTime?>("OriginalEntryDocumentDate") ?? DateTime.MinValue;
+        //                    PNLJournalInfoData.PostingDate = entryData.Value<DateTime?>("PostingDate") ?? DateTime.MinValue;
+
+        //                    PNLJournalInfoData.SetOfBooksID = entryData.Value<string?>("SetOfBooksID") ?? "ERROR ID";
+        //                    PNLJournalInfoData.TypeCode = entryData.Value<string?>("TypeCode");
+        //                    PNLJournalInfoData.TypeCodeText = entryData.Value<string?>("TypeCodeText");
+
+        //                    PNLJournalInfoData.AccountingClosingStepCode = entryData.Value<string?>("AccountingClosingStepCode");
+        //                    PNLJournalInfoData.AccountingClosingStepCodeText = entryData.Value<string?>("AccountingClosingStepCodeText");
+
+        //                    PNLJournalInfoData.AccountingPeriodID = entryData.Value<string?>("AccountingPeriodID");
+        //                    PNLJournalInfoData.FormattedID = entryData.Value<string?>("FormattedID");
+
+        //                    PNLJournalInfoData.ObjectNodeTypeCode = entryData.Value<string?>("ObjectNodeTypeCode");
+        //                    PNLJournalInfoData.ObjectNodeTypeCodeText = entryData.Value<string?>("ObjectNodeTypeCodeText");
+
+        //                    PNLJournalInfoData.ObjectTypeCode = entryData.Value<string?>("ObjectTypeCode");
+        //                    PNLJournalInfoData.ObjectTypeCodeText = entryData.Value<string?>("ObjectTypeCodeText");
+
+        //                    PNLJournalInfoData.ExchangeRate = entryData.Value<decimal?>("ExchangeRate");
+
+
+
+        //                    PNLJournalInfoData.CreationDateTime = entryData.Value<DateTime?>("CreationDateTime");
+
+        //                }
+
+        //                if (isAdd) {
+        //                    this.taxcontext.Add<PNLJournalInfo>(PNLJournalInfoData);
+        //                } else if (false) {
+        //                    this.taxcontext.Update<PNLJournalInfo>(PNLJournalInfoData);
+        //                }
+
+        //                // Now PNLJournalItem -> 
+        //                // .Value<JArray>("PRPDisplayName");
+        //                JArray PNLItemArray = entryData.Value<JArray>("Item");
+
+        //                foreach (JToken PNLItemJsonObject in PNLItemArray) {
+
+        //                    string PNLItemObjectID = PNLItemJsonObject.Value<string>("ObjectID");
+        //                    PNLJournalItem PNLItem = this.taxcontext.PNLJournalItemContext.Local
+        //                                                            .SingleOrDefault<PNLJournalItem>(p => p.ObjectID == PNLItemObjectID);
+        //                    bool isAddItem = isAdd && (PNLItem == null);
+        //                    bool isUpdateItem = false;
+
+        //                    if (isAddItem) {
+        //                        PNLItem = new PNLJournalItem();
+
+        //                    } else {
+        //                        isUpdateItem = isUpdate && (PNLItem != null);
+        //                    }
+
+        //                    if (isAddItem || isUpdateItem) {
+
+        //                        PNLItem.ObjectID = PNLItemObjectID;
+        //                        PNLItem.ParentObjectID = PNLJournalInfoData.ObjectID;
+
+        //                        PNLItem.CancelledIndicator = PNLItemJsonObject.Value<bool?>("CancelledIndicator");
+        //                        PNLItem.ChartOfAccountsCode = PNLItemJsonObject.Value<string?>("ChartOfAccountsCode");
+        //                        PNLItem.ChartOfAccountsCodeText = PNLItemJsonObject.Value<string?>("ChartOfAccountsCodeText");
+
+        //                        PNLItem.ChartOfAccountsItemCode = PNLItemJsonObject.Value<string?>("ChartOfAccountsItemCode");
+        //                        PNLItem.ChartOfAccountsItemCodeText = PNLItemJsonObject.Value<string?>("ChartOfAccountsItemCodeText");
+
+        //                        PNLItem.DebitCreditCode = PNLItemJsonObject.Value<string?>("DebitCreditCode");
+        //                        PNLItem.DebitCreditCodeText = PNLItemJsonObject.Value<string?>("DebitCreditCodeText");
+
+        //                        PNLItem.ExpenseClassificationFunctionalAreaCode = PNLItemJsonObject.Value<string?>("ExpenseClassificationFunctionalAreaCode");
+        //                        PNLItem.ExpenseClassificationFunctionalAreaCodeText = PNLItemJsonObject.Value<string?>("ExpenseClassificationFunctionalAreaCodeText");
+
+        //                        PNLItem.GeneralLedgerMovementTypeCode = PNLItemJsonObject.Value<string?>("GeneralLedgerMovementTypeCode");
+        //                        PNLItem.GeneralLedgerMovementTypeCodeText = PNLItemJsonObject.Value<string?>("GeneralLedgerMovementTypeCodeText");
+
+        //                        PNLItem.LineItemCurrencyAmount = PNLItemJsonObject.Value<decimal?>("LineItemCurrencyAmount");
+        //                        PNLItem.LineItemCurrencyCode = PNLItemJsonObject.Value<string?>("LineItemCurrencyCode");
+        //                        PNLItem.LineItemCurrencyCodeText = PNLItemJsonObject.Value<string?>("LineItemCurrencyCodeText");
+
+        //                        PNLItem.LocalCurrencyAmount = PNLItemJsonObject.Value<decimal?>("LocalCurrencyAmount");
+        //                        PNLItem.LocalCurrencyCode = PNLItemJsonObject.Value<string?>("LocalCurrencyCode");
+        //                        PNLItem.LocalCurrencyCodeText = PNLItemJsonObject.Value<string?>("LocalCurrencyCodeText");
+
+        //                        PNLItem.OriginalEntryDocumentItemTypeCode = PNLItemJsonObject.Value<string?>("OriginalEntryDocumentItemTypeCode");
+        //                        PNLItem.OriginalEntryDocumentItemTypeCodeText = PNLItemJsonObject.Value<string?>("OriginalEntryDocumentItemTypeCodeText");
+
+        //                        // FORMATED ID
+        //                        PNLItem.FormattedID = PNLItemJsonObject.Value<string?>("FormattedID");
+
+
+        //                        PNLItem.ObjectTypeCode = PNLItemJsonObject.Value<string?>("ObjectTypeCode");
+        //                        PNLItem.ObjectTypeCodeText = PNLItemJsonObject.Value<string?>("ObjectTypeCodeText");
+
+        //                        PNLItem.SubledgerAccountLineItemTypeCode = PNLItemJsonObject.Value<string?>("SubledgerAccountLineItemTypeCode");
+        //                        PNLItem.SubledgerAccountLineItemTypeCodeText = PNLItemJsonObject.Value<string?>("SubledgerAccountLineItemTypeCodeText");
+
+        //                        // Valuation
+        //                        PNLItem.ValuationQuantity = PNLItemJsonObject.Value<decimal?>("ValuationQuantity");
+        //                        PNLItem.ValuationQuantityTypeCode = PNLItemJsonObject.Value<string?>("ValuationQuantityTypeCode");
+        //                        PNLItem.ValuationQuantityTypeCodeText = PNLItemJsonObject.Value<string?>("ValuationQuantityTypeCodeText");
+
+        //                        PNLItem.unitCode = PNLItemJsonObject.Value<string?>("unitCode");
+        //                        PNLItem.unitCodeText = PNLItemJsonObject.Value<string?>("unitCodeText");
+
+        //                        PNLItem.ProductTypeCode = PNLItemJsonObject.Value<string?>("ProductTypeCode");
+        //                        PNLItem.ProductTypeCodeText = PNLItemJsonObject.Value<string?>("ProductTypeCodeText");
+
+
+        //                    }
+
+        //                    if (false) {
+        //                        this.taxcontext.Add<PNLJournalItem>(PNLItem);
+        //                    } else if (false) {
+        //                        this.taxcontext.Update<PNLJournalItem>(PNLItem);
+        //                    }
+        //                }
+        //                this.taxcontext.SaveChanges();
+        //            }
+
+
+        //            skipEntry = skipEntry + 100;
+
+        //        }
+
+        //        // this.taxcontext.SaveChanges();
+        //    }
+        //}
+
+        //public async Task getPNLData(DateOnly tanggalDariString, DateOnly tanggalSampaiString, string coa)
+        //{
+
+        //    //tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss") 
+        //    string DateFrom = tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+        //    string DateTo = tanggalSampaiString.AddDays(1).ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ss");
+
+
+        //    Parameters param = new Parameters();
+        //    string auth = Convert.ToBase64String(
+        //                          Encoding.ASCII.GetBytes(
+        //                          param.securityWorkcenter["Username"] + ":" +
+        //                          param.securityWorkcenter["Password"]));
+
+
+        //    //Filter COA
+        //    // -> COA must start with 0-9
+        //    string coaStart = "";
+
+        //    if (coa.Length > 0) {
+        //        coaStart = Char.ToString(coa[0]);
+        //        bool isNumerical = int.TryParse(coaStart, out _);
+        //        if (!isNumerical) {
+        //            coa = " ";
+        //        }
+        //    }
+
+
+
+
+        //    using (HttpClient client = new HttpClient())
+        //    {
+
+        //        // Authorization 
+        //        client.DefaultRequestHeaders
+        //               .Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+        //        //Note  
+        //        // Change le to lt 
+        //        // less than or equal -> less than 
+        //        //string uriAPI = String.Concat(param.uriAPI["ProfitnLoss"],  
+        //        //  "&$expand=Item&$filter=PostingDate ge datetime'{0}' " 
+        //        //+ "& PostingDate lt datetime'{1}'" 
+        //        //+ "&$top=100&$skip={2}"); 
+        //        string uriAPI = "";
+
+
+
+        //        if (coa != null || coa != " " || coa != "")
+        //        {
+        //            uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"],
+        //            "&$filter=PostingDate ge datetime'{0}' and PostingDate le datetime'{1}' and startswith(ChartOfAccountsItemCode, '{3}')"
+        //            + "&$top=100&$skip={2}");
+
+        //            //Testing
+        //            // uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"], 
+        //            // "&$filter=(PostingDate ge datetime'{0}' and PostingDate le datetime'{1}') and (startswith(ChartOfAccountsItemCode, '3111') eq 'true')" 
+        //            // + "&$top=100&$skip={2}"); 
+        //        } else {
+        //            uriAPI = String.Concat(param.uriAPI["ProfitnLossItem"],
+        //            "&$filter=PostingDate ge datetime'{0}' and PostingDate lt datetime'{1}'"
+        //            + "&$top=100&$skip={2}");
+        //        }
+
+
+        //        int skipEntry = 0;
+        //        bool nextData = true;
+
+
+        //        //int entryAmount = 1968; 
+
+        //        while (nextData == true)
+        //        {
+        //            string currApiTarget = " ";
+        //            if (coa != null || coa != " ")
+        //            {
+        //                currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry, coaStart);
+        //                // currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry); 
+        //            }
+        //            else
+        //            {
+        //                currApiTarget = String.Format(uriAPI, DateFrom, DateTo, skipEntry);
+        //            }
+
+
+        //            Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+        //            responseTask.Wait();
+
+        //            HttpResponseMessage result = responseTask.Result;
+
+        //            if (!result.IsSuccessStatusCode)
+        //            {
+        //                throw new Exception("Failed to fetch data from OData service.");
+        //            }
+
+        //            Task<string> message = result.Content.ReadAsStringAsync();
+        //            message.Wait();
+
+        //            string jsonRaw = message.Result;
+        //            JObject jsonResponse = JObject.Parse(jsonRaw);
+        //            JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+        //            if (jsonEnumerableData.Count() == 0)
+        //            {
+        //                nextData = false;
+        //                continue;
+        //            }
+
+        //            // How much data we fetch 
+        //            //entryAmount = jsonEnumerableData.Count; 
+
+        //            //data.Value<JToken>("ReleaseStatusCode")?.ToString(); 
+        //            foreach (JObject entryData in jsonEnumerableData)
+        //            {
+        //                string ObjectID = entryData.Value<string>("ObjectID") ?? " ";
+        //                PNLJournalItem existingjournal = this.taxcontext.PNLJournalItemContext.FirstOrDefault(a => a.ObjectID == ObjectID);
+
+        //                if (existingjournal == null)
+        //                {
+        //                    existingjournal = new PNLJournalItem();
+        //                    existingjournal.ObjectID = ObjectID;
+        //                    existingjournal.ChartOfAccountsCode = entryData.Value<string>("ChartOfAccountsItemCode") ?? " ";
+        //                    existingjournal.ChartOfAccountsCodeText = entryData.Value<string>("ChartOfAccountsItemCodeText") ?? " ";
+        //                    existingjournal.DebitCreditCode = entryData.Value<string>("DebitCreditCode") ?? " ";
+        //                    existingjournal.DebitCreditCodeText = entryData.Value<string>("DebitCreditCodeText") ?? " ";
+        //                    existingjournal.LineItemCurrencyAmount = (decimal?)(entryData.Value<JToken>("LineItemCurrencyAmount")) ?? 0;
+        //                    existingjournal.LineItemCurrencyCode = entryData.Value<string>("currencyCode") ?? " ";
+        //                    existingjournal.LocalCurrencyAmount = (decimal?)(entryData.Value<JToken>("LocalCurrencyAmount")) ?? 0;
+        //                    existingjournal.LocalCurrencyCode = entryData.Value<string>("currencyCode1") ?? " ";
+        //                    existingjournal.ValuationQuantity = (decimal?)(entryData.Value<JToken>("ValuationQuantity")) ?? 0;
+        //                    existingjournal.ValuationQuantityTypeCode = entryData.Value<string>("ValuationQuantityTypeCode") ?? " ";
+        //                    existingjournal.ValuationQuantityTypeCodeText = entryData.Value<string>("ValuationQuantityTypeCodeText") ?? " ";
+        //                    existingjournal.PostingDate = (DateTime?)(entryData.Value<JToken>("PostingDate")) ?? DateTime.MinValue;
+
+        //                    this.taxcontext.PNLJournalItemContext.Add(existingjournal);
+        //                } else
+        //                {
+        //                    existingjournal.ObjectID = ObjectID;
+        //                    existingjournal.ChartOfAccountsCode = entryData.Value<string>("ChartOfAccountsItemCode") ?? " ";
+        //                    existingjournal.ChartOfAccountsCodeText = entryData.Value<string>("ChartOfAccountsItemCodeText") ?? " ";
+        //                    existingjournal.DebitCreditCode = entryData.Value<string>("DebitCreditCode") ?? " ";
+        //                    existingjournal.DebitCreditCodeText = entryData.Value<string>("DebitCreditCodeText") ?? " ";
+        //                    existingjournal.LineItemCurrencyAmount = (decimal?)(entryData.Value<JToken>("LineItemCurrencyAmount")) ?? 0;
+        //                    existingjournal.LineItemCurrencyCode = entryData.Value<string>("currencyCode") ?? " ";
+        //                    existingjournal.LocalCurrencyAmount = (decimal?)(entryData.Value<JToken>("LocalCurrencyAmount")) ?? 0;
+        //                    existingjournal.LocalCurrencyCode = entryData.Value<string>("currencyCode1") ?? " ";
+        //                    existingjournal.ValuationQuantity = (decimal?)(entryData.Value<JToken>("ValuationQuantity")) ?? 0;
+        //                    existingjournal.ValuationQuantityTypeCode = entryData.Value<string>("ValuationQuantityTypeCode") ?? " ";
+        //                    existingjournal.ValuationQuantityTypeCodeText = entryData.Value<string>("ValuationQuantityTypeCodeText") ?? " ";
+        //                    existingjournal.PostingDate = (DateTime?)(entryData.Value<JToken>("PostingDate")) ?? DateTime.MinValue;
+
+        //                    this.taxcontext.PNLJournalItemContext.Update(existingjournal);
+        //                }
+        //            }
+        //            skipEntry = skipEntry + 100;
+        //        }
+        //        this.taxcontext.SaveChanges();
+
+        //    }
+        //}
+
+        public string? getItemText_FromSalesOrder(string SalesOrderID, int retry = 3) {
+
+            ReportContext context = this.taxcontext;
+            // Dangerous
+            string? result = null;
+            Parameters param = new Parameters();
+
+            string auth = Convert.ToBase64String(
+                                Encoding.ASCII.GetBytes(
+                                param.securityWorkcenter["Username"] + ":" +
+                                param.securityWorkcenter["Password"]));
+
+            string uriAPI = String.Format(param.uriAPI["ItemTextFromSalesOrder"], SalesOrderID);
+
+            using (HttpClient client = new HttpClient()) {
+
+                // Authorization 
+                client.DefaultRequestHeaders
+                      .Authorization = new System.Net.Http.Headers
+                                            .AuthenticationHeaderValue
+                                            ("Basic", auth);
+
+
+                Task<HttpResponseMessage> responseTask = client.GetAsync(uriAPI);
+                responseTask.Wait();
+
+                int tried = 1;
+                // Try severaltimes
+                while (!responseTask.Result.IsSuccessStatusCode && tried <= retry) {
+                    // Retry Part
+                    responseTask = client.GetAsync(uriAPI);
+                    responseTask.Wait();
+
+                    tried++;
+                }
+
+                HttpResponseMessage httpresult = responseTask.Result;
+
+                // After retried x times
+                // Still failed throw exception
+                if (!httpresult.IsSuccessStatusCode)
+                {
+                    throw new Exception("Failed to fetch data from OData service.");
+                }
+
+                Task<string> message = httpresult.Content.ReadAsStringAsync();
+                message.Wait();
+
+                string jsonRaw = message.Result;
+                JObject jsonResponse = JObject.Parse(jsonRaw);
+                JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                // Strategy always pick first
+                JObject SalesOrderEntry = (JObject)jsonEnumerableData.FirstOrDefault();
+                if (SalesOrderEntry != null) {
+                    JObject ItemEntry = (JObject)(SalesOrderEntry.SelectToken("Item") as JArray).FirstOrDefault();
+                    if (ItemEntry != null) {
+                        JObject ItemTextEntry = (JObject)(ItemEntry.SelectToken("ItemText") as JArray).FirstOrDefault();
+                        if (ItemTextEntry != null) {
+                            result = ItemTextEntry.Value<string?>("Text");
+                        }
+                    }
+                }
+
+
+
+                // Iteration HELL
+                //foreach (JObject entryData in jsonEnumerableData) {
+                //	foreach (JObject itemData in (JArray)entryData["Item"]) {
+                //		foreach (JObject itemTextData in (JArray)itemData["ItemText"]) {
+                //			if (result == null) {
+                //				result = itemTextData.Value<string?>("Text");
+                //			}
+                //		}
+                //	}
+                //}
+            }
+
+            return result;
+        }
+
+
+
+        public JObject? getFullTextContent_FromSalesOrder(string SalesOrderID, int retry = 3) {
+            // Will return serialize json
+            //Creating empty json
+            JObject jsonData = null;
+
+
+            ReportContext context = this.taxcontext;
+            // Dangerous
+            //string? result = null;
+            Parameters param = new Parameters();
+
+            string auth = Convert.ToBase64String(
+                                Encoding.ASCII.GetBytes(
+                                param.securityWorkcenter["Username"] + ":" +
+                                param.securityWorkcenter["Password"]));
+
+            string uriAPI = String.Format(param.uriAPI["ItemTextFromSalesOrder"], SalesOrderID);
+
+            using (HttpClient client = new HttpClient())
+            {
+
+                // Authorization 
+                client.DefaultRequestHeaders
+                      .Authorization = new System.Net.Http.Headers
+                                            .AuthenticationHeaderValue
+                                            ("Basic", auth);
+
+
+                Task<HttpResponseMessage> responseTask = client.GetAsync(uriAPI);
+                responseTask.Wait();
+
+                int tried = 1;
+                // Try severaltimes
+                while (!responseTask.Result.IsSuccessStatusCode && tried <= retry)
+                {
+                    // Retry Part
+                    responseTask = client.GetAsync(uriAPI);
+                    responseTask.Wait();
+
+                    tried++;
+                }
+
+                HttpResponseMessage httpresult = responseTask.Result;
+
+                // After retried x times
+                // Still failed throw exception
+                if (!httpresult.IsSuccessStatusCode)
+                {
+                    throw new Exception("Failed to fetch data from OData service.");
+                }
+
+                Task<string> message = httpresult.Content.ReadAsStringAsync();
+                message.Wait();
+
+                string jsonRaw = message.Result;
+                JObject jsonResponse = JObject.Parse(jsonRaw);
+                JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+                // Strategy always pick first
+                JObject SalesOrderEntry = (JObject)jsonEnumerableData.FirstOrDefault();
+                if (SalesOrderEntry != null)
+                {
+                    JObject ItemEntry = (JObject)(SalesOrderEntry.SelectToken("Item") as JArray).FirstOrDefault();
+                    if (ItemEntry != null)
+                    {
+                        JObject ItemTextEntry = (JObject)(ItemEntry.SelectToken("ItemText") as JArray).FirstOrDefault();
+                        if (ItemTextEntry != null)
+                        {
+                            jsonData = ItemTextEntry;
+                            //result = ItemTextEntry.Value<string?>("Text");
+                        }
+                    }
+                }
+
+
+
+                // Iteration HELL
+                //foreach (JObject entryData in jsonEnumerableData) {
+                //	foreach (JObject itemData in (JArray)entryData["Item"]) {
+                //		foreach (JObject itemTextData in (JArray)itemData["ItemText"]) {
+                //			if (result == null) {
+                //				result = itemTextData.Value<string?>("Text");
+                //			}
+                //		}
+                //	}
+                //}
+            }
+
+
+
+            return jsonData;
+        }
+    }
+
+
+
 }

@@ -1,0 +1,225 @@
+﻿using MaintainCustInvoiceRequest;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+using Report.Data;
+using Report.Models;
+
+// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+
+namespace TaxIdnProject.API
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    [Produces("application/json")]
+    public class InspectionData : ControllerBase
+    {
+
+        // Set DB Context
+        private readonly ReportContext _context;
+        public InspectionData(ReportContext context)
+        {
+            _context = context;
+        }
+
+        // GET: api/<InspectionData>
+        [HttpGet]
+        public async Task<ActionResult<IEnumerable<Inspection>>> Get()
+        {
+            return await _context.InspectionContext.ToListAsync<Inspection>();
+        }
+
+        // GET api/<InspectionData>/5
+        [HttpGet("GetInspectionDatabyID/{id}")]
+        public async Task<ActionResult<Inspection>> Get(string id)
+        {
+
+            Inspection hu = await _context.InspectionContext.Where<Inspection>(a => a.IdentifiedStockID == id).SingleOrDefaultAsync<Inspection>();
+            if (hu == null)
+            {
+                return NotFound();
+            }
+            else {
+
+                return hu;
+            }
+            
+        }
+
+        [HttpGet("GetMaterialID/{matId}")]
+        public async Task<ActionResult<IEnumerable<string>>> GetIdentifiedStock(string matId) {
+
+            List<string> Identifieds_StockId_List = await _context.InspectionContext.Where<Inspection>(a => a.MaterialID.ToUpper().Contains(matId.ToUpper()))
+                                                                  .Select(ii => ii.MaterialID).Distinct().OrderBy(x =>  x).ToListAsync();
+
+            if (Identifieds_StockId_List?.Count == 0 || Identifieds_StockId_List == null)
+            {
+                return new List<string>() ;
+            }
+            else {
+                return Identifieds_StockId_List;
+            }
+        }
+
+        /*
+         Date I mean Production Date
+         */
+        [HttpGet("GetIDbyMaterial/{matId}")]
+        public async Task<ActionResult<IEnumerable<string>>> 
+            GetIDbyMaterial(string matId,
+                            [FromQuery] string startDate = "0000-01-01",
+                            [FromQuery] string endDate = "9999-12-31") {
+
+
+      
+            DateTime? startDateTime = null;
+            DateTime? endDateTime = null;
+
+            try
+            {
+                startDateTime = DateTime.ParseExact(startDate, "yyyy'-'MM'-'dd", null);
+                endDateTime = DateTime.ParseExact(endDate, "yyyy'-'MM'-'dd", null);
+            }
+            catch (Exception ex) 
+            {
+                startDateTime = DateTime.MinValue;
+                endDateTime = DateTime.MaxValue;
+            
+            }
+
+            if (endDateTime != DateTime.MaxValue) { 
+                endDateTime = endDateTime.Value.AddDays(1);
+            }
+
+            List<string> Identifieds_StockId_List = 
+                await _context.InspectionContext
+                               .Where<Inspection>(a => (a.MaterialID.ToUpper().Contains(matId.ToUpper()) && (a.ProductionDateTime >= startDateTime && a.ProductionDateTime < endDateTime)))
+                               .Select(ii => ii.IdentifiedStockID)
+                               .Distinct()
+                               .OrderBy(x => x)
+                               .ToListAsync();
+
+
+            if (Identifieds_StockId_List?.Count == 0 || Identifieds_StockId_List == null)
+            {
+                return new List<string>();
+            }
+            else
+            {
+                return Identifieds_StockId_List;
+            }
+        }
+
+        // v2
+        [HttpGet("GetIDbyMaterial/v2/{matId}")]
+        public async Task<ActionResult<IEnumerable<string>>>
+            GetIDbyMaterialv2(string matId,
+                            [FromQuery] string startDate = "0000-01-01",
+                            [FromQuery] string endDate = "9999-12-32")
+        {
+
+
+            DateTime? startDateTime = null;
+            DateTime? endDateTime = null;
+
+            try
+            {
+                startDateTime = DateTime.ParseExact(startDate, "yyyy'-'MM'-'dd", null);
+                endDateTime = DateTime.ParseExact(endDate, "yyyy'-'MM'-'dd", null);
+            }
+            catch (Exception ex)
+            {
+                startDateTime = DateTime.MinValue;
+                endDateTime = DateTime.MaxValue;
+
+            }
+
+            if (endDateTime != DateTime.MaxValue)
+            {
+                endDateTime = endDateTime.Value.AddDays(1);
+            }
+
+
+            // Pack it to make a more enjoyable 
+            //List<string> Identifieds_StockId_List =
+            //    await _context.InspectionContext
+            //                   .Where<Inspection>(a => a.MaterialID.ToUpper().Contains(matId.ToUpper())
+            //                                        && (a.ProductionDateTime >= startDateTime && a.ProductionDateTime < endDateTime))
+            //                   .Select(ii => ii.IdentifiedStockID)
+            //                   .Distinct()
+            //                   .OrderBy(x => x)
+            //                   .ToListAsync();
+
+            // Takes Inspection return string
+            // A Func<T in, T out>
+            // Is a variable that actually a function
+            Func<Inspection, string> transformInspectionToString = ins =>
+            {
+
+                return JsonConvert.SerializeObject(new
+                {
+                    InspectionID = ins.InspectionID,
+                    IdentifiedStockID = ins.IdentifiedStockID,
+                    ProductionDateTime = ins.ProductionDateTime,
+                    Quantity = ins.InspectionQuantity
+                }, Formatting.Indented); ;
+            };
+
+            // Step by Step BreakDown on LINQ
+            // I'm So sorry
+            // Exhibit A
+            // (await ...) => Query using Context getting Inspection Between the Date Range
+            //                and Contain matID in its MaterialID properties
+            // Since it enclosed in () it will act as it own variable in this case is a List<Inspection>
+            // Lets call it InsList for simplicity
+            //
+            // Exhibit B
+            // InsList.AsQueryable() => convert List<string> to QueryAble<string>
+            // .DistinctBy(x => new { x.InspectionID, x.IdentifiedStockID })
+            //          ====> will equal to DISTINCT(InspectionID, IdentifiedStockID)  a composite unique
+            List<string> Identifieds_StockId_List = 
+                // Exibit A
+                (await _context.InspectionContext
+                       .Where<Inspection>(a =>
+                                    a.MaterialID.ToUpper().Contains(matId.ToUpper())
+                                && (a.ProductionDateTime >= startDateTime
+                                && a.ProductionDateTime < endDateTime)).ToListAsync())
+                              // Exhibit B
+                              .AsQueryable()                              
+                              .DistinctBy(x => new { x.InspectionID, x.IdentifiedStockID })
+                              .OrderBy(x => x.ProductionDateTime)
+                              .Select(ii => transformInspectionToString(ii)).ToList<string>();
+                              
+
+
+            if (Identifieds_StockId_List?.Count == 0 || Identifieds_StockId_List == null)
+            {
+                return new List<string>();
+            }
+            else
+            {
+                return Identifieds_StockId_List;
+            }
+        }
+
+
+
+        //// POST api/<InspectionData>
+        //[HttpPost]
+        //public void Post([FromBody] string value)
+        //{
+        //}
+
+        //// PUT api/<InspectionData>/5
+        //[HttpPut("{id}")]
+        //public void Put(int id, [FromBody] string value)
+        //{
+        //}
+
+        //// DELETE api/<InspectionData>/5
+        //[HttpDelete("{id}")]
+        //public void Delete(int id)
+        //{
+        //}
+    }
+}

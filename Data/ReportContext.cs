@@ -31,7 +31,14 @@ namespace Report.Data
         public DbSet<Report.Models.DeliveryNoteMaterialDetail> DeliveryNoteMaterialDetail { get; set; } = default!;
         public DbSet<Report.Models.uomMapping> uomMapping { get; set; } = default!;
 		public DbSet<Report.Models.SalesItem> SalesItem { get; set; } = default!;
-		
+
+		// Inspection -> COA
+		public DbSet<Report.Models.Inspection> InspectionContext { get; set; } = default!;
+		public DbSet<Report.Models.InspectionFinding> InspectionFindingContext { get; set; } = default!;
+		public DbSet<Report.Models.tbInspectionMaster> InspectionMasterContext { get; set; } = default!;
+
+		//public DbSet<Report.Models.COANumberArchive> CoaNumberContext { get; set; } = default!;
+
 		// Toyo Info
 		public DbSet<Report.Models.Company> Company { get; set; } = default!;
 		
@@ -56,9 +63,36 @@ namespace Report.Data
         // Product Grouping
         public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
 
+		// PNL
+		public DbSet<Report.Models.PNLReportData> PNLReportContext {get;set;} = default!;
+		public DbSet<Report.Models.PNLCoaMaster> PNLCoaContext { get; set; } = default!;
+		// END PNL
+
+		// RawMat & Finished Goods
+
+		public DbSet<Report.Models.RawMaterialReportData> RawMaterialReportDataContext { get; set; } = default!;
+
+		public DbSet<GoodsReportData> FinishedGoodsContext {get; set;} = default!;
+
+		public DbSet<Report.Models.RawMaterialMaster> RawMaterialMaster { get; set; } = default!;
+        // RawMat & Finished Goods END
+
+        // Admin Expense
+        public DbSet<Report.Models.AdminReportData> AdminReportDataContext { get; set; } = default!;
+
+		public DbSet<Report.Models.BalanceSheetReportData> BalanceSheetContext { get; set; } = default!;
+		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
+
+
+		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+
+			// Cred
+			modelBuilder.Entity<Credential>().ToTable("tbCredential");
+
+
             modelBuilder.Entity<PLContainer>().ToTable("PLContainer");
 
             modelBuilder.Entity<SalesContainer>().ToTable("SalesContainer");
@@ -105,8 +139,9 @@ namespace Report.Data
 
             modelBuilder.Entity<DeliveryNoteMaterialDetail>().ToTable("DeliveryNoteMaterialDetail");
 
+            modelBuilder.Entity<RawMaterialMaster>().ToTable("tbRawMaterialMaster");
 
-			// Processed Data
+            // Processed Data
             modelBuilder.Entity<uomMapping>().ToTable("uomMapping");
 			modelBuilder.Entity<Company>().ToTable("tbCompany");
 			modelBuilder.Entity<User>().ToTable("tbUsers");
@@ -182,6 +217,24 @@ namespace Report.Data
 						// .IsUnique();
 
 			
+			// COA -> Inspection
+			modelBuilder.Entity<Inspection>().ToTable("Inspection");
+			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
+			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
+            //modelBuilder.Entity<COANumberArchive>().ToTable("tbInspectionCOA_Archive");
+
+            // PNL
+            modelBuilder.Entity<PNLReportData>().ToTable("tbPNLReport");
+			modelBuilder.Entity<PNLCoaMaster>().ToTable("tbPNLCoaMaster");
+
+			// Raw Material && Finished Goods
+			modelBuilder.Entity<RawMaterialReportData>().ToTable("tbRawMaterialReportData");
+			modelBuilder.Entity<GoodsReportData>().ToTable("tbFinishedGoodsData");
+			// Administration Expense
+			modelBuilder.Entity<AdminReportData>().ToTable("tbAdminExpenseData");
+
+			// BalanceSheet Report Data
+			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
 			

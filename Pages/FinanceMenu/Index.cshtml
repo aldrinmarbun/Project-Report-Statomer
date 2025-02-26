@@ -1,0 +1,54 @@
+﻿@page
+@model Report.Pages.FinanceMenu.IndexModel
+
+@{
+    ViewData["Title"] = "Finance Menu";
+}
+
+<h1>Marketing Menu</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .spt {
+        margin-right: 150px;
+    }
+</style>
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Form List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportOutwardBank/index" class="nav-link active">Outward Bank</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ReportDeliveryNote/index" class="nav-link active">Delivery Note</a>
+            </li>
+        </ul>
+    </div>
+    <div>
+        <b class="spt">Report List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ReportSales/Index" class="nav-link active" aria-current="page">Summary Of Sales</a>
+            </li>
+        </ul>
+    </div>
+</div>

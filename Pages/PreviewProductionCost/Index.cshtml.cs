@@ -1,0 +1,71 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Report.Data;
+using System.Collections;
+using TaxIdnProject.SSRS;
+using System;
+using System.Globalization;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace TaxIdnProject.Pages.PreviewProductionCost
+{
+
+    public class IndexModel : PageModel
+    {
+        private readonly ReportContext _context;
+        public IndexModel(ReportContext context)
+        {
+            _context = context;
+        }
+        public string Base64Str = "";
+        public string Title = "";
+        public void OnGet(int month, int year, int endmonth)
+        {
+            if (endmonth != 0 && endmonth != null)
+            {
+                string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                string endmonthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(endmonth);
+                this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year,endmonth));
+                this.Title = "Report Production Cost - " + monthtext + " " + year + " - " + endmonthtext + " " + year;
+            } else {
+                string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+                this.Title = "Report Production Cost - " + monthtext + " " + year;
+            }
+            
+        }
+
+        public byte[] GetPDF(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            param["CostCenter"] = "MRK";
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetPDF_Interval(int Month, int Year, int endmonth)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = endmonth;
+            param["FiscalYear"] = Year;
+            param["CostCenter"] = "MRK";
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+    }
+}
