@@ -1816,6 +1816,31 @@ namespace Report.Models
         public DateTime? CreationDateTime { get; set; }
     }
 
+    public class CertificateOfAnalysis {
+
+        [Column(TypeName = "int")]
+        public int COAnum { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string InspectionID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string MaterialID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string Finding { get; set; }
+
+        public DateTime CreationDateTime { get; set; }
+
+        [Column(TypeName = "varchar(MAX)")]
+        public string? PDF_Data { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? isPDF_Exist { get; set; }
+    }
     public class tbInspectionMaster {
         // Maintained manually 
         // Must be manually configured

@@ -125,15 +125,6 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 throw new Exception("Invalid : COA Number is empty");
             }
 
-            
-            // OnlyTake Last 4 char
-            int _c = _coaNum.getNewCOANumber(_TimeStamp);
-            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
-            formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
-
-            
-
-            CoaNumber_Param = $"{formatedCoaNumber}/STM/IC/{_TimeStamp.ToString("MMM/yyyy").ToUpper()}";
 
 
             //IdentifiedStockID Trimming
@@ -223,7 +214,15 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
             List<string> identifiedStockInDict = inspectionDictionary.Values.Distinct<string>().ToList(); ;
 
-			if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
+            // OnlyTake Last 4 char
+            int _c = _coaNum.getNewCOANumber(_TimeStamp);
+            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
+            formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
+
+
+            CoaNumber_Param = $"{formatedCoaNumber}/STM/IC/{_TimeStamp.ToString("MMM/yyyy").ToUpper()}";
+
+            if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
 			{
                 string key_Inspection = inspectionDictionary.Keys.ToList<string>().First();
                 // Simple
@@ -374,7 +373,10 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
                 return MergePdf(pdfs);
             }
+
+
             
+
             // Incase it all fails
             // Return empty byte aray
             return new byte[] { };
