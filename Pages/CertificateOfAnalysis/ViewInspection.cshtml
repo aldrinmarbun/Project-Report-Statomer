@@ -24,6 +24,29 @@
     </div>
 </head>
 <body>
+    <h2 style="margin-bottom:20px; margin-top:20px;">Sync Data From SAP (Inspection Data)</h2>
+    <div class="form-container">
+        <form asp-page-handler="SyncData" method="post">
+            <table>
+                <tr class="rowform">
+                    <td>
+                        <label>Start Date</label>
+                        <input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" />
+                    </td>
+                    <td style="padding-inline:10px;">
+                        </br>
+                        -
+                    </td>
+                    <td>
+                        <label>End Date</label>
+                        <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" />
+                    </td>
+                    <td style="padding-inline:15px;"></br><button class="btnsubmit">Get Data</button></td>
+                </tr>
+            </table>
+        </form>
+    </div>
+    <h2 style="margin-bottom:20px; margin-top:20px;">View Inspection Data</h2>
     <div class="form-container">
         <form method="post">
             <table>

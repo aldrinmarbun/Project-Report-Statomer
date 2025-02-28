@@ -1791,6 +1791,11 @@ namespace Report.Models
 
     public class InspectionFull
     {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
         [Column(TypeName = "varchar(16)")]
         public string InspectionID { get; set; }
 
@@ -1819,6 +1824,10 @@ namespace Report.Models
     public class CertificateOfAnalysis {
 
         [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
         [Column(TypeName = "varchar32")]
         public string COAnum { get; set; }
 
@@ -1850,6 +1859,7 @@ namespace Report.Models
         [Column(TypeName = "int")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; } 
+
         [Column(TypeName = "varchar(32)")]
         public string? FindingCode { get; set; }
 

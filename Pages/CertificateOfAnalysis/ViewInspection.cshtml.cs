@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Report.Data;
 using Report.Models;
+using System.ComponentModel.DataAnnotations;
 
 namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
@@ -11,9 +12,18 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         [TempData]
         public string? Message { get; set; }
 
+        [TempData]
+        public string Warning { get; set; }
+
         public int CurrentPage { get; set; } = 1;
         public int Count { get; set; }
         public int PageSize { get; set; } = 10;
+
+        [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{0:dd-MM-yyyy}", ApplyFormatInEditMode = true)]
+        public DateTime DateFrom { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
+
+        [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{0:dd-MM-yyyy}", ApplyFormatInEditMode = true)]
+        public DateTime DateTo { get; set; } //= DateOnly.FromDateTime(DateTime.Now).AddDays(-7);
 
         public int TotalPages => (int)Math.Ceiling(decimal.Divide(Count, PageSize));
 
@@ -31,6 +41,21 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         {
             _context = context;
 
+        }
+
+        public ActionResult OnPostSyncData()
+        {
+            // DateOnly tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
+            // DateOnly tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
+
+            ByDSync byDSync = new ByDSync(_context);
+
+            Task a = byDSync.getInspectionData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
+            a.Wait();
+
+            Warning = "Loading Complete!";
+
+            return LocalRedirect("/CertificateOfAnalysis/ViewInspection");
         }
 
         //public async Task OnGet()

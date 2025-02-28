@@ -271,11 +271,10 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 
             this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(k));
+            string PDF_File = this.Base64Str;
             DataProcessing p = new DataProcessing();
-            string result = p.InsertCOA(_context, k, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim);
+            string result = p.InsertCOA(_context, k, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
             this.Title = $"Certificate of Analysis - {CoaNumber_Param}";
-
-
 
 
             return null;
