@@ -74,7 +74,13 @@
                     </td>
 
                     <td class="inputcol">
-                        <input type="text" class="form-control" id="material" name="material" />
+                        <select id="material" name="material" class="form-control">
+                            <option value="" selected> Not Selected </option>
+                            @foreach (var material in Model.GetInspectMaterial())
+                            {
+                                <option value=@material.MaterialID>@material.MaterialID</option>
+                            }
+                        </select>
                     </td>
                 </tr>
 

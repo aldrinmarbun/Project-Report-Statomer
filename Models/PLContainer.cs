@@ -1810,7 +1810,7 @@ namespace Report.Models
         public string UnitCode { get; set; }
 
         [Column(TypeName = "varchar(32)")]
-        public string IdentifiedStockID { get; set; }
+        public string? IdentifiedStockID { get; set; }
 
         [Column(TypeName = "varchar(32)")]
         public string FindingName { get; set; }

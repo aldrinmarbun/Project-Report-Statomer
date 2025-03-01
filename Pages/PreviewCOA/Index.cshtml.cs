@@ -155,14 +155,14 @@ namespace TaxIdnProject.Pages.PreviewCOA
 					.Any<Inspection>(ii => ii.IdentifiedStockID == firstIDtrim) 
 				&& !string.IsNullOrEmpty(firstIDtrim))
 			{
-				identifiedStockIDList.Add(firstIDtrim);
+				identifiedStockIDList.Add(firstID);
 			}
 
 			if (this._context.InspectionContext
 					.Any<Inspection>(ii => ii.IdentifiedStockID == secondIDtrim) 
 				&& !string.IsNullOrEmpty(secondIDtrim)) 
 			{
-				identifiedStockIDList.Add(secondIDtrim);
+				identifiedStockIDList.Add(secondID);
             }
 
 			if (identifiedStockIDList.Count == 0)
@@ -171,19 +171,23 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			}
 			else {
 				foreach (string identifiedID in identifiedStockIDList.Distinct()) {
-					List<string> inspectionIDList = this._context.InspectionContext
-													    .Where(ii => ii.IdentifiedStockID.Equals(identifiedID))
+                    int currIndex = identifiedID.IndexOf(")");
+                    string currStockID = identifiedID.Substring(index1 + 1);
+                    string currInspectID = identifiedID.Substring(1, currIndex - 1);
+                    string fomatedInspectID = currStockID + "(" + currInspectID + ")";
+                    List<string> inspectionIDList = this._context.InspectionContext
+													    .Where(ii => ii.IdentifiedStockID.Equals(currStockID) && ii.InspectionID.Equals(currInspectID))
 														.Select(ii => ii.InspectionID)
 														.ToList<string>();
 					foreach (string inspectionID in inspectionIDList) {
-						inspectionDictionary.Add(inspectionID, identifiedID);
+						inspectionDictionary.Add(inspectionID, fomatedInspectID);
 
                     }
 				}
 			}
 
 			// Is Dictionary Empty
-			if (inspectionDictionary.Count == 0)
+			if (inspectionDictionary.Count == 0)    
 			{
 				throw new Exception("Invalid : Identified Stock ID is not In Database");
 
@@ -260,7 +264,8 @@ namespace TaxIdnProject.Pages.PreviewCOA
             else if (identifiedStockInDict.Count == 2 && inspectionDictionary.Count == 2) {
 				// Loop through
 				foreach (KeyValuePair<string, string> pair in inspectionDictionary) {
-					IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+                    //IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+                    IdentifiedStock_Param += $"{pair.Value};";
                 }
 				IdentifiedStock_Param = IdentifiedStock_Param.TrimEnd(';');
                 k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));

@@ -40,19 +40,19 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
         }
 
-        public ActionResult OnPostSyncData()
-        {
-            // DateOnly tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
-            // DateOnly tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
+        //public ActionResult OnPostSyncData()
+        //{
+        //    // DateOnly tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
+        //    // DateOnly tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
 
-            ByDSync byDSync = new ByDSync(_context);
+        //    ByDSync byDSync = new ByDSync(_context);
 
-            Task a = byDSync.getInspectionData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
-            a.Wait();
+        //    Task a = byDSync.getInspectionData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
+        //    a.Wait();
 
-            Warning = "Loading Complete!";
+        //    Warning = "Loading Complete!";
 
-            return LocalRedirect("/CertificateOfAnalysis");
-        }
+        //    return LocalRedirect("/CertificateOfAnalysis");
+        //}
     }
 }

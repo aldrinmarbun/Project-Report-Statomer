@@ -69,63 +69,79 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public async void OnPostViewData(DateTime? month, DateTime? endmonth, string? material)
         {
-            endmonth = endmonth.Value.AddDays(1);
+            //endmonth = endmonth.Value.AddDays(1);
             int p = 1;
             int s = 10;
             if (_context.InspectionContext != null)
             {
-
                 //filter for material
                 if (material != null)
                 {
-                    inspectionFull = _context.
-                    InspectionContext.
-                    Where(a => a.CreationDateTime >= month && a.CreationDateTime < endmonth && a.MaterialID.Contains(material)).
-                    Join(_context.InspectionFindingContext, f => f.InspectionID, i => i.InspectionID, (f, i) =>
-                    new InspectionFull()
-                    {
-                        InspectionID = f.InspectionID,
-                        MaterialID = f.MaterialID,
-                        Description = f.Description,
-                        UnitCode = f.UnitCode,
-                        IdentifiedStockID = i.IdentifiedStockID
-                    })
-                    .AsEnumerable()
-                    .DistinctBy(a => a.InspectionID)
-                    .OrderBy(a => a.InspectionID)
-                    .ToList();
+                    inspectionFull = _context.InspectionContext
+                                            .Where(f => f.CreationDateTime >= month && f.CreationDateTime < endmonth && f.MaterialID.Contains(material))
+                                            .GroupJoin(
+                                                _context.InspectionFindingContext,   // Joining table
+                                                f => f.InspectionID,                 // Primary key
+                                                i => i.InspectionID,                 // Foreign key
+                                                (f, i) => new { f, i }               // Creating an anonymous object
+                                            )
+                                            .SelectMany(
+                                                f => f.i.DefaultIfEmpty(),           // Ensuring LEFT JOIN
+                                                (f, i) => new InspectionFull         // Selecting required fields
+                                                {
+                                                    InspectionID = f.f.InspectionID,
+                                                    MaterialID = f.f.MaterialID,
+                                                    Description = f.f.Description,
+                                                    UnitCode = f.f.UnitCode,
+                                                    IdentifiedStockID = i != null ? i.IdentifiedStockID : "No StockID",  // Handle NULL values
+                                                    CreationDateTime = f.f.CreationDateTime
+                                                }
+                                            )
+                                            .AsEnumerable()                          // Convert to in-memory processing
+                                            .DistinctBy(a => a.InspectionID)         // Apply DISTINCT equivalent
+                                            .OrderBy(a => a.InspectionID)            // Apply ORDER BY
+                                            .ToList();
                 }
-                else{
-                    //filter for no material
-                    inspectionFull = _context.
-                    InspectionContext.
-                    Where(a => a.CreationDateTime >= month && a.CreationDateTime < endmonth).
-                    Join(_context.InspectionFindingContext, f => f.InspectionID, i => i.InspectionID, (f, i) =>
-                    new InspectionFull()
-                    {
-                        InspectionID = f.InspectionID,
-                        MaterialID = f.MaterialID,
-                        Description = f.Description,
-                        UnitCode = f.UnitCode,
-                        IdentifiedStockID = i.IdentifiedStockID
-                    })
-                    .AsEnumerable()
-                    .DistinctBy(a => a.InspectionID)
-                    .OrderBy(a => a.InspectionID)
-                    .ToList();
+                else
+                {
+                    inspectionFull = _context.InspectionContext
+                        .Where(f => f.CreationDateTime >= month && f.CreationDateTime < endmonth)
+                        .GroupJoin(
+                            _context.InspectionFindingContext,   // Joining table
+                            f => f.InspectionID,                 // Primary key
+                            i => i.InspectionID,                 // Foreign key
+                            (f, i) => new { f, i }               // Creating an anonymous object
+                        )
+                        .SelectMany(
+                            f => f.i.DefaultIfEmpty(),           // Ensuring LEFT JOIN
+                            (f, i) => new InspectionFull         // Selecting required fields
+                            {
+                                InspectionID = f.f.InspectionID,
+                                MaterialID = f.f.MaterialID,
+                                Description = f.f.Description,
+                                UnitCode = f.f.UnitCode,
+                                IdentifiedStockID = i != null ? i.IdentifiedStockID : "No StockID",  // Handle NULL values
+                                CreationDateTime = f.f.CreationDateTime
+                            }
+                        )
+                        .AsEnumerable()                          // Convert to in-memory processing
+                        .DistinctBy(a => a.InspectionID)         // Apply DISTINCT equivalent
+                        .OrderBy(a => a.InspectionID)            // Apply ORDER BY
+                        .ToList();
                 }
-
                 //check if the filter get data
-                if (inspectionFull.Count() == 0) {
+                if (inspectionFull.Count() == 0)
+                {
                     Message = "No Data Matches!";
                 }
                 else
                 {
                     Message = "Filter Data Sucessfull!";
                 }
-                
+
             }
-            else{
+            else
+            {
                 Message = "No Data in Database!";
             }
 
@@ -134,5 +150,17 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             //.Take(s)
         }
 
+        public List<Report.Models.Inspection> GetInspectMaterial()
+        {
+            if (_context.InspectionContext != null && _context.InspectionContext.Count() > 0)
+            {
+                inspectdata = _context.InspectionContext.AsEnumerable().DistinctBy(a => a.MaterialID).ToList();
+            }
+            else
+            {
+                inspectdata = _context.InspectionContext.ToList();
+            }
+            return inspectdata;
+        }
     }
 }
