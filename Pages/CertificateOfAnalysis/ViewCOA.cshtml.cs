@@ -26,11 +26,11 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public void OnPostViewData(DateTime startDateInput, DateTime endDateInput, string? material) {
             if(material != null && material != "")
             {
-                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime <= endDateInput && a.MaterialID.Contains(material)).ToList();
+                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1) && a.MaterialID.Contains(material)).ToList();
             }
             else
             {
-                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime <= endDateInput).ToList();
+                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1)).ToList();
             }
         }
         public List<Report.Models.CertificateOfAnalysis> GetInspectMaterial()
