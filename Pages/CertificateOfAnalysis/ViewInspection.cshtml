@@ -30,7 +30,7 @@
             <table>
                 <tr class="rowform">
                     <td>
-                        <label>Start Date</label>
+                        <label>Start Date<span style="color: red;">*</span></label>
                         <input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" />
                     </td>
                     <td style="padding-inline:10px;">
@@ -38,10 +38,10 @@
                         -
                     </td>
                     <td>
-                        <label>End Date</label>
+                        <label>End Date<span style="color: red;">*</span></label>
                         <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" />
                     </td>
-                    <td style="padding-inline:15px;"></br><button class="btnsubmit">Get Data</button></td>
+                    <td style="padding-inline:15px;"></br><button class="btn btn-success">Get Data</button></td>
                 </tr>
             </table>
         </form>
@@ -52,20 +52,20 @@
             <table>
                 <tr class="rowform">
                     <td class="lblcol">
-                        <label for="selectedMonth">Start Date</label>
+                        <label for="selectedMonth">Start Date<span style="color: red;">*</span></label>
                     </td>
 
                     <td class="inputcol">
-                        <input type="date" class="form-control" id="month" name="month" required />
+                        <input type="date" class="form-control" id="month" name="month" style="margin-left:15px" required />
                     </td>
                 </tr>
                 <tr class="rowform">
                     <td class="lblcol">
-                        <label for="Endmonth">End Date</label>
+                        <label for="Endmonth">End Date<span style="color: red;">*</span></label>
                     </td>
 
                     <td class="inputcol">
-                        <input type="date" class="form-control" id="endmonth" name="endmonth" required />
+                        <input type="date" class="form-control" id="endmonth" name="endmonth" style="margin-left:15px" required />
                     </td>
                 </tr>
                 <tr class="rowform">
@@ -74,7 +74,7 @@
                     </td>
 
                     <td class="inputcol">
-                        <select id="material" name="material" class="form-control">
+                        <select id="material" name="material" class="form-control" style="margin-left:15px">
                             <option value="" selected> Not Selected </option>
                             @foreach (var material in Model.GetInspectMaterial())
                             {
@@ -86,7 +86,7 @@
 
                 <tr class="rowform">
                     <td class="inputcol" style="padding-left:0px;" colspan="2">
-                        <button type="submit" asp-page-handler="ViewData" class="btnsubmit">View Data</button>
+                        <button type="submit" asp-page-handler="ViewData" class="btn btn-success" style="margin-top: 15px;">View Data</button>
                     </td>
                 </tr>
             </table>
