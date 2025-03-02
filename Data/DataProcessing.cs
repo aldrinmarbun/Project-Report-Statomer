@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=DESKTOP-TEST;"
+		public static string _connectionString = @"Data Source=DESKTOP-Test\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-TEST;
         // localhost\SQLEXPRESS;
@@ -211,6 +211,8 @@ namespace Report.Data {
         }
 
 		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+
+	
 		{
             //ReportContext _context = context;
             using (var test = context)
@@ -244,6 +246,40 @@ namespace Report.Data {
 
 			return "Adjustment for Raw Material has been added";
         }
+
+		public string InsertCOA(ReportContext context, List<(string stock_Param, string coa_Param, string? Finding_Param)> Param, string InspectID1, string? InspectID2, string stockID1, string? stockID2, string PDF){
+
+			CertificateOfAnalysis newCOA = new CertificateOfAnalysis();
+			if (InspectID2 != null || InspectID2 != "") {
+                newCOA.InspectionID = InspectID1 + ";" + InspectID2;
+            }
+			else
+			{
+                newCOA.InspectionID = InspectID1;
+            }
+			newCOA.COAnum = Param[0].coa_Param;
+			if(stockID2 != null || stockID2 != "")
+			{
+				newCOA.IdentifiedStockID = stockID1 + ";" + stockID2;
+
+			}
+			else
+			{
+				newCOA.IdentifiedStockID = stockID1;
+
+            }
+			string currMaterial = context.InspectionContext.Where(a => a.InspectionID == InspectID1).Select(a => a.MaterialID).FirstOrDefault() ?? "No Material";
+			newCOA.MaterialID = currMaterial;
+			newCOA.Finding = Param[0].Finding_Param;
+			newCOA.CreationDateTime = DateTime.Now;
+			newCOA.PDF_Data = PDF ?? "<No PDF string>";
+
+			context.Add<CertificateOfAnalysis>(newCOA);
+			context.SaveChanges();
+
+			return "Sucessfull";
+
+		}
 
         public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
         {

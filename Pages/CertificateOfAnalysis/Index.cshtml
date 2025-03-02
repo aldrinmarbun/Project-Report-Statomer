@@ -33,11 +33,11 @@
     <script src="~/js/site.js"></script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <div>
-        <a asp-area="" asp-page="/Index">
+        <a asp-area="" asp-page="/COAMenu/Index">
             <i class="bi bi-arrow-left"></i>
             Back
         </a>
-        <h1 style="margin-bottom: 20px;">Certificate Of Analysis</h1>
+        <h1 style="margin-bottom: 20px;">Certificate Of Analysis - Generate Report</h1>
     </div>
 </head>
 
@@ -61,9 +61,9 @@
         height: 26px;
     }
 
-    .form-container {
-        padding-left: 10%;
-    }
+    /*     .form-container {
+            padding-left: 10%;
+        } */
 
     tr.rowform > td {
         padding-bottom: 1em;
@@ -96,7 +96,6 @@
 
 <script>
     function getValue() {
-        let checkboxes = document.getElementsByName('findingOption');
         let jsonObject = new Object();
         let optionalStockId = document.getElementById('stock2SelectField').value;
         // jsonObject.COANumber = document.getElementById('coaNum').value;
@@ -116,12 +115,20 @@
         //     }
         // }
 
-        let DocFormat = document.getElementById('format');
-        if (DocFormat == "1") {
-            result = "S57_1;S57_2;S57_3;S57_4;S57_5";
-        } else if (DocFormat == "2") { 
-            result = "S57_1;S57_2;S57_3;S57_4;S57_5;CA_38;S57_10;CA_44;CA_45;S57_8";
-        } else {
+        let DocFormat = document.getElementById('COAformat').value;
+        let checkboxes = document.getElementsByName('findingOption');
+        if (DocFormat == 1) {
+            result = "S57_1;S57_2;S57_3;S57_4;S57_5;";
+        } else if (DocFormat == 2) { 
+            result = "S57_1;S57_2;S57_3;S57_4;S57_5;CA_38;S57_10;CA_44;CA_45;S57_8;";
+        } else if (checkboxes && checkboxes.length > 0){
+            for (var i = 0; i < checkboxes.length; i++) {
+                if (checkboxes[i].checked) {
+                    result += checkboxes[i].value + ";";
+                }
+            }
+        }
+        else {
             result = "S57_1;S57_10;S57_2;S57_3;S57_4;S57_5;S57_6;S57_7;S57_8;S57_9;57_7;57_8;CA_43;CA_44;CA_45;";
         }
 
@@ -145,9 +152,9 @@
             }
         }, 500);
         
-        document.getElementById('coaNum').value = '';
-        document.getElementById('stockId').value = '';
-        document.getElementById('optionalStockId').value = '';
+        // document.getElementById('coaNum').value = '';
+        // document.getElementById('stockId').value = '';
+        // document.getElementById('optionalStockId').value = '';
 
     }
 </script>
@@ -170,51 +177,25 @@
     }
 </script>
 
-<h2 style="margin-bottom:20px; margin-top:20px;">Form Sync SAP Data</h2>
-<div class="form-container">
-    <form asp-page-handler="SyncData" method="post">
-        <table>
-            <tr class="rowform">
-                <td>
-                    <label>Start Date</label>
-                    <input class="form-control" asp-for="DateFrom" asp-format="{0:dd-MM-yyyy}" />
-                </td>
-                <td style="padding-inline:10px;">
-                    </br>
-                    -
-                </td>
-                <td>
-                    <label>End Date</label>
-                    <input class="form-control" asp-for="DateTo" asp-format="{0:dd-MM-yyyy}" />
-                </td>
-                <td style="padding-inline:15px;"></br><button class="btnsubmit">Get Data</button></td>
-            </tr>
 
-        </table>
-
-    </form>
-</div>
-
-<h2 style="margin-bottom:20px; margin-top:20px;">Form Preview</h2>
 <div class="form-container">
     <table>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="dateStart">Date Range Start</label>
+                <label for="dateStart">Date for Certificate</label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="date" id="dateStart" class="form-control" name="dateStart" value="@DateTime.Now.AddDays(-60).ToString("yyyy'-'MM'-'dd")">
+                <input type="date" id="dateStart" class="form-control" name="dateStart" value="@DateTime.Now.AddDays(-30).ToString("yyyy'-'MM'-'dd")">
             </td>
         </tr>
-        <tr class="rowform">
+@*         <tr class="rowform">
             <td class="lblcol" colspan="1">
                 <label for="dateEnd">Date Range End</label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
                 <input type="date" id="dateEnd" class="form-control" name="dateEnd" value="@DateTime.Now.ToString("yyyy'-'MM'-'dd")">
             </td>
-        </tr>
-        
+        </tr> *@
         <tr class="rowform">
             <td class="lblcol" colspan="1">
                 <label for="matInputSelect">Material ID<span style="color: red;">*</span></label>
@@ -268,12 +249,13 @@
         </tr>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="coaNum">COA Format<span style="color: red;">*</span></label>
+                <label for="COAformat">COA Format<span style="color: red;">*</span></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <select id="format" class="form-control">
-                    <option value="1" selected> 1 </option>
-                    <option value="2" > 2 </option>
+                <select id="COAformat" class="form-control">
+                    <option value="" > </option>
+                    <option value="1" selected> General </option>
+                    <option value="2" > Custom </option>
                 </select>
             </td>
         </tr>
@@ -322,7 +304,7 @@
         }
         <tr class="rowform">
             <td>
-                <button type="button" class="btn btn-primary" onclick="getValue()">Preview</button>
+                <button type="button" class="btn btn-success" onclick="getValue()">Preview</button>
             </td>
         </tr>
 
@@ -339,7 +321,7 @@
     const selectIdentifiedStockID2 = document.getElementById('stock2SelectField');
 
     const stDate = document.getElementById('dateStart');
-    const edDate = document.getElementById('dateEnd');
+    const edDate = stDate;
 
 
     // refresh identifiedStock Select --> both
@@ -383,7 +365,8 @@
         // --> the api behaviour will either send 400 BadRequest or query All Inspection Finding in the dateRange production datetime
         if (!(selectMaterialID.value == null || selectMaterialID.value == '')) {
             let compApi  = apiAddress.concat(selectMaterialID.value);
-            compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
+            // & endDate=${ edDate.value }
+                compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
                 
             console.log(` [${Date.now()}] (Log) => ${compApi}`);
                 

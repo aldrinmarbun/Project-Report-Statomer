@@ -26,6 +26,8 @@ namespace TaxIdnProject.Pages.PreviewCOA
 		private readonly ReportContext _context;
         private readonly COANumberService _coaNum;
 
+        public List<Report.Models.CertificateOfAnalysis> COA { get; set; }
+
         public IndexModel(ReportContext context, COANumberService coaNum)
 		{
 			_context = context;
@@ -125,32 +127,27 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 throw new Exception("Invalid : COA Number is empty");
             }
 
-            
-            // OnlyTake Last 4 char
-            int _c = _coaNum.getNewCOANumber(_TimeStamp);
-            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
-            formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
-
-            
-
-            CoaNumber_Param = $"{formatedCoaNumber}/STM/IC/{_TimeStamp.ToString("MMM/yyyy").ToUpper()}";
 
 
             //IdentifiedStockID Trimming
             int index1 = firstID.IndexOf(")");
             int index2 = secondID.IndexOf(")");  
             string firstIDtrim = "";
-            string secondIDtrim = "";
+            string firstInspectID = "";
+            string? secondIDtrim = "";
+            string? secondInspectID = "";
 
             if (index1 >= 0)
             {
-                firstIDtrim = firstID.Substring(index1 + 1); 
+                firstIDtrim = firstID.Substring(index1 + 1);
+                firstInspectID = firstID.Substring(1, index1 - 1);
             }
 
 
             if (index2 >= 0)
             {
-                secondIDtrim = secondID.Substring(index2 + 1); 
+                secondIDtrim = secondID.Substring(index2 + 1);
+                secondInspectID = secondID.Substring(1, index2 -1);
             }
 
             // Identified Stock List
@@ -158,14 +155,14 @@ namespace TaxIdnProject.Pages.PreviewCOA
 					.Any<Inspection>(ii => ii.IdentifiedStockID == firstIDtrim) 
 				&& !string.IsNullOrEmpty(firstIDtrim))
 			{
-				identifiedStockIDList.Add(firstIDtrim);
+				identifiedStockIDList.Add(firstID);
 			}
 
 			if (this._context.InspectionContext
 					.Any<Inspection>(ii => ii.IdentifiedStockID == secondIDtrim) 
 				&& !string.IsNullOrEmpty(secondIDtrim)) 
 			{
-				identifiedStockIDList.Add(secondIDtrim);
+				identifiedStockIDList.Add(secondID);
             }
 
 			if (identifiedStockIDList.Count == 0)
@@ -174,19 +171,23 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			}
 			else {
 				foreach (string identifiedID in identifiedStockIDList.Distinct()) {
-					List<string> inspectionIDList = this._context.InspectionContext
-													    .Where(ii => ii.IdentifiedStockID.Equals(identifiedID))
+                    int currIndex = identifiedID.IndexOf(")");
+                    string currStockID = identifiedID.Substring(index1 + 1);
+                    string currInspectID = identifiedID.Substring(1, currIndex - 1);
+                    string fomatedInspectID = currStockID + "(" + currInspectID + ")";
+                    List<string> inspectionIDList = this._context.InspectionContext
+													    .Where(ii => ii.IdentifiedStockID.Equals(currStockID) && ii.InspectionID.Equals(currInspectID))
 														.Select(ii => ii.InspectionID)
 														.ToList<string>();
 					foreach (string inspectionID in inspectionIDList) {
-						inspectionDictionary.Add(inspectionID, identifiedID);
+						inspectionDictionary.Add(inspectionID, fomatedInspectID);
 
                     }
 				}
 			}
 
 			// Is Dictionary Empty
-			if (inspectionDictionary.Count == 0)
+			if (inspectionDictionary.Count == 0)    
 			{
 				throw new Exception("Invalid : Identified Stock ID is not In Database");
 
@@ -223,7 +224,15 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
             List<string> identifiedStockInDict = inspectionDictionary.Values.Distinct<string>().ToList(); ;
 
-			if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
+            // OnlyTake Last 4 char
+            int _c = _coaNum.getNewCOANumber(_TimeStamp);
+            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
+            formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
+
+
+            CoaNumber_Param = $"{formatedCoaNumber}/STM/IC/{_TimeStamp.ToString("MMM/yyyy").ToUpper()}";
+
+            if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count == 1)
 			{
                 string key_Inspection = inspectionDictionary.Keys.ToList<string>().First();
                 // Simple
@@ -255,7 +264,8 @@ namespace TaxIdnProject.Pages.PreviewCOA
             else if (identifiedStockInDict.Count == 2 && inspectionDictionary.Count == 2) {
 				// Loop through
 				foreach (KeyValuePair<string, string> pair in inspectionDictionary) {
-					IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+                    //IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
+                    IdentifiedStock_Param += $"{pair.Value};";
                 }
 				IdentifiedStock_Param = IdentifiedStock_Param.TrimEnd(';');
                 k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
@@ -266,8 +276,10 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
 
             this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(k));
-            this.Title = $"Certificate of Analysis - {coaNumber}";
-
+            string PDF_File = this.Base64Str;
+            DataProcessing p = new DataProcessing();
+            string result = p.InsertCOA(_context, k, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
+            this.Title = $"Certificate of Analysis - {CoaNumber_Param}";
 
 
             return null;
@@ -374,7 +386,10 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
                 return MergePdf(pdfs);
             }
+
+
             
+
             // Incase it all fails
             // Return empty byte aray
             return new byte[] { };

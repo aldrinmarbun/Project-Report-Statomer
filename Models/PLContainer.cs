@@ -1791,6 +1791,11 @@ namespace Report.Models
 
     public class InspectionFull
     {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
         [Column(TypeName = "varchar(16)")]
         public string InspectionID { get; set; }
 
@@ -1805,7 +1810,7 @@ namespace Report.Models
         public string UnitCode { get; set; }
 
         [Column(TypeName = "varchar(32)")]
-        public string IdentifiedStockID { get; set; }
+        public string? IdentifiedStockID { get; set; }
 
         [Column(TypeName = "varchar(32)")]
         public string FindingName { get; set; }
@@ -1816,6 +1821,36 @@ namespace Report.Models
         public DateTime? CreationDateTime { get; set; }
     }
 
+    public class CertificateOfAnalysis {
+
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "varchar32")]
+        public string COAnum { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string InspectionID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string IdentifiedStockID { get; set; }
+
+        [Column(TypeName = "varchar(MAX)")]
+        public string MaterialID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string Finding { get; set; }
+
+        public DateTime CreationDateTime { get; set; }
+
+        [Column(TypeName = "varchar(MAX)")]
+        public string? PDF_Data { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? isPDF_Exist { get; set; }
+    }
     public class tbInspectionMaster {
         // Maintained manually 
         // Must be manually configured
@@ -1824,6 +1859,7 @@ namespace Report.Models
         [Column(TypeName = "int")]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; } 
+
         [Column(TypeName = "varchar(32)")]
         public string? FindingCode { get; set; }
 
