@@ -2,7 +2,7 @@
 @using Report.Models;
 @model TaxIdnProject.Pages.CertificateOfAnalysis.IndexModel
 @{
-    ViewData["Title"] = "Certificate Of Analysis";
+    ViewData["Title"] = "Generate Certificate Of Analysis";
 }
 
 @* @if (ViewData["WarningMessage"] != null)
@@ -185,15 +185,15 @@
                 <label for="dateStart">Date for 1st StockID</label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="date" id="date1" class="form-control" name="date1" value="@DateTime.Now.AddDays(-30).ToString("yyyy'-'MM'-'dd")">
+                <input type="date" id="date1" class="form-control" name="date1" value="@DateTime.Now.ToString("yyyy'-'MM'-'dd")">
             </td>
         </tr>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="stockSelectField">1st Identified Stock ID<span style="color: red;">*</span></label>
+                <label for="stockFirstSelectField">1st Identified Stock ID<span style="color: red;">*</span></label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <select id="stockSelectField" required class="form-control">
+                <select id="stockFirstSelectField" required class="form-control">
                     <option value="" selected disabled hidden> Pilih Identified Stock... </option>
                 </select>
             </td>
@@ -203,15 +203,15 @@
                 <label for="dateStart">Date for 2nd StockID</label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <input type="date" id="date2" class="form-control" name="date2">
+                <input type="date" id="date2" class="form-control" name="date2" value="">
             </td>
         </tr>
         <tr class="rowform">
             <td class="lblcol" colspan="1">
-                <label for="stockSelectField">2nd Identified Stock ID</label>
+                <label for="stockSecondSelectField">2nd Identified Stock ID</label>
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
-                <select id="stockSelectField" required class="form-control">
+                <select id="stockSecondSelectField" required class="form-control">
                     <option value="" selected disabled hidden> Pilih Identified Stock... </option>
                 </select>
             </td>
@@ -230,7 +230,7 @@
             </td>
             <td class="inputcol" colspan="4" style="float: right;">
                 <select id="COAformat" class="form-control">
-                    <option value="" > </option>
+                    <option value="" hidden disabled> </option>
                     <option value="1" selected> General </option>
                     <option value="2" > Custom </option>
                 </select>
@@ -246,10 +246,10 @@
                 containerUname.Add(finding);
                 if (containerUname.Count == 4)
                 {
-                                                                                                    <tr>
-                                                                                                        @foreach (tbInspectionMaster name in containerUname)
+                    <tr>
+                    @foreach (tbInspectionMaster name in containerUname)
                         {
-                                                                                                            <td style="padding-inline:5px;">
+                         <td style="padding-inline:5px;">
                                                                                                                 <label style="margin-bottom:10px">
                                                                                                                     <input type="checkbox" name="findingOption" value="@name.FindingCode" style="margin-bottom:10px; margin-right:5px;"> @name.FindingName
                                                                                                                 </label>
@@ -264,7 +264,7 @@
 
             if (containerUname.Count > 0)
             {
-                                                                                                <tr>
+                <tr>
                                                                                                     @foreach (tbInspectionMaster name in containerUname)
                     {
                                                                                                         <td style="padding-inline:5px;">
@@ -280,8 +280,11 @@
 
         }
         <tr class="rowform">
-            <td>
+            <td class="lblcol" colspan="1">
                 <button type="button" class="btn btn-success" onclick="getValue()">Preview</button>
+            </td>
+            <td class ="lblcol" colspan="1">
+                <button type="button" class="btn btn-danger" onclick="resetForm()"> Reset Form </button>
             </td>
         </tr>
 
@@ -290,75 +293,74 @@
 
 
 <script>
-    let apiAddress = @Model.getIdentifiedStockbyMatURL;
+    let apiAddress = @Model.getIdentifiedStockbyDate;
+   
 
 
-    const selectMaterialID = document.getElementById('matInputSelect');
-    const selectIdentifiedStockID = document.getElementById('stockSelectField');
-    const selectIdentifiedStockID2 = document.getElementById('stock2SelectField');
+    // const selectMaterialID = document.getElementById('matInputSelect');
 
-    const stDate = document.getElementById('dateStart');
-    const edDate = stDate;
+    const selectDate1 = document.getElementById('date1');
+    const selectDate2 = document.getElementById('date2');
 
 
-    // refresh identifiedStock Select --> both
-    // Klo ada listener pasti ada Emmiter
-    // Pke dispatchEvent -> raw JS
-    const identifiedStockRefreshEmitter = () => {
-            console.log("Try to trigger event change on matInputSelect");
-            selectMaterialID.dispatchEvent(new Event('change'));
-    };
+    const selectIdentifiedStockID = document.getElementById('stockFirstSelectField');
+    const selectIdentifiedStockID2 = document.getElementById('stockSecondSelectField');
 
 
-    // Add intervention on if it invalid 
-    // eg startingDate > endingDate
-    // etc.
-    stDate.addEventListener('change', () => {
-            if (!(selectMaterialID.value === null || selectMaterialID.value === '')) {
-                console.log("Starting date changed, Trigger IdentifiedStockID update");
-                identifiedStockRefreshEmitter();
-            }
-            
-    });
 
-    edDate.addEventListener('change', () => {
-            if (!(selectMaterialID.value === null || selectMaterialID.value === '')) {
-                console.log("Ending date changed, Trigger IdentifiedStockID update");
-                identifiedStockRefreshEmitter();
-            }
-    });
-    
-
-    
-
-    // Material ID -> Select
-    selectMaterialID.addEventListener('change', async () => {
+    // On change -> Date1
+    selectDate1.addEventListener('change', async () => {
         resetStock1();
+        let compApi  = apiAddress.concat(`?date=${selectDate1.value}`);
+        console.log(` [${Date.now()}] (Log) => ${compApi}`);
+        await fetch(compApi)
+             .then(res => res.json())
+             .then(data => {
+                // console.log(data);
+                for (let i = 0; i < data.length; i++) {
+                    let currData = JSON.parse(data[i]);
+                    // console.log(data[i]);
+
+                    let options = document.createElement('option');
+                    // [temp] Ini text nya nunjukin semua data
+                    // Seharusnya lebih singkat tapi udah malem gk tau gw
+                    // Pke options.title ==> untuk pas hover ada bubble suggestion nya
+                    // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
+                    // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
+                    // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
+                    // Pas di hover option nya keliatan title nya
+
+                    // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
+                    // semoga user perhatian
+                    options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) [${currData.MaterialID}] - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                    options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+
+                    selectIdentifiedStockID.appendChild(options);
+                    // selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                }
+             }).catch(err => {console.log(`error : ${err}`)});
+    
+    });
+
+    // On change -> Date1
+    selectDate2.addEventListener('change', async () => {
         resetStock2();
 
-        // incase preview clicked selectMaterialID.value should reset to ""
-        // using $("#matInputSelect option[value='']").prop('selected', true);
-        // and not refresh Stock1 and stock2 field using ajax since it will result to a bad response from API
-        // --> the api behaviour will either send 400 BadRequest or query All Inspection Finding in the dateRange production datetime
-        if (!(selectMaterialID.value == null || selectMaterialID.value == '')) {
-            let compApi  = apiAddress.concat(selectMaterialID.value);
-            // & endDate=${ edDate.value }
-                compApi = compApi.concat(`?startDate=${stDate.value}&endDate=${edDate.value}`)
-                
+        // it changed to oher than '' == null
+        if (selectDate2.value != '') {
+            let compApi  = apiAddress.concat(`?date=${selectDate2.value}`);
             console.log(` [${Date.now()}] (Log) => ${compApi}`);
-                
             await fetch(compApi)
-                .then(res => res.json())
-                .then(data => {
-                    console.log(data);
+                 .then(res => res.json())
+                 .then(data => {
+                    // console.log(data);
                     for (let i = 0; i < data.length; i++) {
                         let currData = JSON.parse(data[i]);
-                        console.log(data[i]);
+                        // console.log(data[i]);
 
                         let options = document.createElement('option');
-                        // [temp] Ini text nya nunjukin semua data 
+                        // [temp] Ini text nya nunjukin semua data
                         // Seharusnya lebih singkat tapi udah malem gk tau gw
-
                         // Pke options.title ==> untuk pas hover ada bubble suggestion nya
                         // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
                         // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
@@ -367,66 +369,87 @@
 
                         // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
                         // semoga user perhatian
-                        options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                        options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) [${currData.MaterialID}] - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
                         options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
 
-                        selectIdentifiedStockID.appendChild(options);
-                        selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                        selectIdentifiedStockID2.appendChild(options);
+                        // selectIdentifiedStockID2.appendChild(options.cloneNode(true));
                     }
-                })
-            .catch(err => {console.log(`error : ${err}`)});
+                 }).catch(err => {console.log(`error : ${err}`)});
+        
         }
-
     });
 
-    // manual verification on selectIdentifiedStockID2
-    // a bit janky
-    // so it make the       #stock2SelectField (stock2)
-    // cant be chosen until #stockSelectField have a valid value
-    selectIdentifiedStockID2.addEventListener('change', () => {
-        if (!(selectIdentifiedStockID.value === null || selectIdentifiedStockID.value === '')) {
-            if (selectIdentifiedStockID.value == selectIdentifiedStockID2.value) {
-                    $("#stock2SelectField option[value='']")
-                        .prop('selected', true);
-            }
+
+    const resetForm = () => {
+
+        // resetStock1();
+        // resetStock2();
+
+        let dateNow = @DateTime.Now.ToString("yyyy'-'MM'-'dd");
+        if ($("#date1").val() == dateNow) {
+            console.log(`We reset it by button man`);
+            selectDate1.dispatchEvent(new Event('change'));
         } else {
-            // klo mau milih stock kedua sebelom stock pertama
-
-            console.log("Stock1 empty, stock2 cant be selected");
-            $("#stock2SelectField option[value='']")
-                    .prop('selected', true);
+                $("#date1").val("@DateTime.Now.ToString("yyyy'-'MM'-'dd")");
+                selectDate1.dispatchEvent(new Event('change'));
         }
+        
+        $("#date2").val("");
+
+        // Then select, disabled, and make it hidden from user
+        $("#COAformat option[value='1']")
+            .prop('selected', true);
+
+        deselectAll();
+
+
+        resetStock2();
+
+    };
+
+
     
-    });
+
+    
+
+
 
     //disabled hidden
     // Function Reset Stock1 selection
     const resetStock1 = () => {
-        // Clear it prev values then Append empty child 
-        $("#stockSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+        // Clear it prev values then Append empty child
+        $("#stockFirstSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
         
         // Then select, disabled, and make it hidden from user
-        $("#stockSelectField option[value='']")
+        $("#stockFirstSelectField option[value='']")
             .prop('selected', true)
             .prop('disabled', true)
             .prop('hidden', true);
            
         // 
-        };
+    };
 
 
     const resetStock2 = () => {
         // Clear it prev values then Append empty child
-        $("#stock2SelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+            $("#stockSecondSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
 
         // Then select, disabled, and make it hidden from user
-        $("#stock2SelectField option[value='']")
+        $("#stockSecondSelectField option[value='']")
             .prop('selected', true)
             .prop('disabled', true)
             .prop('hidden', true);
 
             //
     };
+
+    // Run it first to populate
+    window.onload = function() {
+          selectDate1.dispatchEvent(new Event('change'));
+          console.log('Page is fully loaded!');
+    };
+
 
 
 
