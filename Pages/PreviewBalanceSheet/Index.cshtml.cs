@@ -16,11 +16,11 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
         public string Title = "";
         public void OnGet(int month, int year, int monthEnd, string ReportType, string ReportOutput )
         {
-            if (month == monthEnd)
-            {
-                monthEnd = 0;
-            }
-            else if (ReportOutput == "PDF")
+            // if (month == monthEnd)
+            // {
+            //     monthEnd = 0;
+            // }
+            if (ReportOutput == "PDF")
             {
                 if (ReportType == "Detail")
                 {
