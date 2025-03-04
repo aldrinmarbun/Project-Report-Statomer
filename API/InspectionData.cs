@@ -29,6 +29,56 @@ namespace TaxIdnProject.API
             return await _context.InspectionContext.ToListAsync<Inspection>();
         }
 
+        // GET api/<InspectionData>/GetInspectionIDByDate/?q=FromQuery
+        [HttpGet("GetInspectionIDByDate")]
+        public async Task<ActionResult<IEnumerable<string>>> GetInspectionIDByDate([FromQuery] DateTime? date){
+
+
+
+            Func<Inspection, string> transformInspectionToString = ins =>
+            {
+
+                return JsonConvert.SerializeObject(new
+                {
+                    InspectionID = ins.InspectionID,
+                    IdentifiedStockID = ins.IdentifiedStockID,
+                    ProductionDateTime = ins.ProductionDateTime,
+                    Quantity = ins.InspectionQuantity,
+                    MaterialID = ins.MaterialID,
+                    MaterialGroup = ins.MaterialGroup
+                }, Formatting.Indented); ;
+            };
+
+            // Check if ProductionDate
+            // is the same as input
+            Func<Inspection, DateTime, bool> checkProductionDate = (ins, dd) =>
+            {
+                DateTime temp = ins.ProductionDateTime ?? DateTime.MinValue;
+
+                return DateOnly.FromDateTime(temp) == DateOnly.FromDateTime(dd);
+
+            };
+
+            // If date is null
+
+            DateTime usedDate = date ?? DateTime.Now;
+
+
+
+            List<string> returnResult = (_context.InspectionContext
+                                            .Where<Inspection>(ii => ii.ProductionDateTime >= usedDate 
+                                                                  && ii.ProductionDateTime <  usedDate.AddDays(1)
+                                        ))
+                                          // Exhibit B
+                                          .AsQueryable()
+                                          .OrderBy(x => x.ProductionDateTime)
+                                          .Select(ii => transformInspectionToString(ii)).ToList<string>(); ;
+
+
+            return returnResult;
+        }
+
+
         // GET api/<InspectionData>/5
         [HttpGet("GetInspectionDatabyID/{id}")]
         public async Task<ActionResult<Inspection>> Get(string id)
@@ -161,7 +211,8 @@ namespace TaxIdnProject.API
                     InspectionID = ins.InspectionID,
                     IdentifiedStockID = ins.IdentifiedStockID,
                     ProductionDateTime = ins.ProductionDateTime,
-                    Quantity = ins.InspectionQuantity
+                    Quantity = ins.InspectionQuantity,
+                    MaterialGroup = ins.MaterialGroup
                 }, Formatting.Indented); ;
             };
 
