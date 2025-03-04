@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Drawing.Charts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -67,7 +68,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         //}
 
-        public async void OnPostViewData(DateTime? month, DateTime? endmonth, string? material)
+        public void OnPostViewData(DateTime? month, DateTime? endmonth, string? material)
         {
             //endmonth = endmonth.Value.AddDays(1);
             int p = 1;
@@ -93,7 +94,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                                     MaterialID = f.f.MaterialID,
                                                     Description = f.f.Description,
                                                     UnitCode = f.f.UnitCode,
-                                                    IdentifiedStockID = i != null ? i.IdentifiedStockID : "No StockID",  // Handle NULL values
+                                                    IdentifiedStockID = f.f.IdentifiedStockID ?? "Stock Empty",  // Handle NULL values
+                                                    isFindingExist = (i.InspectionID != null) ? "Finding Exist" : "Finding Not Exist",
                                                     CreationDateTime = f.f.CreationDateTime
                                                 }
                                             )
@@ -120,7 +122,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                 MaterialID = f.f.MaterialID,
                                 Description = f.f.Description,
                                 UnitCode = f.f.UnitCode,
-                                IdentifiedStockID = i != null ? i.IdentifiedStockID : "No StockID",  // Handle NULL values
+                                IdentifiedStockID = f.f.IdentifiedStockID ?? "Stock Empty",   // Handle NULL values
+                                isFindingExist = (i.InspectionID != null) ? "Finding Exist" : "Finding Not Exist",
                                 CreationDateTime = f.f.CreationDateTime
                             }
                         )
@@ -132,17 +135,18 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 //check if the filter get data
                 if (inspectionFull.Count() == 0)
                 {
-                    Message = "No Data Matches!";
+                    //Message = "No Data Matches!";
+                    ViewData["Message"] = "No Data Matches!";
                 }
                 else
                 {
-                    Message = "Filter Data Sucessfull!";
+                    ViewData["Message"] = "Filter Data Successful";
                 }
 
             }
             else
             {
-                Message = "No Data in Database!";
+                ViewData["Message"] = "No Data in Database";
             }
 
             //return RedirectToPage("/CertificateOfAnalysis/ViewInspection");
