@@ -44,7 +44,7 @@ namespace Report.Data {
 
 		public static string _connectionString = @"Data Source=DESKTOP-Test\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
-        // DESKTOP-TEST;
+        // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
         // SVR-SAP02\STMSERVER2022 for prod connection string
 
