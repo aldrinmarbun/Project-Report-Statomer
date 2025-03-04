@@ -66,8 +66,9 @@ namespace TaxIdnProject.API
 
 
             List<string> returnResult = (_context.InspectionContext
-                                            .Where<Inspection>(ii => ii.ProductionDateTime >= usedDate 
-                                                                  && ii.ProductionDateTime <  usedDate.AddDays(1)
+                                            .Where<Inspection>(ii => !string.IsNullOrEmpty(ii.IdentifiedStockID) 
+                                                                  && ii.ProductionDateTime >= usedDate
+                                                                  && ii.ProductionDateTime < usedDate.AddDays(1)
                                         ))
                                           // Exhibit B
                                           .AsQueryable()
