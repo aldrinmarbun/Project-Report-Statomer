@@ -8017,38 +8017,39 @@ namespace Report.Data
                         string currencyCode  = entryData.Value<string?>("UCOPEN_AMT") ?? default;
                         string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
 
-                        //  301	Goods Receipt from Supplier					[ IN]
-                        if (transactionTypeCode.Equals("301"))
-                        {
-                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+                        // //  301	Goods Receipt from Supplier					[ IN]
+                        // if (transactionTypeCode.Equals("301"))
+                        // {
+                        //     (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
 
-                            if (x.amount.HasValue)
-                            {
-                                InBalance_AMT = x.amount.GetValueOrDefault();
-                            }
+                        //     if (x.amount.HasValue)
+                        //     {
+                        //         InBalance_AMT = x.amount.GetValueOrDefault();
+                        //     }
 
-                            if (x.qty.HasValue)
-                            {
-                                InBalance_QTY = x.qty.GetValueOrDefault();
-                            }
-                        }
-                        // 344	Goods Issue for Production					[OUT]
-                        // 345	Goods Issue for Consumption					[OUT]  --> GL Line Item Might be Emtpy
-                        //else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
-                        else if (transactionTypeCode.Equals("344"))
-                        {
-                            (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+                        //     if (x.qty.HasValue)
+                        //     {
+                        //         InBalance_QTY = x.qty.GetValueOrDefault();
+                        //     }
+                        // }
+                        // // 344	Goods Issue for Production					[OUT]
+                        // // 345	Goods Issue for Consumption					[OUT]  --> GL Line Item Might be Emtpy
+                        // //else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        // else if (transactionTypeCode.Equals("344"))
+                        // {
+                        //     (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
 
-                            if (x.amount.HasValue)
-                            {
-                                OutBalance_AMT = x.amount.GetValueOrDefault();
-                            }
+                        //     if (x.amount.HasValue)
+                        //     {
+                        //         OutBalance_AMT = x.amount.GetValueOrDefault();
+                        //     }
 
-                            if (x.qty.HasValue)
-                            {
-                                OutBalance_QTY = x.qty.GetValueOrDefault();
-                            }
-                        }
+                        //     if (x.qty.HasValue)
+                        //     {
+                        //         OutBalance_QTY = x.qty.GetValueOrDefault();
+                        //     }
+                        // }
+
 
                         bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
