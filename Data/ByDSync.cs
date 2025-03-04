@@ -8882,6 +8882,8 @@ namespace Report.Data
 
                             // RAW Json Parsing
                             inspectionData.IdentifiedStockID = entryData.Value<string>("ID1") ?? "NO STOCK ID";
+                            string materialID = entryData.Value<string>("ProductID");
+                            inspectionData.MaterialGroup = this.taxcontext.ProductGroupContext.Where(a => a.MaterialID == materialID).Select(a => a.MaterialGroup).FirstOrDefault() ?? "?? No Material Group ??";
                             inspectionData.MaterialID = entryData.Value<string>("ProductID");
 
                             inspectionData.InspectionQuantity = entryData.Value<decimal?>("InspectionQuantity");

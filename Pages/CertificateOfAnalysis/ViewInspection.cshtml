@@ -1,15 +1,15 @@
 ﻿@page
 @model TaxIdnProject.Pages.CertificateOfAnalysis.ViewInspectionModel
 
-@if (TempData["Message"] != null)
+@if (ViewData["Message"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@TempData["Message"]");
+            alert("@ViewData["Message"]");
         }
-        window.onunload = function () {
+@*         window.onunload = function () {
             window.location.reload();
-        }
+        } *@
     </script>
 }
 <head>
@@ -102,6 +102,8 @@
                         <th scope="col">Description</th>
                         <th scope="col">Unit Code</th>
                         <th scope="col">Identified Stock ID</th>
+                        <th scope="col">Finding Exist</th>
+                        <th scope="col">Creation Date Time</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -113,6 +115,8 @@
                             <td> @inspect.Description </td>
                             <td> @inspect.UnitCode </td>
                             <td> @inspect.IdentifiedStockID </td>
+                            <td> @inspect.isFindingExist </td>
+                            <td> @inspect.CreationDateTime </td>
                         </tr>
                     }
                 </tbody>

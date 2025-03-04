@@ -85,7 +85,14 @@
                         <td>@data.IdentifiedStockID</td>
                         <td>@getMaterialText.MaterialDesc</td>
                         <td>@data.CreationDateTime</td>
-                        <td><button class="btnsubmit" onclick="showArchive(`@data.COAnum`)">View</button></td>
+                        @if (data.PDF_Data != null)
+                        {
+                            <td><button class="btnsubmit" onclick="showArchive(`@data.COAnum`)">View</button></td>
+                        }
+                        else{
+                            <td>?? No PDF Data ??</td>
+                        }
+
                     </tr>
                 }
             </tbody>
