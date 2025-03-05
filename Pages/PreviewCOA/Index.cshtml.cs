@@ -203,9 +203,9 @@ namespace TaxIdnProject.Pages.PreviewCOA
 					currInspectionID = inspectionID;
 				}
 				else {
-                    string a = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == currInspectionID)?.Single<Inspection>()?.MaterialID ?? "a";
-                    string bb = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == inspectionID)?.Single<Inspection>()?.MaterialID ?? "b";
-                    isGradeValid = isGradeValid && (bb.Equals(a));
+                    string item1MaterialGroup = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == currInspectionID)?.Single<Inspection>()?.MaterialGroup ?? "a";
+                    string item2MaterialGroup = this._context.InspectionContext.Where<Inspection>(ii => ii.InspectionID == inspectionID)?.Single<Inspection>()?.MaterialGroup ?? "b";
+                    isGradeValid = isGradeValid && (item2MaterialGroup.Equals(item1MaterialGroup));
 					currInspectionID = inspectionID;
 				}
 
@@ -214,19 +214,19 @@ namespace TaxIdnProject.Pages.PreviewCOA
 			// If grade  not valid throw error
 			if (!isGradeValid) { 
 				
-				throw new Exception(" Identified Stocks need to have the same grade");
+				throw new Exception(" Identified Stocks need to have the same material group");
 			
 			}
 
 
-            List<(string stock_Param, string coa_Param, string? Finding_Param)> k = new List<(string stock_Param, string coa_Param, string? Finding_Param)>();
+            List<(string stock_Param, string coa_Param, string? Finding_Param)> parameterList = new List<(string stock_Param, string coa_Param, string? Finding_Param)>();
 
 
             List<string> identifiedStockInDict = inspectionDictionary.Values.Distinct<string>().ToList(); ;
 
             // OnlyTake Last 4 char
-            int _c = _coaNum.getNewCOANumber(_TimeStamp);
-            string formatedCoaNumber = $"0000000000000{_c.ToString()}";
+            int _generatedCOANumber = _coaNum.getNewCOANumber(_TimeStamp);
+            string formatedCoaNumber = $"0000000000000{_generatedCOANumber.ToString()}";
             formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
 
 
@@ -241,7 +241,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
 
                 foreach (KeyValuePair<string, string> pair in inspectionDictionary) {}
 
-				k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+				parameterList.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
 			}
             else if (identifiedStockInDict.Count == 1 && inspectionDictionary.Count > 1)
             {
@@ -253,7 +253,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
 					tempStockContainer.Add($"{pair.Value}({pair.Key});");
 					if (tempStockContainer.Count == 2) {
 						IdentifiedStock_Param = (tempStockContainer[0] + tempStockContainer[1]).TrimEnd(';');
-						k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+						parameterList.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
                         IdentifiedStock_Param = "";
 						tempStockContainer = new List<string>();
 					}
@@ -268,17 +268,17 @@ namespace TaxIdnProject.Pages.PreviewCOA
                     IdentifiedStock_Param += $"{pair.Value};";
                 }
 				IdentifiedStock_Param = IdentifiedStock_Param.TrimEnd(';');
-                k.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
+                parameterList.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
 
             } else {
 				throw new Exception("Error, One or More Identified ID inputed consist of more than one Inspection ID");
 			}
 
 
-            this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(k));
+            this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(parameterList));
             string PDF_File = this.Base64Str;
             DataProcessing p = new DataProcessing();
-            string result = p.InsertCOA(_context, k, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
+            string result = p.InsertCOA(_context, parameterList, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
             this.Title = $"Certificate of Analysis - {CoaNumber_Param}";
 
 
