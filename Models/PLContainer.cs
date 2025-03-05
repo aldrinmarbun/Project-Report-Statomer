@@ -1821,10 +1821,12 @@ namespace Report.Models
         [Column(TypeName = "varchar(32)")]
         public string? FindingValue { get; set; }
 
+
         [Column(TypeName = "varchar(32)")]
         public string? isFindingExist {  get; set; }
 
         public DateTime? CreationDateTime { get; set; }
+        public DateTime? ProductionDateTime { get; set; }
     }
 
     public class CertificateOfAnalysis {

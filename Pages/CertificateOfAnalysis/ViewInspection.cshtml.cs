@@ -1,4 +1,5 @@
 using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.InkML;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -37,20 +38,52 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public IEnumerable<InspectionFull>? fullinspect;
 
         private readonly ReportContext _context;
+        public List<tbInspectionMaster> findingmaster { get; set; }
+        public List<string> materialSuggestion { get; set; }
+
+        public string getIdentifiedStockbyDate { get; set; }
+        public List<(string findingCode, string findingName)> findingCodeName { get; set; }
 
         public ViewInspectionModel(ReportContext context)
         {
+            findingCodeName = new List<(string findingCode, string findingName)>();
             _context = context;
+
+            //this.getIdentifiedStockbyDate = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionIDByDate`";
+            findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
+            foreach (tbInspectionMaster a in findingmaster)
+            {
+                Console.WriteLine($"{a}, {a.FindingName}, {a.FindingName}");
+                findingCodeName.Add((findingCode: a.FindingCode, findingName: a.FindingName));
+
+            }
+            Console.WriteLine("A");
+
+        }
+
+        public void OnGet()
+        {
+            //findingCodeName = new List<(string findingCode, string findingName)>();
+            //this.getIdentifiedStockbyMatURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetIDbyMaterial/v2/`";
+            this.getIdentifiedStockbyDate = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionIDByDate`";
+            this.materialSuggestion = this._context.InspectionContext.Select(ii => ii.MaterialID).Distinct().OrderBy(x => x).ToList();
+            //findingCodeName = new List<(string findingCode, string findingName)>();
+            findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
+            //foreach (tbInspectionMaster a in findingmaster)
+            //{
+            //    Console.WriteLine("A");
+            //    findingCodeName.Append<(string findingCode, string findingName)>((findingCode: a.FindingCode, findingName: a.FindingName));
+
+            //}
+            //Console.WriteLine("A");
 
         }
 
         public ActionResult OnPostSyncData()
         {
-            // DateOnly tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
-            // DateOnly tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue;
 
             ByDSync byDSync = new ByDSync(_context);
-
+            this.getIdentifiedStockbyDate = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionIDByDate`";
             Task a = byDSync.getInspectionData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo));
             a.Wait();
 
@@ -70,7 +103,15 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public void OnPostViewData(DateTime? month, DateTime? endmonth, string? material)
         {
+            //findingCodeName = new List<(string findingCode, string findingName)>();
+            //findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
+            //foreach (tbInspectionMaster a in findingmaster)
+            //{
+            //    findingCodeName.Append<(string findingCode, string findingName)>((findingCode: a.FindingCode, findingName: a.FindingName));
+
+            //}
             //endmonth = endmonth.Value.AddDays(1);
+            this.getIdentifiedStockbyDate = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionIDByDate`";
             int p = 1;
             int s = 10;
             if (_context.InspectionContext != null)
@@ -79,7 +120,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 if (material != null)
                 {
                     inspectionFull = _context.InspectionContext
-                                            .Where(f => f.CreationDateTime >= month && f.CreationDateTime < endmonth && f.MaterialID.Contains(material))
+                                            .Where(f => f.ProductionDateTime >= month 
+                                                     && f.ProductionDateTime < endmonth.Value.AddDays(1) 
+                                                     && f.MaterialGroup.Contains(material))
                                             .GroupJoin(
                                                 _context.InspectionFindingContext,   // Joining table
                                                 f => f.InspectionID,                 // Primary key
@@ -96,7 +139,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                                     UnitCode = f.f.UnitCode,
                                                     IdentifiedStockID = f.f.IdentifiedStockID ?? "Stock Empty",  // Handle NULL values
                                                     isFindingExist = (i.InspectionID != null) ? "Finding Exist" : "Finding Not Exist",
-                                                    CreationDateTime = f.f.CreationDateTime
+                                                    CreationDateTime = f.f.CreationDateTime,
+                                                    ProductionDateTime = f.f.ProductionDateTime
                                                 }
                                             )
                                             .AsEnumerable()                          // Convert to in-memory processing
@@ -107,7 +151,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 else
                 {
                     inspectionFull = _context.InspectionContext
-                        .Where(f => f.CreationDateTime >= month && f.CreationDateTime < endmonth)
+                        .Where(f => f.ProductionDateTime >= month && f.ProductionDateTime < endmonth.Value.AddDays(1))
                         .GroupJoin(
                             _context.InspectionFindingContext,   // Joining table
                             f => f.InspectionID,                 // Primary key
@@ -124,7 +168,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                 UnitCode = f.f.UnitCode,
                                 IdentifiedStockID = f.f.IdentifiedStockID ?? "Stock Empty",   // Handle NULL values
                                 isFindingExist = (i.InspectionID != null) ? "Finding Exist" : "Finding Not Exist",
-                                CreationDateTime = f.f.CreationDateTime
+                                CreationDateTime = f.f.CreationDateTime,
+                                ProductionDateTime = f.f.ProductionDateTime
                             }
                         )
                         .AsEnumerable()                          // Convert to in-memory processing
@@ -159,6 +204,19 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             if (_context.InspectionContext != null && _context.InspectionContext.Count() > 0)
             {
                 inspectdata = _context.InspectionContext.AsEnumerable().DistinctBy(a => a.MaterialID).ToList();
+            }
+            else
+            {
+                inspectdata = _context.InspectionContext.ToList();
+            }
+            return inspectdata;
+        }
+
+        public List<Report.Models.Inspection> GetInspectMaterialGroup()
+        {
+            if (_context.InspectionContext != null && _context.InspectionContext.Count() > 0)
+            {
+                inspectdata = _context.InspectionContext.AsEnumerable().DistinctBy(a => a.MaterialGroup).ToList();
             }
             else
             {

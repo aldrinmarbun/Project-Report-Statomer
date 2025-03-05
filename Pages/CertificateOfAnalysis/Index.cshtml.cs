@@ -21,6 +21,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         private readonly ReportContext _context;
         public List<tbInspectionMaster> findingmaster { get; set; }
 
+        public List<(string findingCode, string findingName)> findingCodeName { get; set; }
+
         public List<string> uniqueFinding { get; set; }
         public List<string> tempcontainer { get; set; }
 
@@ -35,10 +37,16 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public void OnGet()
         {
+            findingCodeName = new List<(string findingCode, string findingName)>();
             //this.getIdentifiedStockbyMatURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetIDbyMaterial/v2/`";
             this.getIdentifiedStockbyDate = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionIDByDate`";
             this.materialSuggestion = this._context.InspectionContext.Select(ii => ii.MaterialID).Distinct().OrderBy(x => x).ToList();
             findingmaster = _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList();
+            foreach (tbInspectionMaster a in findingmaster) {
+                findingCodeName.Append<(string findingCode, string FindingName)>((findingCode: a.FindingCode, findingName: a.FindingName));
+            
+            }
+            Console.WriteLine("a");
         }
 
         //public ActionResult OnPostSyncData()
