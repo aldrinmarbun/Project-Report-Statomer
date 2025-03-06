@@ -237,7 +237,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 string key_Inspection = inspectionDictionary.Keys.ToList<string>().First();
                 // Simple
                 //IdentifiedStock_Param += $"{inspectionDictionary[identifiedStockInDict.First<string>()]}({identifiedStockInDict.First<string>()})";
-                IdentifiedStock_Param = $"{inspectionDictionary[key_Inspection]}({key_Inspection})";
+                IdentifiedStock_Param = $"{inspectionDictionary[key_Inspection]}";
 
                 foreach (KeyValuePair<string, string> pair in inspectionDictionary) {}
 
@@ -250,7 +250,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
                 foreach (KeyValuePair<string, string> pair in inspectionDictionary)
                 {
                     //IdentifiedStock_Param += $"{pair.Value}({pair.Key});";
-					tempStockContainer.Add($"{pair.Value}({pair.Key});");
+					tempStockContainer.Add($"{pair.Value};");
 					if (tempStockContainer.Count == 2) {
 						IdentifiedStock_Param = (tempStockContainer[0] + tempStockContainer[1]).TrimEnd(';');
 						parameterList.Add((stock_Param: IdentifiedStock_Param, coa_Param: CoaNumber_Param, Finding_Param: FindingNames_Param));
