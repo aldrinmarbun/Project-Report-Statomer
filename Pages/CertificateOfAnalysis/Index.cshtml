@@ -97,15 +97,15 @@
 <script>
     function getValue() {
         let jsonObject = new Object();
-        let optionalStockId = document.getElementById('stock2SelectField').value;
+        let optionalStockId = document.getElementById('stockSecondSelectField').value;
         // jsonObject.COANumber = document.getElementById('coaNum').value;
         jsonObject.COANumber = "2";
         if (optionalStockId && optionalStockId.trim() !== "") {
-            jsonObject.optionalStockId = document.getElementById('stock2SelectField').value;
-            jsonObject.StockId = document.getElementById('stockSelectField').value;
+            jsonObject.optionalStockId = document.getElementById('stockSecondSelectField').value;
+            jsonObject.StockId = document.getElementById('stockFirstSelectField').value;
         }
         else {
-            jsonObject.StockId = document.getElementById('stockSelectField').value;
+            jsonObject.StockId = document.getElementById('stockFirstSelectField').value;
         }
         let result = "";
         // for (var i = 0; i < checkboxes.length; i++) {
