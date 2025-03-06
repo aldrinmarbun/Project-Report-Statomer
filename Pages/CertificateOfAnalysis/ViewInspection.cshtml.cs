@@ -177,6 +177,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                         .OrderBy(a => a.InspectionID)            // Apply ORDER BY
                         .ToList();
                 }
+
+                inspectionFull = inspectionFull.Where<InspectionFull>(ii => !string.IsNullOrEmpty(ii.IdentifiedStockID)).ToList();
                 //check if the filter get data
                 if (inspectionFull.Count() == 0)
                 {
