@@ -39,8 +39,8 @@
         }
 
         .dataTable {
-            display: table;
-            height: 500px;
+            /* display: table; */
+            height: auto;
             overflow-y: auto;
             width: 100%;
 
@@ -204,17 +204,17 @@
 
         @if (Model.inspectionFull != null)
         {
-@*             <div>
-                <form style="display:flex; gap:1rem; float:right">
+            <div>
+                <div style="display:flex; gap:1rem; float:right">
                     <input id="filterTextInput" class="form-control" type="text" value="" placeholder="Input filter...." />
-                    <button id="filterButton" class="btn btn-success" onclick="filterTable">Filter</button>
-                    <button id="resetButton" class="btn btn-danger" onclick="resetFilter">Reset</button>
-                </form>
-            </div> *@
+                    <button id="filterButton" class="btn btn-success" onclick="filterTable()">Filter</button>
+                    <button id="resetButton" class="btn btn-danger" onclick="resetFilter()">Reset</button>
+                </div>
+            </div>
             <div style="width: 100%;height: 500px;overflow-y:auto">
 
                 <table id="dataTable" class="table table-striped dataTable">
-                    <thead style="position:sticky; top:0;">
+                    <thead style="position:sticky; top:0; z-index: 1;">
                         <tr>
                             <th scope="col">Inspection ID</th>
                             <th scope="col">Material</th>
@@ -378,19 +378,51 @@
     
 
     const filterTable = () => {
-        // Reset filter first
-        resetFilter();
+        console.log(`Filter Called with :${tableFilterInput.value}`)
+
+        
+
+
+
 
         let filter = tableFilterInput.value;
         let rows = tableBody.getElementsByTagName('tr');
+
+        for (let i = 0; i <rows.length; i++) {
+            // Reset filter first
+            rows[i].classList.remove('hiddenRowInspection');
+            let cells = rows[i].getElementsByTagName('td');
+
+            let isFound = false;
+
+            for (let j =0; j<cells.length; j++) {
+                let currCell = cells[j];
+                let cellContent = currCell.textContent.trim();
+                console.log(`cellContent ${cellContent} : ${isFound}`);
+                if (cellContent.includes(filter)) {
+                    isFound = true;
+                }
+
+            }
+            
+            
+            if (!isFound){
+                rows[i].classList.add('hiddenRowInspection');
+            }
+
+        
+        }
         
     };
 
     const resetFilter = () => {
-        let dataRows = document.querySelector('.dataRowInspection');
-        dataRows.forEach(elm => {
-            elm.classList.remove('hiddenRowInspection');
-        });
+        tableFilterInput.value = "";
+        let rows = tableBody.getElementsByTagName('tr');
+
+         for (let i = 0; i <rows.length; i++) {
+            rows[i].classList.remove('hiddenRowInspection');
+         }
+
     };
 
 
