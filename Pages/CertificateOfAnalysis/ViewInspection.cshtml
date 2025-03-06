@@ -227,7 +227,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var inspect in Model.inspectionFull)
+                        @foreach (var inspect in Model.inspectionFull.OrderByDescending(ii => Convert.ToInt32(ii.InspectionID)))
                         {
                             <tr class="dataRowInspection">
                                 <td> @inspect.InspectionID </td>
