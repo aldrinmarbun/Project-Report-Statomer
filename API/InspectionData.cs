@@ -1,4 +1,5 @@
-﻿using MaintainCustInvoiceRequest;
+﻿using System.Collections;
+using MaintainCustInvoiceRequest;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -78,6 +79,47 @@ namespace TaxIdnProject.API
 
             return returnResult;
         }
+
+        // GET api/<InspectionData>/GetInspectionSuggestion/?inp=FromQuery
+        [HttpGet("GetInspectionSuggestion")]
+        public async Task<ActionResult<IEnumerable<string>>> GetInspectionSuggestion([FromQuery] string? inp,
+                                                                                     [FromQuery] string? parentInspID) {
+            if (string.IsNullOrEmpty(inp)) {
+                return new List<string>();
+            }
+
+            if (inp?.Length < 3) { 
+                return new List<string>();
+            }
+            List<string> returnResult;
+            if (string.IsNullOrEmpty(parentInspID))
+            {
+                returnResult = _context.InspectionContext
+                                .Where<Inspection>(ii => ii.IdentifiedStockID.ToUpper().Contains(inp.ToUpper()))
+                                .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
+                                .Select(ii => $"({ii.InspectionID}){ii.IdentifiedStockID}").ToList<string>();
+
+            }
+            else 
+            {
+                string parMaterialGroup = _context.InspectionContext
+                                            .Where<Inspection>(ii => ii.InspectionID.Equals(parentInspID))
+                                            .FirstOrDefault<Inspection>()?.MaterialGroup ?? "";
+
+                returnResult = _context.InspectionContext
+                                    .Where<Inspection>(ii => ii.IdentifiedStockID.ToUpper().Contains(inp.ToUpper()) 
+                                                          && ii.MaterialGroup.Contains(parMaterialGroup)
+                                                          && !ii.InspectionID.Equals(parentInspID))
+                                    .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
+                                    .Select(ii => $"({ii.InspectionID}){ii.IdentifiedStockID}").ToList<string>();
+
+            }
+
+
+            return returnResult;
+
+        }
+
 
 
         // GET api/<InspectionData>/5

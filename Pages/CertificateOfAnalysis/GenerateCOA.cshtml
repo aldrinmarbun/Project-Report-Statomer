@@ -1,0 +1,257 @@
+﻿@page
+@model TaxIdnProject.Pages.CertificateOfAnalysis.GenerateCOAModel
+@{
+    ViewData["Title"] = "Generate Certificate Of Analysis";
+}
+<head>
+    <script src="~/js/site.js"></script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Report.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/style.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <div>
+        <a asp-area="" asp-page="/COAMenu/Index">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+        <h1 style="margin-bottom: 20px;">Certificate Of Analysis - Generate Report</h1>
+    </div>
+
+    <style>
+        .accordion-header .d-flex {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .px-2 {
+            padding-left: ($spacer * .5) !important;
+            padding-right: ($spacer * .5) !important;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .label-modal {
+            width: 120px;
+            height: 26px;
+        }
+
+        .form-container {
+            padding-left: 10%;
+        }
+
+        tr.rowform > td {
+            padding-bottom: 1em;
+        }
+
+        .lblcol {
+            padding-right: 20px;
+            width: 30%;
+        }
+
+        .inputcol {
+            width: 70%;
+            padding-left: 20px;
+        }
+
+        .btnsubmit {
+            background-color: #04AA6D;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnsubmit:hover {
+                background-color: #45a049;
+            }
+
+        .formTable {
+            display:table;
+        }
+
+        .formTable > tr > td {
+            padding-inline-end:20px;
+        
+        }
+
+        .col-span-200 {
+            min-width:200px;
+        }
+
+        input, label {
+            display: block;
+        }
+
+        .flash {
+            border-color: red;
+        }
+
+        .secondaryInput {
+        }
+
+
+    </style>
+
+</head>
+<div class="form-container">
+    
+    <table class="formTable">
+        <tr>
+            <td>
+                <br>
+                IdentifiedStockID
+            </td>
+            <td class="col-span-200" colspan="1"></td>
+            <td class="inputcol">
+                <label>First Stock </label>
+                <input id="firstIDInputText" list="firstStockIDSugg" type="text" placeholder="Input IdentifiedStockID" autocomplete="on"  />
+            </td>
+            <td class="inputcol">
+                <label>Second Stock </label>
+                <input id="secondIDInputText" list="secondStockIDSugg" class="secondaryInput" type="text" placeholder="Input IdentifiedStockID" autocomplete="on" />
+            </td>
+        </tr>
+        <tr>
+            <td>
+                <br>
+                Material Group
+            </td>
+            <td class="col-span-200" colspan="1"></td>
+            <td class="inputcol" colspan="1"> HHHHh</td>
+            <td class="inputcol" colspan="1"> hhhhhh</td>
+
+
+        </tr>
+
+
+    </table>
+    
+     <datalist id="firstStockIDSugg">
+    </datalist>
+
+    <datalist id="secondStockIDSugg">
+    </datalist>
+</div>
+
+<script>
+
+    // Run it first to populate
+    window.onload = function() {
+          disableSecondInput();
+          console.log('Page is fully loaded!');
+    };
+
+    const apiAddress = @Model.getIdentifiedStockSuggestion;
+
+    const identifiedStockIDText = document.getElementById('firstIDInputText');
+    const identifiedStockID2Text = document.getElementById('secondIDInputText');
+
+    const identifiedStockIDSuggestion = document.getElementById('firstStockIDSugg');
+    const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
+    
+    const enableSecondInput = () => {
+        $('.secondaryInput').removeAttr('disabled');
+    }
+
+    const disableSecondInput = () => {
+         $('.secondaryInput').prop('disabled', true);
+         $('.secondaryInput').val = "";
+    };
+
+    identifiedStockIDText.addEventListener('input', async () =>  {
+        
+        let id1Text = identifiedStockIDText.value.trim();
+        console.log(`Input ${id1Text}:${id1Text.length}`);
+        if (id1Text.length == 0 ) {
+            // Reset
+            $('#firstStockIDSugg').empty();
+            disableSecondInput();
+        } else {
+            let compApi  = apiAddress.concat(`?inp=${id1Text}`);
+            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            await fetch(compApi)
+                 .then(res => res.json())
+                 .then(data => {
+                    for (let i = 0; i < data.length; i++) {
+                        let currData = data[i];
+                        console.log(`${i}. ${currData}`)
+                        let newOption = document.createElement('option'); // Create a new option element
+                        newOption.value = currData;
+
+                        identifiedStockIDSuggestion.appendChild(newOption);
+                    };
+                 }).catch(err => {console.log(`error : ${err}`)});
+        }
+    
+    
+    });
+
+    // Validation
+    identifiedStockIDText.addEventListener('blur', function() {
+            let datalist = document.getElementById('firstStockIDSugg');
+            let firstStockIDSuggMap = Array.from(datalist.options).map(option => option.value);
+            let inputVal = identifiedStockIDText.value.trim();
+            console.log("Lose focus", firstStockIDSuggMap.length);
+            console.log(firstStockIDSuggMap);
+
+            if (inputVal.length >= 3) {
+                if (firstStockIDSuggMap.length >  1) {
+                    if (!firstStockIDSuggMap.includes(inputVal)) {
+                        identifiedStockIDText.classList.add('flash');
+                        disableSecondInput();
+                    } else {
+                        identifiedStockIDText.classList.remove('flash');
+                        enableSecondInput();
+                    }
+
+                } else {
+                    identifiedStockIDText.classList.add('flash');
+                    disableSecondInput();
+                }
+            
+            
+            } else {
+                identifiedStockIDText.classList.remove('flash');
+                enableSecondInput();
+            } 
+
+
+
+            // messageDiv.textContent = 'Input field lost focus!';
+            // messageDiv.style.color = 'red';
+    });
+
+    identifiedStockID2Text.addEventListener('input', async () =>  {
+        let idText = identifiedStockID2Text.value.trim();
+        let parText = identifiedStockIDText.value.trim();
+        parText  = parText.substring(parText.indexOf('(')+1, parText.indexOf(')'));
+        console.log(`Here is Inspection ID ${parText}`)
+
+        console.log(`Input ${idText}:${idText.length}`);
+        if (idText.length == 0 ) {
+            // Reset
+            $('#secondStockIDSugg').empty();
+        } else {
+            let compApi  = apiAddress.concat(`?inp=${idText}&parentInspID=${parText}`);
+            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            await fetch(compApi)
+                 .then(res => res.json())
+                 .then(data => {
+                    for (let i = 0; i < data.length; i++) {
+                        let currData = data[i];
+                        console.log(`${i}. ${currData}`)
+                        let newOption = document.createElement('option'); // Create a new option element
+                        newOption.value = currData;
+
+                        identifiedStockIDSuggestion_2.appendChild(newOption);
+                    };
+                 }).catch(err => {console.log(`error : ${err}`)});
+        }
+    
+    
+    });
+
+</script>
