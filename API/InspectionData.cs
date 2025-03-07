@@ -120,7 +120,27 @@ namespace TaxIdnProject.API
 
         }
 
+        // GET api/<InspectionData>/GetMatertialGroupByInspection/?inp=FromQuery
+        [HttpGet("GetMaterialGroupByInspection")]
+        public async Task<ActionResult<string>> GetMaterialGroupByInspID([FromQuery] string? inp) {
 
+            bool isFound = !string.IsNullOrEmpty(inp) 
+                         ? this._context.InspectionContext
+                               .Any<Inspection>(_ins => _ins.InspectionID.Equals(inp)) 
+                         : false  ;
+            if (isFound) {
+                Inspection _cont = this._context.InspectionContext
+                                   .Where<Inspection>(_ins => _ins.InspectionID.Equals(inp))
+                                   .FirstOrDefault();
+                if  (_cont == null) {
+                    return NotFound();
+                } else {
+                    return $"({_cont.MaterialGroup}){_cont.MaterialID}";
+                }
+            }
+            // Not Found
+            return NotFound();
+        }
 
         // GET api/<InspectionData>/5
         [HttpGet("GetInspectionDatabyID/{id}")]

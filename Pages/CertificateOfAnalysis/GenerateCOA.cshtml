@@ -19,44 +19,57 @@
 
     <style>
         .accordion-header .d-flex {
-            width: 100%;
-            justify-content: space-between;
+        width: 100%;
+        justify-content: space-between;
         }
 
         .px-2 {
-            padding-left: ($spacer * .5) !important;
-            padding-right: ($spacer * .5) !important;
+        padding-left: ($spacer * .5) !important;
+        padding-right: ($spacer * .5) !important;
         }
 
         .center {
-            text-align: center;
+        text-align: center;
         }
 
         .label-modal {
-            width: 120px;
-            height: 26px;
+        width: 120px;
+        height: 26px;
         }
 
         .form-container {
-            padding-left: 10%;
+        padding-left: 10%;
         }
 
         tr.rowform > td {
-            padding-bottom: 1em;
+        padding-bottom: 1em;
         }
 
         .lblcol {
-            padding-right: 20px;
-            width: 30%;
+        padding-right: 20px;
+        width: 30%;
         }
 
         .inputcol {
-            width: 70%;
-            padding-left: 20px;
+        width: 70%;
+        padding-left: 20px;
         }
 
         .btnsubmit {
-            background-color: #04AA6D;
+        background-color: #04AA6D;
+        color: #FFFFFF;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        }
+
+        .btnsubmit:hover {
+        background-color: #45a049;
+        }
+
+        .btnCancel {
+            background-color: #ff0040;
             color: #FFFFFF;
             padding: 4px 12px;
             border: none;
@@ -64,66 +77,127 @@
             cursor: pointer;
         }
 
-            .btnsubmit:hover {
-                background-color: #45a049;
-            }
+            .btnCancel:hover {
+                background-color: #ff0080;
+        }
 
         .formTable {
-            display:table;
+        display:table;
         }
 
         .formTable > tr > td {
-            padding-inline-end:20px;
-        
+        padding-inline-end:20px;
+
         }
 
         .col-span-200 {
-            min-width:200px;
+        /* min-width:5%; */
+        }
+
+        .def_col {
+            width:auto;
+            border: 1px solid black;
+            word-wrap: break-word;
+            padding-inline:1em;
+            padding-bottom:.25em;
+            padding-top : .25em;
+        }
+
+        .centerUOMLabel {
+            text-align:center;
+        
         }
 
         input, label {
-            display: block;
+        display: block;
         }
 
         .flash {
-            border-color: red;
+        border-color: red;
         }
 
         .secondaryInput {
         }
 
+/*         .hiddenSummon {
+            display:none;
+        
+        } */
 
     </style>
 
 </head>
 <div class="form-container">
-    
+
     <table class="formTable">
-        <tr>
-            <td>
+        <tr class="rowform">
+            <td class="def_col">
                 <br>
                 IdentifiedStockID
             </td>
-            <td class="col-span-200" colspan="1"></td>
-            <td class="inputcol">
+            <td class="def_col" colspan="1"></td>
+            <td class="def_col">
                 <label>First Stock </label>
                 <input id="firstIDInputText" list="firstStockIDSugg" type="text" placeholder="Input IdentifiedStockID" autocomplete="on"  />
             </td>
-            <td class="inputcol">
+            <td class="def_col centerUOMLabel summonerClass">
+                <br>
+                <button class="btnsubmit" onclick="showSecondField()">Add Stock</button>
+            </td>
+            <td class="def_col hiddenSummon">
                 <label>Second Stock </label>
                 <input id="secondIDInputText" list="secondStockIDSugg" class="secondaryInput" type="text" placeholder="Input IdentifiedStockID" autocomplete="on" />
             </td>
         </tr>
         <tr>
-            <td>
-                <br>
+            <td class="def_col">
                 Material Group
             </td>
             <td class="col-span-200" colspan="1"></td>
-            <td class="inputcol" colspan="1"> HHHHh</td>
-            <td class="inputcol" colspan="1"> hhhhhh</td>
+            <td colspan="1" class="def_col"> <span id="materialGroup1"> No Data Given</span></td>
+            <td class="def_col summonerClass"></td>
+            <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2">No Data Given</span></td>
 
 
+        </tr>
+
+        <tr>
+            <td class="def_col">
+                Date
+            </td>
+            <td class="col-span-200" colspan="1"></td>
+            <td colspan="1" class="def_col"> <input type="date" id="inspDate" style="width: 100%;" value="@DateTime.Now.ToString("yyyy-MM-dd")"/></td>
+
+
+
+        </tr>
+
+        @{
+            foreach ((string findingCode, string FindingName, string FindingUOM) ff in Model.findingCodeName.OrderBy(ii => ii.FindingName))
+            {
+                string t = @ff.FindingName.Replace(' ', '_') + "_UOM";
+                string t1 = @ff.findingCode + "__1__";
+                string t2 = @ff.findingCode + "__2__";
+
+                <tr class="findingsRow">
+                    <td class ="def_col">
+                        @ff.FindingName
+                    </td>
+                    <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
+                    <td colspan="1" class="def_col"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
+                    <td class="def_col summonerClass"></td>
+                    <td colspan="1" class="def_col hiddenSummon"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
+
+
+                </tr>
+            
+            }
+
+        }
+
+        <tr>
+            <td class="def_col" style="text-align: center;"><button class="btnsubmit">Generate COA</button></td>
+            <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
         </tr>
 
 
@@ -141,10 +215,15 @@
     // Run it first to populate
     window.onload = function() {
           disableSecondInput();
+          // $(".hiddenSummon").css('display',  'none');
+          resetForm();
           console.log('Page is fully loaded!');
     };
 
+    let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+
     const apiAddress = @Model.getIdentifiedStockSuggestion;
+    const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
 
     const identifiedStockIDText = document.getElementById('firstIDInputText');
     const identifiedStockID2Text = document.getElementById('secondIDInputText');
@@ -152,13 +231,93 @@
     const identifiedStockIDSuggestion = document.getElementById('firstStockIDSugg');
     const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
     
+
+
+    // Reset all form condition and value
+    const resetForm = () => {
+        // Hide it first
+        hideSecondField();
+        resetSuggestion("firstStockIDSugg");
+        resetSuggestion("secondStockIDSugg");
+
+        identifiedStockIDText.value = "";
+        identifiedStockID2Text.value = "";
+
+        resetMaterialGroupText("materialGroup1");
+        resetMaterialGroupText("materialGroup2");
+        // reset date
+        document.getElementById('inspDate').value = currDate;
+
+    
+    };
+
+    // Reset Finding data
+
+
+    // Toggle summon
+    const showSecondField = () => {
+        $(".summonerClass").css("display", "none");
+        $(".hiddenSummon").css("display", "");
+    } 
+
+    const hideSecondField = () => {
+        $(".summonerClass").css("display", "");
+        $(".hiddenSummon").css("display", "none");
+       
+    } 
+
+
+    // Enable and Disable Second Stock Input
     const enableSecondInput = () => {
         $('.secondaryInput').removeAttr('disabled');
     }
-
     const disableSecondInput = () => {
          $('.secondaryInput').prop('disabled', true);
          $('.secondaryInput').val = "";
+    };
+
+    // Material Group Assign n Reset
+    const setMaterialGroupText = (spanID, value) => {
+        console.log(`IN set: #${spanID} : ${value}`);
+        $(`#${spanID}`).text(value);
+    };
+    const resetMaterialGroupText = (spanID) => {
+        $(`#${spanID}`).text(`No Data Given`);
+    };
+
+
+    const  resetSuggestion = (suggID) => {
+        $(`#${suggID}`).empty();
+    };
+
+    // Fetchint
+    const getMaterialGroup = async (inspectionID) => {
+        let compApi = apiAddressMaterialGroup.concat(`?inp=${inspectionID}`);
+        let returnVal = "AAAA";
+
+        await fetch(compApi)    
+              .then(res => {
+                if (res.ok) {
+                    return res.json();
+                } 
+                return Promise.reject('Not Found');
+
+              
+              })
+              .then(data => {
+                console.log(data);
+                returnVal = data;
+              })
+              .catch(err => {
+                if (err === "Not Found") {
+                    returnVal =  "No Inspection with such ID in DB"
+                } else {
+                    console.log(`error : ${err}`)
+                }
+              
+              });
+
+        return returnVal;
     };
 
     identifiedStockIDText.addEventListener('input', async () =>  {
@@ -177,7 +336,7 @@
                  .then(data => {
                     for (let i = 0; i < data.length; i++) {
                         let currData = data[i];
-                        console.log(`${i}. ${currData}`)
+                        // console.log(`${i}. ${currData}`)
                         let newOption = document.createElement('option'); // Create a new option element
                         newOption.value = currData;
 
@@ -190,7 +349,7 @@
     });
 
     // Validation
-    identifiedStockIDText.addEventListener('blur', function() {
+    identifiedStockIDText.addEventListener('blur', async function() {
             let datalist = document.getElementById('firstStockIDSugg');
             let firstStockIDSuggMap = Array.from(datalist.options).map(option => option.value);
             let inputVal = identifiedStockIDText.value.trim();
@@ -202,20 +361,26 @@
                     if (!firstStockIDSuggMap.includes(inputVal)) {
                         identifiedStockIDText.classList.add('flash');
                         disableSecondInput();
+                        resetMaterialGroupText('materialGroup1');
                     } else {
                         identifiedStockIDText.classList.remove('flash');
                         enableSecondInput();
+
+                        let _currInsID = inputVal.substring(inputVal.indexOf('(')+1, inputVal.indexOf(')'));
+                        setMaterialGroupText('materialGroup1',await getMaterialGroup(_currInsID));
                     }
 
                 } else {
                     identifiedStockIDText.classList.add('flash');
                     disableSecondInput();
+                    resetMaterialGroupText('materialGroup1');
                 }
             
             
             } else {
                 identifiedStockIDText.classList.remove('flash');
-                enableSecondInput();
+                disableSecondInput();
+                resetMaterialGroupText('materialGroup1');
             } 
 
 
@@ -242,7 +407,7 @@
                  .then(data => {
                     for (let i = 0; i < data.length; i++) {
                         let currData = data[i];
-                        console.log(`${i}. ${currData}`)
+                        // console.log(`${i}. ${currData}`)
                         let newOption = document.createElement('option'); // Create a new option element
                         newOption.value = currData;
 
