@@ -184,9 +184,9 @@
                         @ff.FindingName
                     </td>
                     <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
-                    <td colspan="1" class="def_col"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
+                    <td colspan="1" class="def_col  __1__"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
                     <td class="def_col summonerClass"></td>
-                    <td colspan="1" class="def_col hiddenSummon"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
+                    <td colspan="1" class="def_col hiddenSummon __2__"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
 
 
                 </tr>
@@ -216,8 +216,11 @@
     window.onload = function() {
           disableSecondInput();
           // $(".hiddenSummon").css('display',  'none');
+          // RESET it to empty value
           resetForm();
           console.log('Page is fully loaded!');
+
+          // resetFinding("1234567");
     };
 
     let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
@@ -248,11 +251,59 @@
         // reset date
         document.getElementById('inspDate').value = currDate;
 
-    
+        // reset Finding
+        resetFinding("__1__");
+        resetFinding("__2__");
+
     };
 
     // Reset Finding data
+    // Wastefull  but i need to  make sure
+    const resetFinding = (part) => {
+        // part --> __1__ || __2__
+        let findingRows = $(".formTable tr.findingsRow");
+        console.log(findingRows);
+        // ID of Input Elm 
+        let part1 = []
+        let part2 = []
 
+        // get Row ID
+        findingRows.each(function () {
+            // console.log($(this).attr("class"));
+            $(this).find("td").each(function () {
+                // console.log($(this).attr("class"));
+                if ($(this).attr("class").includes("__1__")) {
+                    // console.log($(this).find("input").attr("id"));
+                    part1.push($(this).find("input").attr("id"));
+                } else  if ($(this).attr("class").includes("__2__")) {
+                    // console.log($(this).find("input").attr("id"));
+                    part2.push($(this).find("input").attr("id"));
+                }
+            });
+        
+        });
+
+        // console.log(part1);
+        // console.log(part2);
+
+        if (part.includes("__1__")) {
+            part1.forEach((idP) => {
+                console.log(`${idP} -- `);
+                $(`#${idP}`).val("");
+                // $(`#${idP}`).attr("value", "");
+            
+            });
+        
+        } else if (part.includes("__2__")) {
+            part2.forEach((idP) => {
+                console.log(`${idP} -- `);
+                $(`#${idP}`).val("");
+
+            });
+        
+        }
+    
+    }
 
     // Toggle summon
     const showSecondField = () => {
