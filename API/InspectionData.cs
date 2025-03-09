@@ -82,8 +82,10 @@ namespace TaxIdnProject.API
 
         // GET api/<InspectionData>/GetInspectionSuggestion/?inp=FromQuery
         [HttpGet("GetInspectionSuggestion")]
-        public async Task<ActionResult<IEnumerable<string>>> GetInspectionSuggestion([FromQuery] string? inp,
-                                                                                     [FromQuery] string? parentInspID) {
+        public async Task<ActionResult<IEnumerable<string>>> 
+            GetInspectionSuggestion([FromQuery] string? inp, [FromQuery] string? parentInspID) {
+
+                        
             if (string.IsNullOrEmpty(inp)) {
                 return new List<string>();
             }
@@ -91,13 +93,16 @@ namespace TaxIdnProject.API
             if (inp?.Length < 3) { 
                 return new List<string>();
             }
+            // Safety Ensured by IF above
+            inp = inp?.Length > 7 ? inp.Substring(0, 7) : inp;
+
             List<string> returnResult;
             if (string.IsNullOrEmpty(parentInspID))
             {
                 returnResult = _context.InspectionContext
                                 .Where<Inspection>(ii => ii.IdentifiedStockID.ToUpper().Contains(inp.ToUpper()))
                                 .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
-                                .Select(ii => $"({ii.InspectionID}){ii.IdentifiedStockID}").ToList<string>();
+                                .Select(ii => $"{ii.IdentifiedStockID}({ii.InspectionID})").ToList<string>();
 
             }
             else 
@@ -111,7 +116,7 @@ namespace TaxIdnProject.API
                                                           && ii.MaterialGroup.Contains(parMaterialGroup)
                                                           && !ii.InspectionID.Equals(parentInspID))
                                     .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
-                                    .Select(ii => $"({ii.InspectionID}){ii.IdentifiedStockID}").ToList<string>();
+                                    .Select(ii => $"{ii.IdentifiedStockID}({ii.InspectionID})").ToList<string>();
 
             }
 
