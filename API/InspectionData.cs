@@ -125,6 +125,30 @@ namespace TaxIdnProject.API
 
         }
 
+
+        [HttpGet("GetInspectionFindingsByInsID")]
+        public async Task<ActionResult<Dictionary<string, string>>> GetInspectionFindingsByInsID([FromQuery] string? inspID) {
+
+            Dictionary<string, string> returnResult = new Dictionary<string, string>();
+
+            Func<InspectionFinding, 
+                (string? name, string? value)> 
+                packFinding = findingObject => {
+                return (findingObject.FindingName, findingObject.FindingValue);
+            };
+
+            List<(string? name, string? value)> temp = this._context.InspectionFindingContext
+                .Where<InspectionFinding>(insFin => insFin.InspectionID.Equals(inspID))
+                .Select(insFin => packFinding(insFin)).ToList();
+
+            foreach ((string? name, string? value) entry in temp) {
+                if (!string.IsNullOrEmpty(entry.name)) {
+                    returnResult[entry.name] = entry.value;
+                }
+            }
+
+            return returnResult;
+        }
         // GET api/<InspectionData>/GetMatertialGroupByInspection/?inp=FromQuery
         [HttpGet("GetMaterialGroupByInspection")]
         public async Task<ActionResult<string>> GetMaterialGroupByInspID([FromQuery] string? inp) {
