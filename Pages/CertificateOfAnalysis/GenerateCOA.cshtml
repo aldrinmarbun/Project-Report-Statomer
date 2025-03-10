@@ -309,17 +309,53 @@
         let jArray = ["__1__", "__2__"];
         jArray.forEach((item) => {
             let insObject = {};
+            let tempFindingContainer = [];
             if (item == "__1__") {
                 // $("#materialGroup1").text()
                 let inputInspectionID = identifiedStockIDText.value;;
                 insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
                 insObject.InspectionID =  inputInspectionID.substring(inputInspectionID.indexOf('(')+1, inputInspectionID.indexOf(')'));
                 
-                
+                let matGroup = $("#materialGroup1").text();
+                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf("("));
+                insObject.MaterialID = matGroup.substring(matGroup.indexOf("(")+1);
             
             } else {
-            
+                let inputInspectionID = identifiedStockID2Text.value;;
+                insObject.IdentifiedStockID = inputInspectionID.substrng(0, inputInspectionID.indexOf("("))
+                insObject.InspectionID =  inputInspectionID.substring(inputInspectionID.indexOf('(')+1, inputInspectionID.indexOf(')'));
+
+                let matGroup = $("#materialGroup2").text();
+                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf("("));
+                insObject.MaterialID = matGroup.substring(matGroup.indexOf("(")+1);
             }
+
+            let findingRows = $(".formTable tr.findingsRow");
+            findingRows.each(function () {
+                let tempFindingObjectData = {};
+                $(this).find("td").each(function () {
+                    if ($(this).index() == 0) {
+                        tempFindingObjectData.FindingName = $(this).find('span').text();
+                    } else if ($(this).index() == 1) {
+                        tempFindingObjectData.FindingUOM = $(this).find('span').text();
+                    } else if ($(this).index() == 2 && item == "__1__"){
+                        tempFindingObjectData.FindingValue = $(this).find('input').val();
+                    } else if ($(this).index() == 3 && item == "__2__") {
+                        tempFindingObjectData.FindingValue = $(this).find('input').val();
+                    } else if ($(this).index() == 4) {
+                        // Rapiin Besok
+                        tempFindingObjectData.FindingSpesification = $(this).find('select').val();
+                        tempFindingObjectData.FindingSpesification = tempFindingObjectData.FindingSpesification == "" 
+                            ? "-" 
+                            : tempFindingObjectData.FindingSpesification;
+                    }
+
+                });
+
+                findingRows.push(tempFindingObjectData);
+
+        });
+
         
         });
         
