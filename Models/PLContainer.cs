@@ -1836,7 +1836,7 @@ namespace Report.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
 
-        [Column(TypeName = "varchar32")]
+        [Column(TypeName = "varchar(32)")]
         public string COAnum { get; set; }
 
         [Column(TypeName = "varchar(16)")]

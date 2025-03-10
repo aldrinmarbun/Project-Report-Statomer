@@ -13,10 +13,12 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         private readonly ReportContext _context;
 
-        // API
+        // API n URL
         public string getIdentifiedStockSuggestion { get; set; }
         public string getMaterialGroupAPI {  get; set; }
         public string getInspectionFindingsAPI { get; set; }
+
+        public string displayCOAURL { get; set; }
 
 
         // LIST
@@ -37,6 +39,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             this.getMaterialGroupAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupByInspection/`";
             this.getInspectionFindingsAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionFindingsByInsID/`";
 
+            this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCoa/`";
 
 
             foreach (tbInspectionMaster a in _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList())

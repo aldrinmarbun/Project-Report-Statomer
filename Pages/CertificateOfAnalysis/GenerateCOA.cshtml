@@ -68,6 +68,19 @@
         background-color: #45a049;
         }
 
+        .btnInfo {
+            background-color: royalblue;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnInfo:hover {
+                background-color:skyblue;
+            }
+
         .btnCancel {
             background-color: #ff0040;
             color: #FFFFFF;
@@ -166,9 +179,9 @@
                 Material Group
             </td>
             <td class="col-span-200" colspan="1"></td>
-            <td colspan="1" class="def_col"> <span id="materialGroup1"> No Data Given</span></td>
+            <td colspan="1" class="def_col"> <span id="materialGroup1" style="font-weight:bold; "> No Data Given</span></td>
             <td class="def_col summonerClass"></td>
-            <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2">No Data Given</span></td>
+            <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2" style="font-weight:bold; ">No Data Given</span></td>
 
 
         </tr>
@@ -195,8 +208,8 @@
                 string t1 = @ff.findingCode + "__1__";
                 string t2 = @ff.findingCode + "__2__";
 
-                                                                            <tr class="findingsRow">
-                                                                                <td class ="def_col">
+                <tr class="findingsRow">
+                                   <td class ="def_col">
                                                                                     @ff.FindingName
                                                                                 </td>
                                                                                 <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
@@ -236,9 +249,12 @@
         }
 
         <tr>
-            <td class="def_col" style="text-align: center;"><button class="btnsubmit">Generate COA</button></td>
-            <td></td>
             <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
+            
+            <td class="def_col" style="text-align: center;" colspan="1">
+                <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()" disabled >Save COA</button>
+                </td>
+            
         </tr>
 
 
@@ -260,7 +276,7 @@
           // RESET it to empty value
           resetForm();
           console.log('Page is fully loaded!');
-
+          disableSaveBtn();
           // resetFinding("1234567");
     };
 
@@ -270,12 +286,50 @@
     const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
     const apiInspectionFinding = @Model.getInspectionFindingsAPI;
 
+    const urlDisplayCOA = @Model.displayCOAURL;
+
     const identifiedStockIDText = document.getElementById('firstIDInputText');
     const identifiedStockID2Text = document.getElementById('secondIDInputText');
 
     const identifiedStockIDSuggestion = document.getElementById('firstStockIDSugg');
     const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
+
+    const saveBtnElm = document.getElementById('saveCOABtn');
     
+
+    // Generate COA 
+    // Redirect
+    const generateCOA = () => {
+        
+        console.log("SaveBtn is Clicked");
+        let compURL = urlDisplayCOA;
+        let jObject = new Object();
+        
+        let inspDat = [];
+        let jArray = ["__1__", "__2__"];
+        jArray.forEach((item) => {
+            let insObject = {};
+            if (item == "__1__") {
+                // $("#materialGroup1").text()
+                let inputInspectionID = identifiedStockIDText.value;;
+                insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                insObject.InspectionID =  inputInspectionID.substring(inputInspectionID.indexOf('(')+1, inputInspectionID.indexOf(')'));
+                
+                
+            
+            } else {
+            
+            }
+        
+        });
+        
+
+        jObject.COADate = $("#inspDate").val();
+        
+
+
+
+    }
 
     // Fetch Findings by InspectionID
     const getFindingsByInsID = async (insID) => { 
@@ -426,6 +480,14 @@
          $('.secondaryInput').val = "";
     };
 
+    const enableSaveBtn = () => {
+        saveBtnElm.disabled = false;
+    }
+
+    const disableSaveBtn = () => {
+        saveBtnElm.disabled = true;
+    }
+
     // Material Group Assign n Reset
     const setMaterialGroupText = (spanID, value) => {
         console.log(`IN set: #${spanID} : ${value}`);
@@ -516,6 +578,7 @@
                         disableSecondInput();
                         resetMaterialGroupText('materialGroup1');
                         resetFinding("__1__");
+                        disableSaveBtn();
                     } else {
                         identifiedStockIDText.classList.remove('flash');
                         enableSecondInput();
@@ -525,6 +588,7 @@
 
                         // Now we will place the value in Inspection Finding
                         await populateFinding(_currInsID, "__1__");
+                        enableSaveBtn();
                     }
 
                 } else {
@@ -532,6 +596,7 @@
                     disableSecondInput();
                     resetMaterialGroupText('materialGroup1');
                     resetFinding("__1__");
+                    disableSaveBtn();
                 }
             
             
@@ -540,6 +605,7 @@
                 disableSecondInput();
                 resetMaterialGroupText('materialGroup1');
                 resetFinding("__1__");
+                disableSaveBtn();
             } 
 
 
