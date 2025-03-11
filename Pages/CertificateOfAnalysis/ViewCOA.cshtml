@@ -55,7 +55,10 @@
         <select id="material" name="material" class="form-control">
             @foreach (var material in Model.GetInspectMaterial())
             {
-            <option value=@material.MaterialID>@material.MaterialID</option>
+                int index = material.materialIdentity.IndexOf('(') + 1;
+                int index2 = material.materialIdentity.IndexOf(')') - 1;
+                string MaterialGroup = material.materialIdentity.Substring(index, index2);
+                <option value=@MaterialGroup>@MaterialGroup</option>
             }
         </select>
         <button type="submit" class="btn btn-success" asp-page-handler="ViewData" style="margin-top: 15px;">Submit</button>
@@ -68,20 +71,24 @@
             <thead>
                 <tr>
                     <th scope="col">COA Number</th>
-                    <th scope="col">Inspection ID</th>
+                    <th scope="col">COA Date</th>
                     <th scope="col">Identified Stock ID</th>
                     <th scope="col">Material</th>
                     <th scope="col">Creation Date</th>
                     <th scope="col">Action?</th>
                 </tr>
             </thead>
-            <tbody>
+@*             <tbody>
                 @foreach (var data in Model.COAdata)
                 {
-                    var getMaterialText = Model._GetContext.ProductGroupContext.SingleOrDefault(a => a.MaterialID == data.MaterialID);
+                    if (data.inspectionIdentity != null && data.inspectionIdentity != "")
+                    {
+                        int indexStockID1 = data.inspectionIdentity.IndexOf('(');
+                        string IdentifiedStockID1 = data.inspectionIdentity.Substring(0, indexStockID1);
+                    }
                     <tr>
                         <td>@data.COAnum</td>
-                        <td>@data.InspectionID</td>
+                        <td>@data.COAdate</td>
                         <td>@data.IdentifiedStockID</td>
                         <td>@getMaterialText.MaterialDesc</td>
                         <td>@data.CreationDateTime</td>
@@ -96,6 +103,6 @@
                     </tr>
                 }
             </tbody>
-        </table>
+ *@        </table>
     }
 </body>

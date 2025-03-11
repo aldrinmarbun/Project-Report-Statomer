@@ -26,22 +26,22 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public void OnPostViewData(DateTime startDateInput, DateTime endDateInput, string? material) {
             if(material != null && material != "")
             {
-                COAdata = _context.COAArchieveContext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1) && a.MaterialID.Contains(material)).ToList();
+                COAdata = _context.COAArchieveContext.Where(a => a.generationTimestamp > startDateInput && a.generationTimestamp < endDateInput.AddDays(1) && a.materialIdentity.Contains(material)).ToList();
             }
             else
             {
-                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1)).ToList();
+                COAdata = _context.COAArchieveContext.Where(a => a.generationTimestamp > startDateInput && a.generationTimestamp < endDateInput.AddDays(1)).ToList();
             }
         }
-        public List<Report.Models.CertificateOfAnalysis> GetInspectMaterial()
+        public List<Report.Models.CertificateOfAnalysisArchive> GetInspectMaterial()
         {
-            if (_context.COAcontext != null && _context.COAcontext.Count() > 0)
+            if (_context.COAArchieveContext != null && _context.COAArchieveContext.Count() > 0)
             {
-                Material = _context.COAcontext.AsEnumerable().DistinctBy(a => a.MaterialID).ToList();
+                Material = _context.COAArchieveContext.AsEnumerable().DistinctBy(a => a.materialIdentity).ToList();
             }
             else
             {
-                Material = _context.COAcontext.ToList();
+                Material = _context.COAArchieveContext.ToList();
             }
 
             return Material;

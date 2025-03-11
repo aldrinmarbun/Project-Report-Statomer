@@ -1845,6 +1845,7 @@ namespace Report.Models
 
         // Packed with InspectionID --> IdentifiedStockID(InspectionID);    {repeat n times}
         // Have format : 241A005(1234);245C981(523);
+        //InspectionID : 241A005;245C981;
         [Column(TypeName = "varchar(512)")]
         public string inspectionIdentity { get; set; }
 

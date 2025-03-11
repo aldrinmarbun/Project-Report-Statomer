@@ -26,7 +26,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
 		private readonly ReportContext _context;
         private readonly COANumberService _coaNum;
 
-        public List<Report.Models.CertificateOfAnalysis> COA { get; set; }
+        public List<Report.Models.CertificateOfAnalysisArchive> COA { get; set; }
 
         public IndexModel(ReportContext context, COANumberService coaNum)
 		{
@@ -278,7 +278,7 @@ namespace TaxIdnProject.Pages.PreviewCOA
             this.Base64Str = Convert.ToBase64String(this.Get_PDFCOA_Central(parameterList));
             string PDF_File = this.Base64Str;
             DataProcessing p = new DataProcessing();
-            string result = p.InsertCOA(_context, parameterList, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
+            //string result = p.InsertCOA(_context, parameterList, firstInspectID, secondInspectID, firstIDtrim, secondIDtrim,PDF_File);
             this.Title = $"Certificate of Analysis - {CoaNumber_Param}";
 
 
