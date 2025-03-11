@@ -73,24 +73,57 @@
                     <th scope="col">COA Number</th>
                     <th scope="col">COA Date</th>
                     <th scope="col">Identified Stock ID</th>
-                    <th scope="col">Material</th>
+                    <th scope="col">Inspection ID</th>
                     <th scope="col">Creation Date</th>
                     <th scope="col">Action?</th>
                 </tr>
             </thead>
-@*             <tbody>
+            <tbody>
                 @foreach (var data in Model.COAdata)
                 {
+                    List<string> stockID = new List<string>(); // Initialize for stockID
+                    List<string> inspectionID = new List<string>(); // Initialize for inspectionID
+                    string FormattedStockID = "";
+                    string FormattedInspectionID = "";
                     if (data.inspectionIdentity != null && data.inspectionIdentity != "")
                     {
-                        int indexStockID1 = data.inspectionIdentity.IndexOf('(');
-                        string IdentifiedStockID1 = data.inspectionIdentity.Substring(0, indexStockID1);
+                        string inspection = data.inspectionIdentity;
+                        string[] parts = inspection.Split(';');
+
+
+                        foreach (string part in parts)
+                        {
+                            if (!string.IsNullOrWhiteSpace(part))
+                            {
+                                int openParen = part.IndexOf('(');
+                                if (openParen >= 0)
+                                {
+                                    string stockId = part.Substring(0, openParen);
+                                    string number = part.Substring(openParen + 1, part.IndexOf(')') - openParen - 1);
+
+                                    // Add stockId and number to the list
+                                    stockID.Add(stockId);
+                                    inspectionID.Add(number);
+                                }
+                            }
+
+                        }
+                        if (stockID.Count > 1 && inspectionID.Count > 1)
+                        {
+                            FormattedStockID = stockID[0] + " " + stockID[1];
+                            FormattedInspectionID = inspectionID[0] + " " + inspectionID[1];
+                        }
+                        else
+                        {
+                            FormattedStockID = stockID[0];
+                            FormattedInspectionID = inspectionID[0];
+                        }
                     }
                     <tr>
                         <td>@data.COAnum</td>
                         <td>@data.COAdate</td>
-                        <td>@data.IdentifiedStockID</td>
-                        <td>@getMaterialText.MaterialDesc</td>
+                        <td>@FormattedStockID</td>
+                        <td>@FormattedInspectionID</td>
                         <td>@data.CreationDateTime</td>
                         @if (data.PDF_Data != null)
                         {
@@ -103,6 +136,6 @@
                     </tr>
                 }
             </tbody>
- *@        </table>
+        </table>
     }
 </body>

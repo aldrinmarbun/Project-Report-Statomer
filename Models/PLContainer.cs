@@ -2043,6 +2043,9 @@ namespace Report.Models
         // When data pulled from SAP
         public DateTime? CreationDateTime { get; set; }
 
+        [Column(TypeName = "varchar(128)")]
+        public string? MajorGroupName_Sorted { get; set; }
+
     }
     // Processed Data
     // -> rawData -----> Filtered to -> procData || Processed Data
