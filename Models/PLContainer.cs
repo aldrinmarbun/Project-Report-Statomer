@@ -1859,6 +1859,78 @@ namespace Report.Models
         [Column(TypeName = "int")]
         public int? isPDF_Exist { get; set; }
     }
+
+
+    // This one is my format for COA
+    public class CertificateAnalysisArchive
+    {
+
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "varchar(32)")]
+        public string COAnum { get; set; }
+
+        // Packed with InspectionID --> IdentifiedStockID(InspectionID);    {repeat n times}
+        // Have format : 241A005(1234);245C981(523);
+        [Column(TypeName = "varchar(512)")]
+        public string inspectionIdentity { get; set; }
+
+
+        // Packed with MaterialID and InspectionID pattern : (MaterialGroup)MaterialID;      {repeat n times}
+        // Have format : (STM-65S)S65S-WVN[1234];(STM-65S)S65S-JMB[8746];
+        [Column(TypeName = "varchar(512)")]
+        public string materialIdentity { get; set; }
+
+
+        // Containing -->
+        //      {
+        //          "COADate"   : DateTime
+        //          "COANum"    : string                                --> e.g 0024/STM/IC/MAR/2025       need to have --> update db on outside of generate coa  
+        //          "InspectionData"    :
+        //          [
+        //              {
+        //                  "IdentifiedStockID"     : string            --> 241A321
+        //                  "InspectionID"          : string            --> 1234
+        //                  "MaterialGroup"         : string            --> STM-65S
+        //                  "MaterialID"            : string            --> S65S-WVN
+        //                  "FindingData"           :
+        //                  [
+        //                      {
+        //                          "FindingName"   : string            --> 100 Mesh-Pass
+        //                          "FindingValue"  : string            --> 99.00
+        //                          "FindingUOM"    : string            --> 100 MP % 
+        //                          "FindingSpesification"  : string    --> 98.00 - 99.80
+        //                      }, more
+        //                  ]
+        //              }, more
+        //          ]
+        //      }
+        [Column(TypeName = "varchar(Max)")]
+        public string jsonObject { get; set; }
+
+        // When the PDF Generated
+        // Different to insert in DB ~ 1 min
+        public DateTime generationTimestamp { get; set; }
+
+
+        // a B64String representation of Byte[] from PDF Stream
+        // PDF --> Byte[] --> B64String
+        [Column(TypeName = "varchar(MAX)")]
+        public string? pdfData { get; set; }
+
+        // Note --> incase COANum Provisioned but ssrs return Error
+        //          explaination when number have holes
+        [Column(TypeName = "varchar(256)")]
+        public string? Note { get; set; }
+
+        // Is deleted or not
+        [Column(TypeName = "varhcar(1)")]
+        public string fgActive { get; set; }
+    }
+
     public class tbInspectionMaster {
         // Maintained manually 
         // Must be manually configured
