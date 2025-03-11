@@ -68,6 +68,19 @@
         background-color: #45a049;
         }
 
+        .btnInfo {
+            background-color: royalblue;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnInfo:hover {
+                background-color:skyblue;
+            }
+
         .btnCancel {
             background-color: #ff0040;
             color: #FFFFFF;
@@ -166,9 +179,9 @@
                 Material Group
             </td>
             <td class="col-span-200" colspan="1"></td>
-            <td colspan="1" class="def_col"> <span id="materialGroup1"> No Data Given</span></td>
+            <td colspan="1" class="def_col"> <span id="materialGroup1" style="font-weight:bold; "> No Data Given</span></td>
             <td class="def_col summonerClass"></td>
-            <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2">No Data Given</span></td>
+            <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2" style="font-weight:bold; ">No Data Given</span></td>
 
 
         </tr>
@@ -195,50 +208,50 @@
                 string t1 = @ff.findingCode + "__1__";
                 string t2 = @ff.findingCode + "__2__";
 
-                                                                            <tr class="findingsRow">
-                                                                                <td class ="def_col">
-                                                                                    @ff.FindingName
-                                                                                </td>
-                                                                                <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
-                                                                                <td colspan="1" class="def_col  __1__"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
-                                                                                <td class="def_col summonerClass"></td>
-                                                                                <td colspan="1" class="def_col hiddenSummon __2__"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
-                                                                                <td colspan="1" class="def_col __3__">
-                                                                                    <select id="@ff.FindingName" class="selectForm" name="@ff.FindingName">
-                                                                                        
-                                                                                        @{
+                        <tr class="findingsRow">
+                            <td class ="def_col"><span>@ff.FindingName</span></td>
+                            <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
+                            <td colspan="1" class="def_col  __1__"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
+                            <td class="def_col summonerClass"></td>
+                            <td colspan="1" class="def_col hiddenSummon __2__"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
+                            <td colspan="1" class="def_col __3__">
+                            <select id="@ff.FindingName" class="selectForm" name="@ff.FindingName">
+                                                                                                        
+                            @{
+                        if (Model.SpesificationSuggestion[ff.FindingName].Count == 1)
+                        {
+                            // Spec 
+                            string s = @Model.SpesificationSuggestion[ff.FindingName][0];
+                                            <option value="@s" selected>@s</option>
 
-                                if (Model.SpesificationSuggestion[ff.FindingName].Count == 1)
-                                {
-                                    // Spec 
-                                    string s = @Model.SpesificationSuggestion[ff.FindingName][0];
-                                                                                                                                                            <option value="@s" selected>@s</option>
+                        }
+                        else
+                        {
+                                            <option value="" selected disabled hidden> Spesification Product for Finding</option>
+                        }
+                        foreach (string fSpec in Model.SpesificationSuggestion[ff.FindingName])
+                        {
+                                            <option value="@fSpec"> @fSpec </option>
 
-                                }
-                                else
-                                {
-                                                                                                                                                            <option value="" selected disabled hidden> Spesification Product for Finding</option>
-                                    foreach (string fSpec in Model.SpesificationSuggestion[ff.FindingName])
-                                    {
-                                                                                                                                                                <option value="@fSpec"> @fSpec </option>
-
-                                    }
-                                }
-   
-                                                                                        }
-                                                                                    </select>
-                                                                                </td>
-
-                                                                            </tr>
+                        }
+                            }
+           
+                            }
+                            </select>
+                            </td>
+                        </tr>
             
             }
 
         }
 
         <tr>
-            <td class="def_col" style="text-align: center;"><button class="btnsubmit">Generate COA</button></td>
-            <td></td>
             <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
+            
+            <td class="def_col" style="text-align: center;" colspan="1">
+                <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()" disabled >Save COA</button>
+                </td>
+            
         </tr>
 
 
@@ -260,7 +273,7 @@
           // RESET it to empty value
           resetForm();
           console.log('Page is fully loaded!');
-
+          disableSaveBtn();
           // resetFinding("1234567");
     };
 
@@ -270,25 +283,114 @@
     const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
     const apiInspectionFinding = @Model.getInspectionFindingsAPI;
 
+    const urlDisplayCOA = @Model.displayCOAURL;
+
     const identifiedStockIDText = document.getElementById('firstIDInputText');
     const identifiedStockID2Text = document.getElementById('secondIDInputText');
 
     const identifiedStockIDSuggestion = document.getElementById('firstStockIDSugg');
     const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
+
+    const saveBtnElm = document.getElementById('saveCOABtn');
     
 
+    // Generate COA 
+    // Redirect
+    const generateCOA = () => {
+
+        console.log("SaveBtn is Clicked");
+        
+        let jObject = new Object();
+
+        let inspDat = [];
+        let jArray = ["__1__", "__2__"];
+        jArray.forEach((item) => {
+            let insObject = {};
+            let tempFindingContainer = [];
+            if (item == "__1__") {
+                // $("#materialGroup1").text()
+                let inputInspectionID = identifiedStockIDText.value;;
+                insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+
+                let matGroup = $("#materialGroup1").text();
+                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
+
+            } else {
+                let inputInspectionID = identifiedStockID2Text.value;;
+                insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+
+                let matGroup = $("#materialGroup2").text();
+                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf("("));
+                insObject.MaterialID = matGroup.substring(matGroup.indexOf("(") + 1);
+            }
+
+            let findingRows = $(".formTable tr.findingsRow");
+            findingRows.each(function () {
+                let tempFindingObjectData = {};
+                $(this).find("td").each(function () {
+                    if ($(this).index() == 0) {
+                        tempFindingObjectData.FindingName = $(this).find('span').text();
+                        console.log(`this is finding name : ${$(this).find('span').text()}`);
+                    } else if ($(this).index() == 1) {
+                        tempFindingObjectData.FindingUOM = $(this).find('span').text();
+                    } else if ($(this).index() == 2 && item == "__1__") {
+                        tempFindingObjectData.FindingValue = $(this).find('input').val();
+                    } else if ($(this).index() == 4 && item == "__2__") {
+                        tempFindingObjectData.FindingValue = $(this).find('input').val();
+                    } else if ($(this).index() == 5) {
+                        // Rapiin Besok
+                        tempFindingObjectData.FindingSpesification = $(this).find('select').val();
+
+                        tempFindingObjectData.FindingSpesification = 
+                            tempFindingObjectData.FindingSpesification == "" || 
+                            tempFindingObjectData.FindingSpesification === undefined
+                                ? "-"
+                                : tempFindingObjectData.FindingSpesification;
+                    }
+
+                });
+                if (!tempFindingObjectData.FindingValue == "") { 
+                    tempFindingContainer.push(tempFindingObjectData);
+                }
+                
+
+            });
+
+            insObject.FindingData = tempFindingContainer;
+            if (!insObject.IdentifiedStockID == "") { 
+                inspDat.push(insObject);
+            }
+            
+
+
+        });
+
+
+        jObject.COADate = $("#inspDate").val();
+        jObject.InspectionData = inspDat;
+
+        console.log(jObject);
+        let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
+        let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
+        console.log(compURL);
+        window.open(compURL, '_blank');
+    };
+
     // Fetch Findings by InspectionID
-    const getFindingsByInsID = async (insID) => { 
+    const getFindingsByInsID = async (insID) => {
 
         let compApi = apiInspectionFinding.concat(`?inspID=${insID}`);
         let result;
-    
+
         await fetch(compApi)
             .then(res => res.json())
             .then(data => { result = data; })
             .catch(err => { console.log(`error : ${err}`) });
         return result;
-    }
+    };
 
     // Populate StockFinding
     const populateFinding = async (inspID, pos) => {
@@ -426,6 +528,14 @@
          $('.secondaryInput').val = "";
     };
 
+    const enableSaveBtn = () => {
+        saveBtnElm.disabled = false;
+    }
+
+    const disableSaveBtn = () => {
+        saveBtnElm.disabled = true;
+    }
+
     // Material Group Assign n Reset
     const setMaterialGroupText = (spanID, value) => {
         console.log(`IN set: #${spanID} : ${value}`);
@@ -516,6 +626,7 @@
                         disableSecondInput();
                         resetMaterialGroupText('materialGroup1');
                         resetFinding("__1__");
+                        disableSaveBtn();
                     } else {
                         identifiedStockIDText.classList.remove('flash');
                         enableSecondInput();
@@ -525,6 +636,7 @@
 
                         // Now we will place the value in Inspection Finding
                         await populateFinding(_currInsID, "__1__");
+                        enableSaveBtn();
                     }
 
                 } else {
@@ -532,6 +644,7 @@
                     disableSecondInput();
                     resetMaterialGroupText('materialGroup1');
                     resetFinding("__1__");
+                    disableSaveBtn();
                 }
             
             
@@ -540,6 +653,7 @@
                 disableSecondInput();
                 resetMaterialGroupText('materialGroup1');
                 resetFinding("__1__");
+                disableSaveBtn();
             } 
 
 
