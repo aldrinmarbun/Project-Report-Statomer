@@ -39,7 +39,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             this.getMaterialGroupAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupByInspection/`";
             this.getInspectionFindingsAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionFindingsByInsID/`";
 
-            this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCoa/`";
+            this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCoa`";
 
 
             foreach (tbInspectionMaster a in _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList())

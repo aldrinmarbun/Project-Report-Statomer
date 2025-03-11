@@ -13,6 +13,11 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
     public class DisplayCoaModel : PageModel
     {
+        // Declaring Variable
+        public string Title = "Report COA";
+        public string Base64Str = "";
+        private string? COANumber = null;
+
 
         private class EtherealInspection {
 
@@ -60,13 +65,19 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             public string FindingSpesification { get; set; }
 
         }
-
-        public string Mode { get; set; } 
         private string b64JsonObject { get; set; }
 
+
+
+
         private readonly ReportContext _context;
-        public DisplayCoaModel(ReportContext context) {
-            this._context = context;
+        private readonly COANumberService _coaNum;
+
+        public DisplayCoaModel(ReportContext context, COANumberService coaNum)
+        {
+            _context = context;
+            _coaNum = coaNum;
+
         }
         public void OnGet([FromQuery] string? jsonObjectB64) 
         {
@@ -94,22 +105,22 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 JObject jObj = JObject.Parse(b);
 
 
-                string tempSingle = "{{\"num\" : \"{0}\" ," +
-                                    " \"analysisInspection\" : \"{1}\"" +
-                                    " \"unit\" : \"{2}\"" +
-                                    " \"result\" : \"{3}\"" +
-                                    " \"specProd\" : \"{4}\"" +
-                                    " \"testMethod\" : \"{5}\"" +
+                string tempSingle = "{{\"num\" : \"{0}\"," +
+                                    " \"analysisInspection\" : \"{1}\"," +
+                                    " \"unit\" : \"{2}\"," +
+                                    " \"result\" : \"{3}\"," +
+                                    " \"specProd\" : \"{4}\"," +
+                                    " \"testMethod\" : \"{5}\"," +
                     "}}";
 
 
-                string tempDouble = "{{\"num\" : \"{0}\" ," +
-                                    " \"analysisInspection\" : \"{1}\"" +
-                                    " \"unit\" : \"{2}\""+
-                                    " \"result\" : \"{3}\"" +
-                                    " \"result2\" : \"{4}\"" +
-                                    " \"specProd\" : \"{5}\"" +
-                                    " \"testMethod\" : \"{6}\"" +
+                string tempDouble = "{{\"num\" : \"{0}\"," +
+                                    " \"analysisInspection\" : \"{1}\"," +
+                                    " \"unit\" : \"{2}\","+
+                                    " \"result\" : \"{3}\"," +
+                                    " \"result2\" : \"{4}\"," +
+                                    " \"specProd\" : \"{5}\"," +
+                                    " \"testMethod\" : \"{6}\"," +
                     "}}";
 
                 bool isSingle = true;
@@ -191,34 +202,52 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 });
 
 
-                Console.WriteLine(finalResult.ToString());
+                //Console.WriteLine(finalResult.ToString());
+                //COADate
             }
 
 
         }
+
+
+        // Need to return the same format as in DB EFCore
+        // Add note too incase generation failed, SSRS unreachable etc.
+        // Will return a null in PDFData and Note saying ecountered problem with SSRS
+        // Error in parsing before _prvision new COA Number is irrelevant to Archive
+        //      Since the rolling number is not affected
+        private void generateCOA(JArray jsonInspectionData, DateTime coaDate) {
+            // Hardcoded Harus ada format baru
+            // Dan SP baru
+            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V4P";
+            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V5P";
+
+            if (jsonInspectionData == null)
+            {
+                throw new ArgumentNullException(nameof(jsonInspectionData));
+            }
+            else {
+
+                if (jsonInspectionData.Count < 2) {
+                    //throw new Exception("Failure to parse, maybe remove \", \' or ecape character from input.");
+                    throw new Exception("Minimum data have not reached.");
+                }
+                string jsonReps = jsonInspectionData.ToString();
+
+
+
+                // FOR COANUM
+                // OnlyTake Last 4 char
+                DateTime _generationTimeStamp = DateTime.Now;
+                int _provisionCOANumber = this._coaNum.getNewCOANumber(_generationTimeStamp);
+                string formatedCoaNumber = $"0000000000000{_provisionCOANumber.ToString()}";
+                formatedCoaNumber = formatedCoaNumber.Substring(formatedCoaNumber.Length - 4);
+
+
+                this.COANumber = formatedCoaNumber;
+
+            }
+        
+        
+        }
     }
 }
-
-
-///
-///         jsonObjectB64
-///         {   "COADate" : DateTime,
-///             "COANumber": String,
-///             "InspectionData" : [
-///             {
-///                 "IdentifiedStockID" :   "241A204",
-///                 "InspectionID"      :   "432",
-///                 "MaterialGroup"     :   "STM-57",
-///                 "MaterialID"        :   "S57-JMB",
-///                 "FindingData"       :  
-///                 [
-///                     {   "FindingName"           :     "100 Mesh Pass",
-///                         "FindingValue"          :     "99.87",
-///                         "FindingSpesification"  :     "98.00 - 99.80"     
-///                     },
-///                 ]
-///             },
-///             ]
-/// 
-///         }
-///
