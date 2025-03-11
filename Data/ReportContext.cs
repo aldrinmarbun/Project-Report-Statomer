@@ -36,7 +36,7 @@ namespace Report.Data
 		public DbSet<Report.Models.Inspection> InspectionContext { get; set; } = default!;
 		public DbSet<Report.Models.InspectionFinding> InspectionFindingContext { get; set; } = default!;
 		public DbSet<Report.Models.tbInspectionMaster> InspectionMasterContext { get; set; } = default!;
-		public DbSet<Report.Models.CertificateOfAnalysis> COAcontext {  get; set; } = default!;
+		public DbSet<Report.Models.CertificateOfAnalysisArchive> COAArchieveContext { get; set; } = default!;
 
 		//public DbSet<Report.Models.COANumberArchive> CoaNumberContext { get; set; } = default!;
 
@@ -222,7 +222,7 @@ namespace Report.Data
 			modelBuilder.Entity<Inspection>().ToTable("Inspection");
 			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
 			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
-            modelBuilder.Entity<CertificateOfAnalysis>().ToTable("tbCertificateOfAnalysis");
+            modelBuilder.Entity<CertificateOfAnalysisArchive>().ToTable("tbCertificateOfAnalysisArchive");
             //modelBuilder.Entity<COANumberArchive>().ToTable("tbInspectionCOA_Archive");
 
             // PNL

@@ -10,9 +10,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 {
     public class ViewCOAModel : PageModel
     {
-        public List<Report.Models.CertificateOfAnalysis> COAdata { get; set; }
+        public List<Report.Models.CertificateOfAnalysisArchive> COAdata { get; set; }
 
-        public List<Report.Models.CertificateOfAnalysis> Material { get; set; }
+        public List<Report.Models.CertificateOfAnalysisArchive> Material { get; set; }
 
         private readonly ReportContext _context;
 
@@ -26,7 +26,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public void OnPostViewData(DateTime startDateInput, DateTime endDateInput, string? material) {
             if(material != null && material != "")
             {
-                COAdata = _context.COAcontext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1) && a.MaterialID.Contains(material)).ToList();
+                COAdata = _context.COAArchieveContext.Where(a => a.CreationDateTime > startDateInput && a.CreationDateTime < endDateInput.AddDays(1) && a.MaterialID.Contains(material)).ToList();
             }
             else
             {

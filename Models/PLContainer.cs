@@ -1829,40 +1829,8 @@ namespace Report.Models
         public DateTime? ProductionDateTime { get; set; }
     }
 
-    public class CertificateOfAnalysis {
-
-        [Key]
-        [Column(TypeName = "int")]
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public int ID { get; set; }
-
-        [Column(TypeName = "varchar(32)")]
-        public string COAnum { get; set; }
-
-        [Column(TypeName = "varchar(16)")]
-        public string InspectionID { get; set; }
-
-        [Column(TypeName = "varchar(32)")]
-        public string IdentifiedStockID { get; set; }
-
-        [Column(TypeName = "varchar(MAX)")]
-        public string MaterialID { get; set; }
-
-        [Column(TypeName = "varchar(32)")]
-        public string Finding { get; set; }
-
-        public DateTime CreationDateTime { get; set; }
-
-        [Column(TypeName = "varchar(MAX)")]
-        public string? PDF_Data { get; set; }
-
-        [Column(TypeName = "int")]
-        public int? isPDF_Exist { get; set; }
-    }
-
-
     // This one is my format for COA
-    public class CertificateAnalysisArchive
+    public class CertificateOfAnalysisArchive
     {
 
         [Key]
@@ -1872,6 +1840,8 @@ namespace Report.Models
 
         [Column(TypeName = "varchar(32)")]
         public string COAnum { get; set; }
+
+        public DateTime COAdate {  get; set; }
 
         // Packed with InspectionID --> IdentifiedStockID(InspectionID);    {repeat n times}
         // Have format : 241A005(1234);245C981(523);
