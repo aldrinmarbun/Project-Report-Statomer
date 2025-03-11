@@ -74,7 +74,11 @@
                     <th scope="col">COA Date</th>
                     <th scope="col">Identified Stock ID</th>
                     <th scope="col">Inspection ID</th>
-                    <th scope="col">Creation Date</th>
+                    <th scope="col">Material Group</th>
+                    <th scope="col">Material ID</th>
+                    <th scope="col">generationTimestamp</th>
+                    <th scope="col">Note</th>
+                    <th scope="col">Status</th>
                     <th scope="col">Action?</th>
                 </tr>
             </thead>
@@ -85,6 +89,9 @@
                     List<string> inspectionID = new List<string>(); // Initialize for inspectionID
                     string FormattedStockID = "";
                     string FormattedInspectionID = "";
+                    string MaterialGroup = "";
+                    string FormattedMaterialID = "";
+                    //InspectionID and IdentifiedStockID Parsing
                     if (data.inspectionIdentity != null && data.inspectionIdentity != "")
                     {
                         string inspection = data.inspectionIdentity;
@@ -113,26 +120,64 @@
                             FormattedStockID = stockID[0] + " " + stockID[1];
                             FormattedInspectionID = inspectionID[0] + " " + inspectionID[1];
                         }
-                        else
+                        else if(stockID.Count == 1 && inspectionID.Count == 1)
                         {
                             FormattedStockID = stockID[0];
                             FormattedInspectionID = inspectionID[0];
                         }
+                        else
+                        {
+                            FormattedStockID = "";
+                            FormattedInspectionID = "";
+                        }
+                    }
+                    if (data.materialIdentity != null && data.materialIdentity != "")
+                    {
+                        string material = data.materialIdentity;
+                        int IndexGroup = material.IndexOf(')') - 1;
+                        //Get Material Group
+                        MaterialGroup = material.Substring(1, IndexGroup);
+
+                        string[] test = material.Split(';');
+                        List<string> materialID = new List<string>(); // Initialize for MaterialID List
+                        foreach (string a in test)
+                        {
+                            materialID.Add(a);
+                            //Console.WriteLine(a);
+
+                        }
+                        int count = materialID.Count;
+                        int lenMaterialID = 0;
+                        foreach (var b in materialID)
+                        {
+                            int i = 0;
+                            string c = b.Substring(b.IndexOf(')') + 1, b.IndexOf('[') - b.IndexOf(')') - 1);
+                            //Console.WriteLine(c);
+                            //GET the materialID List
+                            FormattedMaterialID = FormattedMaterialID + " " + c;
+                            i++;
+                        }
+                        //Format the MaterialID list
+                        FormattedMaterialID = FormattedMaterialID.Substring(1);
                     }
                     <tr>
                         <td>@data.COAnum</td>
-                        <td>@data.COAdate</td>
+                        <td>@data.COAdate.ToString("dd/MMM/yyyy")</td>
                         <td>@FormattedStockID</td>
                         <td>@FormattedInspectionID</td>
-                        <td>@data.CreationDateTime</td>
-                        @if (data.PDF_Data != null)
-                        {
-                            <td><button class="btnsubmit" onclick="showArchive(`@data.COAnum`)">View</button></td>
-                        }
-                        else{
-                            <td>?? No PDF Data ??</td>
-                        }
-
+                        <td>@MaterialGroup</td>
+                        <td>@FormattedMaterialID</td>
+                        <td>@data.generationTimestamp</td>
+                        <td>@data.Note</td>
+                        <td>@if (data.fgActive == "y"){
+                                <span>True</span>
+                            }
+                            else
+                            {
+                                <span>False</span>
+                            }
+                        </td>
+                        <td><button class="btn btn-primary">View</button></td>
                     </tr>
                 }
             </tbody>
