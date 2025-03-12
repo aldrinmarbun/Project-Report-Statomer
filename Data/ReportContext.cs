@@ -222,7 +222,7 @@ namespace Report.Data
 			modelBuilder.Entity<Inspection>().ToTable("Inspection");
 			modelBuilder.Entity<InspectionFinding>().ToTable("InspectionFinding");
 			modelBuilder.Entity<tbInspectionMaster>().ToTable("tbInspectionMaster");
-            modelBuilder.Entity<CertificateOfAnalysisArchive>().ToTable("tbCertificateOfAnalysisArchive");
+            modelBuilder.Entity<CertificateOfAnalysisArchive>().ToTable("tbCOA_Archive");
             //modelBuilder.Entity<COANumberArchive>().ToTable("tbInspectionCOA_Archive");
 
             // PNL
