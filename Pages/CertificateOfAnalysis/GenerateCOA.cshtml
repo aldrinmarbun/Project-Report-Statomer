@@ -323,8 +323,8 @@
                 insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
 
                 let matGroup = $("#materialGroup2").text();
-                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf("("));
-                insObject.MaterialID = matGroup.substring(matGroup.indexOf("(") + 1);
+                insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
             }
 
             let findingRows = $(".formTable tr.findingsRow");
@@ -346,7 +346,8 @@
 
                         tempFindingObjectData.FindingSpesification = 
                             tempFindingObjectData.FindingSpesification == "" || 
-                            tempFindingObjectData.FindingSpesification === undefined
+                            tempFindingObjectData.FindingSpesification === undefined ||
+                            tempFindingObjectData.FindingSpesification == null
                                 ? "-"
                                 : tempFindingObjectData.FindingSpesification;
                     }

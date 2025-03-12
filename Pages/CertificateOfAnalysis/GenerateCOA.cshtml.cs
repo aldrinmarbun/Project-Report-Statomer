@@ -32,22 +32,34 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         }
         public void OnGet()
         {
+            // Initiate List 
             this.SpesificationSuggestion = this.SpesificationSuggestion == null ? new Dictionary<string, List<string>>() : this.SpesificationSuggestion;
             this.findingCodeName = this.findingCodeName == null ? new List<(string findingCode, string FindingName, string FindingUOM)>() : this.findingCodeName;
 
+            // Generate API and URL based on Request
             this.getIdentifiedStockSuggestion = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionSuggestion/`";
             this.getMaterialGroupAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupByInspection/`";
             this.getInspectionFindingsAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionFindingsByInsID/`";
-
             this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCoa`";
 
 
-            foreach (tbInspectionMaster a in _context.InspectionMasterContext.AsEnumerable<tbInspectionMaster>().DistinctBy(a => a.FindingName).ToList())
+            // Implement check  for active Inspection Master
+            foreach (tbInspectionMaster inspectionMaster in 
+                    _context.InspectionMasterContext
+                             .Where(imc =>imc.fgActive.ToUpper().Equals("y".ToUpper()))
+                             .AsEnumerable<tbInspectionMaster>()
+                             .DistinctBy(a => a.FindingName).ToList())
             {
-                findingCodeName.Add((a.FindingCode, a.FindingName,a.FindingUOM ?? "-"));
+                findingCodeName.Add(
+                    (inspectionMaster.FindingCode ?? "-", 
+                     inspectionMaster.FindingName,
+                     inspectionMaster.FindingUOM ?? "-")
+                );
 
             }
 
+            // Create a tuple from this.findingCodeName
+            // For Select input in FrontEnd
             foreach ((string findingCode, string FindingName, string FindingUOM) f in this.findingCodeName) {
                 List<string> specList = this._context.InspectionMasterContext
                                         .Where<tbInspectionMaster>(im => im.FindingName.Equals(f.FindingName))
@@ -55,6 +67,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                         .Distinct()
                                         .ToList();
 
+                // 
                 if (SpesificationSuggestion.ContainsKey(f.FindingName))
                 {
                     SpesificationSuggestion[f.FindingName] = specList;

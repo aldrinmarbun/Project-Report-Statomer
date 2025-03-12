@@ -1844,14 +1844,14 @@ namespace Report.Models
         public DateTime COAdate {  get; set; }
 
         // Packed with InspectionID --> IdentifiedStockID(InspectionID);    {repeat n times}
-        // Have format : 241A005(1234);245C981(523);
-        //InspectionID : 241A005;245C981;
+        // Have format : 241A005(1234);245C981(523)
+        //InspectionID : 241A005;245C981
         [Column(TypeName = "varchar(512)")]
         public string inspectionIdentity { get; set; }
 
 
         // Packed with MaterialID and InspectionID pattern : (MaterialGroup)MaterialID;      {repeat n times}
-        // Have format : (STM-65S)S65S-WVN[1234];(STM-65S)S65S-JMB[8746];
+        // Have format : (STM-65S)S65S-WVN[1234];(STM-65S)S65S-JMB[8746]
         [Column(TypeName = "varchar(512)")]
         public string materialIdentity { get; set; }
 
