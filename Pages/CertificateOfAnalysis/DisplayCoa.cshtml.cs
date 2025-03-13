@@ -326,8 +326,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 int numberOfCOANumber = isSingle ? 1 : 2;
                 byte[] pdfBytes = this.GenerateCOAPDF(numberOfCOANumber, reportParameter);
                 rawInput.Add("COANumber", coaNum);
-                
-                
+                result.generationTimestamp = _generationTimeStamp;
+
+
                 // If bytes is Empty
                 //  --> then Note an SSRS Error
                 if (pdfBytes.Length == 0)
