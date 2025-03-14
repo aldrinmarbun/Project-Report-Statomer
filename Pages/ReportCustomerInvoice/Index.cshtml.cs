@@ -427,7 +427,7 @@ namespace Report.Pages.ReportCustomerInvoice
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
 
-                string cntData = byDSync.UpdateCustomerInvoiceV2(tanggalDari2, tanggalSampai2);
+                string cntData = byDSync.UpdateCustomerInvoiceV2_Safe(tanggalDari2, tanggalSampai2);
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }

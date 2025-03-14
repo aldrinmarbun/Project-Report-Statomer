@@ -32,6 +32,7 @@ using static System.Net.Mime.MediaTypeNames;
 using Microsoft.VisualBasic;
 using NuGet.Protocol;
 using Microsoft.CodeAnalysis.FlowAnalysis.DataFlow;
+using TaxIdnProject.InternalService;
 
 namespace Report.Data
 {
@@ -70,10 +71,11 @@ namespace Report.Data
     public class ByDSync
     {
         ReportContext taxcontext;
-
-        public ByDSync(ReportContext _context)
+        UniversalLockSevice uls;
+        public ByDSync(ReportContext _context, UniversalLockSevice _uls)
         {
             taxcontext = _context;
+            uls = _uls;
         }
 
         //public IList<EFakturNumber> EFakturNumbers { get; set; } = default!;
@@ -3919,6 +3921,15 @@ namespace Report.Data
             return cntData;
         }
 
+        public string UpdateCustomerInvoiceV2_Safe(DateOnly tanggalDariString, DateOnly tanggalSampaiString) {
+            string returnValue = "";
+            lock (this.uls.__lockingObject) {
+
+                returnValue = this.UpdateCustomerInvoiceV2(tanggalDariString, tanggalSampaiString);
+            }
+
+            return returnValue;
+        }
 
         public string UpdateCustomerInvoiceV2(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
         {
