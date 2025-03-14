@@ -102,12 +102,12 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
 
 
             string fName = Endmonth != null
-                         ? String.Format("Balance Sheets For Period {0} Until {1} Year {2}",month,Endmonth,year)
-                         : String.Format("Balance Sheets For Period {0} Year {1}", month, year);
+                         ? String.Format("Balance Sheets For Period {0} Until {1} Year {2}.xlsx",month,Endmonth,year)
+                         : String.Format("Balance Sheets For Period {0} Year {1}.xlsx", month, year);
 
 
 
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+            return File(excelByteTask, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileDownloadName: fName);
         }
 
         public byte[] GetExcDetail_Interval(int Month, int Year, int? Endmonth)
