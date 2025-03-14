@@ -121,7 +121,7 @@ namespace Report.Miscs
                                     + "&$select=CGLACCT,TGLACCT,FCDEBIT_CURRCOMP,FCCREDIT_CURRCOMP,"
                                     + "RCCREDIT_CURRCOMP,KCBALANCE_CURRCOMP,TCOST_CTR_UUID,"
                                     + "CCOST_CTR_UUID,CPROFITCTR_UUID,C1COST_CTR_UUIDsPROFITCTR,TCLOSESTEP,UCBALANCE_CURRCOMP"
-                                    + "&$filter=startswith(CGLACCT,'42') and PARA_FISCYEARPER eq 0{0}{1} "
+                                    + "&$filter=startswith(CGLACCT,'42') and PARA_FISCYEARPER eq 0{0}{1} and "
                                     + "CACCDOCTYPE ne '00058'"
                                     + "&$top=50&$skip={2}";
 
