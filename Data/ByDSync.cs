@@ -81,7 +81,7 @@ namespace Report.Data
         public ByDSync(ReportContext _context)
         {
             taxcontext = _context;
-            uls = new Object();
+            uls = null;
         }
 
         //public IList<EFakturNumber> EFakturNumbers { get; set; } = default!;
