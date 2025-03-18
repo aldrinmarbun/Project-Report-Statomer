@@ -78,6 +78,12 @@ namespace Report.Data
             uls = _uls;
         }
 
+        public ByDSync(ReportContext _context)
+        {
+            taxcontext = _context;
+            uls = new Object();
+        }
+
         //public IList<EFakturNumber> EFakturNumbers { get; set; } = default!;
 
         DateTime? tanggalDariString;
