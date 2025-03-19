@@ -251,6 +251,14 @@
             <td class="def_col" style="text-align: center;" colspan="1">
                 <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()" disabled >Save COA</button>
                 </td>
+            <td class="def_col summonerClass"></td>
+            <td colspan="1" class="def_col  hiddenSummon" style="text-align: center;" colspan="1" onclick="copyFirstValues()">
+                <butotn id="copyFirstValue" class="btnsubmit">
+                    Copy Inspection
+                </butotn>
+                
+            </td>
+
             
         </tr>
 
@@ -293,6 +301,22 @@
 
     const saveBtnElm = document.getElementById('saveCOABtn');
     
+    // const copyBtnElm = document.getElementById('copyFirstValue');
+
+    // Copy value from 1st Identifed Stock to 2nd Identified Stock
+    const copyFirstValues = () => {
+        let findingRows = $(".formTable tr.findingsRow");
+        findingRows.each(function () { 
+            // Find Second Input
+            // Then copyvaluefrom first one
+            let firsVal = $(this).find("td.__1__").find('input').val();
+            if(!$(this).find("td.__2__").find('input').prop('disabled')) {
+                $(this).find("td.__2__").find('input').val(firsVal);
+            }
+            
+        });
+
+    };
 
     // Generate COA 
     // Redirect
@@ -488,6 +512,7 @@
             part2.forEach((idP) => {
                 console.log(`${idP} -- `);
                 $(`#${idP}`).val("");
+                $(`#${idP}`).prop('disabled', true);
 
             });
         
