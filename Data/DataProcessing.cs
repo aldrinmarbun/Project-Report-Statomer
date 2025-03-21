@@ -135,7 +135,7 @@ namespace Report.Data {
 						procCust.isOverwritable = "y";
 					}
 
-					if (procCust.Equals("y")) {
+					if (procCust.isOverwritable.Equals("y")) {
                         _context.P_CustomerContext.Update(procCust);
                     }
 
