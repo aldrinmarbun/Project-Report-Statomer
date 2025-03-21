@@ -60,6 +60,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
             }
 
+
+
+
             // Create a tuple from this.findingCodeName
             // For Select input in FrontEnd
             foreach ((string findingCode, string FindingName, string FindingUOM) f in this.findingCodeName) {
@@ -79,8 +82,50 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 }
                 
             }
+            // Custom Order
+            Func<string, int> sortingOrder = (inp) => {
+                //K - Value
+                //Volatile Matter
+                //Bulk Density
+                //42 Mesh Pass
+                //Residual VCM
+                int orderValue = 99999999;
 
-            
+                switch (inp)
+                {
+                    case "K-Value":
+                        orderValue = 0;
+                        break;
+                    case "Volatile Matter":
+                        orderValue = 1;
+                        break;
+                    case "Bulk Density":
+                        orderValue = 2;
+                        break;
+                    case "42 Mesh Pass":
+                        orderValue = 3;
+                        break;
+                    case "Residual VCM":
+                        orderValue = 4;
+                        break;
+                    default:
+                        break;
+                }
+
+                return orderValue;
+            };
+            // Actual List Sorting
+            this.findingCodeName = this.findingCodeName.OrderBy(fcm => sortingOrder(fcm.FindingName)).ToList();
+
+            // Slice the Sorted Part
+            // then Concat it to the rest that have been ordered by FindingName
+            this.findingCodeName = this.findingCodeName.GetRange(0, 6)
+                                       .Concat(this.findingCodeName.GetRange(6, this.findingCodeName.Count - 6)
+                                                                   .OrderBy(ff => ff.FindingName)).ToList();
+
+
+
+
         }
     }
 }
