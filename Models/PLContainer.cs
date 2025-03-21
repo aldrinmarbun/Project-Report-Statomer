@@ -1931,6 +1931,10 @@ namespace Report.Models
         [Column(TypeName = "varchar(1)")]
         public string fgActive {get; set;}
 
+        ////[MaterialGroup][varchar] (10)
+        [Column(TypeName = "varchar(10)")]
+        public string MaterialGroup { get; set; }
+
     }
 
 // MaterialID	varchar(32)

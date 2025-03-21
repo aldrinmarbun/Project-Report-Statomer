@@ -141,6 +141,10 @@
         .secondaryInput {
         }
 
+        .findingsRow {
+            
+        }
+
 /*         .hiddenSummon {
             display:none;
         
@@ -152,6 +156,18 @@
 <div class="form-container">
 
     <table class="formTable">
+        <tr class="rowform">
+            <td class="def_col">
+                Date
+            </td>
+            <td class="col-span-200" colspan="1"></td>
+            <td colspan="1" class="def_col">
+                <input  id="inspDate" 
+                        type="date" 
+                        style="width: 100%;" 
+                        value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+            </td>
+        </tr>
         <tr class="rowform">
             <td class="def_col">
                 <br>
@@ -174,7 +190,7 @@
                 <label>Spesification Product</label>
             </td>
         </tr>
-        <tr>
+        <tr class="rowform">
             <td class="def_col">
                 Material Group
             </td>
@@ -185,31 +201,22 @@
 
 
         </tr>
-
-        <tr>
-            <td class="def_col">
-                Date
-            </td>
-            <td class="col-span-200" colspan="1"></td>
-            <td colspan="1" class="def_col"> <input type="date" id="inspDate" style="width: 100%;" value="@DateTime.Now.ToString("yyyy-MM-dd")"/></td>
-
-
-
-        </tr>
-        <tr>
+        <tr class="rowform">
             <td colspan="5"> Inspection Finding </td>
-
         </tr>
-
         @{
-            foreach ((string findingCode, string FindingName, string FindingUOM) ff in Model.findingCodeName.OrderBy(ii => ii.FindingName))
+            foreach (
+                (string findingCode, 
+                 string FindingName, 
+                 string FindingUOM) ff in 
+                 Model.findingCodeName.OrderBy(ii => ii.FindingName))
             {
                 string t = @ff.FindingName.Replace(' ', '_') + "_UOM";
                 string t1 = @ff.findingCode + "__1__";
                 string t2 = @ff.findingCode + "__2__";
 
                         <tr class="findingsRow">
-                            <td class ="def_col"><span>@ff.FindingName</span></td>
+                            <td class ="def_col findingNameLabel"><span class="fName">@ff.FindingName</span></td>
                             <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
                             <td colspan="1" class="def_col  __1__"> <input id="@t1" name = "@ff.FindingName"  placeholder="Input finding value" value="" /> </td>
                             <td class="def_col summonerClass"></td>
@@ -218,25 +225,26 @@
                             <select id="@ff.FindingName" class="selectForm" name="@ff.FindingName">
                                                                                                         
                             @{
-                        if (Model.SpesificationSuggestion[ff.FindingName].Count == 1)
-                        {
-                            // Spec 
-                            string s = @Model.SpesificationSuggestion[ff.FindingName][0];
-                                            <option value="@s" selected>@s</option>
+                                if (Model.SpesificationSuggestion[ff.FindingName].Count == 1)
+                                {
+                                    <option value="" selected disabled hidden> Spesification Product</option>
+                                    // Spec 
+                                    string s = @Model.SpesificationSuggestion[ff.FindingName][0];
+                                    <option value="@s">@s</option>
 
-                        }
-                        else
-                        {
-                                            <option value="" selected disabled hidden> Spesification Product for Finding</option>
-                        }
-                        foreach (string fSpec in Model.SpesificationSuggestion[ff.FindingName])
-                        {
-                                            <option value="@fSpec"> @fSpec </option>
+                                }
+                                else
+                                {
+                                    <option value="" selected disabled hidden> Spesification Product</option>
+                                    foreach (string fSpec in Model.SpesificationSuggestion[ff.FindingName])
+                                    {
+                                        <option value="@fSpec"> @fSpec </option>
+                                    }
+                                }
 
-                        }
                             }
            
-                            }
+                            
                             </select>
                             </td>
                         </tr>
@@ -245,7 +253,7 @@
 
         }
 
-        <tr>
+        <tr class="rowform">
             <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
             
             <td class="def_col" style="text-align: center;" colspan="1">
@@ -285,11 +293,14 @@
           // resetFinding("1234567");
     };
 
+    let test ;
+
     let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
 
     const apiAddress = @Model.getIdentifiedStockSuggestion;
     const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
     const apiInspectionFinding = @Model.getInspectionFindingsAPI;
+    const apiMaterialSpec = @Model.getMatSpecAPI;
 
     const urlDisplayCOA = @Model.displayCOAURL;
 
@@ -322,7 +333,7 @@
     // Redirect
     const generateCOA = () => {
 
-        console.log("SaveBtn is Clicked");
+        //console.log("SaveBtn is Clicked");
         
         let jObject = new Object();
 
@@ -357,7 +368,7 @@
                 $(this).find("td").each(function () {
                     if ($(this).index() == 0) {
                         tempFindingObjectData.FindingName = $(this).find('span').text();
-                        console.log(`this is finding name : ${$(this).find('span').text()}`);
+                        // console.log(`this is finding name : ${$(this).find('span').text()}`);
                     } else if ($(this).index() == 1) {
                         tempFindingObjectData.FindingUOM = $(this).find('span').text();
                     } else if ($(this).index() == 2 && item == "__1__") {
@@ -397,10 +408,10 @@
         jObject.COADate = $("#inspDate").val();
         jObject.InspectionData = inspDat;
 
-        console.log(jObject);
+        // console.log(jObject);
         let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
         let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
-        console.log(compURL);
+        //console.log(compURL);
         window.open(compURL, '_blank');
     };
 
@@ -425,8 +436,8 @@
         let inputPart = [];
 
         let getFindings = await getFindingsByInsID(inspID);
-        console.log('Finding ? ');
-        console.log(getFindings);
+        //console.log('Finding ? ');
+        //console.log(getFindings);
         findingRows.each(function () { 
             $(this).find("td").each(function () { 
                 if ($(this).attr("class").includes(pos)) { 
@@ -476,7 +487,7 @@
     const resetFinding = (part) => {
         // part --> __1__ || __2__
         let findingRows = $(".formTable tr.findingsRow");
-        console.log(findingRows);
+        //console.log(findingRows);
         // ID of Input Elm 
         let part1 = []
         let part2 = []
@@ -502,7 +513,7 @@
 
         if (part.includes("__1__")) {
             part1.forEach((idP) => {
-                console.log(`${idP} -- `);
+                // console.log(`${idP} -- `);
                 $(`#${idP}`).val("");
                 // $(`#${idP}`).attr("value", "");
             
@@ -520,6 +531,55 @@
     
     }
 
+    const setSpesification = async (matGroup) => {
+        resetSpesification();
+        let compApi = apiMaterialSpec.concat(`?matGrp=${matGroup}`);
+        let resultVal = null;
+
+        await fetch(compApi)
+            .then(res => {
+                if (res.ok) {
+                    return res.json();
+                }
+                return new Error ('Not Found');
+
+
+              })
+              .then(data => {
+                // console.log(data);
+                resultVal = data;
+              })
+              .catch(err => {
+                //console.log(err)
+                if (err === "Not Found") {
+                    console.log(`[Get Material Spesification][error]: No such Material Group in DB (${matGroup})`);
+                } else {
+                    console.log(`error : ${err}`);
+                }
+              });
+        
+        if (resultVal != null || resultVal !== undefined) {
+            // test = resultVal;
+            if (Object.keys(resultVal).length > 0) {
+                Object.keys(resultVal).forEach((key) => {
+                    // $('.formTable tr.findingsRow').has('td.centerUOMLabel').has('span:contains("Fish Eye")')
+                    let _currRow = $('.formTable tr.findingsRow')
+                                    .has(`td.findingNameLabel span:contains('${key}')`)
+                                    .filter(function() {return $(this).find("span.fName").text() === key;});
+
+                    
+                    let _currValue = resultVal[`${key}`];
+                    //console.log(`${key} : ${_currValue}`)
+                    // $('#fruit-select option[value="banana"]').prop('selected', true);
+                    _currRow.find('td.__3__').find('select.selectForm').find(`option[value='${_currValue}']`).prop('selected', true);
+                });
+            }
+
+
+        }
+
+        // return returnVal;
+    };
 
     // Reset Spesification Product
     const resetSpesification = () => { 
@@ -564,7 +624,7 @@
 
     // Material Group Assign n Reset
     const setMaterialGroupText = (spanID, value) => {
-        console.log(`IN set: #${spanID} : ${value}`);
+        //console.log(`IN set: #${spanID} : ${value}`);
         $(`#${spanID}`).text(value);
     };
     const resetMaterialGroupText = (spanID) => {
@@ -591,7 +651,7 @@
               
               })
               .then(data => {
-                console.log(data);
+                //console.log(data);
                 returnVal = data;
               })
               .catch(err => {
@@ -610,7 +670,7 @@
 
 
         let id1Text = identifiedStockIDText.value.trim();
-        console.log(`Input ${id1Text}:${id1Text.length}`);
+        //console.log(`Input ${id1Text}:${id1Text.length}`);
         if (id1Text.length == 0 ) {
             // Reset
             $('#firstStockIDSugg').empty();
@@ -619,7 +679,7 @@
             resetSuggestion("firstStockIDSugg");
             resetSuggestion("secondStockIDSugg");
             let compApi  = apiAddress.concat(`?inp=${id1Text}`);
-            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            //console.log(` [${Date.now()}] (Log) => ${compApi}`);
             await fetch(compApi)
                  .then(res => res.json())
                  .then(data => {
@@ -642,8 +702,8 @@
             let datalist = document.getElementById('firstStockIDSugg');
             let firstStockIDSuggMap = Array.from(datalist.options).map(option => option.value);
             let inputVal = identifiedStockIDText.value.trim();
-            console.log("Lose focus", firstStockIDSuggMap.length);
-            console.log(firstStockIDSuggMap);
+            //console.log("Lose focus", firstStockIDSuggMap.length);
+            //console.log(firstStockIDSuggMap);
 
             if (inputVal.length >= 3) {
                 if (firstStockIDSuggMap.length >  0) {
@@ -658,7 +718,15 @@
                         enableSecondInput();
 
                         let _currInsID = inputVal.substring(inputVal.indexOf('(')+1, inputVal.indexOf(')'));
-                        setMaterialGroupText('materialGroup1',await getMaterialGroup(_currInsID));
+                        let _currMatIdentity = await getMaterialGroup(_currInsID);
+                        let _currMatGroup = _currMatIdentity.substring(_currMatIdentity.indexOf('(')+1, _currMatIdentity.indexOf(')'));
+                        setMaterialGroupText('materialGroup1', _currMatIdentity);
+
+
+                        // Set it 
+                        // (STM-65)S65P-WVN
+                        setSpesification(_currMatGroup);
+
 
                         // Now we will place the value in Inspection Finding
                         await populateFinding(_currInsID, "__1__");
@@ -692,16 +760,16 @@
         let idText = identifiedStockID2Text.value.trim();
         let parText = identifiedStockIDText.value.trim();
         parText  = parText.substring(parText.indexOf('(')+1, parText.indexOf(')'));
-        console.log(`Here is Inspection ID ${parText}`)
+        //console.log(`Here is Inspection ID ${parText}`)
 
-        console.log(`Input ${idText}:${idText.length}`);
+        //console.log(`Input ${idText}:${idText.length}`);
         if (idText.length == 0 ) {
             // Reset
             $('#secondStockIDSugg').empty();
         } else {
             resetSuggestion("secondStockIDSugg");
             let compApi  = apiAddress.concat(`?inp=${idText}&parentInspID=${parText}`);
-            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            //console.log(` [${Date.now()}] (Log) => ${compApi}`);
             await fetch(compApi)
                  .then(res => res.json())
                  .then(data => {
@@ -724,8 +792,8 @@
         let datalist = document.getElementById('secondStockIDSugg');
         let StockIDSuggMap = Array.from(datalist.options).map(option => option.value);
         let inputVal = identifiedStockID2Text.value.trim();
-        console.log("Lose focus", StockIDSuggMap.length);
-        console.log(StockIDSuggMap);
+        //console.log("Lose focus", StockIDSuggMap.length);
+        //console.log(StockIDSuggMap);
 
         if (inputVal.length >= 3) {
             if (StockIDSuggMap.length > 0) {

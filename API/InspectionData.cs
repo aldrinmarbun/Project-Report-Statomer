@@ -344,8 +344,40 @@ namespace TaxIdnProject.API
                 return Identifieds_StockId_List;
             }
         }
+        // GET api/<InspectionData>/GetMaterialGroupSpesification?matGrp= 
+        [HttpGet("GetMaterialGroupSpesification")]
+        public async Task<ActionResult<Dictionary<string, string>>> GetMatGroupFinding([FromQuery] string? matGrp) {
+            if (string.IsNullOrEmpty(matGrp))
+            {
+                return NotFound();
+
+            }
+            else {
+                bool isValid = this._context.InspectionMasterContext
+                                .Any<tbInspectionMaster>(im => im.MaterialGroup.ToUpper()
+                                                                 .Equals(matGrp.ToUpper()));
+                
+                if (!isValid) {
+                    return NotFound();
+                }
+
+                List<tbInspectionMaster> insMaster = await this._context.InspectionMasterContext
+                                        .Where<tbInspectionMaster>(im => im.MaterialGroup.ToUpper()
+                                                                 .Equals(matGrp.ToUpper())).ToListAsync();
 
 
+                Dictionary<string, string> specDict = new Dictionary<string, string>();
+                foreach (tbInspectionMaster tim in insMaster) {
+                    string formatedSpesification = string.IsNullOrEmpty(tim.FindingSpecification) ? "-" : tim.FindingSpecification;
+                    specDict.Add(tim.FindingName, formatedSpesification);
+                }
+
+                return specDict;
+            }
+
+            // Safety  never run
+            return NotFound();
+        }
 
         //// POST api/<InspectionData>
         //[HttpPost]

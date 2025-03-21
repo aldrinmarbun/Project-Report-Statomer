@@ -17,6 +17,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public string getIdentifiedStockSuggestion { get; set; }
         public string getMaterialGroupAPI {  get; set; }
         public string getInspectionFindingsAPI { get; set; }
+        public string getMatSpecAPI { get; set; }
 
         public string displayCOAURL { get; set; }
 
@@ -40,8 +41,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             this.getIdentifiedStockSuggestion = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionSuggestion/`";
             this.getMaterialGroupAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupByInspection/`";
             this.getInspectionFindingsAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionFindingsByInsID/`";
+            this.getMatSpecAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupSpesification/`";
             this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCOA`";
-
+          
 
             // Implement check  for active Inspection Master
             foreach (tbInspectionMaster inspectionMaster in 
