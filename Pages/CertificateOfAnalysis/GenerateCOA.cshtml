@@ -209,7 +209,7 @@
                 (string findingCode, 
                  string FindingName, 
                  string FindingUOM) ff in 
-                 Model.findingCodeName.GetRange(0,6).Concat(Model.findingCodeName.GetRange(6,Model.findingCodeName.Count - 6)))
+                 Model.findingCodeName)
             {
                 string t = @ff.FindingName.Replace(' ', '_') + "_UOM";
                 string t1 = @ff.findingCode + "__1__";
