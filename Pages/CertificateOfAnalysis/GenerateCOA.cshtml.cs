@@ -102,11 +102,14 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                     case "Bulk Density":
                         orderValue = 2;
                         break;
-                    case "42 Mesh Pass":
+                    case "40 Mesh Pass":
                         orderValue = 3;
                         break;
-                    case "Residual VCM":
+                    case "42 Mesh Pass":
                         orderValue = 4;
+                        break;
+                    case "Residual VCM":
+                        orderValue = 5;
                         break;
                     default:
                         break;
