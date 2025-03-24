@@ -92,11 +92,13 @@
 
 <script>
     function redirectToNewTab(ReportType,ReportOutput) {
-        const month = document.getElementById('month').value;
-        const year = document.getElementById('year').value;
-        const monthEnd = document.getElementById('Endmonth').value;
+        var month = Number(document.getElementById('month').value);
+        var year = Number(document.getElementById('year').value);
+        var monthEnd = Number(document.getElementById('Endmonth').value);
 
-        if (monthEnd && monthEnd !== "") {
+        console.log(Number.isInteger(monthEnd));
+
+        if (monthEnd) {
             if (monthEnd < month) {
                 alert("Error: End month cannot be earlier than start month.");
                 return; // Stop further execution

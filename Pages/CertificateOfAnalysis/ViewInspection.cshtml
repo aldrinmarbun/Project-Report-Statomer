@@ -1,13 +1,15 @@
 ﻿@page
 @model TaxIdnProject.Pages.CertificateOfAnalysis.ViewInspectionModel
-
+@{
+    ViewData["Title"] = "Certificate Of A";
+}
 @if (ViewData["Message"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["Message"]");
+        alert("@ViewData["Message"]");
         }
-@*         window.onunload = function () {
+        @*         window.onunload = function () {
             window.location.reload();
         } *@
     </script>
@@ -16,12 +18,129 @@
     <link rel="stylesheet" href="/style.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <div>
-        <a asp-area="" asp-page="/COAMenu/Index>
+        <a asp-area="" asp-page="/COAMenu/Index">
             <i class="bi bi-arrow-left"></i>
             Back
         </a>
         <h1 style="margin-bottom: 20px;">Inspection View</h1>
     </div>
+    <style>
+        .generateReportBtn {
+            position: fixed;
+            color:white;
+            right: 24px;
+            bottom: 24px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            outline: none;
+            box-shadow: none;
+            background-color: #198754;
+            border: none;
+        }
+
+        .dataTable {
+            /* display: table; */
+            height: auto;
+            overflow-y: auto;
+            width: 100%;
+
+        }
+
+        .checkBoxLabel{
+            font-size: .95rem;
+        }
+
+        .dataRowInspection{
+        
+        }
+
+        .hiddenRowInspection {
+            display:none;
+        }
+
+
+    </style>
+    <script>
+        
+        let apiAddress = @Model.getIdentifiedStockbyDate;
+
+            function getValue() {
+                let jsonObject = new Object();
+                let optionalStockId = document.getElementById('stockSecondSelectField').value;
+                // jsonObject.COANumber = document.getElementById('coaNum').value;
+                jsonObject.COANumber = "2";
+                if (optionalStockId && optionalStockId.trim() !== "") {
+                    jsonObject.optionalStockId = document.getElementById('stockSecondSelectField').value;
+                    jsonObject.StockId = document.getElementById('stockFirstSelectField').value;
+                }
+                else {
+                    jsonObject.StockId = document.getElementById('stockFirstSelectField').value;
+                }
+                let result = "";
+                // for (var i = 0; i < checkboxes.length; i++) {
+                //     if (checkboxes[i].checked) {
+                //         result += checkboxes[i].value
+                //             + ";";
+                //     }
+                // }
+
+                let DocFormat = document.getElementById('COAformat').value;
+                let checkboxes = document.getElementsByName('findingOption');
+                if (DocFormat == 1) {
+                    result = "S57_1;S57_2;S57_3;S57_4;S57_5;";
+                } else if (DocFormat == 2) {
+                    result = "S57_1;S57_2;S57_3;S57_4;S57_5;CA_38;S57_10;CA_44;CA_45;S57_8;";
+                } else if (checkboxes && checkboxes.length > 0){
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        if (checkboxes[i].checked) {
+                            result += checkboxes[i].value + ";";
+                        }
+                    }
+                }
+                else {
+                    result = "S57_1;S57_10;S57_2;S57_3;S57_4;S57_5;S57_6;S57_7;S57_8;S57_9;57_7;57_8;CA_43;CA_44;CA_45;";
+                }
+
+                jsonObject.FindingsName = result;
+
+
+                let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jsonObject)));
+                // document.write("<p> You have selected : "
+                // + JSON.stringify(jsonObject) + "</p>"
+                // +"<p>" + b64Param+"</p>");
+
+                var url = "";
+                url = '/PreviewCOA/' + b64Param;
+                // const url = '/PreviewInvoiceB/3909';
+                window.open(url, '_blank');
+
+                // Clear checkboxes after opening new tab
+                setTimeout(() => {
+                    for (var i = 0; i < checkboxes.length; i++) {
+                        checkboxes[i].checked = false;
+                    }
+                }, 500);
+
+                // document.getElementById('coaNum').value = '';
+                // document.getElementById('stockId').value = '';
+                // document.getElementById('optionalStockId').value = '';
+
+        }
+
+        function selectAll() {
+            let checkboxes = document.getElementsByName('findingOption');
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = true;
+            }
+        }
+        function deselectAll() {
+            let checkboxes = document.getElementsByName('findingOption');
+            for (var i = 0; i < checkboxes.length; i++) {
+                checkboxes[i].checked = false;
+            }
+        }
+    
+    </script>
 </head>
 <body>
     <h2 style="margin-bottom:20px; margin-top:20px;">Sync Data From SAP (Inspection Data)</h2>
@@ -47,80 +166,422 @@
         </form>
     </div>
     <h2 style="margin-bottom:20px; margin-top:20px;">View Inspection Data</h2>
+    <p>Filter berdasarkan Tanggal Produksi dan MaterialGroup</p>
     <div class="form-container">
         <form method="post">
-            <table>
+            <table >
                 <tr class="rowform">
-                    <td class="lblcol">
+                    <td>
                         <label for="selectedMonth">Start Date<span style="color: red;">*</span></label>
+                        <input type="date" class="form-control" id="month" name="month" required />
                     </td>
 
-                    <td class="inputcol">
-                        <input type="date" class="form-control" id="month" name="month" style="margin-left:15px" required />
-                    </td>
-                </tr>
-                <tr class="rowform">
-                    <td class="lblcol">
+                    <td style="padding-inline:15px;">
                         <label for="Endmonth">End Date<span style="color: red;">*</span></label>
-                    </td>
+                        <input type="date" class="form-control" id="endmonth" name="endmonth"  required />
 
-                    <td class="inputcol">
-                        <input type="date" class="form-control" id="endmonth" name="endmonth" style="margin-left:15px" required />
                     </td>
-                </tr>
-                <tr class="rowform">
-                    <td class="lblcol">
+                    <td style="padding-inline:15px;">
                         <label for="selectedMaterial">Select Material</label>
-                    </td>
-
-                    <td class="inputcol">
-                        <select id="material" name="material" class="form-control" style="margin-left:15px">
+                        <select id="material" name="material" class="form-control" style="min-width: 200px;">
                             <option value="" selected> Not Selected </option>
-                            @foreach (var material in Model.GetInspectMaterial())
+                            @foreach (var material in Model.GetInspectMaterialGroup().Where(ii => !string.IsNullOrEmpty(ii.MaterialID)))
                             {
-                                <option value=@material.MaterialID>@material.MaterialID</option>
+                                <option value=@material.MaterialID>@material.MaterialGroup</option>
                             }
                         </select>
                     </td>
+                    <td class="inputcol" style="padding-left:20px;padding-bottom: 15px;" colspan="1">
+                        </br><button type="submit" asp-page-handler="ViewData" class="btn btn-success" style="margin-top: 15px;">View Data</button>
+                    </td>
+
                 </tr>
 
-                <tr class="rowform">
-                    <td class="inputcol" style="padding-left:0px;" colspan="2">
-                        <button type="submit" asp-page-handler="ViewData" class="btn btn-success" style="margin-top: 15px;">View Data</button>
-                    </td>
-                </tr>
             </table>
+
 
         </form>
+
         @if (Model.inspectionFull != null)
         {
-            <table class="table table-striped">
-                <thead>
-                    <tr>
-                        <th scope="col">Inspection ID</th>
-                        <th scope="col">Material</th>
-                        <th scope="col">Description</th>
-                        <th scope="col">Unit Code</th>
-                        <th scope="col">Identified Stock ID</th>
-                        <th scope="col">Finding Exist</th>
-                        <th scope="col">Creation Date Time</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var inspect in Model.inspectionFull)
-                    {
+            <div>
+                <div style="display:flex; gap:1rem; float:right">
+                    <input id="filterTextInput" class="form-control" type="text" value="" placeholder="Input filter...." />
+                    <button id="filterButton" class="btn btn-success" onclick="filterTable()">Filter</button>
+                    <button id="resetButton" class="btn btn-danger" onclick="resetFilter()">Reset</button>
+                </div>
+            </div>
+            <div style="width: 100%;height: 500px;overflow-y:auto">
+
+                <table id="dataTable" class="table table-striped dataTable">
+                    <thead style="position:sticky; top:0; z-index: 1;">
                         <tr>
-                            <td> @inspect.InspectionID </td>
-                            <td> @inspect.MaterialID </td>
-                            <td> @inspect.Description </td>
-                            <td> @inspect.UnitCode </td>
-                            <td> @inspect.IdentifiedStockID </td>
-                            <td> @inspect.isFindingExist </td>
-                            <td> @inspect.CreationDateTime </td>
+                            <th scope="col">Inspection ID</th>
+                            <th scope="col">Material</th>
+                            <th scope="col">Description</th>
+                            <th scope="col">Unit Code</th>
+                            <th scope="col">Identified Stock ID</th>
+                            <th scope="col">Finding Exist</th>
+                            @* <th scope="col">Creation Date Time</th> *@
+                            <th scope="col">Production Date Time</th>
                         </tr>
-                    }
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        @foreach (var inspect in Model.inspectionFull.OrderByDescending(ii => Convert.ToInt32(ii.InspectionID)))
+                        {
+                            <tr class="dataRowInspection">
+                                <td> @inspect.InspectionID </td>
+                                <td> @inspect.MaterialID </td>
+                                <td> @inspect.Description </td>
+                                <td> @inspect.UnitCode </td>
+                                <td> @inspect.IdentifiedStockID </td>
+                                <td> @inspect.isFindingExist </td>
+                                @* <td> @inspect.CreationDateTime </td> *@
+                                <td> @inspect.ProductionDateTime </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </div>
+    @* <button class="generateReportBtn" data-toggle="modal" data-target="#generateCOAModal" onclick="resetForm()">Generate COA Report</button> *@
+    <!-- Modal -->
+    <div class="modal fade" id="generateCOAModal" tabindex="-1" role="dialog" aria-labelledby="generateCOAModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="generateCOAModalLabel">Genereate COA</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-container">
+                        <table style="min-width:100%;">
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1" style="padding-bottom:10px">
+                                    <label for="dateStart">Date for 1st StockID</label>
+                                </td>
+                                <td class="inputcol" colspan="4" style="float: left; min-width:100%;padding-bottom:10px;">
+                                    <input type="date" id="date1" class="form-control" name="date1" value="@DateTime.Now.ToString("yyyy'-'MM'-'dd")">
+                                </td>
+                            </tr>
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1" style="padding-bottom:10px">
+                                    <label for="stockFirstSelectField">1st Identified Stock ID<span style="color: red;">*</span></label>
+                                </td>
+                                <td class="inputcol" colspan="4" style="float: left; min-width:100%;padding-bottom:10px;">
+                                    <select id="stockFirstSelectField" required class="form-control">
+                                        <option value="" selected disabled hidden> Pilih Identified Stock... </option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1" style="padding-bottom:10px">
+                                    <label for="dateStart">Date for 2nd StockID</label>
+                                </td>
+                                <td class="inputcol" colspan="4" style="float: left; min-width:100%;padding-bottom:10px;">
+                                    <input type="date" id="date2" class="form-control" name="date2" value="">
+                                </td>
+                            </tr>
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1" style="padding-bottom:10px">
+                                    <label for="stockSecondSelectField">2nd Identified Stock ID</label>
+                                </td>
+                                <td class="inputcol" colspan="4" style="float: left; min-width:100%;padding-bottom:10px;">
+                                    <select id="stockSecondSelectField" required class="form-control">
+                                        <option value="" selected disabled hidden> Pilih Identified Stock... </option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1" style="padding-bottom:10px">
+                                    <label for="COAformat">COA Format<span style="color: red;">*</span></label>
+                                </td>
+                                <td class="inputcol" colspan="4" style="float: left; min-width:100%;padding-bottom:10px;">
+                                    <select id="COAformat" class="form-control">
+                                        <option value="" hidden disabled> </option>
+                                        <option value="1" selected> General </option>
+                                        <option value="2"> Custom </option>
+                                    </select>
+                                </td>
+                            </tr>
+                        </table>
+                        <table style="min-width:100%;">
+                            @{
+                                List<(string findingCode, string findingName)> containerUname = new List<(string findingCode, string findingName)>();
+                                string n;
+                                foreach ((string findingCode, string findingName) findingCN in Model.findingCodeName)
+                                {
+                                    containerUname.Add(findingCN);
+                                    if (containerUname.Count == 4)
+                                    {
+                                        <tr>
+                                            @foreach ((string findingCode, string findingName) name in containerUname)
+                                            {
+                                                <td style="padding-inline:5px;">
+                                                    <label class="checkBoxLabel" style="margin-bottom:10px">
+                                                        <input type="checkbox" name="findingOption" value="@name.findingCode" style="margin-bottom:10px; margin-right:5px;"> @name.findingName
+                                                    </label>
+                                                </td>
+
+                                            }
+
+                                        </tr>
+                                        _ = containerUname.RemoveAll(a => true);
+                                    }
+                                }
+
+                                if (containerUname.Count > 0)
+                                {
+                                    <tr>
+                                        @foreach ((string findingCode, string findingName) name in containerUname)
+                                        {
+                                            <td style="padding-inline:5px;">
+                                                <label class="checkBoxLabel" style="margin-bottom:10px">
+                                                    <input type="checkbox" name="findingOption" value="@name.findingCode" style="margin-bottom:10px; margin-right:5px;"> @name.findingName
+                                                </label>
+                                            </td>
+
+                                        }
+                                    </tr>
+                                }
+
+
+                            }
+                            <tr class="rowform">
+                                <td class="lblcol" colspan="1">
+                                    <button type="button" class="btn btn-success" onclick="getValue()">Preview</button>
+                                </td>
+                                <td class="lblcol" colspan="1">
+                                    <button type="button" class="btn btn-danger" onclick="resetForm()"> Reset Form </button>
+                                </td>
+                            </tr>
+
+
+                        </table>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
+
+
+
+<script>
+
+        
+    const tableFilterInput = document.getElementById("filterTextInput");
+    const tableObject = document.getElementById("dataTable");
+    const tableBody = document.getElementById('dataTable').getElementsByTagName('tbody')[0];
+    
+
+    const filterTable = () => {
+        console.log(`Filter Called with :${tableFilterInput.value}`)
+
+        
+
+
+
+
+        let filter = tableFilterInput.value;
+        let rows = tableBody.getElementsByTagName('tr');
+
+        for (let i = 0; i <rows.length; i++) {
+            // Reset filter first
+            rows[i].classList.remove('hiddenRowInspection');
+            let cells = rows[i].getElementsByTagName('td');
+
+            let isFound = false;
+
+            for (let j =0; j<cells.length; j++) {
+                let currCell = cells[j];
+                let cellContent = currCell.textContent.trim();
+                console.log(`cellContent ${cellContent} : ${isFound}`);
+                if (cellContent.includes(filter)) {
+                    isFound = true;
+                }
+
+            }
+            
+            
+            if (!isFound){
+                rows[i].classList.add('hiddenRowInspection');
+            }
+
+        
+        }
+        
+    };
+
+    const resetFilter = () => {
+        tableFilterInput.value = "";
+        let rows = tableBody.getElementsByTagName('tr');
+
+         for (let i = 0; i <rows.length; i++) {
+            rows[i].classList.remove('hiddenRowInspection');
+         }
+
+    };
+
+
+
+
+    // const selectMaterialID = document.getElementById('matInputSelect');
+
+    const selectDate1 = document.getElementById('date1');
+    const selectDate2 = document.getElementById('date2');
+
+
+    const selectIdentifiedStockID = document.getElementById('stockFirstSelectField');
+    const selectIdentifiedStockID2 = document.getElementById('stockSecondSelectField');
+
+
+
+    // On change -> Date1
+    selectDate1.addEventListener('change', async () => {
+        resetStock1();
+        let compApi  = apiAddress.concat(`?date=${selectDate1.value}`);
+        console.log(` [${Date.now()}] (Log) => ${compApi}`);
+        await fetch(compApi)
+             .then(res => res.json())
+             .then(data => {
+                // console.log(data);
+                for (let i = 0; i < data.length; i++) {
+                    let currData = JSON.parse(data[i]);
+                    // console.log(data[i]);
+
+                    let options = document.createElement('option');
+                    // [temp] Ini text nya nunjukin semua data
+                    // Seharusnya lebih singkat tapi udah malem gk tau gw
+                    // Pke options.title ==> untuk pas hover ada bubble suggestion nya
+                    // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
+                    // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
+                    // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
+                    // Pas di hover option nya keliatan title nya
+
+                    // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
+                    // semoga user perhatian
+                    options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) [${currData.MaterialID}] - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                    options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+
+                    selectIdentifiedStockID.appendChild(options);
+                    // selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                }
+             }).catch(err => {console.log(`error : ${err}`)});
+
+    });
+
+    // On change -> Date1
+    selectDate2.addEventListener('change', async () => {
+        resetStock2();
+
+        // it changed to oher than '' == null
+        if (selectDate2.value != '') {
+            let compApi  = apiAddress.concat(`?date=${selectDate2.value}`);
+            console.log(` [${Date.now()}] (Log) => ${compApi}`);
+            await fetch(compApi)
+                 .then(res => res.json())
+                 .then(data => {
+                    // console.log(data);
+                    for (let i = 0; i < data.length; i++) {
+                        let currData = JSON.parse(data[i]);
+                        // console.log(data[i]);
+
+                        let options = document.createElement('option');
+                        // [temp] Ini text nya nunjukin semua data
+                        // Seharusnya lebih singkat tapi udah malem gk tau gw
+                        // Pke options.title ==> untuk pas hover ada bubble suggestion nya
+                        // tapi ntar aja nentuin nya info apa aja yg seharusnya di tunjukin pas hover
+                        // untuk nambahin data dari inspection tambah disini transformInspectionToString --> di API/InspectionData.cs
+                        // Example courtesy GiPT : (https://jsfiddle.net/yea2jcw7/)
+                        // Pas di hover option nya keliatan title nya
+
+                        // Masih bisa pilih double ya tapi seharus nya bisa di bersihin di backend
+                        // semoga user perhatian
+                        options.text = `[${currData.InspectionID}] (${currData.IdentifiedStockID}) [${currData.MaterialID}] - ${currData.Quantity} KG {${currData.ProductionDateTime}}`;
+                        options.value = `(${currData.InspectionID})${currData.IdentifiedStockID}`;
+
+                        selectIdentifiedStockID2.appendChild(options);
+                        // selectIdentifiedStockID2.appendChild(options.cloneNode(true));
+                    }
+                 }).catch(err => {console.log(`error : ${err}`)});
+
+        }
+    });
+
+
+    const resetForm = () => {
+
+        // resetStock1();
+        // resetStock2();
+
+        let dateNow = @DateTime.Now.ToString("yyyy'-'MM'-'dd");
+        if ($("#date1").val() == dateNow) {
+            console.log(`We reset it by button man`);
+            selectDate1.dispatchEvent(new Event('change'));
+        } else {
+                $("#date1").val("@DateTime.Now.ToString("yyyy'-'MM'-'dd")");
+                selectDate1.dispatchEvent(new Event('change'));
+        }
+
+        $("#date2").val("");
+
+        // Then select, disabled, and make it hidden from user
+        $("#COAformat option[value='1']")
+            .prop('selected', true);
+
+        deselectAll();
+
+
+        resetStock2();
+
+    };
+
+
+
+
+
+
+
+
+    //disabled hidden
+    // Function Reset Stock1 selection
+    const resetStock1 = () => {
+        // Clear it prev values then Append empty child
+        $("#stockFirstSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+
+        // Then select, disabled, and make it hidden from user
+        $("#stockFirstSelectField option[value='']")
+            .prop('selected', true)
+            .prop('disabled', true)
+            .prop('hidden', true);
+
+        //
+    };
+
+
+    const resetStock2 = () => {
+        // Clear it prev values then Append empty child
+            $("#stockSecondSelectField").empty().append(new Option(" Pilih Identified Stock... ", ""));
+
+        // Then select, disabled, and make it hidden from user
+        $("#stockSecondSelectField option[value='']")
+            .prop('selected', true)
+            .prop('disabled', true)
+            .prop('hidden', true);
+
+            //
+    };
+
+    // Run it first to populate
+    window.onload = function() {
+          selectDate1.dispatchEvent(new Event('change'));
+          console.log('Page is fully loaded!');
+    };
+
+
+
+
+</script>

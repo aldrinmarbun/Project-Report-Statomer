@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using TaxIdnProject.Models;
 using TaxIdnProject.Data;
 using TaxIdnProject.API;
+using TaxIdnProject.InternalService;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,7 @@ builder.Logging.AddConsole();
 
 // ini mungkin error
 builder.Services.AddSingleton<COANumberService>(sp => { return new COANumberService(_conn); });
+builder.Services.AddSingleton<UniversalLockSevice>(sp => { return new UniversalLockSevice(); });
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
@@ -102,42 +104,42 @@ else
 
 
 
-    //app.UseDeveloperExceptionPage();
+    app.UseDeveloperExceptionPage();
     
     /// BLOCK Prod Error
-    app.UseExceptionHandler(appError =>
-    {
-        appError.Run(async context =>
-        {
-            // Get the exception from the context features
-            var exceptionFeature = context.Features.Get<IExceptionHandlerPathFeature>();
-            var exception = exceptionFeature?.Error;
+    //app.UseExceptionHandler(appError =>
+    //{
+    //    appError.Run(async context =>
+    //    {
+    //        // Get the exception from the context features
+    //        var exceptionFeature = context.Features.Get<IExceptionHandlerPathFeature>();
+    //        var exception = exceptionFeature?.Error;
 
-            // Get the request ID (from the current activity or trace identifier)
-            var requestId = Activity.Current?.Id ?? context.TraceIdentifier;
+    //        // Get the request ID (from the current activity or trace identifier)
+    //        var requestId = Activity.Current?.Id ?? context.TraceIdentifier;
 
-            // Store the exception and request ID in context items
-            context.Items["Exception"] = exception;
-            context.Items["RequestId"] = requestId;
+    //        // Store the exception and request ID in context items
+    //        context.Items["Exception"] = exception;
+    //        context.Items["RequestId"] = requestId;
 
 
-            Console.WriteLine($"Request ID         : {requestId}");
-            Console.WriteLine($"Exception Message  : {exception?.Message}");
+    //        Console.WriteLine($"Request ID         : {requestId}");
+    //        Console.WriteLine($"Exception Message  : {exception?.Message}");
 
-            CustomException cex = new CustomException();
-            cex.errorCode = 194;
-            cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}/{context.Request.Path}";
-            cex.message = context.Request.Path.ToString().TrimStart('/');
-            cex.detail = exception?.Message;
+    //        CustomException cex = new CustomException();
+    //        cex.errorCode = 194;
+    //        cex.backUrl = $"{context.Request.Scheme}://{context.Request.Host}/{context.Request.Path}";
+    //        cex.message = context.Request.Path.ToString().TrimStart('/');
+    //        cex.detail = exception?.Message;
 
-            Console.WriteLine($"Back URL            : {cex.backUrl}");
-            string b64URL = B64Manipulation.EncodeB64BaseToB64URL(cex.getSerializedB64());
-            var redirectUrl = $"/Error?errorCode={b64URL}";
-            // Now, you can pass the exception and request ID to the error page
-            //context.Response.Redirect("/Error");
-            context.Response.Redirect(redirectUrl);
-        });
-    });
+    //        Console.WriteLine($"Back URL            : {cex.backUrl}");
+    //        string b64URL = B64Manipulation.EncodeB64BaseToB64URL(cex.getSerializedB64());
+    //        var redirectUrl = $"/Error?errorCode={b64URL}";
+    //        // Now, you can pass the exception and request ID to the error page
+    //        //context.Response.Redirect("/Error");
+    //        context.Response.Redirect(redirectUrl);
+    //    });
+    //});
     /// 
 
 

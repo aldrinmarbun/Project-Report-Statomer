@@ -1,4 +1,4 @@
-﻿using System;
+﻿    using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -20,6 +20,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Policy;
 using DocumentFormat.OpenXml.Presentation;
 using Microsoft.CodeAnalysis.Differencing;
+using TaxIdnProject.InternalService;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -57,13 +58,14 @@ namespace Report.Pages.ReportCustomerInvoice
 
 
 		private readonly ReportContext _context;
-
+        private readonly UniversalLockSevice _uls;
         public ReportContext _GetContext { get { return _context; } }
 
-        public IndexModel(ReportContext context, IConfiguration configuration)
+        public IndexModel(ReportContext context, IConfiguration configuration, UniversalLockSevice uls)
         {
             _context = context;
             _configuration = configuration;
+            _uls = uls;
         }
 
         public IList<CustInvoice> CustInvoice { get; set; } = default!;
@@ -254,7 +256,7 @@ namespace Report.Pages.ReportCustomerInvoice
         public ActionResult OnPostEdit()
         {
             //object sender, EventArgs e
-            ByDSync byDSync = new ByDSync(_context);
+            ByDSync byDSync = new ByDSync(_context, _uls);
             string edit = Request.Form["edit"];
 
             if (edit == "print")
@@ -358,7 +360,7 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public ActionResult OnPostData(string PaymentTerm, string Bank)
         {
-            ByDSync byDSync = new ByDSync(_context);
+            ByDSync byDSync = new ByDSync(_context, _uls);
 
             tanggalDari2 = !string.IsNullOrEmpty(Request.Form["dariTanggal2"]) ? DateOnly.Parse(Request.Form["dariTanggal2"]) : DateOnly.MinValue;
             tanggalSampai2 = !string.IsNullOrEmpty(Request.Form["sampaiTanggal2"]) ? DateOnly.Parse(Request.Form["sampaiTanggal2"]) : DateOnly.MaxValue; 
@@ -427,7 +429,7 @@ namespace Report.Pages.ReportCustomerInvoice
                 if (HttpContext.Session.GetString(SessionTglSampai) != null)
                 { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
 
-                string cntData = byDSync.UpdateCustomerInvoiceV2(tanggalDari2, tanggalSampai2);
+                string cntData = byDSync.UpdateCustomerInvoiceV2_Safe(tanggalDari2, tanggalSampai2);
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }

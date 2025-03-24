@@ -1,4 +1,5 @@
-﻿using MaintainCustInvoiceRequest;
+﻿using System.Collections;
+using MaintainCustInvoiceRequest;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -27,6 +28,147 @@ namespace TaxIdnProject.API
         public async Task<ActionResult<IEnumerable<Inspection>>> Get()
         {
             return await _context.InspectionContext.ToListAsync<Inspection>();
+        }
+
+        // GET api/<InspectionData>/GetInspectionIDByDate/?q=FromQuery
+        [HttpGet("GetInspectionIDByDate")]
+        public async Task<ActionResult<IEnumerable<string>>> GetInspectionIDByDate([FromQuery] DateTime? date){
+
+
+
+            Func<Inspection, string> transformInspectionToString = ins =>
+            {
+
+                return JsonConvert.SerializeObject(new
+                {
+                    InspectionID = ins.InspectionID,
+                    IdentifiedStockID = ins.IdentifiedStockID,
+                    ProductionDateTime = ins.ProductionDateTime,
+                    Quantity = ins.InspectionQuantity,
+                    MaterialID = ins.MaterialID,
+                    MaterialGroup = ins.MaterialGroup
+                }, Formatting.Indented); ;
+            };
+
+            // Check if ProductionDate
+            // is the same as input
+            Func<Inspection, DateTime, bool> checkProductionDate = (ins, dd) =>
+            {
+                DateTime temp = ins.ProductionDateTime ?? DateTime.MinValue;
+
+                return DateOnly.FromDateTime(temp) == DateOnly.FromDateTime(dd);
+
+            };
+
+            // If date is null
+
+            DateTime usedDate = date ?? DateTime.Now;
+
+
+
+            List<string> returnResult = (_context.InspectionContext
+                                            .Where<Inspection>(ii => !string.IsNullOrEmpty(ii.IdentifiedStockID) 
+                                                                  && ii.ProductionDateTime >= usedDate
+                                                                  && ii.ProductionDateTime < usedDate.AddDays(1)
+                                        ))
+                                          // Exhibit B
+                                          .AsQueryable()
+                                          .OrderBy(x => x.ProductionDateTime)
+                                          .Select(ii => transformInspectionToString(ii)).ToList<string>(); ;
+
+
+            return returnResult;
+        }
+
+        // GET api/<InspectionData>/GetInspectionSuggestion/?inp=FromQuery
+        [HttpGet("GetInspectionSuggestion")]
+        public async Task<ActionResult<IEnumerable<string>>> 
+            GetInspectionSuggestion([FromQuery] string? inp, [FromQuery] string? parentInspID) {
+
+                        
+            if (string.IsNullOrEmpty(inp)) {
+                return new List<string>();
+            }
+
+            if (inp?.Length < 3) { 
+                return new List<string>();
+            }
+            // Safety Ensured by IF above
+            inp = inp?.Length > 7 ? inp.Substring(0, 7) : inp;
+
+            List<string> returnResult;
+            if (string.IsNullOrEmpty(parentInspID))
+            {
+                returnResult = _context.InspectionContext
+                                .Where<Inspection>(ii => ii.IdentifiedStockID.ToUpper().Contains(inp.ToUpper()))
+                                .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
+                                .Select(ii => $"{ii.IdentifiedStockID}({ii.InspectionID})").ToList<string>();
+
+            }
+            else 
+            {
+                string parMaterialGroup = _context.InspectionContext
+                                            .Where<Inspection>(ii => ii.InspectionID.Equals(parentInspID))
+                                            .FirstOrDefault<Inspection>()?.MaterialGroup ?? "";
+
+                returnResult = _context.InspectionContext
+                                    .Where<Inspection>(ii => ii.IdentifiedStockID.ToUpper().Contains(inp.ToUpper()) 
+                                                          && ii.MaterialGroup.Contains(parMaterialGroup)
+                                                          && !ii.InspectionID.Equals(parentInspID))
+                                    .AsQueryable().OrderByDescending(x => x.ProductionDateTime)
+                                    .Select(ii => $"{ii.IdentifiedStockID}({ii.InspectionID})").ToList<string>();
+
+            }
+
+
+            return returnResult;
+
+        }
+
+
+        [HttpGet("GetInspectionFindingsByInsID")]
+        public async Task<ActionResult<Dictionary<string, string>>> GetInspectionFindingsByInsID([FromQuery] string? inspID) {
+
+            Dictionary<string, string> returnResult = new Dictionary<string, string>();
+
+            Func<InspectionFinding, 
+                (string? name, string? value)> 
+                packFinding = findingObject => {
+                return (findingObject.FindingName, findingObject.FindingValue);
+            };
+
+            List<(string? name, string? value)> temp = this._context.InspectionFindingContext
+                .Where<InspectionFinding>(insFin => insFin.InspectionID.Equals(inspID))
+                .Select(insFin => packFinding(insFin)).ToList();
+
+            foreach ((string? name, string? value) entry in temp) {
+                if (!string.IsNullOrEmpty(entry.name)) {
+                    returnResult[entry.name] = entry.value;
+                }
+            }
+
+            return returnResult;
+        }
+        // GET api/<InspectionData>/GetMatertialGroupByInspection/?inp=FromQuery
+        [HttpGet("GetMaterialGroupByInspection")]
+        public async Task<ActionResult<string>> GetMaterialGroupByInspID([FromQuery] string? inp) {
+
+            bool isFound = !string.IsNullOrEmpty(inp) 
+                         ? this._context.InspectionContext
+                               .Any<Inspection>(_ins => _ins.InspectionID.Equals(inp)) 
+                         : false  ;
+            if (isFound) {
+                Inspection _cont = this._context.InspectionContext
+                                   .Where<Inspection>(_ins => _ins.InspectionID.Equals(inp))
+                                   .FirstOrDefault();
+                if  (_cont == null) {
+                    return NotFound();
+                } else {
+                    return $"({_cont.MaterialGroup}){_cont.MaterialID}";
+                }
+            }
+            // Not Found
+            return NotFound();
         }
 
         // GET api/<InspectionData>/5
@@ -161,7 +303,8 @@ namespace TaxIdnProject.API
                     InspectionID = ins.InspectionID,
                     IdentifiedStockID = ins.IdentifiedStockID,
                     ProductionDateTime = ins.ProductionDateTime,
-                    Quantity = ins.InspectionQuantity
+                    Quantity = ins.InspectionQuantity,
+                    MaterialGroup = ins.MaterialGroup
                 }, Formatting.Indented); ;
             };
 
@@ -201,8 +344,40 @@ namespace TaxIdnProject.API
                 return Identifieds_StockId_List;
             }
         }
+        // GET api/<InspectionData>/GetMaterialGroupSpesification?matGrp= 
+        [HttpGet("GetMaterialGroupSpesification")]
+        public async Task<ActionResult<Dictionary<string, string>>> GetMatGroupFinding([FromQuery] string? matGrp) {
+            if (string.IsNullOrEmpty(matGrp))
+            {
+                return NotFound();
+
+            }
+            else {
+                bool isValid = this._context.InspectionMasterContext
+                                .Any<tbInspectionMaster>(im => im.MaterialGroup.ToUpper()
+                                                                 .Equals(matGrp.ToUpper()));
+                
+                if (!isValid) {
+                    return NotFound();
+                }
+
+                List<tbInspectionMaster> insMaster = await this._context.InspectionMasterContext
+                                        .Where<tbInspectionMaster>(im => im.MaterialGroup.ToUpper()
+                                                                 .Equals(matGrp.ToUpper())).ToListAsync();
 
 
+                Dictionary<string, string> specDict = new Dictionary<string, string>();
+                foreach (tbInspectionMaster tim in insMaster) {
+                    string formatedSpesification = string.IsNullOrEmpty(tim.FindingSpecification) ? "-" : tim.FindingSpecification;
+                    specDict.Add(tim.FindingName, formatedSpesification);
+                }
+
+                return specDict;
+            }
+
+            // Safety  never run
+            return NotFound();
+        }
 
         //// POST api/<InspectionData>
         //[HttpPost]

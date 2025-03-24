@@ -97,6 +97,11 @@ namespace TaxIdnProject.Pages.ReportRawMaterial
             return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
+        public ActionResult OnPostAdjust()
+        {
+            return Redirect("/ReportRawMaterialAdjust/Index");
+        }
+
         public byte[] GetExc_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
             string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";

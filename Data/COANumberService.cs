@@ -51,8 +51,8 @@ namespace TaxIdnProject.Data
 
         public int getNewCOANumber(DateTime timestamp) {
             int coaNumber = -1;
-            lock (__lockingObject) {
-                //  Against Empty table
+            lock (__lockingObject){
+                //  Against Empty  table
                 //  Seeding
                 if (!_context.CoaNumberContext.Any()) {
                     COANumberArchive seedData = new COANumberArchive() { COANum = 0 , RequestTimeStamp= DateTime.MinValue };
