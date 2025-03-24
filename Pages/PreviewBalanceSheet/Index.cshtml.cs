@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using NuGet.Protocol;
 using Report.Data;
 using TaxIdnProject.SSRS;
 
@@ -7,45 +8,68 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
 {
     public class IndexModel : PageModel
     {
+        [ViewData]
+        public string log { get; set; }
         private readonly ReportContext _context;
+        public string Base64Str = "";
+        public string Title = "";
+
         public IndexModel(ReportContext context)
         {
             _context = context;
         }
-        public string Base64Str = "";
-        public string Title = "";
         public void OnGet(int month, int year, int monthEnd, string ReportType, string ReportOutput )
         {
             // if (month == monthEnd)
             // {
             //     monthEnd = 0;
             // }
+            ByDSync test = new ByDSync(_context);
             if (ReportOutput == "PDF")
             {
                 if (ReportType == "Detail")
                 {
                     if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport_Interval(month, year, monthEnd);
+                        if(log == "success") {
+                            this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        }
+
                     }
                     else if (monthEnd == 0)
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport(month, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        }
                     }
                 }
                 else if (ReportType == "Summary")
                 {
                     if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetPDFSummary_Interval(month, year, monthEnd));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport_Interval(month, monthEnd, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetPDFSummary_Interval(month, year, monthEnd));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        }
+
                     }
                     else if (monthEnd == 0)
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetPDFSummary(month, year));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport(month, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetPDFSummary(month, year));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        }
+
+
                     }
                 }
             }
@@ -55,26 +79,47 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
                 {
                     if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetExcDetail_Interval(month, year, monthEnd));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport_Interval(month, monthEnd, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetExcDetail_Interval(month, year, monthEnd));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        }
+
+
                     }
                     else if (monthEnd == 0)
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetExcDetail(month, year));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport(month, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetExcDetail(month, year));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        }
                     }
                 }
                 else if (ReportType == "Summary")
                 {
                     if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetExcSummary_Interval(month, year, monthEnd));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport_Interval(month, monthEnd, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetExcSummary_Interval(month, year, monthEnd));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                        }
+
+
                     }
                     else if (monthEnd == 0)
                     {
-                        this.Base64Str = Convert.ToBase64String(this.GetExcSummary(month, year));
-                        this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        log = test.checkBalanceSheetData_SAPReport(month, year);
+                        if(log == "success")
+                        {
+                            this.Base64Str = Convert.ToBase64String(this.GetExcSummary(month, year));
+                            this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year;
+                        }
+
                     }
                 }
             }

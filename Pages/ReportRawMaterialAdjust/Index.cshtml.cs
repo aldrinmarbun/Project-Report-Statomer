@@ -44,10 +44,19 @@ namespace TaxIdnProject.Pages.ReportRawMaterialAdjust
             return _context.RawMaterialMaster.ToList();
         }
 
-        public ActionResult OnPostAddData(int Period, int Year, string material,int OpAmount,int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+        public List<RawMaterialReportData> getExistingTranType()
+        {
+            return _context.RawMaterialReportDataContext
+            .AsEnumerable()  // Switch to LINQ to Objects
+            .DistinctBy(a => a.transactionTypeCode)
+            .ToList();
+
+        }
+
+        public ActionResult OnPostAddData(int Period, int Year,string trantype, string material,int OpAmount,int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
         {
             DataProcessing x = new DataProcessing();
-            string result = x.InsertManualAdjustment(_context, Period, Year, material, OpAmount, OpQuantity, InAmount, InQUantiy, OutAMount, OutQuantity, EdAmount, EdQuantity, uom, note);
+            string result = x.InsertManualAdjustment(_context, Period, Year, trantype, material, OpAmount, OpQuantity, InAmount, InQUantiy, OutAMount, OutQuantity, EdAmount, EdQuantity, uom, note);
             TempData["Message"] = result;
             return LocalRedirect("/ReportRawMaterialAdjust");
         }

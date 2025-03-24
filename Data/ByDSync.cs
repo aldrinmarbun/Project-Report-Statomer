@@ -8743,6 +8743,170 @@ namespace Report.Data
             return reutValue;
         }
 
+        public string checkBalanceSheetData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3)
+        {
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string BS_URI = param.uriAPI["BalanceSheetReportURI"];
+
+            using (HttpClient client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+
+                while (more2Fetch)
+                {
+                    string currApiTarget = String.Format(BS_URI, fiscalPeriod, fiscalYear, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+
+
+                    HttpResponseMessage result = responseTask.Result;
+
+                    int tries = 1;
+
+                    // Retry 3x
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode))
+                    {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries++;
+                    }
+
+                    // If not Success 
+                    // Cry about it
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+                    foreach (JObject entryData in jsonEnumerableData)
+                    {
+                        int jsonFiscalPeriod = entryData.Value<int?>("CFISCPER") ?? default;
+
+                        string closingStep = entryData.Value<string?>("TCLOSESTEP") ?? default;
+
+                        decimal currencyAmount = entryData.Value<decimal?>("KCAMOUNT_CURRCOMP") ?? default;
+                        string currencyCode = entryData.Value<string?>("RCAMOUNT_CURRCOMP") ?? default;
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        bool isSkip = GLCode.Equals("0BSRESULT");
+                        bool isValidGL = true;
+                        isValidGL &= (GLCode.StartsWith("1") ||
+                                      GLCode.StartsWith("2") ||
+                                      GLCode.StartsWith("4") ||
+                                      GLCode.StartsWith("9"));
+
+                        bool isInDB = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                && pnl.FiscalYear == fiscalYear
+                                                                                && pnl.GLCode.Equals(GLCode)
+                                                                                && pnl.closingStep.Equals(closingStep));
+                        bool ValueTrueDB = this.taxcontext.BalanceSheetContext.Any(pnl => pnl.FiscalPeriod == jsonFiscalPeriod
+                                                                                && pnl.FiscalYear == fiscalYear
+                                                                                && pnl.GLCode.Equals(GLCode)
+                                                                                && pnl.closingStep.Equals(closingStep)
+                                                                                && pnl.currencyAmount == currencyAmount);
+
+                        if (!isInDB && isValidGL)
+                        {
+                            // condition : data not in DB
+                            return "Data for | GL Text : " + GLText + " Closing Step : " + closingStep + " | Don't exist in DB";
+                        }
+                        else if(!ValueTrueDB && isValidGL)
+                        {
+                            //condition : amount different / need to be updated
+                            return "Data for | GL Text : " + GLText + " Closing Step : " + closingStep + " | Need to be updated";
+                        }
+
+                        // Skip amount
+                        skipAmount = skipAmount + skipStep;
+
+                    }
+
+                }
+
+                
+            }
+            return "success";
+        }
+
+        public string checkBalanceSheetData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear)
+        {
+
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && isValid)
+            {
+                string result = this.checkBalanceSheetData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid)
+            {
+                int start = fiscalPeriodStart;
+                string result = "success";
+
+                while (start <= fiscalPeriodEnd && result == "success")
+                {
+                    result = this.checkBalanceSheetData_SAPReport(start, fiscalYear);
+                    start++;
+                }
+                //string resultEnd = "Success fetching data from "
+                //              + startingMonthName
+                //              + " - "
+                //              + endingMonthName
+                //              + " " + fiscalYear;
+                return result;
+
+            }
+
+            return "Failed :  Invalid input";
+        }
+
         public async Task getUOMfromSAP()
         {
 

@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=DESKTOP-Test\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -210,7 +210,7 @@ namespace Report.Data {
 
         }
 
-		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
 
 	
 		{
@@ -221,8 +221,8 @@ namespace Report.Data {
 				{
 					FiscalPeriod = Period,
 					FiscalYear = Year,
-					transactionTypeCode = "999",
-					transactionTypeText = "Manual Adjustment",
+					transactionTypeCode = trantype,
+					transactionTypeText = context.RawMaterialReportDataContext.Where(a => a.transactionTypeCode == trantype).Select(a => a.transactionTypeText).FirstOrDefault().ToString(),
 					materialCode = material,
 					materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
 					OpeningBalance_Amount = OpAmount,
