@@ -1,0 +1,629 @@
+﻿@page "/CopyCOA"
+@model TaxIdnProject.Pages.CertificateOfAnalysis.CopyCOAModel
+@{
+    Layout = null;
+}
+@* https://localhost:5001/CopyCOA?b64CNum=MDAxMi9TVE0vSUMvTUFSLzIwMjU%3D *@
+
+<html>
+<head>
+    <title>Copy COA</title>
+    <style>
+        <style >
+        .accordion-header .d-flex {
+            width: 100%;
+            justify-content: space-between;
+        }
+
+        .px-2 {
+            padding-left: ($spacer * .5) !important;
+            padding-right: ($spacer * .5) !important;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .label-modal {
+            width: 120px;
+            height: 26px;
+        }
+
+        .form-container {
+            padding-left: 10%;
+        }
+
+        tr.rowform > td {
+            padding-bottom: 1em;
+        }
+
+        .lblcol {
+            padding-right: 20px;
+            width: 30%;
+        }
+
+        .inputcol {
+            width: 70%;
+            padding-left: 20px;
+        }
+
+        .btnsubmit {
+            background-color: #04AA6D;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnsubmit:hover {
+                background-color: #45a049;
+            }
+
+        .btnInfo {
+            background-color: royalblue;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnInfo:hover {
+                background-color: skyblue;
+            }
+
+        .btnCancel {
+            background-color: #ff0040;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnCancel:hover {
+                background-color: #ff0080;
+            }
+
+        .formTable {
+            display: table;
+        }
+
+            .formTable > tr > td {
+                padding-inline-end: 20px;
+            }
+
+        .col-span-200 {
+            /* min-width:5%; */
+        }
+
+        .def_col {
+            width: auto;
+            /* border: 1px solid black; */
+            word-wrap: break-word;
+            padding-inline: 1em;
+            padding-bottom: .25em;
+            padding-top: .25em;
+        }
+
+        .centerUOMLabel {
+            text-align: center;
+        }
+
+        input, label {
+            display: block;
+        }
+
+        select {
+            display: block;
+        }
+
+        .selectForm {
+            width: 100%;
+            padding-left: .5rem;
+        }
+
+        .flash {
+            border-color: red;
+        }
+
+        .secondaryInput {
+        }
+
+        .findingsRow {
+        }
+
+        /*         .hiddenSummon {
+                    display:none;
+
+                } */
+
+    </style>
+
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        @if (ViewData["nullInputWarning"] != null)
+        {
+            <h1>Error</h1>
+            <p>@ViewData["nullInputWarning"]</p>
+        }  
+        @if (ViewData["nullInputWarning"] == null)
+        {
+
+            <table class="formTable">
+                <tr class="rowform">
+                    <td class="def_col">
+                        Date
+                    </td>
+                    <td class="col-span-200" colspan="1"></td>
+                    <td colspan="1" class="def_col">
+                        <input id="inspDate"
+                               type="date"
+                               style="width: 100%;"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                    </td>
+                </tr>
+                <tr class="rowform">
+                    <td class="def_col">
+                        <br>
+                        IdentifiedStockID
+                    </td>
+                    <td class="def_col" colspan="1"></td>
+                    <td class="def_col">
+                        <label>First Stock </label>
+                        <input id="firstIDInputText" list="firstStockIDSugg" type="search" placeholder="Input IdentifiedStockID" autocomplete="on" disabled value="@Model.InspectionData.getInspectionIdentity()" />
+                    </td>
+                    <td class="def_col centerUOMLabel summonerClass">
+                        <br>
+                        <button class="btnsubmit" onclick="showSecondField()">Add Stock</button>
+                    </td>
+                    <td class="def_col hiddenSummon">
+                        <label>Second Stock </label>
+                        <input id="secondIDInputText" list="secondStockIDSugg" class="secondaryInput" type="search" placeholder="Input IdentifiedStockID" autocomplete="on" />
+                    </td>
+                    <td class="def_col">
+                        <label>Spesification Product</label>
+                    </td>
+                </tr>
+                <tr class="rowform">
+                    <td class="def_col">
+                        Material Group
+                    </td>
+                    <td class="col-span-200" colspan="1"></td>
+                    @* (STM-65S)S65S-JMB *@
+                    
+                    <td colspan="1" class="def_col"> <span id="materialGroup1" style="font-weight:bold; ">@Model.InspectionData.getMaterialIdentity()</span></td>
+                    <td class="def_col summonerClass"></td>
+                    <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2" style="font-weight:bold; ">No Data Given</span></td>
+
+
+                </tr>
+                <tr class="rowform">
+                    <td colspan="5"> Inspection Finding </td>
+                </tr>
+                @{
+                    foreach (
+                    (string findingCode,
+                    string FindingName,
+                    string FindingUOM) ff in
+                    Model.findingCodeName)
+                    {
+                        string t = @ff.FindingName.Replace(' ', '_') + "_UOM";
+                        string t1 = @ff.findingCode + "__1__";
+                        string t2 = @ff.findingCode + "__2__";
+
+                        <tr class="findingsRow">
+                            <td class="def_col findingNameLabel"><span class="fName">@ff.FindingName</span></td>
+                            <td id="@t" colspan="1" class="def_col centerUOMLabel"><span>@ff.FindingUOM</span></td>
+                            <td colspan="1" class="def_col  __1__"> <input id="@t1" name="@ff.FindingName" placeholder="Input finding value" value="@Model.InspectionData.getFindingValue(@ff.FindingName)" disabled /> </td>
+                            <td class="def_col summonerClass"></td>
+                            <td colspan="1" class="def_col hiddenSummon __2__"> <input id="@t2" class="secondaryInput" name="@ff.FindingName" placeholder="Input finding value" value="" /></td>
+                            <td colspan="1" class="def_col __3__">
+                                <select id="@ff.FindingName" class="selectForm" name="@ff.FindingName">
+
+                                    @{
+                                        if (Model.SpesificationSuggestion[ff.FindingName].Count == 1)
+                                        {
+                                            <option value="" selected disabled hidden> Spesification Product</option>
+                                            // Spec
+                                            string s = @Model.SpesificationSuggestion[ff.FindingName][0];
+                                            <option value="@s">@s</option>
+
+                                        }
+                                        else
+                                        {
+                                            <option value="" selected disabled hidden> Spesification Product</option>
+                                            foreach (string fSpec in Model.SpesificationSuggestion[ff.FindingName])
+                                            {
+                                                <option value="@fSpec"> @fSpec </option>
+                                            }
+                                        }
+
+                                    }
+
+
+                                </select>
+                            </td>
+                        </tr>
+
+                    }
+
+                }
+
+                <tr class="rowform">
+                    <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
+
+                    <td class="def_col" style="text-align: center;" colspan="1">
+                        <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()" disabled>Save COA</button>
+                    </td>
+                    <td class="def_col summonerClass"></td>
+                    <td colspan="1" class="def_col  hiddenSummon" style="text-align: center;" colspan="1" onclick="copyFirstValues()">
+                        <butotn id="copyFirstValue" class="btnsubmit">
+                            Copy Inspection
+                        </butotn>
+
+                    </td>
+
+
+                </tr>
+
+
+            </table>
+    
+
+            <datalist id="secondStockIDSugg">
+            </datalist>
+
+
+        }
+
+    </div>
+
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+    <script>
+        // Run it first to populate
+        window.onload = function() {
+              // disableSecondInput();
+              // $(".hiddenSummon").css('display',  'none');
+              // RESET it to empty value
+              resetForm();
+              console.log('Page is fully loaded!');
+              // disableSaveBtn();
+              // resetFinding("1234567");
+              setSpesification();   
+        };
+
+        let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+
+        const matGroupValue = "@Model.InspectionData.MaterialGroup";
+
+        const apiAddress = @Model.getIdentifiedStockSuggestion;
+        const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
+        const apiInspectionFinding = @Model.getInspectionFindingsAPI;
+        const apiMaterialSpec = @Model.getMatSpecAPI;
+
+        const urlDisplayCOA = @Model.displayCOAURL;
+
+        const identifiedStockIDText = document.getElementById('firstIDInputText');
+        const identifiedStockID2Text = document.getElementById('secondIDInputText');
+
+        const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
+
+        const saveBtnElm = document.getElementById('saveCOABtn');
+
+
+        // Reset all form condition and value
+        const resetForm = () => {
+            // Hide it first
+            hideSecondField();
+            resetSuggestion("secondStockIDSugg");
+
+            identifiedStockID2Text.value = "";
+
+            resetMaterialGroupText("materialGroup2");
+            // reset date
+            document.getElementById('inspDate').value = currDate;
+
+            // reset Finding
+            resetFinding("__2__");
+        };
+        // Reset Finding data
+        // Wastefull  but i need to  make sure
+        const resetFinding = (part) => {
+            // part --> __1__ || __2__
+            let findingRows = $(".formTable tr.findingsRow");
+            //console.log(findingRows);
+            // ID of Input Elm
+            let part1 = []
+            let part2 = []
+
+            // get Row ID
+            findingRows.each(function () {
+                // console.log($(this).attr("class"));
+                $(this).find("td").each(function () {
+                    // console.log($(this).attr("class"));
+                    if ($(this).attr("class").includes("__1__")) {
+                        // console.log($(this).find("input").attr("id"));
+                        part1.push($(this).find("input").attr("id"));
+                    } else  if ($(this).attr("class").includes("__2__")) {
+                        // console.log($(this).find("input").attr("id"));
+                        part2.push($(this).find("input").attr("id"));
+                    }
+                });
+
+            });
+
+            // console.log(part1);
+            // console.log(part2);
+
+            if (part.includes("__1__")) {
+                part1.forEach((idP) => {
+                    // console.log(`${idP} -- `);
+                    $(`#${idP}`).val("");
+                    // $(`#${idP}`).attr("value", "");
+
+                });
+
+            } else if (part.includes("__2__")) {
+                part2.forEach((idP) => {
+                    //console.log(`${idP} -- `);
+                    $(`#${idP}`).val("");
+                    // $(`#${idP}`).prop('disabled', true);
+
+                });
+
+            }
+
+        }
+
+        // Populate StockFinding
+        const populateFinding = async (inspID, pos) => {
+            //console.log("in populate");
+            // pos = __1__ or __2__
+            let findingRows = $(".formTable tr.findingsRow");
+            let inputPart = [];
+
+            let getFindings = await getFindingsByInsID(inspID);
+            //console.log('Finding ? ');
+            //console.log(getFindings);
+            findingRows.each(function () {
+                $(this).find("td").each(function () {
+                    if ($(this).attr("class").includes(pos)) {
+                        inputPart.push($(this).find("input").attr("id"));
+                    }
+                });
+
+            });
+
+
+            inputPart.forEach((inputID) => {
+                let inputName = $(`#${inputID}`).attr('name');
+
+                let value = getFindings[inputName];
+                if (!(value === undefined)) {
+                    $(`#${inputID}`).val(value);
+                }
+            });
+        };
+
+        // Material Group Assign n Reset
+        const setMaterialGroupText = (spanID, value) => {
+            //console.log(`IN set: #${spanID} : ${value}`);
+            $(`#${spanID}`).text(value);
+        };
+        const resetMaterialGroupText = (spanID) => {
+            $(`#${spanID}`).text(`No Data Given`);
+        };
+
+        const  resetSuggestion = (suggID) => {
+            $(`#${suggID}`).empty();
+        };
+
+        // Toggle summon
+        const showSecondField = () => {
+            $(".summonerClass").css("display", "none");
+            $(".hiddenSummon").css("display", "");
+        }
+
+        const hideSecondField = () => {
+            $(".summonerClass").css("display", "");
+            $(".hiddenSummon").css("display", "none");
+
+        }
+            // Copy value from 1st Identifed Stock to 2nd Identified Stock
+        const copyFirstValues = () => {
+            let findingRows = $(".formTable tr.findingsRow");
+            findingRows.each(function () {
+                // Find Second Input
+                // Then copyvaluefrom first one
+                let firsVal = $(this).find("td.__1__").find('input').val();
+
+                $(this).find("td.__2__").find('input').val(firsVal);
+
+
+            });
+
+        };
+
+        // Fetch Findings by InspectionID
+        const getFindingsByInsID = async (insID) => {
+
+            let compApi = apiInspectionFinding.concat(`?inspID=${insID}`);
+            let result;
+
+            await fetch(compApi)
+                .then(res => res.json())
+                .then(data => { result = data; })
+                .catch(err => { console.log(`error : ${err}`) });
+            return result;
+        };
+        // For Setting Spesification
+        const setSpesification = async () => {
+            let compApi = apiMaterialSpec.concat(`?matGrp=${matGroupValue}`);
+            let resultVal = null;
+
+            await fetch(compApi)
+                .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    }
+                    return new Error ('Not Found');
+
+
+                  })
+                  .then(data => {
+                    // console.log(data);
+                    resultVal = data;
+                  })
+                  .catch(err => {
+                    //console.log(err)
+                    if (err === "Not Found") {
+                        console.log(`[Get Material Spesification][error]: No such Material Group in DB (${matGroup})`);
+                    } else {
+                        console.log(`error : ${err}`);
+                    }
+                  });
+
+            if (resultVal != null || resultVal !== undefined) {
+                // test = resultVal;
+                if (Object.keys(resultVal).length > 0) {
+                    Object.keys(resultVal).forEach((key) => {
+                        // $('.formTable tr.findingsRow').has('td.centerUOMLabel').has('span:contains("Fish Eye")')
+                        let _currRow = $('.formTable tr.findingsRow')
+                                        .has(`td.findingNameLabel span:contains('${key}')`)
+                                        .filter(function() {return $(this).find("span.fName").text() === key;});
+
+
+                        let _currValue = resultVal[`${key}`];
+                        //console.log(`${key} : ${_currValue}`)
+                        // $('#fruit-select option[value="banana"]').prop('selected', true);
+                        _currRow.find('td.__3__').find('select.selectForm').find(`option[value='${_currValue}']`).prop('selected', true);
+                    });
+                }
+
+
+            }
+
+            // return returnVal;
+        };
+
+
+        // Fetchint
+        const getMaterialGroup = async (inspectionID) => {
+            let compApi = apiAddressMaterialGroup.concat(`?inp=${inspectionID}`);
+            let returnVal = "AAAA";
+
+            await fetch(compApi)
+                  .then(res => {
+                    if (res.ok) {
+                        return res.json();
+                    }
+                    return Promise.reject('Not Found');
+
+
+                  })
+                  .then(data => {
+                    //console.log(data);
+                    returnVal = data;
+                  })
+                  .catch(err => {
+                    if (err === "Not Found") {
+                        returnVal =  "No Inspection with such ID in DB"
+                    } else {
+                        console.log(`error : ${err}`)
+                    }
+
+                  });
+
+            return returnVal;
+        };
+
+        identifiedStockID2Text.addEventListener('input', async () =>  {
+            let idText = identifiedStockID2Text.value.trim();
+            let parText = identifiedStockIDText.value.trim();
+            parText  = parText.substring(parText.indexOf('(')+1, parText.indexOf(')'));
+            //console.log(`Here is Inspection ID ${parText}`)
+
+            //console.log(`Input ${idText}:${idText.length}`);
+            if (idText.length == 0 ) {
+                // Reset
+                $('#secondStockIDSugg').empty();
+            } else {
+                resetSuggestion("secondStockIDSugg");
+                let compApi  = apiAddress.concat(`?inp=${idText}&parentInspID=${parText}`);
+                //console.log(` [${Date.now()}] (Log) => ${compApi}`);
+                await fetch(compApi)
+                     .then(res => res.json())
+                     .then(data => {
+                        for (let i = 0; i < data.length; i++) {
+                            let currData = data[i];
+                            // console.log(`${i}. ${currData}`)
+                            let newOption = document.createElement('option'); // Create a new option element
+                            newOption.value = currData;
+
+                            identifiedStockIDSuggestion_2.appendChild(newOption);
+                        };
+                     }).catch(err => {console.log(`error : ${err}`)});
+            }
+
+
+        });
+
+        // Validation
+        identifiedStockID2Text.addEventListener('blur', async function () {
+            let datalist = document.getElementById('secondStockIDSugg');
+            let StockIDSuggMap = Array.from(datalist.options).map(option => option.value);
+            let inputVal = identifiedStockID2Text.value.trim();
+            //console.log("Lose focus", StockIDSuggMap.length);
+            //console.log(StockIDSuggMap);
+
+            if (inputVal.length >= 3) {
+                if (StockIDSuggMap.length > 0) {
+                    if (!StockIDSuggMap.includes(inputVal)) {
+                        identifiedStockID2Text.classList.add('flash');
+                        resetMaterialGroupText('materialGroup2');
+                        resetFinding("__2__");
+                    } else {
+                        identifiedStockID2Text.classList.remove('flash');
+
+                        let _currInsID = inputVal.substring(inputVal.indexOf('(') + 1, inputVal.indexOf(')'));
+                        setMaterialGroupText('materialGroup2', await getMaterialGroup(_currInsID));
+
+                        // Now we will place the value in Inspection Finding
+                        await populateFinding(_currInsID, "__2__");
+                    }
+
+                } else {
+                    identifiedStockID2Text.classList.add('flash');
+                    resetMaterialGroupText('materialGroup2');
+                    resetFinding("__2__");
+                }
+
+
+            } else {
+                identifiedStockID2Text.classList.remove('flash');
+                resetMaterialGroupText('materialGroup2');
+                resetFinding("__2__");
+            }
+
+
+
+            // messageDiv.textContent = 'Input field lost focus!';
+            // messageDiv.style.color = 'red';
+        });
+
+    </script>
+
+
+
+    </body>
+
+
+
+</html>
