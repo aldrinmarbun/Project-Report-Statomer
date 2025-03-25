@@ -34,13 +34,15 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 COAdata = _context.COAArchieveContext
                             .Where(a => a.COAdate > startDateInput 
                                      && a.COAdate < endDateInput.AddDays(1) 
-                                     && a.materialIdentity.Contains(material)).ToList();
+                                     && a.materialIdentity.Contains(material)
+                                     && a.COAnum.Contains("/STM/IC/")).ToList();
             }
             else
             {
                 COAdata = _context.COAArchieveContext
                             .Where(a => a.COAdate > startDateInput 
-                                     && a.COAdate < endDateInput.AddDays(1)).ToList();
+                                     && a.COAdate < endDateInput.AddDays(1)
+                                     && a.COAnum.Contains("/STM/IC/")).ToList();
             }
         }
         public List<string> GetInspectMaterial()
