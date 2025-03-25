@@ -8,6 +8,7 @@ using Report.Data;
 using Report.Models;
 using System.Text;
 using TaxIdnProject.Data;
+using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
 
 
@@ -20,54 +21,6 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public string Base64Str = "";
         private string? COANumber = null;
 
-
-        private class EtherealInspection {
-
-
-            public string IdentifiedStockID { get; set; }
-            public string InspectionID { get; set; }
-            public string MaterialGroup { get; set; }
-            public string MaterialID { get; set; }
-            public List<Finding> FindingData { get; set; }
-
-            
-
-            public void complementFinding(EtherealInspection other) {
-
-                // From this to Other
-                foreach (Finding finding in other.FindingData) {
-                    if (!this.FindingData.Any(ff => ff.FindingName.Equals(finding.FindingName))) {
-
-                        this.FindingData.Add(new Finding() { 
-                                                FindingName=finding.FindingName,
-                                                FindingUOM=finding.FindingUOM,
-                                                FindingValue="-",
-                                                FindingSpesification=finding.FindingSpesification});
-                    
-                    }
-
-                }
-
-                this.distinctFindings();
-            
-            }
-
-            public void distinctFindings() {
-                this.FindingData = this.FindingData.DistinctBy(ff => ff.FindingName).ToList();
-            }
-
-
-        }
-
-        private class Finding
-        {
-            public string FindingName { get; set; }
-            public string FindingUOM { get; set; }
-            public string FindingValue { get; set; }
-            
-            public string FindingSpesification { get; set; }
-
-        }
         private string b64JsonObject { get; set; }
 
 
@@ -199,16 +152,16 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                 string res = "";
                 if (isSingle)
                 {
-                    Finding currFinding = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+                    FindingInspection currFinding = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
                     res = string.Format(tempSingle, "3", currFinding.FindingName.Replace("\"", "\\\""),
                                         currFinding.FindingUOM, currFinding.FindingValue,
                                         currFinding.FindingSpesification, "-");
 
                     tempContainer.Add(res);
                 }
-                else { 
-                    Finding currFindingIns1 = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
-                    Finding currFindingIns2 = insp2.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+                else {
+                    FindingInspection currFindingIns1 = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+                    FindingInspection currFindingIns2 = insp2.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
 
                     res = string.Format(tempDouble, "3", currFindingIns1.FindingName.Replace("\"", "\\\""),
                                         currFindingIns1.FindingUOM, currFindingIns1.FindingValue, 
@@ -421,5 +374,6 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
             return resultArray;
         }
+    
     }
 }
