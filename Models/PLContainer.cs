@@ -1960,6 +1960,23 @@ namespace Report.Models
 
     }
 
+    public class PeriodLock{
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? FiscalPeriod { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? FiscalYear { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string? isLock {  get; set; }
+
+    }
 
     public class PNLReportData{
         // DB ID

@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DocumentFormat.OpenXml.Presentation;
 using Microsoft.EntityFrameworkCore;
 using Report.Models;
 
@@ -60,6 +61,8 @@ namespace Report.Data
 		public DbSet<Report.Models.P_DeliveryNote> P_DeliveryNoteContext { get; set; } = default;
         public DbSet<Report.Models.P_DeliveryNoteItem> P_DeliveryNoteItemContext { get; set; } = default;
 
+		//PeriodLock
+		public DbSet<Report.Models.PeriodLock> PeriodLockContext {  get; set; } = default;
 
         // Product Grouping
         public DbSet<Report.Models.ProductGroup> ProductGroupContext { get; set; } = default!;
@@ -234,6 +237,9 @@ namespace Report.Data
 			modelBuilder.Entity<GoodsReportData>().ToTable("tbFinishedGoodsData");
 			// Administration Expense
 			modelBuilder.Entity<AdminReportData>().ToTable("tbAdminExpenseData");
+
+			//PeriodLock
+			modelBuilder.Entity<PeriodLock>().ToTable("tbPeriodLock");
 
 			// BalanceSheet Report Data
 			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
