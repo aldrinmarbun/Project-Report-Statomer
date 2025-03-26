@@ -3442,7 +3442,24 @@ namespace Report.Data {
 			return 100;
 		}
 
-		public static int updateP_CustMasterBank(ReportContext context, string companyCode, string BankName) {
+		public void LockData(ReportContext context,int fiscalperiod, int fiscalyear){
+			PeriodLock updateData = context.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod.Equals(fiscalperiod) && a.FiscalYear.Equals(fiscalyear));
+
+			updateData.isLock = "y";
+			context.Update<PeriodLock>(updateData);
+			context.SaveChanges();
+		}
+
+        public void UnlockData(ReportContext context, int fiscalperiod, int fiscalyear)
+        {
+            PeriodLock updateData = context.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod.Equals(fiscalperiod) && a.FiscalYear.Equals(fiscalyear));
+
+            updateData.isLock = "n";
+            context.Update<PeriodLock>(updateData);
+            context.SaveChanges();
+        }
+
+        public static int updateP_CustMasterBank(ReportContext context, string companyCode, string BankName) {
 			P_Customer custMaster = context.P_CustomerContext.SingleOrDefault(pcm => pcm.CompanyCode == companyCode);
 
 

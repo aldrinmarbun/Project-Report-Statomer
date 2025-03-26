@@ -8758,6 +8758,13 @@ namespace Report.Data
 
             string BS_URI = param.uriAPI["BalanceSheetReportURI"];
 
+            //check if period lock or period hasn't been generate
+            PeriodLock? islock = this.taxcontext.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod == fiscalPeriod && a.FiscalYear == fiscalYear) ?? null;
+            if(islock.isLock == "y" || islock.isLock == null)
+            {
+                return "success";
+            }
+
             using (HttpClient client = new HttpClient())
             {
 
