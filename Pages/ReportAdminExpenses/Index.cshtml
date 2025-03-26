@@ -5,18 +5,6 @@
     ViewData["Title"] = "Report Administration Expenses";
 }
 
-@* @if (ViewData["WarningMessage"] != null)
-{
-    <script type="text/javascript">
-        window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
-        }
-        window.onunload = function () {
-            window.location.reload();
-        }
-    </script>
-} *@
-
 @if (TempData["Message"] != null)
 {
     <script type="text/javascript">
@@ -93,7 +81,7 @@
 </style>
 
 <script>
-    function redirectToNewTab() {
+    function redirectToNewTab(reporttype) {
         const month = document.getElementById('month').value;
         const year = document.getElementById('year').value;
         const endMonth = document.getElementById('endmonth').value;
@@ -107,9 +95,9 @@
 
         var url = "";
         if (endMonth && endMonth !== "") {
-            url = '/PreviewAdminExpenses/' + month + '/' + year + '/' + endMonth;
+            url = '/PreviewAdminExpenses/' + month + '/' + year + '/' + endMonth + '/' + reporttype;
         } else {
-            url = '/PreviewAdminExpenses/' + month + '/' + year + '/0';
+            url = '/PreviewAdminExpenses/' + month + '/' + year + '/0' + '/' + reporttype;
         }
         
         // const url = '/PreviewInvoiceB/3909';
@@ -149,8 +137,10 @@
                     <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
                 </td>
                 <td class="inputcol">
-                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
-                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" style="float:right;margin-right:12px;" >Generate Excel</button>
+                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab('summary')">Generate Report</button>
+                    <button type="button" class="btnsubmit" style="float:right; margin-right:12px;" onclick="redirectToNewTab('detail')">Generate Report Detail</button>
+                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" id="reporttype" name="reporttype" value="summary" style="float:right; margin-right:12px;">Generate Excel</button>
+                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" id="reporttype" name="reporttype" value="detail" style="float:right; margin-right:12px;">Generate Excel Detail</button>
                 </td>
             </tr>
         </table>

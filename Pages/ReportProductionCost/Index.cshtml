@@ -91,7 +91,7 @@
 </style>
 
 <script>
-    function redirectToNewTab() {
+    function redirectToNewTab(reporttype) {
         const month = document.getElementById('month').value;
         const year = document.getElementById('year').value;
         var endMonth = document.getElementById('endmonth').value;
@@ -105,9 +105,9 @@
 
         var url = "";
         if (endMonth && endMonth !== "") {
-            url = '/PreviewProductionCost/' + month + '/' + year + '/' + endMonth;
+            url = '/PreviewProductionCost/' + month + '/' + year + '/' + endMonth + '/' + reporttype;
         }else{
-            url = '/PreviewProductionCost/' + month + '/' + year + '/0';
+            url = '/PreviewProductionCost/' + month + '/' + year + '/0/' + reporttype;
         }
         // const url = '/PreviewInvoiceB/3909';
         window.open(url, '_blank');
@@ -145,8 +145,10 @@
                     <button type="submit" asp-page-handler="SyncData" class="btnsubmit">Get Data</button>
                 </td>
                 <td class="inputcol">
-                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
-                    <button type="submit" asp-page-handler="GetExcel" class="btnsubmit" style="float:right;margin-right:12px;">Generate Excel</button>
+                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab('summary')">Generate Report</button>
+                    <button type="button" class="btnsubmit" style="float:right; margin-right:12px;" onclick="redirectToNewTab('detail')">Generate Report Detail</button>
+                    <button type="submit" asp-page-handler="GetExcel" id="reporttype" name="reporttype" value="summary" class="btnsubmit" style="float:right; margin-right:12px;">Generate Excel</button>
+                    <button type="submit" asp-page-handler="GetExcel" id="reporttype" name="reporttype" value="detail" class="btnsubmit" style="float:right; margin-right:12px;">Generate Excel Detail</button>
                 </td>
             </tr>
         </table>

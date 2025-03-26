@@ -71,19 +71,35 @@ namespace TaxIdnProject.Pages.ReportProductionCost
             return LocalRedirect("/ReportProductionCost");
         }
 
-        public ActionResult OnPostGetExcel(int month, int Endmonth, int year)
+        public ActionResult OnPostGetExcel(int month, int Endmonth, int year, string reporttype)
         {
 
             byte[] excelByteTask = null;
 
-            if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+            if (reporttype == "summary")
             {
-                excelByteTask = this.GetExc_Interval(month, year, Endmonth);
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    excelByteTask = this.GetExc_Interval(month, year, Endmonth);
+                }
+                else
+                {
+                    excelByteTask = this.GetExc(month, year);
+                }
             }
-            else
+            else if(reporttype == "detail")
             {
-                excelByteTask = this.GetExc(month, year);
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                }
+                else
+                {
+                    excelByteTask = this.GetExcDetail(month, year);
+                }
             }
+
+
 
             string fName = Endmonth != 0
                          ? String.Format("Report Production Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
@@ -113,6 +129,39 @@ namespace TaxIdnProject.Pages.ReportProductionCost
         public byte[] GetExc_Interval(int Month, int Year, int endmonth)
         {
             string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = endmonth;
+            param["FiscalYear"] = Year;
+            param["CostCenter"] = "MRK";
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExcDetail(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            param["CostCenter"] = "MRK";
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+
+        public byte[] GetExcDetail_Interval(int Month, int Year, int endmonth)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
