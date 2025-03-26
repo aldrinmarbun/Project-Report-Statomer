@@ -18,6 +18,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         [ViewData]
         public string? nullInputWarning { get; set; }
+        public string? warningText { get; set; }
 
         private readonly ReportContext _context;
 
@@ -26,6 +27,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public string getMaterialGroupAPI { get; set; }
         public string getInspectionFindingsAPI { get; set; }
         public string getMatSpecAPI { get; set; }
+        public string postGenerateCOAPDF { get; set; }
+
         public string displayCOAURL { get; set; }
 
 
@@ -38,6 +41,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public CopyCOAModel(ReportContext context)
         {
+            nullInputWarning = null;
             _context = context;
 
         }
@@ -69,7 +73,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             this.getMaterialGroupAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupByInspection/`";
             this.getInspectionFindingsAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetInspectionFindingsByInsID/`";
             this.getMatSpecAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupSpesification/`";
-            this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCOA`";
+            this.postGenerateCOAPDF = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/inspectiondata/v2/GenerateNewCOAReport`";
+
+            this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/PreviewCOA/`";
 
 
 
@@ -152,22 +158,26 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                                        .Concat(this.findingCodeName.GetRange(6, this.findingCodeName.Count - 6)
                                                                    .OrderBy(ff => ff.FindingName)).ToList();
 
-            if (!string.IsNullOrEmpty(b64CNum)) {
+            if (!string.IsNullOrEmpty(b64CNum))
+            {
                 b64CNum = B64Manipulation.DecodeB64URLToB64Base(b64CNum);
                 try
                 {
                     coaNum = Encoding.ASCII.GetString(Convert.FromBase64String(b64CNum));
                     isCoaNumValid = this._context.COAArchieveContext.Any(cc => cc.COAnum.Equals(coaNum));
                 }
-                catch 
+                catch
                 {
-                    nullInputWarning = "Copy COA, decoding error";    
+                    nullInputWarning = "Copy COA, decoding error";
                 }
+            }
+            else {
+                nullInputWarning = "No COA Number is Supplied";
             }
 
             if (isCoaNumValid)
             {
-                
+
                 try
                 {
                     cc = this._context
@@ -191,25 +201,33 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                     {
                         nullInputWarning = "Selected COA have invalid data";
                     }
-                    else {
+                    else
+                    {
                         foreach (JObject inspectionDataObject in InspectionData)
                         {
                             EthInspList.Add(JsonConvert.DeserializeObject<EtherealInspection>(inspectionDataObject.ToString()));
                         }
 
                         this.InspectionData = EthInspList.First();
+                        if (this.InspectionData == null) {
+                            nullInputWarning = "Something went wrong.";
+                        }
                     }
 
                 }
-                else {
+                else
+                {
                     nullInputWarning = "COA not Found";
                 }
 
 
             }
-            else {
+            else
+            {
                 nullInputWarning = "Invalid COA Number in CopyCOA";
             }
+
+            warningText = nullInputWarning;
 
 
         }

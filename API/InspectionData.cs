@@ -579,7 +579,7 @@ namespace TaxIdnProject.API
             return BadRequest();
         }
 
-        // POST api/v2/<InspectionData>/GenerateNewCOAReport
+        // POST api/<InspectionData>/v2/GenerateNewCOAReport
         [HttpPost("v2/GenerateNewCOAReport")]
         public async Task<ActionResult<string>> PostNewCOAReportV2([FromBody] InspectionCOA coaData)
         {

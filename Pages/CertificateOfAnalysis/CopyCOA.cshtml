@@ -4,153 +4,158 @@
     Layout = null;
 }
 @* https://localhost:5001/CopyCOA?b64CNum=MDAxMi9TVE0vSUMvTUFSLzIwMjU%3D *@
-
+<!DOCTYPE html>
 <html>
 <head>
     <title>Copy COA</title>
     <style>
         <style >
-        .accordion-header .d-flex {
+            .accordion-header .d-flex {
             width: 100%;
             justify-content: space-between;
-        }
+            }
 
-        .px-2 {
+            .px-2 {
             padding-left: ($spacer * .5) !important;
             padding-right: ($spacer * .5) !important;
-        }
+            }
 
-        .center {
+            .center {
             text-align: center;
-        }
+            }
 
-        .label-modal {
+            .label-modal {
             width: 120px;
             height: 26px;
-        }
+            }
 
-        .form-container {
+            .form-container {
             padding-left: 10%;
-        }
+            }
 
-        tr.rowform > td {
+            tr.rowform > td {
             padding-bottom: 1em;
-        }
+            }
 
-        .lblcol {
+            .lblcol {
             padding-right: 20px;
             width: 30%;
-        }
+            }
 
-        .inputcol {
+            .inputcol {
             width: 70%;
             padding-left: 20px;
-        }
+            }
 
-        .btnsubmit {
+            .btnsubmit {
             background-color: #04AA6D;
             color: #FFFFFF;
             padding: 4px 12px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
-        }
-
-            .btnsubmit:hover {
-                background-color: #45a049;
             }
 
-        .btnInfo {
+            .btnsubmit:hover {
+            background-color: #45a049;
+            }
+
+            .btnInfo {
             background-color: royalblue;
             color: #FFFFFF;
             padding: 4px 12px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
-        }
-
-            .btnInfo:hover {
-                background-color: skyblue;
             }
 
-        .btnCancel {
+            .btnInfo:hover {
+            background-color: skyblue;
+            }
+
+            .btnCancel {
             background-color: #ff0040;
             color: #FFFFFF;
             padding: 4px 12px;
             border: none;
             border-radius: 4px;
             cursor: pointer;
-        }
+            }
 
             .btnCancel:hover {
-                background-color: #ff0080;
+            background-color: #ff0080;
             }
 
-        .formTable {
+            .formTable {
             display: table;
-        }
+            }
 
             .formTable > tr > td {
-                padding-inline-end: 20px;
+            padding-inline-end: 20px;
             }
 
-        .col-span-200 {
+            .col-span-200 {
             /* min-width:5%; */
-        }
+            }
 
-        .def_col {
+            .def_col {
             width: auto;
             /* border: 1px solid black; */
             word-wrap: break-word;
             padding-inline: 1em;
             padding-bottom: .25em;
             padding-top: .25em;
-        }
+            }
 
-        .centerUOMLabel {
+            .centerUOMLabel {
             text-align: center;
-        }
+            }
 
-        input, label {
+            input, label {
             display: block;
-        }
+            }
 
-        select {
+            select {
             display: block;
-        }
+            }
 
-        .selectForm {
+            .selectForm {
             width: 100%;
             padding-left: .5rem;
-        }
+            }
 
-        .flash {
+            .flash {
             border-color: red;
-        }
+            }
 
-        .secondaryInput {
-        }
+            .secondaryInput {
+            }
 
-        .findingsRow {
-        }
+            .findingsRow {
+            }
 
-        /*         .hiddenSummon {
-                    display:none;
+            /*         .hiddenSummon {
+            display:none;
 
-                } */
+            } */
 
+        </style>
     </style>
-
-    </style>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
 </head>
 <body>
     <div class="form-container">
-        @if (ViewData["nullInputWarning"] != null)
+
+
+
+        @if (!string.IsNullOrEmpty(Model.warningText))
         {
             <h1>Error</h1>
             <p>@ViewData["nullInputWarning"]</p>
         }  
-        @if (ViewData["nullInputWarning"] == null)
+        @if (string.IsNullOrEmpty(Model.warningText))
         {
 
             <table class="formTable">
@@ -161,9 +166,9 @@
                     <td class="col-span-200" colspan="1"></td>
                     <td colspan="1" class="def_col">
                         <input id="inspDate"
-                               type="date"
-                               style="width: 100%;"
-                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                        type="date"
+                        style="width: 100%;"
+                        value="@DateTime.Now.ToString("yyyy-MM-dd")" />
                     </td>
                 </tr>
                 <tr class="rowform">
@@ -194,7 +199,7 @@
                     </td>
                     <td class="col-span-200" colspan="1"></td>
                     @* (STM-65S)S65S-JMB *@
-                    
+
                     <td colspan="1" class="def_col"> <span id="materialGroup1" style="font-weight:bold; ">@Model.InspectionData.getMaterialIdentity()</span></td>
                     <td class="def_col summonerClass"></td>
                     <td colspan="1" class="def_col  hiddenSummon"> <span id="materialGroup2" style="font-weight:bold; ">No Data Given</span></td>
@@ -257,7 +262,7 @@
                     <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
 
                     <td class="def_col" style="text-align: center;" colspan="1">
-                        <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()" disabled>Save COA</button>
+                        <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()">Save COA</button>
                     </td>
                     <td class="def_col summonerClass"></td>
                     <td colspan="1" class="def_col  hiddenSummon" style="text-align: center;" colspan="1" onclick="copyFirstValues()">
@@ -272,41 +277,41 @@
 
 
             </table>
-    
+
 
             <datalist id="secondStockIDSugg">
             </datalist>
-
-
         }
 
     </div>
 
 
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
-    <script src="https://code.jquery.com/jquery-3.2.1.slim.min.js" integrity="sha384-KJ3o2DKtIkvYIK3UENzmM7KCkRr/rE9/Qpg6aAZGJwFDMVNA/GpGFF93hXpG5KkN" crossorigin="anonymous"></script>
+
     <script>
         // Run it first to populate
         window.onload = function() {
-              // disableSecondInput();
-              // $(".hiddenSummon").css('display',  'none');
-              // RESET it to empty value
-              resetForm();
-              console.log('Page is fully loaded!');
-              // disableSaveBtn();
-              // resetFinding("1234567");
-              setSpesification();   
+        // disableSecondInput();
+        // $(".hiddenSummon").css('display',  'none');
+        // RESET it to empty value
+        resetForm();
+        console.log('Page is fully loaded!');
+        // disableSaveBtn();
+        // resetFinding("1234567");
+        setSpesification();   
         };
 
         let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
 
-        const matGroupValue = "@Model.InspectionData.MaterialGroup";
+        @{
+            string ss = @Model.InspectionData?.MaterialGroup ?? "";
+        }
 
+        const matGroupValue = `@ss`;
         const apiAddress = @Model.getIdentifiedStockSuggestion;
         const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
         const apiInspectionFinding = @Model.getInspectionFindingsAPI;
         const apiMaterialSpec = @Model.getMatSpecAPI;
+        const apiPostCOAPDF = @Model.postGenerateCOAPDF;
 
         const urlDisplayCOA = @Model.displayCOAURL;
 
@@ -316,6 +321,128 @@
         const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
 
         const saveBtnElm = document.getElementById('saveCOABtn');
+
+        // Generate COA
+        // Redirect
+        const generateCOA = async () => {
+
+            // console.log("SaveBtn is Clicked");
+
+            let jObject = new Object();
+
+            let inspDat = [];
+            let jArray = ["__1__", "__2__"];
+            jArray.forEach((item) => {
+                let insObject = {};
+                let tempFindingContainer = [];
+                if (item == "__1__") {
+                    // $("#materialGroup1").text()
+                    let inputInspectionID = identifiedStockIDText.value;;
+                    insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                    insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+
+                    let matGroup = $("#materialGroup1").text();
+                    insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                    insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
+
+                } else {
+                    let inputInspectionID = identifiedStockID2Text.value;;
+                    insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                    insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+
+                    let matGroup = $("#materialGroup2").text();
+                    insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                    insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
+                }
+
+                let findingRows = $(".formTable tr.findingsRow");
+                findingRows.each(function () {
+                    let tempFindingObjectData = {};
+                    $(this).find("td").each(function () {
+                        if ($(this).index() == 0) {
+                            tempFindingObjectData.FindingName = $(this).find('span').text();
+                            // console.log(`this is finding name : ${$(this).find('span').text()}`);
+                        } else if ($(this).index() == 1) {
+                            tempFindingObjectData.FindingUOM = $(this).find('span').text();
+                        } else if ($(this).index() == 2 && item == "__1__") {
+                            tempFindingObjectData.FindingValue = $(this).find('input').val();
+                        } else if ($(this).index() == 4 && item == "__2__") {
+                            tempFindingObjectData.FindingValue = $(this).find('input').val();
+                        } else if ($(this).index() == 5) {
+                            // Rapiin Besok
+                            tempFindingObjectData.FindingSpesification = $(this).find('select').val();
+
+                            tempFindingObjectData.FindingSpesification =
+                                tempFindingObjectData.FindingSpesification == "" ||
+                                tempFindingObjectData.FindingSpesification === undefined ||
+                                tempFindingObjectData.FindingSpesification == null
+                                    ? "-"
+                                    : tempFindingObjectData.FindingSpesification;
+                        }
+
+                    });
+                    if (!tempFindingObjectData.FindingValue == "") {
+                        tempFindingContainer.push(tempFindingObjectData);
+                    }
+
+
+                });
+
+                insObject.FindingData = tempFindingContainer;
+                if (!insObject.IdentifiedStockID == "") {
+                    inspDat.push(insObject);
+                }
+
+
+
+            });
+
+
+            jObject.COADate = $("#inspDate").val();
+            jObject.InspectionData = inspDat;
+
+            // console.log(jObject);
+            // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
+            // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
+            //console.log(compURL);
+            // window.open(compURL, '_blank');
+
+            let compApi = apiPostCOAPDF;
+            // console.log(`APIURL:${compApi}`);
+            let result = undefined;
+            await fetch(compApi, {
+                 method: "POST",
+                headers:{
+                    "Content-Type": "application/json",
+                },
+                body : JSON.stringify(jObject)
+
+                })
+                .then(res => {
+                    if (res.status == 201) {
+                        return res.json();
+                    } else {
+                        throw new Error(`Response status: ${res.status}`);
+                    }
+                })
+                .then(data => { result = data; })
+                .catch(err => { console.log(`error : ${err}`) });
+
+            if (result !== undefined) {
+                // console.log(`Result : ${result}`);
+                // console.log(result);
+                let COANumberB64 = encodeB64BaseToB64URL(btoa(result));
+                let compURL = urlDisplayCOA.concat(COANumberB64);
+                //console.log(compURL);
+                window.open(compURL, '_blank');
+                
+            } else {
+                console.log(`FAIL Result : ${result}`);
+                console.log(result);
+            }
+            // return result;
+
+        };
 
 
         // Reset all form condition and value
