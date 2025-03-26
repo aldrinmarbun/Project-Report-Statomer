@@ -89,8 +89,7 @@ namespace TaxIdnProject.API
 
         // GET api/<InspectionData>/GetInspectionSuggestion/?inp=FromQuery
         [HttpGet("GetInspectionSuggestion")]
-        public async Task<ActionResult<IEnumerable<string>>> 
-            GetInspectionSuggestion([FromQuery] string? inp, [FromQuery] string? parentInspID) {
+        public async Task<ActionResult<IEnumerable<string>>> GetInspectionSuggestion([FromQuery] string? inp, [FromQuery] string? parentInspID) {
 
                         
             if (string.IsNullOrEmpty(inp)) {
@@ -351,6 +350,7 @@ namespace TaxIdnProject.API
                 return Identifieds_StockId_List;
             }
         }
+
         // GET api/<InspectionData>/GetMaterialGroupSpesification?matGrp= 
         [HttpGet("GetMaterialGroupSpesification")]
         public async Task<ActionResult<Dictionary<string, string>>> GetMatGroupFinding([FromQuery] string? matGrp) {
@@ -533,7 +533,204 @@ namespace TaxIdnProject.API
                 }
 
                 tempContainer.ForEach((insString) => {
-                    Console.WriteLine(insString);
+                    //Console.WriteLine(insString);
+                    finalResult.Add(JsonConvert.DeserializeObject(insString));
+                });
+
+
+                //Console.WriteLine(finalResult.ToString());
+                //COADate
+
+                CertificateOfAnalysisArchive a = GenerateCOA(
+                    isSingle: isSingle,
+                    rawInput: jObj,
+                    jsonInspectionData: finalResult,
+                    coaDate: COADate,
+                    packedIdentifiedStock: IdentfiedPacked,
+                    packedMaterialInfo: materialPacked);
+
+                if (a == null)
+                {
+                    // Not Supposed to happen
+                    return BadRequest();
+                }
+                else
+                {
+                    if (!_context.COAArchieveContext
+                            .Any(ca => ca.COAnum.Equals(a.COAnum)))
+                    {
+                        _context.COAArchieveContext.Add(a);
+                        _context.SaveChanges();
+                        string safeCoa = B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(a.COAnum)));
+                        return Created($"~/PreviewCOA/{safeCoa}", a.COAnum);
+                    }
+
+                }
+
+
+
+
+
+
+            }
+
+
+            // Unreachable Code 
+            return BadRequest();
+        }
+
+        // POST api/v2/<InspectionData>/GenerateNewCOAReport
+        [HttpPost("v2/GenerateNewCOAReport")]
+        public async Task<ActionResult<string>> PostNewCOAReportV2([FromBody] InspectionCOA coaData)
+        {
+            //Console.WriteLine($"b64Json : {b64Json}");
+            string b64Json = JsonConvert.SerializeObject(coaData);
+            b64Json = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(b64Json));
+
+
+            if (string.IsNullOrEmpty(b64Json))
+            {
+                return BadRequest();
+            }
+            else
+            {
+                // This deconstruction of JObject
+                DateTime COADate;
+                JArray InspectionData;
+                List<EtherealInspection> EthInspList = new List<EtherealInspection>();
+
+
+
+                string b64JsonObject = b64Json;
+                string b64Str = b64JsonObject;
+
+
+                // Convert B64URL to B64
+                b64Str = B64Manipulation.DecodeB64URLToB64Base(b64Str);
+                JObject jObj;
+                try
+                {
+                    // Try to parse the intpu @b64Str
+                    jObj = JObject.Parse(Encoding.ASCII.GetString(Convert.FromBase64String(b64Str)));
+                }
+                catch
+                {
+                    return BadRequest();
+                }
+
+
+
+                string tempSingle = "{{\"num\" : \"{0}\"," +
+                                        " \"analysisInspection\" : \"{1}\"," +
+                                        " \"unit\" : \"{2}\"," +
+                                        " \"result\" : \"{3}\"," +
+                                        " \"specProd\" : \"{4}\"," +
+                                        " \"testMethod\" : \"{5}\"" +
+                                        "}}";
+
+
+                string tempDouble = "{{\"num\" : \"{0}\"," +
+                                        " \"analysisInspection\" : \"{1}\"," +
+                                        " \"unit\" : \"{2}\"," +
+                                        " \"result\" : \"{3}\"," +
+                                        " \"result2\" : \"{4}\"," +
+                                        " \"specProd\" : \"{5}\"," +
+                                        " \"testMethod\" : \"{6}\"" +
+                                        "}}";
+
+                bool isSingle = true;
+                JArray finalResult = new JArray();
+
+                List<string> tempContainer = new List<string>();
+                //COADate = jObj.GetValue<DateTime>("COADate");
+                InspectionData = (JArray)jObj.GetValue("InspectionData");
+                COADate = (DateTime)jObj.GetValue("COADate");
+
+                foreach (JObject inspectionDataObject in InspectionData)
+                {
+                    EthInspList.Add(JsonConvert.DeserializeObject<EtherealInspection>(inspectionDataObject.ToString()));
+                }
+
+                if (EthInspList.Count == 2)
+                {
+                    EthInspList[0].distinctFindings();
+                    EthInspList[1].distinctFindings();
+
+                    EthInspList[0].complementFinding(EthInspList[1]);
+                    EthInspList[1].complementFinding(EthInspList[0]);
+                    isSingle = false;
+                }
+                else if (EthInspList.Count > 2 || EthInspList.Count < 1)
+                {
+                    throw new Exception("Invalid Identified Stock Input");
+                }
+
+                EthInspList = EthInspList.OrderByDescending(eInsp => eInsp.IdentifiedStockID).ToList();
+                EtherealInspection insp1 = EthInspList[0];
+                EtherealInspection insp2 = null;
+
+                if (!isSingle)
+                {
+                    insp2 = EthInspList[1];
+                }
+
+                // FORMAT ---> IdentifiedStock
+                //      242D078(364) --> 242D078(364);242D078(374)
+                string IdentfiedPacked = isSingle
+                        ? $"{insp1.IdentifiedStockID}({insp1.InspectionID})"
+                        : $"{insp1.IdentifiedStockID}({insp1.InspectionID});"
+                        + $"{insp2.IdentifiedStockID}({insp2.InspectionID})";
+
+                // materialIdentity
+                // (STM-65S)S65S-WVN[1234];(STM-65S)S65S-JMB[8746]
+                string materialPacked = isSingle
+                        ? $"({insp1.MaterialGroup}){insp1.MaterialID}[{insp1.InspectionID}]"
+                        : $"({insp1.MaterialGroup}){insp1.MaterialID}[{insp1.InspectionID}];"
+                        + $"({insp2.MaterialGroup}){insp2.MaterialID}[{insp2.InspectionID}]";
+
+
+
+                string LotNo = isSingle
+                        ? string.Format(tempSingle, "1", "Lot No", "-", insp1.IdentifiedStockID, "-", "-")
+                        : string.Format(tempDouble, "1", "Lot No", "-", insp1.IdentifiedStockID, insp2.IdentifiedStockID, "-", "-");
+
+                string Grade = isSingle
+                        ? string.Format(tempSingle, "2", "Grade", "-", insp1.MaterialGroup, "-", "-")
+                        : string.Format(tempDouble, "2", "Grade", "-", insp1.MaterialGroup, insp2.MaterialGroup, "-", "-");
+
+                tempContainer.Add(LotNo);
+                tempContainer.Add(Grade);
+
+
+                List<string> FindingString = new List<string>();
+                foreach (string findingName in insp1.FindingData.Select(fd => fd.FindingName).ToList())
+                {
+                    string res = "";
+                    if (isSingle)
+                    {
+                        FindingInspection currFinding = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+                        res = string.Format(tempSingle, "3", currFinding.FindingName.Replace("\"", "\\\""),
+                                            currFinding.FindingUOM, currFinding.FindingValue,
+                                            currFinding.FindingSpesification, "-");
+
+                        tempContainer.Add(res);
+                    }
+                    else
+                    {
+                        FindingInspection currFindingIns1 = insp1.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+                        FindingInspection currFindingIns2 = insp2.FindingData.Where(fd => fd.FindingName.Equals(findingName)).Single();
+
+                        res = string.Format(tempDouble, "3", currFindingIns1.FindingName.Replace("\"", "\\\""),
+                                            currFindingIns1.FindingUOM, currFindingIns1.FindingValue,
+                                            currFindingIns2.FindingValue,
+                                            currFindingIns1.FindingSpesification, "-");
+                        tempContainer.Add(res);
+                    }
+
+                }
+
+                tempContainer.ForEach((insString) => {
+                    //Console.WriteLine(insString);
                     finalResult.Add(JsonConvert.DeserializeObject(insString));
                 });
 
@@ -654,7 +851,7 @@ namespace TaxIdnProject.API
 
                 int numberOfCOANumber = isSingle ? 1 : 2;
                 byte[] pdfBytes = this.GenerateCOAPDF(numberOfCOANumber, reportParameter);
-                rawInput.Add("COANumber", coaNum);
+                rawInput["COANumber"] =  coaNum;
                 result.generationTimestamp = _generationTimeStamp;
 
 
