@@ -287,465 +287,468 @@
 
 
 
-    <script>
-        // Run it first to populate
-        window.onload = function() {
-        // disableSecondInput();
-        // $(".hiddenSummon").css('display',  'none');
-        // RESET it to empty value
-        resetForm();
-        console.log('Page is fully loaded!');
-        // disableSaveBtn();
-        // resetFinding("1234567");
-        setSpesification();   
-        };
 
-        let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
+    @if (string.IsNullOrEmpty(Model.warningText))
+    
+    {
+        <script>
+            // Run it first to populate
+            window.onload = function() {
+            // disableSecondInput();
+            // $(".hiddenSummon").css('display',  'none');
+            // RESET it to empty value
+            resetForm();
+            console.log('Page is fully loaded!');
+            // disableSaveBtn();
+            // resetFinding("1234567");
+            setSpesification();
+            };
 
-        @{
-            string ss = @Model.InspectionData?.MaterialGroup ?? "";
-        }
+            let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
 
-        const matGroupValue = `@ss`;
-        const apiAddress = @Model.getIdentifiedStockSuggestion;
-        const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
-        const apiInspectionFinding = @Model.getInspectionFindingsAPI;
-        const apiMaterialSpec = @Model.getMatSpecAPI;
-        const apiPostCOAPDF = @Model.postGenerateCOAPDF;
+            const matGroupValue = `@Model.InspectionData?.MaterialGroup ?? ""`;
+            const apiAddress = @Model.getIdentifiedStockSuggestion;
+            const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
+            const apiInspectionFinding = @Model.getInspectionFindingsAPI;
+            const apiMaterialSpec = @Model.getMatSpecAPI;
+            const apiPostCOAPDF = @Model.postGenerateCOAPDF;
 
-        const urlDisplayCOA = @Model.displayCOAURL;
+            const urlDisplayCOA = @Model.displayCOAURL;
 
-        const identifiedStockIDText = document.getElementById('firstIDInputText');
-        const identifiedStockID2Text = document.getElementById('secondIDInputText');
+            const identifiedStockIDText = document.getElementById('firstIDInputText');
+            const identifiedStockID2Text = document.getElementById('secondIDInputText');
 
-        const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
+            const identifiedStockIDSuggestion_2 = document.getElementById('secondStockIDSugg');
 
-        const saveBtnElm = document.getElementById('saveCOABtn');
+            const saveBtnElm = document.getElementById('saveCOABtn');
 
-        // Generate COA
-        // Redirect
-        const generateCOA = async () => {
+            // Generate COA
+            // Redirect
+            const generateCOA = async () => {
 
-            // console.log("SaveBtn is Clicked");
+                // console.log("SaveBtn is Clicked");
 
-            let jObject = new Object();
+                let jObject = new Object();
 
-            let inspDat = [];
-            let jArray = ["__1__", "__2__"];
-            jArray.forEach((item) => {
-                let insObject = {};
-                let tempFindingContainer = [];
-                if (item == "__1__") {
-                    // $("#materialGroup1").text()
-                    let inputInspectionID = identifiedStockIDText.value;;
-                    insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
-                    insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+                let inspDat = [];
+                let jArray = ["__1__", "__2__"];
+                jArray.forEach((item) => {
+                    let insObject = {};
+                    let tempFindingContainer = [];
+                    if (item == "__1__") {
+                        // $("#materialGroup1").text()
+                        let inputInspectionID = identifiedStockIDText.value;;
+                        insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                        insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
 
-                    let matGroup = $("#materialGroup1").text();
-                    insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
-                    insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
+                        let matGroup = $("#materialGroup1").text();
+                        insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                        insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
 
-                } else {
-                    let inputInspectionID = identifiedStockID2Text.value;;
-                    insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
-                    insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
+                    } else {
+                        let inputInspectionID = identifiedStockID2Text.value;;
+                        insObject.IdentifiedStockID = inputInspectionID.substring(0, inputInspectionID.indexOf("("))
+                        insObject.InspectionID = inputInspectionID.substring(inputInspectionID.indexOf('(') + 1, inputInspectionID.indexOf(')'));
 
-                    let matGroup = $("#materialGroup2").text();
-                    insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
-                    insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
-                }
+                        let matGroup = $("#materialGroup2").text();
+                        insObject.MaterialGroup = matGroup.substring(1, matGroup.indexOf(")"));
+                        insObject.MaterialID = matGroup.substring(matGroup.indexOf(")") + 1);
+                    }
 
-                let findingRows = $(".formTable tr.findingsRow");
-                findingRows.each(function () {
-                    let tempFindingObjectData = {};
-                    $(this).find("td").each(function () {
-                        if ($(this).index() == 0) {
-                            tempFindingObjectData.FindingName = $(this).find('span').text();
-                            // console.log(`this is finding name : ${$(this).find('span').text()}`);
-                        } else if ($(this).index() == 1) {
-                            tempFindingObjectData.FindingUOM = $(this).find('span').text();
-                        } else if ($(this).index() == 2 && item == "__1__") {
-                            tempFindingObjectData.FindingValue = $(this).find('input').val();
-                        } else if ($(this).index() == 4 && item == "__2__") {
-                            tempFindingObjectData.FindingValue = $(this).find('input').val();
-                        } else if ($(this).index() == 5) {
-                            // Rapiin Besok
-                            tempFindingObjectData.FindingSpesification = $(this).find('select').val();
+                    let findingRows = $(".formTable tr.findingsRow");
+                    findingRows.each(function () {
+                        let tempFindingObjectData = {};
+                        $(this).find("td").each(function () {
+                            if ($(this).index() == 0) {
+                                tempFindingObjectData.FindingName = $(this).find('span').text();
+                                // console.log(`this is finding name : ${$(this).find('span').text()}`);
+                            } else if ($(this).index() == 1) {
+                                tempFindingObjectData.FindingUOM = $(this).find('span').text();
+                            } else if ($(this).index() == 2 && item == "__1__") {
+                                tempFindingObjectData.FindingValue = $(this).find('input').val();
+                            } else if ($(this).index() == 4 && item == "__2__") {
+                                tempFindingObjectData.FindingValue = $(this).find('input').val();
+                            } else if ($(this).index() == 5) {
+                                // Rapiin Besok
+                                tempFindingObjectData.FindingSpesification = $(this).find('select').val();
 
-                            tempFindingObjectData.FindingSpesification =
-                                tempFindingObjectData.FindingSpesification == "" ||
-                                tempFindingObjectData.FindingSpesification === undefined ||
-                                tempFindingObjectData.FindingSpesification == null
-                                    ? "-"
-                                    : tempFindingObjectData.FindingSpesification;
+                                tempFindingObjectData.FindingSpesification =
+                                    tempFindingObjectData.FindingSpesification == "" ||
+                                    tempFindingObjectData.FindingSpesification === undefined ||
+                                    tempFindingObjectData.FindingSpesification == null
+                                        ? "-"
+                                        : tempFindingObjectData.FindingSpesification;
+                            }
+
+                        });
+                        if (!tempFindingObjectData.FindingValue == "") {
+                            tempFindingContainer.push(tempFindingObjectData);
                         }
 
+
                     });
-                    if (!tempFindingObjectData.FindingValue == "") {
-                        tempFindingContainer.push(tempFindingObjectData);
+
+                    insObject.FindingData = tempFindingContainer;
+                    if (!insObject.IdentifiedStockID == "") {
+                        inspDat.push(insObject);
                     }
+
 
 
                 });
 
-                insObject.FindingData = tempFindingContainer;
-                if (!insObject.IdentifiedStockID == "") {
-                    inspDat.push(insObject);
-                }
 
+                jObject.COADate = $("#inspDate").val();
+                jObject.InspectionData = inspDat;
 
-
-            });
-
-
-            jObject.COADate = $("#inspDate").val();
-            jObject.InspectionData = inspDat;
-
-            // console.log(jObject);
-            // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
-            // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
-            //console.log(compURL);
-            // window.open(compURL, '_blank');
-
-            let compApi = apiPostCOAPDF;
-            // console.log(`APIURL:${compApi}`);
-            let result = undefined;
-            await fetch(compApi, {
-                 method: "POST",
-                headers:{
-                    "Content-Type": "application/json",
-                },
-                body : JSON.stringify(jObject)
-
-                })
-                .then(res => {
-                    if (res.status == 201) {
-                        return res.json();
-                    } else {
-                        throw new Error(`Response status: ${res.status}`);
-                    }
-                })
-                .then(data => { result = data; })
-                .catch(err => { console.log(`error : ${err}`) });
-
-            if (result !== undefined) {
-                // console.log(`Result : ${result}`);
-                // console.log(result);
-                let COANumberB64 = encodeB64BaseToB64URL(btoa(result));
-                let compURL = urlDisplayCOA.concat(COANumberB64);
+                // console.log(jObject);
+                // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
+                // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
                 //console.log(compURL);
-                window.open(compURL, '_blank');
-                
-            } else {
-                console.log(`FAIL Result : ${result}`);
-                console.log(result);
-            }
-            // return result;
+                // window.open(compURL, '_blank');
 
-        };
+                let compApi = apiPostCOAPDF;
+                // console.log(`APIURL:${compApi}`);
+                let result = undefined;
+                await fetch(compApi, {
+                     method: "POST",
+                    headers:{
+                        "Content-Type": "application/json",
+                    },
+                    body : JSON.stringify(jObject)
 
+                    })
+                    .then(res => {
+                        if (res.status == 201) {
+                            return res.json();
+                        } else {
+                            throw new Error(`Response status: ${res.status}`);
+                        }
+                    })
+                    .then(data => { result = data; })
+                    .catch(err => { console.log(`error : ${err}`) });
 
-        // Reset all form condition and value
-        const resetForm = () => {
-            // Hide it first
-            hideSecondField();
-            resetSuggestion("secondStockIDSugg");
+                if (result !== undefined) {
+                    // console.log(`Result : ${result}`);
+                    // console.log(result);
+                    let COANumberB64 = encodeB64BaseToB64URL(btoa(result));
+                    let compURL = urlDisplayCOA.concat(COANumberB64);
+                    //console.log(compURL);
+                    window.open(compURL, '_blank');
 
-            identifiedStockID2Text.value = "";
-
-            resetMaterialGroupText("materialGroup2");
-            // reset date
-            document.getElementById('inspDate').value = currDate;
-
-            // reset Finding
-            resetFinding("__2__");
-        };
-        // Reset Finding data
-        // Wastefull  but i need to  make sure
-        const resetFinding = (part) => {
-            // part --> __1__ || __2__
-            let findingRows = $(".formTable tr.findingsRow");
-            //console.log(findingRows);
-            // ID of Input Elm
-            let part1 = []
-            let part2 = []
-
-            // get Row ID
-            findingRows.each(function () {
-                // console.log($(this).attr("class"));
-                $(this).find("td").each(function () {
-                    // console.log($(this).attr("class"));
-                    if ($(this).attr("class").includes("__1__")) {
-                        // console.log($(this).find("input").attr("id"));
-                        part1.push($(this).find("input").attr("id"));
-                    } else  if ($(this).attr("class").includes("__2__")) {
-                        // console.log($(this).find("input").attr("id"));
-                        part2.push($(this).find("input").attr("id"));
-                    }
-                });
-
-            });
-
-            // console.log(part1);
-            // console.log(part2);
-
-            if (part.includes("__1__")) {
-                part1.forEach((idP) => {
-                    // console.log(`${idP} -- `);
-                    $(`#${idP}`).val("");
-                    // $(`#${idP}`).attr("value", "");
-
-                });
-
-            } else if (part.includes("__2__")) {
-                part2.forEach((idP) => {
-                    //console.log(`${idP} -- `);
-                    $(`#${idP}`).val("");
-                    // $(`#${idP}`).prop('disabled', true);
-
-                });
-
-            }
-
-        }
-
-        // Populate StockFinding
-        const populateFinding = async (inspID, pos) => {
-            //console.log("in populate");
-            // pos = __1__ or __2__
-            let findingRows = $(".formTable tr.findingsRow");
-            let inputPart = [];
-
-            let getFindings = await getFindingsByInsID(inspID);
-            //console.log('Finding ? ');
-            //console.log(getFindings);
-            findingRows.each(function () {
-                $(this).find("td").each(function () {
-                    if ($(this).attr("class").includes(pos)) {
-                        inputPart.push($(this).find("input").attr("id"));
-                    }
-                });
-
-            });
-
-
-            inputPart.forEach((inputID) => {
-                let inputName = $(`#${inputID}`).attr('name');
-
-                let value = getFindings[inputName];
-                if (!(value === undefined)) {
-                    $(`#${inputID}`).val(value);
+                } else {
+                    console.log(`FAIL Result : ${result}`);
+                    console.log(result);
                 }
-            });
-        };
+                // return result;
 
-        // Material Group Assign n Reset
-        const setMaterialGroupText = (spanID, value) => {
-            //console.log(`IN set: #${spanID} : ${value}`);
-            $(`#${spanID}`).text(value);
-        };
-        const resetMaterialGroupText = (spanID) => {
-            $(`#${spanID}`).text(`No Data Given`);
-        };
-
-        const  resetSuggestion = (suggID) => {
-            $(`#${suggID}`).empty();
-        };
-
-        // Toggle summon
-        const showSecondField = () => {
-            $(".summonerClass").css("display", "none");
-            $(".hiddenSummon").css("display", "");
-        }
-
-        const hideSecondField = () => {
-            $(".summonerClass").css("display", "");
-            $(".hiddenSummon").css("display", "none");
-
-        }
-            // Copy value from 1st Identifed Stock to 2nd Identified Stock
-        const copyFirstValues = () => {
-            let findingRows = $(".formTable tr.findingsRow");
-            findingRows.each(function () {
-                // Find Second Input
-                // Then copyvaluefrom first one
-                let firsVal = $(this).find("td.__1__").find('input').val();
-
-                $(this).find("td.__2__").find('input').val(firsVal);
+            };
 
 
-            });
-
-        };
-
-        // Fetch Findings by InspectionID
-        const getFindingsByInsID = async (insID) => {
-
-            let compApi = apiInspectionFinding.concat(`?inspID=${insID}`);
-            let result;
-
-            await fetch(compApi)
-                .then(res => res.json())
-                .then(data => { result = data; })
-                .catch(err => { console.log(`error : ${err}`) });
-            return result;
-        };
-        // For Setting Spesification
-        const setSpesification = async () => {
-            let compApi = apiMaterialSpec.concat(`?matGrp=${matGroupValue}`);
-            let resultVal = null;
-
-            await fetch(compApi)
-                .then(res => {
-                    if (res.ok) {
-                        return res.json();
-                    }
-                    return new Error ('Not Found');
-
-
-                  })
-                  .then(data => {
-                    // console.log(data);
-                    resultVal = data;
-                  })
-                  .catch(err => {
-                    //console.log(err)
-                    if (err === "Not Found") {
-                        console.log(`[Get Material Spesification][error]: No such Material Group in DB (${matGroup})`);
-                    } else {
-                        console.log(`error : ${err}`);
-                    }
-                  });
-
-            if (resultVal != null || resultVal !== undefined) {
-                // test = resultVal;
-                if (Object.keys(resultVal).length > 0) {
-                    Object.keys(resultVal).forEach((key) => {
-                        // $('.formTable tr.findingsRow').has('td.centerUOMLabel').has('span:contains("Fish Eye")')
-                        let _currRow = $('.formTable tr.findingsRow')
-                                        .has(`td.findingNameLabel span:contains('${key}')`)
-                                        .filter(function() {return $(this).find("span.fName").text() === key;});
-
-
-                        let _currValue = resultVal[`${key}`];
-                        //console.log(`${key} : ${_currValue}`)
-                        // $('#fruit-select option[value="banana"]').prop('selected', true);
-                        _currRow.find('td.__3__').find('select.selectForm').find(`option[value='${_currValue}']`).prop('selected', true);
-                    });
-                }
-
-
-            }
-
-            // return returnVal;
-        };
-
-
-        // Fetchint
-        const getMaterialGroup = async (inspectionID) => {
-            let compApi = apiAddressMaterialGroup.concat(`?inp=${inspectionID}`);
-            let returnVal = "AAAA";
-
-            await fetch(compApi)
-                  .then(res => {
-                    if (res.ok) {
-                        return res.json();
-                    }
-                    return Promise.reject('Not Found');
-
-
-                  })
-                  .then(data => {
-                    //console.log(data);
-                    returnVal = data;
-                  })
-                  .catch(err => {
-                    if (err === "Not Found") {
-                        returnVal =  "No Inspection with such ID in DB"
-                    } else {
-                        console.log(`error : ${err}`)
-                    }
-
-                  });
-
-            return returnVal;
-        };
-
-        identifiedStockID2Text.addEventListener('input', async () =>  {
-            let idText = identifiedStockID2Text.value.trim();
-            let parText = identifiedStockIDText.value.trim();
-            parText  = parText.substring(parText.indexOf('(')+1, parText.indexOf(')'));
-            //console.log(`Here is Inspection ID ${parText}`)
-
-            //console.log(`Input ${idText}:${idText.length}`);
-            if (idText.length == 0 ) {
-                // Reset
-                $('#secondStockIDSugg').empty();
-            } else {
+            // Reset all form condition and value
+            const resetForm = () => {
+                // Hide it first
+                hideSecondField();
                 resetSuggestion("secondStockIDSugg");
-                let compApi  = apiAddress.concat(`?inp=${idText}&parentInspID=${parText}`);
-                //console.log(` [${Date.now()}] (Log) => ${compApi}`);
-                await fetch(compApi)
-                     .then(res => res.json())
-                     .then(data => {
-                        for (let i = 0; i < data.length; i++) {
-                            let currData = data[i];
-                            // console.log(`${i}. ${currData}`)
-                            let newOption = document.createElement('option'); // Create a new option element
-                            newOption.value = currData;
 
-                            identifiedStockIDSuggestion_2.appendChild(newOption);
-                        };
-                     }).catch(err => {console.log(`error : ${err}`)});
+                identifiedStockID2Text.value = "";
+
+                resetMaterialGroupText("materialGroup2");
+                // reset date
+                document.getElementById('inspDate').value = currDate;
+
+                // reset Finding
+                resetFinding("__2__");
+            };
+            // Reset Finding data
+            // Wastefull  but i need to  make sure
+            const resetFinding = (part) => {
+                // part --> __1__ || __2__
+                let findingRows = $(".formTable tr.findingsRow");
+                //console.log(findingRows);
+                // ID of Input Elm
+                let part1 = []
+                let part2 = []
+
+                // get Row ID
+                findingRows.each(function () {
+                    // console.log($(this).attr("class"));
+                    $(this).find("td").each(function () {
+                        // console.log($(this).attr("class"));
+                        if ($(this).attr("class").includes("__1__")) {
+                            // console.log($(this).find("input").attr("id"));
+                            part1.push($(this).find("input").attr("id"));
+                        } else  if ($(this).attr("class").includes("__2__")) {
+                            // console.log($(this).find("input").attr("id"));
+                            part2.push($(this).find("input").attr("id"));
+                        }
+                    });
+
+                });
+
+                // console.log(part1);
+                // console.log(part2);
+
+                if (part.includes("__1__")) {
+                    part1.forEach((idP) => {
+                        // console.log(`${idP} -- `);
+                        $(`#${idP}`).val("");
+                        // $(`#${idP}`).attr("value", "");
+
+                    });
+
+                } else if (part.includes("__2__")) {
+                    part2.forEach((idP) => {
+                        //console.log(`${idP} -- `);
+                        $(`#${idP}`).val("");
+                        // $(`#${idP}`).prop('disabled', true);
+
+                    });
+
+                }
+
             }
 
+            // Populate StockFinding
+            const populateFinding = async (inspID, pos) => {
+                //console.log("in populate");
+                // pos = __1__ or __2__
+                let findingRows = $(".formTable tr.findingsRow");
+                let inputPart = [];
 
-        });
+                let getFindings = await getFindingsByInsID(inspID);
+                //console.log('Finding ? ');
+                //console.log(getFindings);
+                findingRows.each(function () {
+                    $(this).find("td").each(function () {
+                        if ($(this).attr("class").includes(pos)) {
+                            inputPart.push($(this).find("input").attr("id"));
+                        }
+                    });
 
-        // Validation
-        identifiedStockID2Text.addEventListener('blur', async function () {
-            let datalist = document.getElementById('secondStockIDSugg');
-            let StockIDSuggMap = Array.from(datalist.options).map(option => option.value);
-            let inputVal = identifiedStockID2Text.value.trim();
-            //console.log("Lose focus", StockIDSuggMap.length);
-            //console.log(StockIDSuggMap);
+                });
 
-            if (inputVal.length >= 3) {
-                if (StockIDSuggMap.length > 0) {
-                    if (!StockIDSuggMap.includes(inputVal)) {
+
+                inputPart.forEach((inputID) => {
+                    let inputName = $(`#${inputID}`).attr('name');
+
+                    let value = getFindings[inputName];
+                    if (!(value === undefined)) {
+                        $(`#${inputID}`).val(value);
+                    }
+                });
+            };
+
+            // Material Group Assign n Reset
+            const setMaterialGroupText = (spanID, value) => {
+                //console.log(`IN set: #${spanID} : ${value}`);
+                $(`#${spanID}`).text(value);
+            };
+            const resetMaterialGroupText = (spanID) => {
+                $(`#${spanID}`).text(`No Data Given`);
+            };
+
+            const  resetSuggestion = (suggID) => {
+                $(`#${suggID}`).empty();
+            };
+
+            // Toggle summon
+            const showSecondField = () => {
+                $(".summonerClass").css("display", "none");
+                $(".hiddenSummon").css("display", "");
+            }
+
+            const hideSecondField = () => {
+                $(".summonerClass").css("display", "");
+                $(".hiddenSummon").css("display", "none");
+
+            }
+                // Copy value from 1st Identifed Stock to 2nd Identified Stock
+            const copyFirstValues = () => {
+                let findingRows = $(".formTable tr.findingsRow");
+                findingRows.each(function () {
+                    // Find Second Input
+                    // Then copyvaluefrom first one
+                    let firsVal = $(this).find("td.__1__").find('input').val();
+
+                    $(this).find("td.__2__").find('input').val(firsVal);
+
+
+                });
+
+            };
+
+            // Fetch Findings by InspectionID
+            const getFindingsByInsID = async (insID) => {
+
+                let compApi = apiInspectionFinding.concat(`?inspID=${insID}`);
+                let result;
+
+                await fetch(compApi)
+                    .then(res => res.json())
+                    .then(data => { result = data; })
+                    .catch(err => { console.log(`error : ${err}`) });
+                return result;
+            };
+            // For Setting Spesification
+            const setSpesification = async () => {
+                let compApi = apiMaterialSpec.concat(`?matGrp=${matGroupValue}`);
+                let resultVal = null;
+
+                await fetch(compApi)
+                    .then(res => {
+                        if (res.ok) {
+                            return res.json();
+                        }
+                        return new Error ('Not Found');
+
+
+                      })
+                      .then(data => {
+                        // console.log(data);
+                        resultVal = data;
+                      })
+                      .catch(err => {
+                        //console.log(err)
+                        if (err === "Not Found") {
+                            console.log(`[Get Material Spesification][error]: No such Material Group in DB (${matGroup})`);
+                        } else {
+                            console.log(`error : ${err}`);
+                        }
+                      });
+
+                if (resultVal != null || resultVal !== undefined) {
+                    // test = resultVal;
+                    if (Object.keys(resultVal).length > 0) {
+                        Object.keys(resultVal).forEach((key) => {
+                            // $('.formTable tr.findingsRow').has('td.centerUOMLabel').has('span:contains("Fish Eye")')
+                            let _currRow = $('.formTable tr.findingsRow')
+                                            .has(`td.findingNameLabel span:contains('${key}')`)
+                                            .filter(function() {return $(this).find("span.fName").text() === key;});
+
+
+                            let _currValue = resultVal[`${key}`];
+                            //console.log(`${key} : ${_currValue}`)
+                            // $('#fruit-select option[value="banana"]').prop('selected', true);
+                            _currRow.find('td.__3__').find('select.selectForm').find(`option[value='${_currValue}']`).prop('selected', true);
+                        });
+                    }
+
+
+                }
+
+                // return returnVal;
+            };
+
+
+            // Fetchint
+            const getMaterialGroup = async (inspectionID) => {
+                let compApi = apiAddressMaterialGroup.concat(`?inp=${inspectionID}`);
+                let returnVal = "AAAA";
+
+                await fetch(compApi)
+                      .then(res => {
+                        if (res.ok) {
+                            return res.json();
+                        }
+                        return Promise.reject('Not Found');
+
+
+                      })
+                      .then(data => {
+                        //console.log(data);
+                        returnVal = data;
+                      })
+                      .catch(err => {
+                        if (err === "Not Found") {
+                            returnVal =  "No Inspection with such ID in DB"
+                        } else {
+                            console.log(`error : ${err}`)
+                        }
+
+                      });
+
+                return returnVal;
+            };
+
+            identifiedStockID2Text.addEventListener('input', async () =>  {
+                let idText = identifiedStockID2Text.value.trim();
+                let parText = identifiedStockIDText.value.trim();
+                parText  = parText.substring(parText.indexOf('(')+1, parText.indexOf(')'));
+                //console.log(`Here is Inspection ID ${parText}`)
+
+                //console.log(`Input ${idText}:${idText.length}`);
+                if (idText.length == 0 ) {
+                    // Reset
+                    $('#secondStockIDSugg').empty();
+                } else {
+                    resetSuggestion("secondStockIDSugg");
+                    let compApi  = apiAddress.concat(`?inp=${idText}&parentInspID=${parText}`);
+                    //console.log(` [${Date.now()}] (Log) => ${compApi}`);
+                    await fetch(compApi)
+                         .then(res => res.json())
+                         .then(data => {
+                            for (let i = 0; i < data.length; i++) {
+                                let currData = data[i];
+                                // console.log(`${i}. ${currData}`)
+                                let newOption = document.createElement('option'); // Create a new option element
+                                newOption.value = currData;
+
+                                identifiedStockIDSuggestion_2.appendChild(newOption);
+                            };
+                         }).catch(err => {console.log(`error : ${err}`)});
+                }
+
+
+            });
+
+            // Validation
+            identifiedStockID2Text.addEventListener('blur', async function () {
+                let datalist = document.getElementById('secondStockIDSugg');
+                let StockIDSuggMap = Array.from(datalist.options).map(option => option.value);
+                let inputVal = identifiedStockID2Text.value.trim();
+                //console.log("Lose focus", StockIDSuggMap.length);
+                //console.log(StockIDSuggMap);
+
+                if (inputVal.length >= 3) {
+                    if (StockIDSuggMap.length > 0) {
+                        if (!StockIDSuggMap.includes(inputVal)) {
+                            identifiedStockID2Text.classList.add('flash');
+                            resetMaterialGroupText('materialGroup2');
+                            resetFinding("__2__");
+                        } else {
+                            identifiedStockID2Text.classList.remove('flash');
+
+                            let _currInsID = inputVal.substring(inputVal.indexOf('(') + 1, inputVal.indexOf(')'));
+                            setMaterialGroupText('materialGroup2', await getMaterialGroup(_currInsID));
+
+                            // Now we will place the value in Inspection Finding
+                            await populateFinding(_currInsID, "__2__");
+                        }
+
+                    } else {
                         identifiedStockID2Text.classList.add('flash');
                         resetMaterialGroupText('materialGroup2');
                         resetFinding("__2__");
-                    } else {
-                        identifiedStockID2Text.classList.remove('flash');
-
-                        let _currInsID = inputVal.substring(inputVal.indexOf('(') + 1, inputVal.indexOf(')'));
-                        setMaterialGroupText('materialGroup2', await getMaterialGroup(_currInsID));
-
-                        // Now we will place the value in Inspection Finding
-                        await populateFinding(_currInsID, "__2__");
                     }
 
+
                 } else {
-                    identifiedStockID2Text.classList.add('flash');
+                    identifiedStockID2Text.classList.remove('flash');
                     resetMaterialGroupText('materialGroup2');
                     resetFinding("__2__");
                 }
 
 
-            } else {
-                identifiedStockID2Text.classList.remove('flash');
-                resetMaterialGroupText('materialGroup2');
-                resetFinding("__2__");
-            }
 
+                // messageDiv.textContent = 'Input field lost focus!';
+                // messageDiv.style.color = 'red';
+            });
 
+        </script>
 
-            // messageDiv.textContent = 'Input field lost focus!';
-            // messageDiv.style.color = 'red';
-        });
-
-    </script>
+    
+    }
 
 
 
