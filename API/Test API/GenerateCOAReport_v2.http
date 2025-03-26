@@ -1,0 +1,45 @@
+﻿@TaxIdnProject_HostAddress = https://localhost:5001
+
+
+POST {{TaxIdnProject_HostAddress}}/api/inspectiondata/v2/GenerateNewCOAReport
+Content-Type: application/json
+
+{
+  "COADate": "2025-03-12",
+  "InspectionData": [
+    {
+      "IdentifiedStockID": "246D241",
+      "InspectionID": "1193",
+      "MaterialGroup": "STM-65S",
+      "MaterialID": "S65S-JMB",
+      "FindingData": [
+        {
+          "FindingName": "100 Mesh Pass",
+          "FindingUOM": "100 MP %",
+          "FindingValue": "1234",
+          "FindingSpesification": "-"
+        },
+        {
+          "FindingName": "42 Mesh Pass (wt %)",
+          "FindingUOM": "( wt % )",
+          "FindingValue": "eqwewq",
+          "FindingSpesification": "-"
+        },
+        {
+          "FindingName": "Bulk Density (g / cc)",
+          "FindingUOM": "( g / cc )",
+          "FindingValue": "wqew",
+          "FindingSpesification": "-"
+        },
+        {
+          "FindingName": "Foreign Matter",
+          "FindingUOM": "-",
+          "FindingValue": "qeqwewq",
+          "FindingSpesification": "0 - 10"
+        }
+      ]
+    }
+  ]
+}
+
+###
