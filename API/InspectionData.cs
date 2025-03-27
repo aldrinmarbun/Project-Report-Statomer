@@ -138,18 +138,19 @@ namespace TaxIdnProject.API
             Dictionary<string, string> returnResult = new Dictionary<string, string>();
 
             Func<InspectionFinding, 
-                (string? name, string? value)> 
+                (string? code, string? name, string? value)> 
                 packFinding = findingObject => {
-                return (findingObject.FindingName, findingObject.FindingValue);
+                return (findingObject.FindingCode ,findingObject.FindingName, findingObject.FindingValue);
             };
 
-            List<(string? name, string? value)> temp = this._context.InspectionFindingContext
+            List<(string? code, string? name, string? value)> temp = this._context.InspectionFindingContext
                 .Where<InspectionFinding>(insFin => insFin.InspectionID.Equals(inspID))
                 .Select(insFin => packFinding(insFin)).ToList();
 
-            foreach ((string? name, string? value) entry in temp) {
+            foreach ((string? code, string? name, string? value) entry in temp) {
                 if (!string.IsNullOrEmpty(entry.name)) {
-                    returnResult[entry.name] = entry.value;
+                    string findingNameFormatted = this._context.InspectionMasterContext.Where(d => d.FindingCode.Equals(entry.code)).SingleOrDefault()?.FindingName ?? entry.name;
+                    returnResult[findingNameFormatted] = entry.value;
                 }
             }
 
