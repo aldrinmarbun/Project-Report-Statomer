@@ -42,7 +42,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=DESKTOP-Test\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -210,9 +210,9 @@ namespace Report.Data {
 
         }
 
-		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, decimal OpAmount, decimal OpQuantity, decimal InAmount, decimal InQUantiy, decimal OutAMount, decimal OutQuantity, decimal EdAmount, decimal EdQuantity, string uom, string note)
+		
 
-	
 		{
             //ReportContext _context = context;
             using (var test = context)
@@ -236,7 +236,7 @@ namespace Report.Data {
 					currencyCode = "USD",
 					UOM = uom ?? "KG",
 					GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
-					GLCode = "999999",
+					GLCode = "Manual_Adjustment",
 					Note = note,
 					SyncTime = DateTime.Now
                 };
