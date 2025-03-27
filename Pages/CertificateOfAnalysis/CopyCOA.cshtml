@@ -30,7 +30,7 @@
             }
 
             .form-container {
-            padding-left: 10%;
+            /* padding-left: 10%; */
             }
 
             tr.rowform > td {
@@ -100,6 +100,7 @@
 
             .def_col {
             width: auto;
+            white-space: nowrap;
             /* border: 1px solid black; */
             word-wrap: break-word;
             padding-inline: 1em;
@@ -274,11 +275,7 @@
 
 
                 </tr>
-
-
             </table>
-
-
             <datalist id="secondStockIDSugg">
             </datalist>
         }
@@ -286,11 +283,18 @@
     </div>
 
 
-
+    @{
+        string materialGroup = "";
+        if (Model.InspectionData != null)
+        {
+            materialGroup = Model.InspectionData?.MaterialGroup ?? "";
+        }
+    }
 
     @if (string.IsNullOrEmpty(Model.warningText))
     
     {
+       
         <script>
             // Run it first to populate
             window.onload = function() {
@@ -306,7 +310,7 @@
 
             let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
 
-            const matGroupValue = `@Model.InspectionData?.MaterialGroup ?? ""`;
+            const matGroupValue = `@materialGroup`;
             const apiAddress = @Model.getIdentifiedStockSuggestion;
             const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
             const apiInspectionFinding = @Model.getInspectionFindingsAPI;
@@ -439,6 +443,7 @@
                 } else {
                     console.log(`FAIL Result : ${result}`);
                     console.log(result);
+                    alert("Error Bad Request: Check connection and SSRS");
                 }
                 // return result;
 
@@ -448,7 +453,7 @@
             // Reset all form condition and value
             const resetForm = () => {
                 // Hide it first
-                hideSecondField();
+                showSecondField();
                 resetSuggestion("secondStockIDSugg");
 
                 identifiedStockID2Text.value = "";
