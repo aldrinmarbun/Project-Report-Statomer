@@ -86,13 +86,13 @@
         min-width: 100vh;
         }
 
-            #copyCoaModalBody.modal-body iframe {
+        #copyCoaModalBody.modal-body iframe {
         width: 100%;
         height: 100%;
         }
 
         @@media (min-width: 576px) {
-            #copyCoaModalDialog.modal-dialog {
+        #copyCoaModalDialog.modal-dialog {
         max-width: 950px;
         margin: 1.75rem auto;
         }
@@ -350,7 +350,7 @@
 
                             }
                             else
-                            
+
                             {
                                 <button class="btn btn-warning" value="@data.COAnum" data-toggle="modal" data-target="#copyCoaModal" onclick="adjustFrameURL(this.value)"> Copy </button>
                             }
@@ -363,10 +363,13 @@
     }
 
     <script>
+        const copyCOAURL = @Model.CopyCoaURL;
+
+
         const adjustFrameURL = (value) => {
-            let v = encodeB64BaseToB64URL(btoa(value));
+            let b64COANum = encodeB64BaseToB64URL(btoa(value));
             $('#copyCoaModalTitle').text("Copy Coa : ".concat(value));
-            $('#copyCOAFrame').attr('src',"https://localhost:5001/CopyCOA?b64CNum=".concat(v));
+            $('#copyCOAFrame').attr('src',copyCOAURL.concat(`?b64CNum=${b64COANum}`));
         };
 
         const copyCOAModal = $('#copyCoaModal');

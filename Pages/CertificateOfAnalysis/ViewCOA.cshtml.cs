@@ -23,13 +23,16 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
 
         public ReportContext _GetContext { get { return _context; } }
 
+        public string CopyCoaURL { get; set; }
         public ViewCOAModel(ReportContext context)
         {
+            
             _context = context;
 
         }
         public void OnPostViewData(DateTime startDateInput, DateTime endDateInput, string? material) {
-            if(material != null && material != "")
+            this.CopyCoaURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/CopyCoa`";
+            if (material != null && material != "")
             {
                 COAdata = _context.COAArchieveContext
                             .Where(a => a.COAdate > startDateInput 
@@ -47,6 +50,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         }
         public List<string> GetInspectMaterial()
         {
+
             if (_context.COAArchieveContext != null && _context.COAArchieveContext.Count() > 0)
             {
                 Material = _context.COAArchieveContext.AsEnumerable().DistinctBy(a => a.materialIdentity).ToList();
