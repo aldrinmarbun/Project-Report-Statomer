@@ -8071,12 +8071,14 @@ namespace Report.Data
                         bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
 
                         bool isInMem = this.taxcontext.RawMaterialReportDataContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
                         
                     
                         if ((isInDB || isInMem)) {
@@ -8089,14 +8091,16 @@ namespace Report.Data
                                                     .SingleOrDefault<RawMaterialReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
                                 isUpdate = true;
                             } else if (false) { // Always False not valid path
                                 existingEntry = this.taxcontext.RawMaterialReportDataContext.Local
                                                     .SingleOrDefault<RawMaterialReportData>(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
                                 isUpdate = true;
                             }
 
@@ -8175,12 +8179,14 @@ namespace Report.Data
                             bool s1 = this.taxcontext.RawMaterialReportDataContext.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
 
                             bool s2 = this.taxcontext.RawMaterialReportDataContext.Local.Any(rmt =>  rmt.FiscalPeriod == jsonFiscalPeriod
                                                                                         &&    rmt.FiscalYear == fiscalYear
                                                                                         &&    rmt.materialCode.Equals(MaterialCode)
-                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode));
+                                                                                        &&    rmt.transactionTypeCode.Equals(transactionTypeCode)
+                                                                                        &&    rmt.GLCode.Equals("Manual_Adjustment"));
 
                             if (!s1 && !s2 ) {
                                 this.taxcontext.Add<RawMaterialReportData>(newReportEntry);
