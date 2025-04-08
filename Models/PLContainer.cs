@@ -829,7 +829,7 @@ namespace Report.Models
 		[Column(TypeName = "varchar(512)")]
 		public string? Note {get; set;}
 		
-		[Column(TypeName = "varchar(512)")]
+		[Column(TypeName = "varchar(MAX)")]
 		public string? ItemNote {get; set;}
 
   //      [Column(TypeName = "varchar(512)")]
