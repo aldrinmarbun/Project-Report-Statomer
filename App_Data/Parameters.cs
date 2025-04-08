@@ -163,10 +163,16 @@ namespace Report.Miscs
                                     // Without Goods WIP
                                     + "PARA_PRDCTGYID eq '3030')";
 
-                                    // Inlude Finished Goods WIP  
-                                    //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
+            // Inlude Finished Goods WIP  
+            //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
 
-            // uriAP
+            // URI for Validate Invoice
+            uriAPI["InvoiceValidator"] = customWorkcenterURI 
+                                        + "khcustomerinvoice/CustomerInvoiceCollection?$format=json"
+                                        + "&$filter=Date ge datetime'{0}' and Date le datetime'{1}' "
+                                        + "and CancellationDocumentIndicator eq true"
+                                        + "&$select=ID,CancellationDocumentIndicator"
+                                        + "&$top=100&$skip={2}"; 
 
             tableName = new Dictionary<string, string>();
 
