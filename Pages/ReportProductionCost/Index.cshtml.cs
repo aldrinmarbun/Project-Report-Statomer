@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportProductionCost
@@ -105,7 +106,11 @@ namespace TaxIdnProject.Pages.ReportProductionCost
                          ? String.Format("Report Production Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
                          : String.Format("Report Production Report For Period {0} Year {1}.xlsx", month, year);
 
+            string sheetName = Endmonth != 0
+                             ? String.Format("Production Cost For Period {0} Until {1} Year {2}", month, Endmonth, year)
+                             : String.Format("Production Cost For Period {0} Year {1}", month, year);
 
+            excelByteTask = ExcelManipulation.RenameExcelSheet(excelByteTask, sheetName);
 
             return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }

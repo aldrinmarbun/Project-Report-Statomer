@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportAdminExpenses
@@ -102,6 +103,12 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
             string fName = Endmonth != 0
                          ? String.Format("Admin Expense Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
                          : String.Format("Admin Expense Report For Period {0} Year {1}.xlsx", month, year);
+
+            string sheetName = Endmonth != 0
+                             ? String.Format("Administration Cost For Period {0} Until {1} Year {2}", month, Endmonth, year)
+                             : String.Format("Administration Cost For Period {0} Year {1}", month, year);
+
+            excelByteTask = ExcelManipulation.RenameExcelSheet(excelByteTask, sheetName);
 
 
 
