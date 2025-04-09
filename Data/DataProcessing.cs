@@ -36,6 +36,7 @@ using System.Runtime.CompilerServices;
 using Humanizer.Localisation;
 using ClosedXML.Excel;
 using System.IO;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace Report.Data {
 	
@@ -211,40 +212,69 @@ namespace Report.Data {
         }
 
 		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, decimal OpAmount, decimal OpQuantity, decimal InAmount, decimal InQUantiy, decimal OutAMount, decimal OutQuantity, decimal EdAmount, decimal EdQuantity, string uom, string note)
-		
-
 		{
-            //ReportContext _context = context;
-            using (var test = context)
-            {
-				var adjust = new RawMaterialReportData
-				{
-					FiscalPeriod = Period,
-					FiscalYear = Year,
-					transactionTypeCode = trantype,
-					transactionTypeText = context.RawMaterialReportDataContext.Where(a => a.transactionTypeCode == trantype).Select(a => a.transactionTypeText).FirstOrDefault().ToString(),
-					materialCode = material,
-					materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
-					OpeningBalance_Amount = OpAmount,
-					OpeningBalance_QTY = OpQuantity,
-					InBalance_Amount = InAmount,
-					InBalance_QTY = InQUantiy,
-					OutBalance_Amount = OutAMount,
-					OutBalance_QTY = OutQuantity,
-					EndingBalance_Amount = EdAmount,
-					EndingBalance_QTY = EdQuantity,
-					currencyCode = "USD",
-					UOM = uom ?? "KG",
-					GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
-					GLCode = "Manual_Adjustment",
-					Note = note,
-					SyncTime = DateTime.Now
-                };
-                context.RawMaterialReportDataContext.Add(adjust);
-                context.SaveChanges();
+			bool isInDB = context.RawMaterialReportDataContext.Where(a => a.GLCode == "Manual_Adjustment" &&
+						  a.FiscalPeriod == Period &&
+						  a.FiscalYear == Year &&
+						  a.transactionTypeCode == trantype).Any();
+
+			if (isInDB == true)
+			{
+				RawMaterialReportData UpdateVal = context.RawMaterialReportDataContext.FirstOrDefault(a => a.GLCode == "Manual_Adjustment" &&
+						  a.FiscalPeriod == Period &&
+						  a.FiscalYear == Year &&
+						  a.transactionTypeCode == trantype);
+
+				UpdateVal.OpeningBalance_QTY = UpdateVal.OpeningBalance_QTY + OpQuantity;
+				UpdateVal.OpeningBalance_Amount = UpdateVal.OpeningBalance_Amount + OpAmount;
+				UpdateVal.InBalance_QTY = UpdateVal.InBalance_QTY + InQUantiy;
+				UpdateVal.InBalance_Amount = UpdateVal.InBalance_Amount + InAmount;
+				UpdateVal.OutBalance_QTY = UpdateVal.OutBalance_QTY + OutQuantity;
+				UpdateVal.OutBalance_Amount = UpdateVal.OutBalance_Amount + OutAMount;
+				UpdateVal.EndingBalance_QTY = UpdateVal.EndingBalance_QTY + EdQuantity;
+				UpdateVal.EndingBalance_Amount = UpdateVal.EndingBalance_Amount + EdAmount;
+				//UpdateVal.Note = UpdateVal.Note + " [" + UpdateVal.SyncTime.ToString("dd/MM/YYYY") + "] " + note +  
+
+				context.Update<RawMaterialReportData>(UpdateVal);
+				context.SaveChanges();
+            }
+			else
+			{
+                //ReportContext _context = context;
+                using (var test = context)
+                {
+                    var adjust = new RawMaterialReportData
+                    {
+                        FiscalPeriod = Period,
+                        FiscalYear = Year,
+                        transactionTypeCode = trantype,
+                        transactionTypeText = context.RawMaterialReportDataContext.Where(a => a.transactionTypeCode == trantype).Select(a => a.transactionTypeText).FirstOrDefault().ToString(),
+                        materialCode = material,
+                        materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+                        OpeningBalance_Amount = OpAmount,
+                        OpeningBalance_QTY = OpQuantity,
+                        InBalance_Amount = InAmount,
+                        InBalance_QTY = InQUantiy,
+                        OutBalance_Amount = OutAMount,
+                        OutBalance_QTY = OutQuantity,
+                        EndingBalance_Amount = EdAmount,
+                        EndingBalance_QTY = EdQuantity,
+                        currencyCode = "USD",
+                        UOM = uom ?? "KG",
+                        GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+                        GLCode = "Manual_Adjustment",
+                        Note = note,
+                        SyncTime = DateTime.Now
+                    };
+
+                    context.RawMaterialReportDataContext.Add(adjust);
+                    context.SaveChanges();
+                }
             }
 
-			return "Adjustment for Raw Material has been added";
+
+
+            return "Adjustment for Raw Material has been added";
         }
 
 		//public string InsertCOA(ReportContext context, List<(string stock_Param, string coa_Param, string? Finding_Param)> Param, string InspectID1, string? InspectID2, string stockID1, string? stockID2, string PDF){
