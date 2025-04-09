@@ -112,7 +112,8 @@ namespace Report.Miscs
                                     +"RPFINGLAU04_Q0001QueryResults"
                                     +"?$format=json"
                                     +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
-                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE eq 'ZI02' "
+                                    + "and (startswith(CGLACCT,'4') or startswith(CGLACCT,'3'))"
                                     +"&$top=50&$skip={2}";
 
             uriAPI["PNLReportAdminURI"] = workcenterBaseURI + "cc_home_analytics.svc/"

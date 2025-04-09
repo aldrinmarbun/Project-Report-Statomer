@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportProfitandLoss
@@ -82,6 +83,12 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
                 }
                 else if (Endmonth == null)
                 {
+
+                    DateTime tStart = DateTime.Now;
+                    bool isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, year);
+                    TimeSpan deltaExec = DateTime.Now - tStart;
+                    Console.WriteLine("Validation Executed for {0}, and result in {1}", deltaExec.ToString(), isValid);
+
                     excelByteTask = this.GetExcDetail(month, year);
                 }
             }
