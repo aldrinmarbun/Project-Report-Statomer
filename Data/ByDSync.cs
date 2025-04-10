@@ -7816,7 +7816,6 @@ namespace Report.Data
 
 
         }
-
         public string checkAdminExpenseData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3)
         {
             // Month fiscalPeriod 
@@ -7994,7 +7993,6 @@ namespace Report.Data
             return "success";
 
         }
-
         public string checkAdminExpenseData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear)
         {
 
@@ -8035,6 +8033,260 @@ namespace Report.Data
 
         }
 
+        public string checkRawMaterialReportData_SAPReport(int fiscalPeriod, int fiscalYear, int retry = 3)
+        {
+            
+            int updateCounter = 0;
+            int addCounter = 0;
+
+            //check if period lock or period hasn't been generate
+            PeriodLock? islock = this.taxcontext.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod == fiscalPeriod && a.FiscalYear == fiscalYear) ?? null;
+            if (islock.isLock == "y" || islock.isLock == null)
+            {
+                return "success";
+            }
+
+            List<Report.Models.RawMaterialReportData> DBRawMaterial = this.taxcontext.RawMaterialReportDataContext.Where(a => a.FiscalPeriod == fiscalPeriod && a.FiscalYear == fiscalYear).ToList();
+
+            // Get param
+            // Create BasicAuth
+            Parameters param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  param.securityWorkcenter["Username"] + ":" +
+                                  param.securityWorkcenter["Password"]));
+
+            string RawMatReportURI = param.uriAPI["RawMatReportURI"];
+            //string fixRawMaterial = param.uriAPI["FixRM_FG_URI"];
+            using (HttpClient client = new HttpClient())
+            {
+
+                client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+
+
+                // 
+                // bool latch = true;
+                bool more2Fetch = true;
+
+                int skipAmount = 0;
+                int skipStep = 50;
+
+
+                DateTime syncTime = DateTime.Now;
+                while (more2Fetch)
+                {
+                    string formatedFiscalACCPeriod = fiscalPeriod < 10 ? "0" + fiscalPeriod.ToString()
+                                                                        : fiscalPeriod.ToString();
+                    formatedFiscalACCPeriod += fiscalYear.ToString();
+                    string currApiTarget = String.Format(RawMatReportURI, formatedFiscalACCPeriod, skipAmount);
+                    Task<HttpResponseMessage> responseTask = client.GetAsync(currApiTarget);
+                    responseTask.Wait();
+
+                    HttpResponseMessage result = responseTask.Result;
+
+                    int tries = 1;
+                    // Retry 3x
+
+                    while ((tries <= retry) && (!result.IsSuccessStatusCode))
+                    {
+                        responseTask = client.GetAsync(currApiTarget);
+                        responseTask.Wait();
+
+                        tries++;
+                    }
+
+
+                    if (!result.IsSuccessStatusCode)
+                    {
+                        throw new Exception("Failed to fetch data from OData service.");
+                    }
+
+                    Task<string> message = result.Content.ReadAsStringAsync();
+                    message.Wait();
+
+                    string jsonRaw = message.Result;
+                    JObject jsonResponse = JObject.Parse(jsonRaw);
+                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+
+
+                    // How much data we fetch
+                    // Less than 50 mean it the last one
+                    more2Fetch = jsonEnumerableData.Count == 50;
+
+
+                    foreach (JObject entryData in jsonEnumerableData)
+                    {
+                        // Data 
+                        int jsonFiscalPeriod = fiscalPeriod;
+                        int jsonFiscalYear = fiscalYear;
+
+                        string transactionTypeCode = entryData.Value<string?>("CACCBTT") ?? default;
+                        string transactionTypeText = entryData.Value<string?>("TACCBTT") ?? default;
+
+
+                        string GLCode = entryData.Value<string?>("CGLACCT") ?? default;
+                        string GLText = entryData.Value<string?>("TGLACCT") ?? default;
+
+                        string MaterialCode = entryData.Value<string?>("CMATERIAL") ?? default;
+                        string MaterialText = entryData.Value<string?>("TMATERIAL") ?? default;
+
+                        decimal Opening_QTY = entryData.Value<decimal?>("KCOPEN_QTY") ?? default;
+                        decimal Opening_AMT = entryData.Value<decimal?>("KCOPEN_AMT") ?? default;
+
+                        decimal InBalance_QTY = entryData.Value<decimal?>("KCIN_QTY") ?? default;
+                        decimal InBalance_AMT = entryData.Value<decimal?>("KCIN_AMT") ?? default;
+
+                        decimal OutBalance_QTY = entryData.Value<decimal?>("KCOUT_QTY") ?? default;
+                        decimal OutBalance_AMT = entryData.Value<decimal?>("KCOUT_AMT") ?? default;
+
+                        decimal End_QTY = entryData.Value<decimal?>("KCEND_QTY") ?? default;
+                        decimal End_AMT = entryData.Value<decimal?>("KCEND_AMT") ?? default;
+
+                        string currencyCode = entryData.Value<string?>("UCOPEN_AMT") ?? default;
+                        string materialUOM = entryData.Value<string?>("UCOPEN_QTY") ?? default;
+
+                        // //  301	Goods Receipt from Supplier					[ IN]
+                        // if (transactionTypeCode.Equals("301"))
+                        // {
+                        //     (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                        //     if (x.amount.HasValue)
+                        //     {
+                        //         InBalance_AMT = x.amount.GetValueOrDefault();
+                        //     }
+
+                        //     if (x.qty.HasValue)
+                        //     {
+                        //         InBalance_QTY = x.qty.GetValueOrDefault();
+                        //     }
+                        // }
+                        // // 344	Goods Issue for Production					[OUT]
+                        // // 345	Goods Issue for Consumption					[OUT]  --> GL Line Item Might be Emtpy
+                        // //else if (transactionTypeCode.Equals("344") || transactionTypeCode.Equals("345"))
+                        // else if (transactionTypeCode.Equals("344"))
+                        // {
+                        //     (decimal? amount, decimal? qty) x = this.checkRawMaterialAndFinishedGoods(fiscalPeriod, fiscalYear, MaterialCode, transactionTypeCode, client, baseAPIFix: fixRawMaterial);
+
+                        //     if (x.amount.HasValue)
+                        //     {
+                        //         OutBalance_AMT = x.amount.GetValueOrDefault();
+                        //     }
+
+                        //     if (x.qty.HasValue)
+                        //     {
+                        //         OutBalance_QTY = x.qty.GetValueOrDefault();
+                        //     }
+                        // }
+
+
+                        //bool isInDB = this.taxcontext.RawMaterialReportDataContext.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                        //                                                                && rmt.FiscalYear == fiscalYear
+                        //                                                                && rmt.materialCode.Equals(MaterialCode)
+                        //                                                                && rmt.transactionTypeCode.Equals(transactionTypeCode)
+                        //                                                                && !rmt.GLCode.Equals("Manual_Adjustment"));
+
+                        bool isInDB1 = DBRawMaterial.Any(a => a.FiscalPeriod == jsonFiscalPeriod
+                                                         && a.FiscalYear == fiscalYear
+                                                         && a.materialCode.Equals(MaterialCode)
+                                                         && a.transactionTypeCode.Equals(transactionTypeCode)
+                                                         && !a.GLCode.Equals("Manual_Adjustment")
+                                                         && a.OpeningBalance_Amount == Opening_AMT
+                                                         && a.OpeningBalance_QTY == Opening_QTY
+                                                         && a.InBalance_Amount == InBalance_AMT
+                                                         && a.InBalance_QTY == InBalance_QTY
+                                                         && a.OutBalance_Amount == OutBalance_AMT
+                                                         && a.OutBalance_QTY == OutBalance_QTY
+                                                         && a.EndingBalance_Amount == End_AMT
+                                                         && a.EndingBalance_QTY == End_QTY);
+
+                        //bool isInMem = this.taxcontext.RawMaterialReportDataContext.Local.Any(rmt => rmt.FiscalPeriod == jsonFiscalPeriod
+                        //                                                                && rmt.FiscalYear == fiscalYear
+                        //                                                                && rmt.materialCode.Equals(MaterialCode)
+                        //                                                                && rmt.transactionTypeCode.Equals(transactionTypeCode)
+                        //                                                                && !rmt.GLCode.Equals("Manual_Adjustment"));
+
+
+                        if (!(isInDB1))
+                        {
+                            return "Fiscal Period : " + fiscalPeriod + "| Fiscal Year : " + fiscalYear + "| GL Code : " + GLCode + " is different from SAP. Please get data again!";
+                        }
+                    }
+
+                    skipAmount = skipAmount + skipStep;
+                }
+            }
+
+            
+            return "success";
+        }
+
+        public string checkRawMaterialReportData_SAPReport_Interval(int fiscalPeriodStart, int fiscalPeriodEnd, int fiscalYear, int fiscalYearEnd)
+        {
+
+            string startingMonthName = new DateTime(2010, fiscalPeriodStart, 1).ToString("MMM");
+            string endingMonthName = new DateTime(2010, fiscalPeriodEnd, 1).ToString("MMM");
+
+            bool isValid = true;
+
+            isValid = isValid && fiscalPeriodStart > 0;
+            isValid = isValid && fiscalPeriodEnd <= 12;
+            isValid = isValid && fiscalYear > 0;
+
+            if ((fiscalPeriodEnd == fiscalPeriodStart) && fiscalYear == fiscalYearEnd && isValid)
+            {
+                string result = this.checkRawMaterialReportData_SAPReport(fiscalPeriodEnd, fiscalYear);
+                return result;
+            }
+            else if ((fiscalPeriodStart > fiscalPeriodEnd) && isValid)
+            {
+                return "Failed : Starting Month > Ending Month";
+            }
+            else if (isValid)
+            {
+                int start = fiscalPeriodStart;
+                int startyear = fiscalYear;
+                string logs = "success";
+
+                if (fiscalYearEnd != 0 && fiscalYearEnd != null) { 
+                    //Iteration in Year
+                    while (startyear <= fiscalYearEnd)
+                    {
+                        //Iteration in Period
+                        while (start <= 12 && logs.Equals("success") && ((startyear < fiscalYearEnd) || (startyear == fiscalYearEnd && start <= fiscalPeriodEnd)))
+                        {
+                            logs = this.checkRawMaterialReportData_SAPReport(start, startyear);
+                            if (logs != "success")
+                            {
+                                return logs;
+                            }
+                            start++;
+                        }
+
+                        //reset period into first again after period iteration
+                        start = 1;
+                        //add year for new iteration
+                        startyear += 1;
+                    }
+
+                    return logs;
+                }
+                else
+                {
+                    start = fiscalPeriodStart;
+                    string result = "success";
+
+                    while (start <= fiscalPeriodEnd && result == "success")
+                    {
+                        result = this.checkRawMaterialReportData_SAPReport(start, fiscalYear);
+                        start++;
+                    }
+
+                    return result;
+                }
+            }
+
+            return "Failed :  Invalid input";
+        }
 
 
         public (decimal? amount, decimal? qty) checkRawMaterialAndFinishedGoods(int FiscalPeriod, int FiscalYear, string MaterialID, 
@@ -9126,11 +9378,7 @@ namespace Report.Data
                     result = this.checkBalanceSheetData_SAPReport(start, fiscalYear);
                     start++;
                 }
-                //string resultEnd = "Success fetching data from "
-                //              + startingMonthName
-                //              + " - "
-                //              + endingMonthName
-                //              + " " + fiscalYear;
+
                 return result;
 
             }

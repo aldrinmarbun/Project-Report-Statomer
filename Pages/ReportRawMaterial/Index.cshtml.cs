@@ -75,26 +75,52 @@ namespace TaxIdnProject.Pages.ReportRawMaterial
 
         public ActionResult OnPostGetExcel(int month, int Endmonth, int year, int Endyear)
         {
-
+            ByDSync test = new ByDSync(_context);
             byte[] excelByteTask = null;
 
             if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
             {
-                excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                string status = test.checkRawMaterialReportData_SAPReport_Interval(month, Endmonth, year);
+                if(status == "success")
+                {
+                    excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                }
+                else
+                {
+                    Message = status;
+                }
+                
             }
             else
             {
-                excelByteTask = this.GetExc(month, year);
+                string status = test.checkRawMaterialReportData_SAPReport(month, year);
+                if(status == "success")
+                {
+                    excelByteTask = this.GetExc(month, year);
+                }
+                else
+                {
+                    Message = status;
+                }
+                
+            }
+
+            if(excelByteTask != null)
+            {
+                string fName = Endmonth != null && Endmonth != 0
+             ? String.Format("Raw Material Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
+             : String.Format("Raw Material Report For Period {0} Year {1}.xlsx", month, year);
+
+
+
+                return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+            }
+            else
+            {
+                return LocalRedirect("/ReportRawMaterial");
             }
 
 
-            string fName = Endmonth != null && Endmonth != 0
-                         ? String.Format("Raw Material Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
-                         : String.Format("Raw Material Report For Period {0} Year {1}.xlsx", month, year);
-
-
-
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         public ActionResult OnPostAdjust()
