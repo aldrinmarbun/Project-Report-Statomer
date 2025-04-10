@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewFinishedGoods
 {
     public class IndexModel : PageModel
     {
+
+        [ViewData]
+        public string log { get; set; }
         private readonly ReportContext _context;
         public IndexModel(ReportContext context)
         {
@@ -24,12 +28,31 @@ namespace TaxIdnProject.Pages.PreviewFinishedGoods
 
             if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
+
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, monthEnd, year, yearEnd);
+                if (isValid.validationResult)
+                {
+                    this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
+                }
+                else
+                {
+                    this.log = isValid.validationDesc;
+                }
+                
                 this.Title = "FinishedGoods Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
             }
             else if (monthEnd == 0)
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, month, year, year);
+                if (isValid.validationResult)
+                {
+                    this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+                }
+                else
+                {
+                    this.log = isValid.validationDesc;
+                }                
                 this.Title = "FinishedGoods Report - " + "Month : " + month + " " + "Year : " + year;
             }
         }

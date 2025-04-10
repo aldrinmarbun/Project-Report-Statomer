@@ -2,13 +2,17 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportFinishedGoods
 {
     public class IndexModel : PageModel
     {
-        
+
+        [TempData]
+        public string WarningMessage { get; set; }
+
         [TempData]
         public string Message { get; set; }
 
@@ -81,11 +85,25 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
 
             if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
             {
-                excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, Endmonth, year, Endyear);
+                this.WarningMessage = isValid.validationDesc;
+                if (isValid.validationResult)
+                {
+                    excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                }
+
+                
             }
             else
             {
-                excelByteTask = this.GetExc(month, year);
+
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, month, year, year);
+                this.WarningMessage = isValid.validationDesc;
+                if (isValid.validationResult)
+                {
+                    excelByteTask = this.GetExc(month, year);
+                }
+                
             }
 
 
