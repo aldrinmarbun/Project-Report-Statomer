@@ -10,6 +10,9 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
     public class IndexModel : PageModel
     {
         [TempData]
+        public string WarningMessage { get; set; }
+
+        [TempData]
         public string Message { get; set; }  
         [BindProperty, DataType(DataType.Date), DisplayFormat(DataFormatString = "{MMM-yyyy}", ApplyFormatInEditMode = true)]
         public DateTime MonthPeriod { get; set; } //= DateOnly.FromDateTime(DateTime.Now);
@@ -79,28 +82,43 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
-                    excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, (int)Endmonth, year);
+                    this.WarningMessage = isValid.validationDesc;
+                    if (isValid.validationResult) {
+                        excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    }
+                    
                 }
                 else if (Endmonth == null)
                 {
-
-                    DateTime tStart = DateTime.Now;
-                    bool isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, year);
-                    TimeSpan deltaExec = DateTime.Now - tStart;
-                    Console.WriteLine("Validation Executed for {0}, and result in {1}", deltaExec.ToString(), isValid);
-
-                    excelByteTask = this.GetExcDetail(month, year);
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
+                    this.WarningMessage = isValid.validationDesc;
+                    if (isValid.validationResult)
+                    {
+                        excelByteTask = this.GetExcDetail(month, year);
+                    }
+                        
                 }
             }
             else if (reportType == "summary")
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
-                    excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
+                    this.WarningMessage = isValid.validationDesc;
+                    if (isValid.validationResult)
+                    {
+                        excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                    }
                 }
                 else if (Endmonth == null)
                 {
-                    excelByteTask = this.GetExcSummary(month, year);
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
+                    this.WarningMessage = isValid.validationDesc;
+                    if (isValid.validationResult)
+                    {
+                        excelByteTask = this.GetExcSummary(month, year);
+                    }
                 }
             }
 
