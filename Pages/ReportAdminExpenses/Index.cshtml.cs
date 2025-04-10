@@ -137,7 +137,7 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
             }
             else
             {
-                return LocalRedirect("/ReportAdminExpenses/Index");
+                return LocalRedirect("~/ReportAdminExpenses");
             }
 
         }

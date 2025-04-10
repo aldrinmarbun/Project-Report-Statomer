@@ -7822,7 +7822,7 @@ namespace Report.Data
             // Month fiscalPeriod 
             // Year  fiscalYear
 
-            //Period Lock Check First
+            //check if period lock or period hasn't been generate
             PeriodLock? islock = this.taxcontext.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod == fiscalPeriod && a.FiscalYear == fiscalYear) ?? null;
             if (islock.isLock == "y" || islock.isLock == null)
             {

@@ -12,6 +12,8 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
 
     public class IndexModel : PageModel
     {
+        [ViewData]
+        public string log { get; set; }
         private readonly ReportContext _context;
         public IndexModel(ReportContext context)
         {
@@ -21,39 +23,74 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
         public string Title = "";
         public void OnGet(int month, int year, int endmonth, string reporttype)
         {
+            ByDSync test = new ByDSync(_context);
+            string status;
             if (reporttype == "summary")
             {
                 if (endmonth != 0 && endmonth != null)
                 {
-                    string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
-                    string endmonthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(endmonth);
-                    this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, endmonth));
-                    this.Title = "Report Production Cost - " + monthtext + " " + year + " - " + endmonthtext + " " + year;
+                    status = test.checkAdminExpenseData_SAPReport_Interval(month, endmonth, year);
+                    if (status == "success")
+                    {
+                        string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                        string endmonthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(endmonth);
+                        this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, endmonth));
+                        this.Title = "Report Production Cost - " + monthtext + " " + year + " - " + endmonthtext + " " + year;
+                    }
+                    else
+                    {
+                        log = status;
+                    }
+
                 }
                 else
                 {
-                    string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
-                    this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
-                    this.Title = "Report Production Cost - " + monthtext + " " + year;
+                    status = test.checkAdminExpenseData_SAPReport(month, year);
+                    if (status == "success")
+                    {
+                        string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                        this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+                        this.Title = "Report Production Cost - " + monthtext + " " + year;
+                    }
+                    else
+                    {
+                        log = status;
+                    }
+
                 }
             } else if(reporttype == "detail")
             {
                 if (endmonth != 0 && endmonth != null)
                 {
-                    string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
-                    string endmonthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(endmonth);
-                    this.Base64Str = Convert.ToBase64String(this.GetPDF_IntervalDetail(month, year, endmonth));
-                    this.Title = "Report Production Cost - " + monthtext + " " + year + " - " + endmonthtext + " " + year;
+                    status = test.checkAdminExpenseData_SAPReport_Interval(month, endmonth, year);
+                    if (status == "success")
+                    {
+                        string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                        string endmonthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(endmonth);
+                        this.Base64Str = Convert.ToBase64String(this.GetPDF_IntervalDetail(month, year, endmonth));
+                        this.Title = "Report Production Cost - " + monthtext + " " + year + " - " + endmonthtext + " " + year;
+                    }
+                    else
+                    {
+                        log = status;
+                    }
                 }
                 else
                 {
-                    string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
-                    this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
-                    this.Title = "Report Production Cost - " + monthtext + " " + year;
+                    status = test.checkAdminExpenseData_SAPReport(month, year);
+                    if (status == "success")
+                    {
+                        string monthtext = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(month);
+                        this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
+                        this.Title = "Report Production Cost - " + monthtext + " " + year;
+                    }
+                    else
+                    {
+                        log = status;
+                    }
+
                 }
             }
-
-            
         }
 
         public byte[] GetPDF(int Month, int Year)
