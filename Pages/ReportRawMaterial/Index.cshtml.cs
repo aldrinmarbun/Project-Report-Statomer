@@ -80,7 +80,7 @@ namespace TaxIdnProject.Pages.ReportRawMaterial
 
             if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
             {
-                string status = test.checkRawMaterialReportData_SAPReport_Interval(month, Endmonth, year);
+                string status = test.checkRawMaterialReportData_SAPReport_Interval(month, Endmonth, year,Endyear);
                 if(status == "success")
                 {
                     excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);

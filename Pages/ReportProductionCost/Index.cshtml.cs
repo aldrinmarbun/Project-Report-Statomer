@@ -126,9 +126,11 @@ namespace TaxIdnProject.Pages.ReportProductionCost
              ? String.Format("Report Production Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
              : String.Format("Report Production Report For Period {0} Year {1}.xlsx", month, year);
 
-                string sheetName = Endmonth != 0
-                                 ? String.Format("Prod Cost - Period {0} Until {1} Year {2}", month, Endmonth, year)
-                                 : String.Format("Prod Cost - Period {0} Year {1}", month, year);
+                //string sheetName = Endmonth != 0
+                //                 ? String.Format("Prod Cost - Period {0} Until {1} Year {2}", month, Endmonth, year)
+                //                 : String.Format("Prod Cost - Period {0} Year {1}", month, year);
+
+                string sheetName = "Production Cost Report";
 
                 excelByteTask = ExcelManipulation.RenameExcelSheet(excelByteTask, sheetName);
 

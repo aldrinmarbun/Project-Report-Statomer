@@ -8208,7 +8208,7 @@ namespace Report.Data
 
                         if (!(isInDB1))
                         {
-                            return "Fiscal Period : " + fiscalPeriod + "| Fiscal Year : " + fiscalYear + "| GL Code : " + GLCode + " is different from SAP. Please get data again!";
+                            return "Fiscal Period : " + fiscalPeriod + "| Fiscal Year : " + fiscalYear + "| GL Code : " + GLCode + " | Material : " + MaterialText + " is different from SAP. Please get data again!";
                         }
                     }
 
@@ -8216,7 +8216,6 @@ namespace Report.Data
                 }
             }
 
-            
             return "success";
         }
 
@@ -8249,16 +8248,12 @@ namespace Report.Data
 
                 if (fiscalYearEnd != 0 && fiscalYearEnd != null) { 
                     //Iteration in Year
-                    while (startyear <= fiscalYearEnd)
+                    while (startyear <= fiscalYearEnd && logs.Equals("success"))
                     {
                         //Iteration in Period
                         while (start <= 12 && logs.Equals("success") && ((startyear < fiscalYearEnd) || (startyear == fiscalYearEnd && start <= fiscalPeriodEnd)))
                         {
                             logs = this.checkRawMaterialReportData_SAPReport(start, startyear);
-                            if (logs != "success")
-                            {
-                                return logs;
-                            }
                             start++;
                         }
 
