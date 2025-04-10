@@ -90,7 +90,7 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
                     }
                     
                 }
-                else if (Endmonth == null)
+                else if (Endmonth == 0)
                 {
                     WarningMessage = test.checkBalanceSheetData_SAPReport(month, year);
                     if(WarningMessage == "success")
@@ -111,7 +111,7 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
                     }
                     
                 }
-                else if (Endmonth == null)
+                else if (Endmonth == 0)
                 {
                     WarningMessage = test.checkBalanceSheetData_SAPReport(month, year);
                     if(WarningMessage == "success")
@@ -133,7 +133,7 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             }
             else
             {
-                return LocalRedirect("/ReportBalanceSheet/Index");
+                return LocalRedirect("~/ReportBalanceSheet");
             }
         }
 
