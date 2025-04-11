@@ -83,19 +83,25 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
                     (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, (int)Endmonth, year);
-                    this.WarningMessage = isValid.validationDesc;
                     if (isValid.validationResult) {
                         excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    }
+                    else
+                    {
+                        this.WarningMessage = isValid.validationDesc;
                     }
                     
                 }
                 else if (Endmonth == null)
                 {
                     (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
-                    this.WarningMessage = isValid.validationDesc;
                     if (isValid.validationResult)
                     {
                         excelByteTask = this.GetExcDetail(month, year);
+                    }
+                    else
+                    {
+                        this.WarningMessage = isValid.validationDesc;
                     }
                         
                 }
@@ -105,31 +111,45 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
                     (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
-                    this.WarningMessage = isValid.validationDesc;
                     if (isValid.validationResult)
                     {
                         excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                    }
+                    else
+                    {
+                        WarningMessage = isValid.validationDesc;
                     }
                 }
                 else if (Endmonth == null)
                 {
                     (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
-                    this.WarningMessage = isValid.validationDesc;
                     if (isValid.validationResult)
                     {
                         excelByteTask = this.GetExcSummary(month, year);
                     }
+                    else
+                    {
+                        WarningMessage = isValid.validationDesc;
+                    }
                 }
             }
 
+            if(excelByteTask != null)
+            {
+                string fName = Endmonth != null
+             ? String.Format("Profit And Loss For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
+             : String.Format("Profit And Loss For Period {0} Year {1}.xlsx", month, year);
 
-            string fName = Endmonth != null
-                         ? String.Format("Profit And Loss For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
-                         : String.Format("Profit And Loss For Period {0} Year {1}.xlsx", month, year);
 
 
+                return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+            }
+            else
+            {
+                return LocalRedirect("~/ReportProfitandLoss");
+            }
 
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+
         }
 
         public byte[] GetExcDetail_Interval(int Month, int Year, int? MonthEnd)
