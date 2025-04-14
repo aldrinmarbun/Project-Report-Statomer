@@ -70,8 +70,8 @@ namespace TaxIdnProject.Data
                 {
                     // Will always exist
                     latestCoaNumber = _context.CoaNumberContext.Where(c => c.RequestTimeStamp.Year == timestamp.Year)
-                                              .OrderBy(c => c.COANum)
-                                              .Last().COANum + 1;
+                                              .MaxBy(coaNum => coaNum.COANum)?
+                                              .COANum + 1 ?? 1;
                 }
                 else 
                 {
