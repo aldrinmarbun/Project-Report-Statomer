@@ -86,10 +86,13 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
             if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
             {
                 (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, Endmonth, year, Endyear);
-                this.WarningMessage = isValid.validationDesc;
                 if (isValid.validationResult)
                 {
                     excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                }
+                else
+                {
+                    this.WarningMessage = isValid.validationDesc;
                 }
 
                 
@@ -98,22 +101,32 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
             {
 
                 (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, month, year, year);
-                this.WarningMessage = isValid.validationDesc;
                 if (isValid.validationResult)
                 {
                     excelByteTask = this.GetExc(month, year);
                 }
+                else
+                {
+                    this.WarningMessage = isValid.validationDesc;
+                }
                 
             }
 
+            if(excelByteTask != null)
+            {
+                string fName = Endmonth != null && Endmonth != 0
+             ? String.Format("Finished Goods Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
+             : String.Format("Finished Goods Report For Period {0} Year {1}.xlsx", month, year);
 
-            string fName = Endmonth != null && Endmonth != 0
-                         ? String.Format("Finished Goods Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
-                         : String.Format("Finished Goods Report For Period {0} Year {1}.xlsx", month, year);
 
 
+                return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+            }
+            else
+            {
+                return LocalRedirect("~/ReportFinishedGoods");
+            }
 
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         public byte[] GetExc_Interval(int Month, int Year, int MonthEnd, int YearEnd)

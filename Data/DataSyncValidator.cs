@@ -757,7 +757,7 @@ namespace TaxIdnProject.Data
                                                                 && pl.isLock.Equals("y"));
 
                 if (isPeriodOpen) { legalValue.Add(currValue); }
-                startingTime.AddMonths(1);
+                startingTime = startingTime.AddMonths(1);
             }
 
             int iterator = 0;

@@ -15,7 +15,7 @@
     </script>
 }
 
-@if (TempData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null && !TempData["WarningMessage"].Equals("success"))
 {
     <script type="text/javascript">
         window.onload = function () {
