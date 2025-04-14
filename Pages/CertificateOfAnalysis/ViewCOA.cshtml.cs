@@ -32,10 +32,14 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         }
         public void OnPostViewData(DateTime startDateInput, DateTime endDateInput, string? material) {
             this.CopyCoaURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/CopyCoa`";
+
+            startDateInput = startDateInput.Date;
+            endDateInput = endDateInput.Date;
+
             if (material != null && material != "")
             {
                 COAdata = _context.COAArchieveContext
-                            .Where(a => a.COAdate > startDateInput 
+                            .Where(a => a.COAdate >= startDateInput 
                                      && a.COAdate < endDateInput.AddDays(1) 
                                      && a.materialIdentity.Contains(material)
                                      && a.COAnum.Contains("/STM/IC/")).ToList();
@@ -43,7 +47,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             else
             {
                 COAdata = _context.COAArchieveContext
-                            .Where(a => a.COAdate > startDateInput 
+                            .Where(a => a.COAdate >= startDateInput 
                                      && a.COAdate < endDateInput.AddDays(1)
                                      && a.COAnum.Contains("/STM/IC/")).ToList();
             }
