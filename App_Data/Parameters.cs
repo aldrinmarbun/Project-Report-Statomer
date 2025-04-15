@@ -173,7 +173,21 @@ namespace Report.Miscs
                                         + "&$filter=Date ge datetime'{0}' and Date le datetime'{1}' "
                                         + "and CancellationDocumentIndicator eq true"
                                         + "&$select=ID,CancellationDocumentIndicator"
-                                        + "&$top=100&$skip={2}"; 
+                                        + "&$top=100&$skip={2}";
+
+            // URI for Invoice with filter 
+            uriAPI["InvoiceFilterURL"]=  this.uriAPI["CustomerInvoiceNew"]
+                            + "&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,"
+                            + "BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference,"
+                            + "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,"
+                            + "InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,"
+                            + "PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,"
+                            + "Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference,"
+                            + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,"
+                            + "Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,"
+                            + "TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail"
+                            + "&$filter=Date ge datetime'{1}' and Date le datetime'{2}'&$top=100&$skip={0}";
+
 
             tableName = new Dictionary<string, string>();
 
