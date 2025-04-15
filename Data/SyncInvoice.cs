@@ -550,7 +550,7 @@ namespace TaxIdnProject.Data
 
             foreach (CustInvoiceItem invoiceItem in custInvoiceItems) {
                 string? currSalesOrderNumber = invoiceItem.ItemBTDR_SalesOrderID;
-                if (string.IsNullOrEmpty(currSalesOrderNumber) { 
+                if (string.IsNullOrEmpty(currSalesOrderNumber)) { 
                 }
                 string currUrlSalesOrder = "";
                 (string? ItemText_Content, string? ItemText_TypeCode) itemNote = FetchInvoiceItemNote(client, currUrlSalesOrder);

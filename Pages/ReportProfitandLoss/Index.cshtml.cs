@@ -45,9 +45,15 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getPNLReportData_SAPTReport(month, year);
+                    }
+                    else if (isLocked)
+                    {
+                        WarningMessage = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportProfitandLoss");
                     }
                     else {
                         result = "Invalid Input";
@@ -59,11 +65,30 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+
+                    while (isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getPNLReportData_SAPReport_Interval(month, (int) Endmonth, year);
 
+                    }
+                    else
+                    {
+                        WarningMessage = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportProfitandLoss");
                     }
                 }
             }

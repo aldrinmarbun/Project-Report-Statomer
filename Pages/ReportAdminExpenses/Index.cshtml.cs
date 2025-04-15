@@ -43,9 +43,15 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getAdminExpenseData_SAPReport(month, year);
+                    }
+                    else if (isLocked)
+                    {
+                        Message = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportAdminExpenses");
                     }
                     else
                     {
@@ -58,17 +64,36 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+
+                    while (isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getAdminExpenseData_SAPReport_Interval(month, (int)Endmonth, year);
 
                     }
+                    else
+                    {
+                        Message = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportAdminExpenses");
+                    }
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             Message = "Loading Complete!";
-            return RedirectToPage("/ReportAdminExpenses/Index");
+            return RedirectToPage("/ReportAdminExpenses");
         }
 
         public ActionResult OnPostGetExcel(int month, int Endmonth, int year, string reporttype)
