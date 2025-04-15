@@ -10,7 +10,7 @@ namespace TaxIdnProject.Data
     {
 
         /// <summary>
-        /// Synchronizes invoices within a specified date range.
+        /// Synchronizes invoices within resultProcessInvoiceItem specified date range.
         /// </summary>
         /// <param name="context">The database context used to access reporting data.</param>
         /// <param name="startDate">The start date of the synchronization interval.</param>
@@ -76,6 +76,8 @@ namespace TaxIdnProject.Data
             }
 
             string result = SyncInvoiceToDatabase(context, ref invoiceContainer);
+            // Process it and add to DB
+            List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
 
 
             return result;
@@ -85,16 +87,16 @@ namespace TaxIdnProject.Data
 
 
         /// <summary>
-        /// Parses a JSON invoice entry into a <c>CustInvoice</c> and its related <c>CustInvoiceItem</c> list,
+        /// Parses resultProcessInvoiceItem JSON invoice entry into resultProcessInvoiceItem <c>CustInvoice</c> and its related <c>CustInvoiceItem</c> list,
         /// using additional sales order data retrieved via an OData API.
         /// </summary>
         /// <param name="invoiceValue">The <c>JObject</c> representing the invoice data.</param>
         /// <param name="client">An <c>HttpClient</c> instance with the authentication header set.</param>
         /// <param name="urlSalesOrder">The API URL for fetching sales order data for InvoiceText.</param>
         /// <param name="urlExchangeRate">The API URL for fetching sales order data for InvoiceText.</param>
-        /// <param name="retry">The number of retry attempts in case of a failed API call (default is 3).</param>
+        /// <param name="retry">The number of retry attempts in case of resultProcessInvoiceItem failed API call (default is 3).</param>
         /// <returns>
-        /// A tuple containing the parsed <c>CustInvoice</c> and a list of associated <c>CustInvoiceItem</c> objects.
+        /// A tuple containing the parsed <c>CustInvoice</c> and resultProcessInvoiceItem list of associated <c>CustInvoiceItem</c> objects.
         /// </returns>
         public static (CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) ParseInvoiceEntry(
             JObject invoiceValue,
@@ -398,10 +400,18 @@ namespace TaxIdnProject.Data
             // Fixing ItemNote
             custInvoiceItemsContainer = FixInvoiceItemText(client, urlSalesOrder, custInvoiceItemsContainer);
 
+
+
             return (custInvoiceContainer, custInvoiceItemsContainer);
         }
 
 
+        /// <summary>
+        /// Parses a JSON object representing a customer invoice item and converts it into a <see cref="CustInvoiceItem"/> instance.
+        /// </summary>
+        /// <param name="invoiceID">The ID of the invoice to associate with the item. Can be null.</param>
+        /// <param name="custInvoiceItem">A <see cref="JObject"/> containing the data for the invoice item.</param>
+        /// <returns>A <see cref="CustInvoiceItem"/> object populated with values from the JSON.</returns>
 
         public static CustInvoiceItem ParseInvoiceItemEntry(string? invoiceID, JObject custInvoiceItem)
         {
@@ -602,9 +612,9 @@ namespace TaxIdnProject.Data
         /// </summary>
         /// <param name="client">An <c>HttpClient</c> instance with the required authentication headers set.</param>
         /// <param name="urlExchangeRate">The API URL used to retrieve the exchange rate data.</param>
-        /// <param name="retry">The number of retry attempts in case of a failed request (default is 3).</param>
+        /// <param name="retry">The number of retry attempts in case of resultProcessInvoiceItem failed request (default is 3).</param>
         /// <returns>
-        /// A tuple containing the exchange rate as a <c>decimal</c> and the corresponding exchange date as a <c>DateTime</c>.
+        /// A tuple containing the exchange rate as resultProcessInvoiceItem <c>decimal</c> and the corresponding exchange date as resultProcessInvoiceItem <c>DateTime</c>.
         /// </returns>
         public static (decimal exchangeRate, DateTime exchangeDate) FetchInvoiceExchangeInfo(HttpClient client, string urlExchangeRate, int retry = 3)
         {
@@ -625,11 +635,11 @@ namespace TaxIdnProject.Data
 
 
         /// <summary>
-        /// Fetches item-level note details from a sales order invoice via an external service.
+        /// Fetches item-level note details from resultProcessInvoiceItem sales order invoice via an external service.
         /// </summary>
         /// <param name="client">An <c>HttpClient</c> instance with the required authentication headers set.</param>
         /// <param name="urlSalesOrder">The API URL used to retrieve the invoice item note data.</param>
-        /// <param name="retry">The number of retry attempts in case of a failed request (default is 3).</param>
+        /// <param name="retry">The number of retry attempts in case of resultProcessInvoiceItem failed request (default is 3).</param>
         /// <returns>
         /// A tuple containing invoice item note fields such as content, language, type, author, and timestamps.
         /// </returns>
@@ -646,7 +656,7 @@ namespace TaxIdnProject.Data
                 ItemText_TypeCode: null
             );
 
-            // jsonSalesOrderArray is a JArray
+            // jsonSalesOrderArray is resultProcessInvoiceItem JArray
             Func<JArray, List<(string? ItemText_Content, string? ItemText_TypeCode)>>
                     FlattenSalesOrderItemText = (jsonSalesOrderArray) => {
                         List<(string? ItemText_Content, string? ItemText_TypeCode)> result = new List<(string? ItemText_Content, string? ItemText_TypeCode)>();
@@ -678,6 +688,15 @@ namespace TaxIdnProject.Data
             return result;
         }
 
+        /// <summary>
+        /// Synchronizes a list of customer invoices and their associated items with the database.
+        /// </summary>
+        /// <param name="context">The database context used for performing the sync operation.</param>
+        /// <param name="invoiceContainer">
+        /// A reference to a list of tuples, each containing a <see cref="CustInvoice"/> and a corresponding list of <see cref="CustInvoiceItem"/> objects.
+        /// This list will be used to insert or update records in the database.
+        /// </param>
+        /// <returns>A status message indicating the result of the synchronization process.</returns>
 
         public static string SyncInvoiceToDatabase(ReportContext context, ref List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)> invoiceContainer)
         {
@@ -727,7 +746,47 @@ namespace TaxIdnProject.Data
             return result;
         }
 
+        /// <summary>
+        /// Synchronizes raw customer invoice data with the database and processes it into a structured format.
+        /// </summary>
+        /// <param name="context">The database context used for synchronization and processing operations.</param>
+        /// <param name="rawInvoiceContainer">
+        /// A list of tuples containing raw <see cref="CustInvoice"/> objects and their associated <see cref="CustInvoiceItem"/> entries to be synced.
+        /// </param>
+        /// <returns>
+        /// A list of tuples containing processed <see cref="P_CustInvoice"/> objects and their corresponding lists of <see cref="P_CustInvoiceItem"/> entries,
+        /// representing the finalized state after syncing and processing.
+        /// </returns>
 
+        public static List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> 
+            SyncAndProcessRawInvoice(ReportContext context, List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)> rawInvoiceContainer) {
+
+            List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> 
+                processedInvoiceContainer = new List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)>();
+
+            foreach ((CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) rawEntry in rawInvoiceContainer) {
+
+                CustInvoice rawInvoiceEntry = rawEntry.custInvoice;
+                List<P_CustInvoiceItem> processInvoiceItemContainer = new List<P_CustInvoiceItem>();
+
+                foreach (CustInvoiceItem rawInvoiceItem in rawEntry.custInvoiceItems) {
+                    Task<int> processInvoiceItem = DataProcessing.processCustInvoiceItemV2(context, rawInvoiceItem, rawInvoiceEntry.LastChangeDateTime);
+                    processInvoiceItem.Wait();
+
+                    P_CustInvoiceItem resultProcessInvoiceItem = context.P_InvoiceItemContext
+                        .Single<P_CustInvoiceItem>(pic => pic.InvoiceID == rawInvoiceItem.Item_InvID && pic.ItemID == rawInvoiceItem.Item_ID);
+                    processInvoiceItemContainer.Add(resultProcessInvoiceItem);
+                }
+
+                Task<int> processInvoice = DataProcessing.processCustInvoiceV2(context, rawInvoiceEntry);
+                processInvoice.Wait();
+
+                P_CustInvoice resultProcessInvoice = context.P_InvoiceContext.Single<P_CustInvoice>(p => p.InvoiceID == rawInvoiceEntry.InvID);
+                processedInvoiceContainer.Add((PInvoice: resultProcessInvoice, PInvoiceItems: processInvoiceItemContainer));
+            }
+
+            return new List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)>();
+        }
 
     }
 }
