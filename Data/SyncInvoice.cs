@@ -20,6 +20,12 @@ namespace TaxIdnProject.Data
         public static string SynchronizeInvoicesInRange(ReportContext context, DateTime startDate, DateTime endDate, int retry = 3)
         {
 
+
+
+            // Container
+            List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)>
+                invoiceContainer = new List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)>();
+
             // Get param
             // Create BasicAuth
             Parameters _param = new Parameters();
@@ -31,6 +37,7 @@ namespace TaxIdnProject.Data
             // API URL and Paramete
             string urlInvoice = _param.uriAPI["InvoiceFilterURL"];
             string urlSalesOrder = _param.uriAPI["ItemTextFromSalesOrder"];
+            string urlRateTarget = _param.uriAPI["ExchangeRate"];
 
             string startDateFormated = startDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
             string endDateFormated = endDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
@@ -44,29 +51,34 @@ namespace TaxIdnProject.Data
             // Loop Condition
             bool moreFetch = true;
 
-            using (HttpClient _client = new HttpClient()) {
+            using (HttpClient _client = new HttpClient())
+            {
                 _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
                 // Main Loop of this Function
-                while (moreFetch) {
+                while (moreFetch)
+                {
                     string currentInvoiceUrl = String.Format(urlInvoice, skipAmount, startDateFormated, endDateFormated);
                     JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceUrl, retry);
 
                     // Is that is the reaining data needed to be Fetched
                     moreFetch = resultsArray.Count == 100;
-
-
-
-
                     skipAmount += skipStep;
 
+                    foreach (JObject invoiceEntry in resultsArray)
+                    {
+                        (CustInvoice custInvoice,
+                         List<CustInvoiceItem> custInvoiceItems)
+                         parsedInvoiceData = ParseInvoiceEntry(invoiceEntry, _client,
+                                                               urlSalesOrder, urlRateTarget);
+                        invoiceContainer.Add(parsedInvoiceData);
+                    }
                 }
-                
-
             }
 
+            string result = SyncInvoiceToDatabase(context, ref invoiceContainer);
 
 
-            return "1";
+            return result;
         }
 
 
@@ -85,11 +97,14 @@ namespace TaxIdnProject.Data
         /// A tuple containing the parsed <c>CustInvoice</c> and a list of associated <c>CustInvoiceItem</c> objects.
         /// </returns>
         public static (CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) ParseInvoiceEntry(
-            JObject invoiceValue, 
-            HttpClient client, 
+            JObject invoiceValue,
+            HttpClient client,
             string urlSalesOrder,
-            string urlExchangeRate, 
-            int retry=3) {
+            string urlExchangeRate,
+            int retry = 3)
+        {
+
+
 
 
             CustInvoice custInvoiceContainer = new CustInvoice();
@@ -100,7 +115,7 @@ namespace TaxIdnProject.Data
             custInvoiceContainer.Date = invoiceValue.Value<DateTime?>("Date") ?? default;
             custInvoiceContainer.InvID = invoiceValue.Value<string?>("ID") ?? default;
 
-            custInvoiceContainer.ReferenceBusinessTransactionDocumentID = invoiceValue.Value<string?>("ReferenceBusinessTransactionDocumentID") ??  default;
+            custInvoiceContainer.ReferenceBusinessTransactionDocumentID = invoiceValue.Value<string?>("ReferenceBusinessTransactionDocumentID") ?? default;
             custInvoiceContainer.ProcessingTypeCode = invoiceValue.Value<string?>("ProcessingTypeCode") ?? default;
             custInvoiceContainer.ProcessingTypeCodeText = invoiceValue.Value<string?>("ProcessingTypeCodeText") ?? default;
 
@@ -149,24 +164,24 @@ namespace TaxIdnProject.Data
             //Payment Control
             JToken jsonPaymentControl = invoiceValue.Value<JToken>("PaymentControl");
 
-            custInvoiceContainer.pc_ObjectID = jsonPaymentControl.Value<JToken>("ObjectID")?.ToString() ?? " "; 
-            custInvoiceContainer.pc_ParentObjectID = jsonPaymentControl.Value<JToken>("ParentObjectID")?.ToString() ?? " "; 
+            custInvoiceContainer.pc_ObjectID = jsonPaymentControl.Value<JToken>("ObjectID")?.ToString() ?? " ";
+            custInvoiceContainer.pc_ParentObjectID = jsonPaymentControl.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
             custInvoiceContainer.pc_PaymentReferenceID = jsonPaymentControl.Value<JToken>("PaymentReferenceID")?.ToString() ?? " ";
             custInvoiceContainer.pc_PaymentReferenceTypeCode = jsonPaymentControl.Value<JToken>("PaymentReferenceID")?.ToString() ?? " ";
-            custInvoiceContainer.pc_PaymentReferenceTypeCodeText = jsonPaymentControl.Value<JToken>("PaymentReferenceTypeCodeText")?.ToString() ?? " "; 
-            custInvoiceContainer.pc_PaymentFormCode = jsonPaymentControl.Value<JToken>("PaymentFormCode")?.ToString() ?? " "; 
+            custInvoiceContainer.pc_PaymentReferenceTypeCodeText = jsonPaymentControl.Value<JToken>("PaymentReferenceTypeCodeText")?.ToString() ?? " ";
+            custInvoiceContainer.pc_PaymentFormCode = jsonPaymentControl.Value<JToken>("PaymentFormCode")?.ToString() ?? " ";
             custInvoiceContainer.pc_PaymentFormCodeText = jsonPaymentControl.Value<JToken>("PaymentFormCodeText")?.ToString() ?? " ";
 
 
             //Buyer Party
             JToken buyerPartyJson = invoiceValue.Value<JToken>("BuyerParty");
-            JToken buyerPartyNameJson = buyerPartyJson.Value<JToken>("BuyerPartyName"); 
+            JToken buyerPartyNameJson = buyerPartyJson.Value<JToken>("BuyerPartyName");
             JToken buyerPartyFormatAddress = buyerPartyJson.Value<JToken>("BuyerPartyFormattedAddress");
 
             custInvoiceContainer.bp_ObjectID = buyerPartyJson.Value<JToken>("ObjectID")?.ToString() ?? " ";
             custInvoiceContainer.bp_ParentObjectID = buyerPartyJson.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
-            custInvoiceContainer.bp_PartyID = buyerPartyJson.Value<JToken>("PartyID")?.ToString() ?? " ";;
-            custInvoiceContainer.bp_FormattedName = buyerPartyNameJson.FirstOrDefault().Value<JToken>("FormattedName")?.ToString() ?? " ";;
+            custInvoiceContainer.bp_PartyID = buyerPartyJson.Value<JToken>("PartyID")?.ToString() ?? " "; ;
+            custInvoiceContainer.bp_FormattedName = buyerPartyNameJson.FirstOrDefault().Value<JToken>("FormattedName")?.ToString() ?? " "; ;
             custInvoiceContainer.bp_FormattedPostalAddressDescription = buyerPartyFormatAddress.FirstOrDefault().Value<JToken>("FormattedPostalAddressDescription")?.ToString() ?? " ";
 
 
@@ -196,7 +211,8 @@ namespace TaxIdnProject.Data
 
                             break;
                         }
-                    case 1: {
+                    case 1:
+                        {
                             custInvoiceContainer.ip2_ObjectID = involvedParty.Value<JToken>("ObjectID")?.ToString() ?? " ";
                             custInvoiceContainer.ip2_ParentObjectID = involvedParty.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
                             custInvoiceContainer.ip2_PartyID = involvedParty.Value<JToken>("PartyID")?.ToString() ?? " ";
@@ -276,8 +292,8 @@ namespace TaxIdnProject.Data
                 custInvoiceContainer.cdt_ObjectID = cashDiscountTerm.Value<JToken>("ObjectID")?.ToString() ?? " ";
                 custInvoiceContainer.cdt_ParentObjectID = cashDiscountTerm.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
                 custInvoiceContainer.cdt_PaymentTermsCode = cashDiscountTerm.Value<JToken>("PaymentTermsCode")?.ToString() ?? " ";
-                custInvoiceContainer.cdt_PaymentTermsCodeText = 
-                    string.IsNullOrEmpty(cashDiscountTerm.Value<JToken>("PaymentTermsCodeText")?.ToString()) 
+                custInvoiceContainer.cdt_PaymentTermsCodeText =
+                    string.IsNullOrEmpty(cashDiscountTerm.Value<JToken>("PaymentTermsCodeText")?.ToString())
                             ? "Immediately"
                             : cashDiscountTerm.Value<JToken>("PaymentTermsCodeText")?.ToString();
                 custInvoiceContainer.cdt_FullPaymentEndDate = cashDiscountTerm.Value<DateTime?>("FullPaymentEndDate") ?? DateTime.MinValue;
@@ -367,29 +383,30 @@ namespace TaxIdnProject.Data
 
             }
 
-
+            urlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
             (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, urlExchangeRate, retry);
             custInvoiceContainer.exchangeRate = sapExchangeRate.exchangeRate;
             custInvoiceContainer.exchangeDate = sapExchangeRate.exchangeDate;
 
             // Invoice Item
             JToken itemsJson = invoiceValue.Value<JToken>("Item");
-            foreach (JObject itemEntry in itemsJson) {
+            foreach (JObject itemEntry in itemsJson)
+            {
                 custInvoiceItemsContainer.Add(ParseInvoiceItemEntry(invoiceID: custInvoiceContainer.InvID, itemEntry));
             }
 
             // Fixing ItemNote
-
-
+            custInvoiceItemsContainer = FixInvoiceItemText(client, urlSalesOrder, custInvoiceItemsContainer);
 
             return (custInvoiceContainer, custInvoiceItemsContainer);
         }
 
 
 
-        public static CustInvoiceItem ParseInvoiceItemEntry(string? invoiceID, JObject custInvoiceItem) {
+        public static CustInvoiceItem ParseInvoiceItemEntry(string? invoiceID, JObject custInvoiceItem)
+        {
 
-            CustInvoiceItem container = new CustInvoiceItem() { Item_InvID = invoiceID};
+            CustInvoiceItem container = new CustInvoiceItem() { Item_InvID = invoiceID };
 
             // 
             container.Item_ObjectID = custInvoiceItem.Value<string?>("ObjectID") ?? default;
@@ -447,10 +464,10 @@ namespace TaxIdnProject.Data
             container.Item_RoleCategoryCode1Text = custInvoiceItem.Value<JToken>("RoleCategoryCode1Text")?.ToString() ?? " ";
 
             container.Item_RoleCode1 = custInvoiceItem.Value<JToken>("RoleCode1")?.ToString() ?? " ";
-            container.Item_RoleCode1Text =  custInvoiceItem.Value<JToken>("RoleCode1Text")?.ToString() ?? " ";
+            container.Item_RoleCode1Text = custInvoiceItem.Value<JToken>("RoleCode1Text")?.ToString() ?? " ";
 
             // ItemPriceAndTaxCalculation
-            JToken itemPriceAndTax   = custInvoiceItem.Value<JToken>("ItemPriceAndTaxCalculation");
+            JToken itemPriceAndTax = custInvoiceItem.Value<JToken>("ItemPriceAndTaxCalculation");
             container.ItemPATC_ObjectID = itemPriceAndTax.Value<JToken>("ObjectID")?.ToString() ?? " ";
             container.ItemPATC_ParentObjectID = itemPriceAndTax.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
             container.ItemPATC_CountryCode = itemPriceAndTax.Value<JToken>("CountryCode")?.ToString() ?? " ";
@@ -496,7 +513,8 @@ namespace TaxIdnProject.Data
 
             // Item BTDR Array
             JToken btdRefences = custInvoiceItem.Value<JToken>("ItemBusinessTransactionDocumentReference");
-            foreach (JObject btdrEntry in btdRefences) {
+            foreach (JObject btdrEntry in btdRefences)
+            {
                 // TypeCode
                 string btdrTypeCode = (btdRefences.Value<JToken>("TypeCode")?.ToString() ?? " ");
                 if (btdrTypeCode.Equals("114"))
@@ -507,15 +525,18 @@ namespace TaxIdnProject.Data
                 {
                     container.ItemBTDR_DeliveryNoteID = btdrEntry.Value<JToken>("ID")?.ToString() ?? " ";
                 }
-                else { 
+                else
+                {
                     container.ItemBTDR_ID = btdrEntry.Value<JToken>("ID")?.ToString() ?? " ";
                 }
             }
 
             JToken itemTextContents = custInvoiceItem.Value<JToken>("ItemText");
 
-            foreach (JObject itemText in itemTextContents) {
-                if ((itemText.Value<JToken>("TypeCode")?.ToString() ?? " ").Equals("10024")) {
+            foreach (JObject itemText in itemTextContents)
+            {
+                if ((itemText.Value<JToken>("TypeCode")?.ToString() ?? " ").Equals("10024"))
+                {
 
                     container.ItemText_ObjectID = itemText.Value<JToken>("ObjectID")?.ToString() ?? " ";
                     container.ItemText_ParentObjectID = itemText.Value<JToken>("ParentObjectID")?.ToString() ?? " ";
@@ -537,30 +558,45 @@ namespace TaxIdnProject.Data
 
                 }
             }
-            
-           
+
+
             return container;
         }
 
 
-        public static List<CustInvoiceItem> FixInvoiceItemText(HttpClient client, string urlSalesOrder, List<CustInvoiceItem> custInvoiceItems) {
+        public static List<CustInvoiceItem> FixInvoiceItemText(HttpClient client, string urlSalesOrder, List<CustInvoiceItem> custInvoiceItems)
+        {
 
-            // 
+            // Container 
             List<(string SalesOrderNumber, string ItemTextNote)> ItemNoteBySO = new List<(string SalesOrderNumber, string ItemTextNote)>();
 
-            foreach (CustInvoiceItem invoiceItem in custInvoiceItems) {
+            // Fetching Data
+            foreach (CustInvoiceItem invoiceItem in custInvoiceItems)
+            {
                 string? currSalesOrderNumber = invoiceItem.ItemBTDR_SalesOrderID;
-                if (string.IsNullOrEmpty(currSalesOrderNumber)) { 
+                if (!string.IsNullOrEmpty(currSalesOrderNumber) && !ItemNoteBySO.Any(nt => string.Equals(nt.SalesOrderNumber, currSalesOrderNumber)))
+                {
+                    string currUrlSalesOrder = string.Format(urlSalesOrder, currSalesOrderNumber);
+                    (string? ItemText_Content, string? ItemText_TypeCode) itemNote = FetchInvoiceItemNote(client, currUrlSalesOrder);
+                    if (!string.IsNullOrEmpty(itemNote.ItemText_Content))
+                    {
+                        ItemNoteBySO.Add((SalesOrderNumber: currSalesOrderNumber, ItemTextNote: itemNote.ItemText_Content));
+                    }
                 }
-                string currUrlSalesOrder = "";
-                (string? ItemText_Content, string? ItemText_TypeCode) itemNote = FetchInvoiceItemNote(client, currUrlSalesOrder);
-
-
             }
 
+            // Apply data to each item
+            foreach (CustInvoiceItem invoiceItem in custInvoiceItems)
+            {
+                invoiceItem.ItemText_Content = ItemNoteBySO
+                    .SingleOrDefault<(string SalesOrderNumber,
+                                      string ItemTextNote)>
+                                      (tn => string.Equals(invoiceItem.ItemBTDR_SalesOrderID, tn.SalesOrderNumber)).ItemTextNote ?? "";
+            }
 
             return custInvoiceItems;
         }
+
         /// <summary>
         /// Fetches the exchange rate and corresponding date from an external service.
         /// </summary>
@@ -570,7 +606,8 @@ namespace TaxIdnProject.Data
         /// <returns>
         /// A tuple containing the exchange rate as a <c>decimal</c> and the corresponding exchange date as a <c>DateTime</c>.
         /// </returns>
-        public static (decimal exchangeRate, DateTime exchangeDate) FetchInvoiceExchangeInfo(HttpClient client, string urlExchangeRate, int retry=3) {
+        public static (decimal exchangeRate, DateTime exchangeDate) FetchInvoiceExchangeInfo(HttpClient client, string urlExchangeRate, int retry = 3)
+        {
             //  Take urlExchangeRate --> Format(urlExchangeRate, InvoiceID)
             //  url Already formated
             (decimal exchangeRate, DateTime exchangeDate) resultExchangeInfo = (exchangeRate: 0m, DateTime.MinValue);
@@ -579,8 +616,8 @@ namespace TaxIdnProject.Data
 
             if (resultsArray.Count > 0)
             {
-                resultExchangeInfo.exchangeRate = (Decimal) (resultsArray[0].Value<decimal?>("Rate") ?? 0m);
-                resultExchangeInfo.exchangeDate = (DateTime) (resultsArray[0].Value<DateTime?>("CurrencyConversionDate") ?? DateTime.MinValue);
+                resultExchangeInfo.exchangeRate = (Decimal)(resultsArray[0].Value<decimal?>("Rate") ?? 0m);
+                resultExchangeInfo.exchangeDate = (DateTime)(resultsArray[0].Value<DateTime?>("CurrencyConversionDate") ?? DateTime.MinValue);
             }
 
             return resultExchangeInfo;
@@ -603,28 +640,32 @@ namespace TaxIdnProject.Data
             // Customer Information
             string typeCodeTargets = "10024";
 
-            ( string? ItemText_Content, string? ItemText_TypeCode
+            (string? ItemText_Content, string? ItemText_TypeCode
             ) result = (
                 ItemText_Content: null,
                 ItemText_TypeCode: null
             );
 
             // jsonSalesOrderArray is a JArray
-            Func<JArray, List<(string? ItemText_Content, string? ItemText_TypeCode)>> 
+            Func<JArray, List<(string? ItemText_Content, string? ItemText_TypeCode)>>
                     FlattenSalesOrderItemText = (jsonSalesOrderArray) => {
-                        List<(string? ItemText_Content, string? ItemText_TypeCode)> result = new List<(string? ItemText_Content, string? ItemText_TypeCode)> ();
+                        List<(string? ItemText_Content, string? ItemText_TypeCode)> result = new List<(string? ItemText_Content, string? ItemText_TypeCode)>();
 
-                        foreach (JObject soEntry in jsonSalesOrderArray) {
-                            foreach (JArray items in (soEntry.Value<JArray?>("Items") ?? new JArray())) {
-                                foreach (JArray itemTexts in (items.Value<JArray?>("ItemText") ?? new JArray())) {
+                        foreach (JObject soEntry in jsonSalesOrderArray)
+                        {
+                            foreach (JArray items in (soEntry.Value<JArray?>("Items") ?? new JArray()))
+                            {
+                                foreach (JArray itemTexts in (items.Value<JArray?>("ItemText") ?? new JArray()))
+                                {
                                     string? typeCode = itemTexts.Value<string?>("TypeCode");
-                                    if (!string.IsNullOrEmpty(typeCode) && (typeCode?.Equals(typeCodeTargets) ?? false)) {
-                                        result.Add((ItemText_Content: itemTexts.Value<string?>("Text"), 
-                                                    ItemText_TypeCode: typeCode));                                    
-                                    } 
+                                    if (!string.IsNullOrEmpty(typeCode) && (typeCode?.Equals(typeCodeTargets) ?? false))
+                                    {
+                                        result.Add((ItemText_Content: itemTexts.Value<string?>("Text"),
+                                                    ItemText_TypeCode: typeCode));
+                                    }
                                 }
                             }
-                        
+
                         }
 
                         return result;
@@ -636,6 +677,58 @@ namespace TaxIdnProject.Data
                         FirstOrDefault(item => typeCodeTargets.Equals(item.ItemText_TypeCode));
             return result;
         }
+
+
+        public static string SyncInvoiceToDatabase(ReportContext context, ref List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)> invoiceContainer)
+        {
+            // Counter
+            int updateCounter = 0;
+            int additionCounter = 0;
+
+
+            foreach ((CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) currentInvoiceEntry in invoiceContainer)
+            {
+                bool isUpdate = context.CustInvoice.Any<CustInvoice>(ci => string.Equals(ci.InvID, currentInvoiceEntry.custInvoice.InvID));
+                if (isUpdate)
+                {
+                    CustInvoice existingEntry = context.CustInvoice.SingleOrDefault<CustInvoice>(ci => ci.InvID == currentInvoiceEntry.custInvoice.InvID);
+                    currentInvoiceEntry.custInvoice.ID = existingEntry.ID;
+                    context.Entry<CustInvoice>(existingEntry).CurrentValues.SetValues(currentInvoiceEntry.custInvoice);
+
+                    foreach (CustInvoiceItem invoiceItemEntry in currentInvoiceEntry.custInvoiceItems)
+                    {
+                        CustInvoiceItem existingItemEntry = context.CustInvoiceItem
+                                .SingleOrDefault<CustInvoiceItem>(ci => ci.Item_InvID == invoiceItemEntry.Item_InvID
+                                                                     && ci.Item_ObjectID == invoiceItemEntry.Item_ObjectID);
+                        invoiceItemEntry.ID = existingItemEntry.ID;
+                        context.Entry<CustInvoiceItem>(existingItemEntry).CurrentValues.SetValues(invoiceItemEntry);
+
+                    }
+
+                    updateCounter++;
+                }
+                else
+                {
+                    context.CustInvoice.Add(currentInvoiceEntry.custInvoice);
+                    foreach (CustInvoiceItem invoiceItemEntry in currentInvoiceEntry.custInvoiceItems)
+                    {
+                        context.CustInvoiceItem.Add(invoiceItemEntry);
+                    }
+                    additionCounter++;
+                }
+
+
+            }
+
+
+            int rowCount = context.SaveChanges();
+            string result = additionCounter != 0 ? $"{additionCounter} Customer(s) data added.\n" : "No Customer(s) Data Added.\n";
+            result = updateCounter != 0 ? $"{result}{additionCounter} Customer(s) data added." : $"{result}No Customer(s) Data Updated.";
+            return result;
+        }
+
+
+
     }
 }
 
