@@ -45,9 +45,14 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getBalanceSheetData_SAPReport(month, year);
+                    }
+                    else if (isLocked) {
+                        WarningMessage = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportBalanceSheet");
                     }
                     else
                     {
@@ -60,11 +65,29 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+                    
+                    while(isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getBalanceSheetData_SAPReport_Interval(month, (int)Endmonth, year);
-
+                    }
+                    else
+                    {
+                        WarningMessage = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportBalanceSheet");
                     }
                 }
             }
