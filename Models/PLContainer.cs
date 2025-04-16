@@ -838,8 +838,8 @@ namespace Report.Models
 		//public string? PLFinalDestAdress { get; set; }
 		//[Column(TypeName = "varchar(512)")]
 		//public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
-		//[Column(TypeName = "varchar(512)")]
-		//public string? PLTKIngAddress { get; set; }
+		[Column(TypeName = "varchar(512)")]
+		public string? cancellationIndicator { get; set; }
 		//// Status Released or Not
 		
         [Column(TypeName = "varchar(32)")]

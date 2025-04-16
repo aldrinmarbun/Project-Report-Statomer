@@ -1,0 +1,12 @@
+﻿@page
+@model TaxIdnProject.Pages.Testing.TestNewInvoiceModel
+@{
+    ViewData["Title"] = "Test Invoice";
+}
+
+
+<form method="post" asp-page-handler="SyncInvoice">
+    <input type="date" asp-for="startingDate" value="2024-09-01"></input>
+    <input type="date" asp-for="endingDate" value="2024-09-07"></input>
+    <button type="submit">Go!!!</button>
+</form>

@@ -3,6 +3,7 @@ using Report.Data;
 using Report.Miscs;
 using Report.Models;
 using System.Text;
+using TaxIdnProject.InternalService;
 
 namespace TaxIdnProject.Data
 {
@@ -17,10 +18,11 @@ namespace TaxIdnProject.Data
         /// <param name="endDate">The end date of the synchronization interval.</param>
         /// <param name="retry">The number of retry attempts in case of failure (default is 3).</param>
         /// <returns>A string indicating the result or status of the synchronization process.</returns>
-        public static string SynchronizeInvoicesInRange(ReportContext context, DateTime startDate, DateTime endDate, int retry = 3)
+        public static string SynchronizeInvoicesInRange(ReportContext context, DateTime startDate, DateTime endDate,UniversalLockSevice lockSevice, int retry = 3)
         {
 
-
+            // Legal Processing TypeCode
+            List<string> allowedProcessingType = new List<string>() { "CI" };
 
             // Container
             List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)>
@@ -51,6 +53,7 @@ namespace TaxIdnProject.Data
             // Loop Condition
             bool moreFetch = true;
 
+
             using (HttpClient _client = new HttpClient())
             {
                 _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
@@ -58,6 +61,13 @@ namespace TaxIdnProject.Data
                 while (moreFetch)
                 {
                     string currentInvoiceUrl = String.Format(urlInvoice, skipAmount, startDateFormated, endDateFormated);
+
+                    // DEBUG
+                    Console.WriteLine($"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:{currentInvoiceUrl.Substring(currentInvoiceUrl.IndexOf("&$top=100&$skip="))}");
+
+                    double milis = 0d;
+                    // END OF DEBUG
+
                     JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceUrl, retry);
 
                     // Is that is the reaining data needed to be Fetched
@@ -66,20 +76,34 @@ namespace TaxIdnProject.Data
 
                     foreach (JObject invoiceEntry in resultsArray)
                     {
+                        DateTime _startingParse = DateTime.Now;
                         (CustInvoice custInvoice,
                          List<CustInvoiceItem> custInvoiceItems)
                          parsedInvoiceData = ParseInvoiceEntry(invoiceEntry, _client,
                                                                urlSalesOrder, urlRateTarget);
-                        invoiceContainer.Add(parsedInvoiceData);
+
+                        if (allowedProcessingType.Contains(parsedInvoiceData.custInvoice.ProcessingTypeCode)) {
+                            invoiceContainer.Add(parsedInvoiceData);
+                        }                        
+                        // DEBUG
+                        milis = milis + (DateTime.Now - _startingParse).TotalMilliseconds;
                     }
+                    // DEBUG
+                    TimeSpan  _avgParseTime = TimeSpan.FromMilliseconds((milis / resultsArray.Count));
+                    Console.WriteLine($"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}");
+                   
+
                 }
             }
 
-            string result = SyncInvoiceToDatabase(context, ref invoiceContainer);
-            // Process it and add to DB
-            List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
 
+            string result = "";
+            lock (lockSevice) {
+                result = SyncInvoiceToDatabase(context, ref invoiceContainer);
+                // Process it and add to DB
+                List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
 
+            }
             return result;
         }
 
@@ -105,9 +129,6 @@ namespace TaxIdnProject.Data
             string urlExchangeRate,
             int retry = 3)
         {
-
-
-
 
             CustInvoice custInvoiceContainer = new CustInvoice();
             List<CustInvoiceItem> custInvoiceItemsContainer = new List<CustInvoiceItem>();
@@ -385,8 +406,8 @@ namespace TaxIdnProject.Data
 
             }
 
-            urlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
-            (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, urlExchangeRate, retry);
+            string currUrlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
+            (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, currUrlExchangeRate, retry);
             custInvoiceContainer.exchangeRate = sapExchangeRate.exchangeRate;
             custInvoiceContainer.exchangeDate = sapExchangeRate.exchangeDate;
 
@@ -526,7 +547,7 @@ namespace TaxIdnProject.Data
             foreach (JObject btdrEntry in btdRefences)
             {
                 // TypeCode
-                string btdrTypeCode = (btdRefences.Value<JToken>("TypeCode")?.ToString() ?? " ");
+                string btdrTypeCode = (btdrEntry.Value<JToken>("TypeCode")?.ToString() ?? " ");
                 if (btdrTypeCode.Equals("114"))
                 {
                     container.ItemBTDR_SalesOrderID = btdrEntry.Value<JToken>("ID")?.ToString() ?? " ";
@@ -708,11 +729,20 @@ namespace TaxIdnProject.Data
             foreach ((CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) currentInvoiceEntry in invoiceContainer)
             {
                 bool isUpdate = context.CustInvoice.Any<CustInvoice>(ci => string.Equals(ci.InvID, currentInvoiceEntry.custInvoice.InvID));
-                if (isUpdate)
+                bool isUpToDate = isUpdate && context.CustInvoice.Any<CustInvoice>(ci => string.Equals(ci.InvID, currentInvoiceEntry.custInvoice.InvID)
+                                                    && (ci.LastChangeDateTime == currentInvoiceEntry.custInvoice.LastChangeDateTime));
+
+
+                // is Needed to be updated
+                // is NOT uptodate in Local db
+                if (isUpdate && !isUpToDate)
                 {
                     CustInvoice existingEntry = context.CustInvoice.SingleOrDefault<CustInvoice>(ci => ci.InvID == currentInvoiceEntry.custInvoice.InvID);
                     currentInvoiceEntry.custInvoice.ID = existingEntry.ID;
+
                     context.Entry<CustInvoice>(existingEntry).CurrentValues.SetValues(currentInvoiceEntry.custInvoice);
+
+
 
                     foreach (CustInvoiceItem invoiceItemEntry in currentInvoiceEntry.custInvoiceItems)
                     {
@@ -720,13 +750,29 @@ namespace TaxIdnProject.Data
                                 .SingleOrDefault<CustInvoiceItem>(ci => ci.Item_InvID == invoiceItemEntry.Item_InvID
                                                                      && ci.Item_ObjectID == invoiceItemEntry.Item_ObjectID);
                         invoiceItemEntry.ID = existingItemEntry.ID;
+
                         context.Entry<CustInvoiceItem>(existingItemEntry).CurrentValues.SetValues(invoiceItemEntry);
 
                     }
-
                     updateCounter++;
+
                 }
-                else
+
+                // is Needed to be updated
+                // is uptodate
+                else if (isUpdate && isUpToDate) {
+                    CustInvoice existingEntry = context.CustInvoice.SingleOrDefault<CustInvoice>(ci => ci.InvID == currentInvoiceEntry.custInvoice.InvID);
+                    currentInvoiceEntry.custInvoice.ID = existingEntry.ID;
+                    foreach (CustInvoiceItem invoiceItemEntry in currentInvoiceEntry.custInvoiceItems)
+                    {
+                        CustInvoiceItem existingItemEntry = context.CustInvoiceItem
+                                .SingleOrDefault<CustInvoiceItem>(ci => ci.Item_InvID == invoiceItemEntry.Item_InvID
+                                                                     && ci.Item_ObjectID == invoiceItemEntry.Item_ObjectID);
+                        invoiceItemEntry.ID = existingItemEntry.ID;
+                    }
+                }
+                // is Needed to be added to db
+                else if (!isUpdate)
                 {
                     context.CustInvoice.Add(currentInvoiceEntry.custInvoice);
                     foreach (CustInvoiceItem invoiceItemEntry in currentInvoiceEntry.custInvoiceItems)
@@ -741,13 +787,13 @@ namespace TaxIdnProject.Data
 
 
             int rowCount = context.SaveChanges();
-            string result = additionCounter != 0 ? $"{additionCounter} Customer(s) data added.\n" : "No Customer(s) Data Added.\n";
-            result = updateCounter != 0 ? $"{result}{additionCounter} Customer(s) data added." : $"{result}No Customer(s) Data Updated.";
+            string result = additionCounter != 0 ? $"{additionCounter} Customer Invoice(s) Data Added.\n" : "No Customer Invoice(s) Data Added.\n";
+            result = updateCounter != 0 ? $"{result}{updateCounter} Customer Invoice(s) Data Updated." : $"{result}No Customer Invoice(s) Data Updated.";
             return result;
         }
 
         /// <summary>
-        /// Synchronizes raw customer invoice data with the database and processes it into a structured format.
+        /// Processes raw customer invoice data and synchronizes it with the database, transforming it into a structured format.
         /// </summary>
         /// <param name="context">The database context used for synchronization and processing operations.</param>
         /// <param name="rawInvoiceContainer">
@@ -766,26 +812,51 @@ namespace TaxIdnProject.Data
 
             foreach ((CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) rawEntry in rawInvoiceContainer) {
 
+                // TESTING IS NEEDED TO BE CHECKED?
+                //bool isUpdate = context.CustInvoice.Any<CustInvoice>(ci => string.Equals(ci.InvID, rawEntry.custInvoice.InvID));
+                //bool isUpToDate = isUpdate && context.CustInvoice.Any<CustInvoice>(ci => string.Equals(ci.InvID, rawEntry.custInvoice.InvID)
+                //                                    && (ci.LastChangeDateTime == rawEntry.custInvoice.LastChangeDateTime));
+                //// is Needed to be updated
+                //// is NOT uptodate in Local db
+                //if (isUpdate && !isUpToDate) { }
+                //// is Needed to be updated
+                //// is uptodate
+                //else if (isUpdate && isUpToDate) { }
+                //// is Needed to be added to db
+                //else if (!isUpdate) { }
+
                 CustInvoice rawInvoiceEntry = rawEntry.custInvoice;
                 List<P_CustInvoiceItem> processInvoiceItemContainer = new List<P_CustInvoiceItem>();
 
                 foreach (CustInvoiceItem rawInvoiceItem in rawEntry.custInvoiceItems) {
-                    Task<int> processInvoiceItem = DataProcessing.processCustInvoiceItemV2(context, rawInvoiceItem, rawInvoiceEntry.LastChangeDateTime);
+                    Task<int> processInvoiceItem = DataProcessing.processCustInvoiceItemV3(context, rawInvoiceItem, rawInvoiceEntry.LastChangeDateTime);
                     processInvoiceItem.Wait();
+                    context.SaveChanges();
 
+                    Console.WriteLine($"Current Item is : {rawInvoiceEntry.InvID} - {rawInvoiceItem.Item_ID}");
                     P_CustInvoiceItem resultProcessInvoiceItem = context.P_InvoiceItemContext
-                        .Single<P_CustInvoiceItem>(pic => pic.InvoiceID == rawInvoiceItem.Item_InvID && pic.ItemID == rawInvoiceItem.Item_ID);
+                        //.Where<P_CustInvoiceItem>(pic => pic.InvoiceID.Equals(rawInvoiceEntry.InvID))
+                        .Single<P_CustInvoiceItem>(pic => pic.InvoiceID.Equals(rawInvoiceItem.Item_InvID) 
+                                                       && pic.ItemID.Equals(rawInvoiceItem.Item_ID));
                     processInvoiceItemContainer.Add(resultProcessInvoiceItem);
                 }
 
-                Task<int> processInvoice = DataProcessing.processCustInvoiceV2(context, rawInvoiceEntry);
+                Task<int> processInvoice = DataProcessing.processCustInvoiceV3(context, rawInvoiceEntry);
                 processInvoice.Wait();
+                context.SaveChanges();
 
                 P_CustInvoice resultProcessInvoice = context.P_InvoiceContext.Single<P_CustInvoice>(p => p.InvoiceID == rawInvoiceEntry.InvID);
                 processedInvoiceContainer.Add((PInvoice: resultProcessInvoice, PInvoiceItems: processInvoiceItemContainer));
             }
 
             return new List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)>();
+        }
+
+
+        public static void DebugInvoice(string debugString, bool isDebug = false) {
+            if (isDebug) {
+                Console.WriteLine(debugString);            
+            }
         }
 
     }
