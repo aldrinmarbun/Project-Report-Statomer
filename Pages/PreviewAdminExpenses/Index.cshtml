@@ -1,7 +1,19 @@
-﻿@page "/PreviewAdminExpenses/{month}/{year}/{endmonth}"
+﻿@page "/PreviewAdminExpenses/{month}/{year}/{endmonth}/{reporttype}"
 @model TaxIdnProject.Pages.PreviewAdminExpenses.IndexModel
 @{
     Layout = null;
+}
+
+@if (ViewData["log"] != null && ViewData["log"] != "success")
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["log"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
 }
 
 <head>

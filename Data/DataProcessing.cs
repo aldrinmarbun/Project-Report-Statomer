@@ -36,13 +36,14 @@ using System.Runtime.CompilerServices;
 using Humanizer.Localisation;
 using ClosedXML.Excel;
 using System.IO;
+using DocumentFormat.OpenXml.Drawing.Diagrams;
 
 namespace Report.Data {
 	
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=DESKTOP-Test\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -210,76 +211,71 @@ namespace Report.Data {
 
         }
 
-		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, int OpAmount, int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
-
-	
+		public string InsertManualAdjustment(ReportContext context, int Period, int Year, string trantype, string material, decimal OpAmount, decimal OpQuantity, decimal InAmount, decimal InQUantiy, decimal OutAMount, decimal OutQuantity, decimal EdAmount, decimal EdQuantity, string uom, string note)
 		{
-            //ReportContext _context = context;
-            using (var test = context)
-            {
-				var adjust = new RawMaterialReportData
-				{
-					FiscalPeriod = Period,
-					FiscalYear = Year,
-					transactionTypeCode = trantype,
-					transactionTypeText = context.RawMaterialReportDataContext.Where(a => a.transactionTypeCode == trantype).Select(a => a.transactionTypeText).FirstOrDefault().ToString(),
-					materialCode = material,
-					materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
-					OpeningBalance_Amount = OpAmount,
-					OpeningBalance_QTY = OpQuantity,
-					InBalance_Amount = InAmount,
-					InBalance_QTY = InQUantiy,
-					OutBalance_Amount = OutAMount,
-					OutBalance_QTY = OutQuantity,
-					EndingBalance_Amount = EdAmount,
-					EndingBalance_QTY = EdQuantity,
-					currencyCode = "USD",
-					UOM = uom ?? "KG",
-					GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
-					GLCode = "999999",
-					Note = note,
-					SyncTime = DateTime.Now
-                };
-                context.RawMaterialReportDataContext.Add(adjust);
-                context.SaveChanges();
+			bool isInDB = context.RawMaterialReportDataContext.Where(a => a.GLCode == "Manual_Adjustment" &&
+						  a.FiscalPeriod == Period &&
+						  a.FiscalYear == Year &&
+						  a.transactionTypeCode == trantype).Any();
+
+			if (isInDB == true)
+			{
+				RawMaterialReportData UpdateVal = context.RawMaterialReportDataContext.FirstOrDefault(a => a.GLCode == "Manual_Adjustment" &&
+						  a.FiscalPeriod == Period &&
+						  a.FiscalYear == Year &&
+						  a.transactionTypeCode == trantype);
+
+				UpdateVal.OpeningBalance_QTY = UpdateVal.OpeningBalance_QTY + OpQuantity;
+				UpdateVal.OpeningBalance_Amount = UpdateVal.OpeningBalance_Amount + OpAmount;
+				UpdateVal.InBalance_QTY = UpdateVal.InBalance_QTY + InQUantiy;
+				UpdateVal.InBalance_Amount = UpdateVal.InBalance_Amount + InAmount;
+				UpdateVal.OutBalance_QTY = UpdateVal.OutBalance_QTY + OutQuantity;
+				UpdateVal.OutBalance_Amount = UpdateVal.OutBalance_Amount + OutAMount;
+				UpdateVal.EndingBalance_QTY = UpdateVal.EndingBalance_QTY + EdQuantity;
+				UpdateVal.EndingBalance_Amount = UpdateVal.EndingBalance_Amount + EdAmount;
+				//UpdateVal.Note = UpdateVal.Note + " [" + UpdateVal.SyncTime.ToString("dd/MM/YYYY") + "] " + note +  
+
+				context.Update<RawMaterialReportData>(UpdateVal);
+				context.SaveChanges();
+            }
+			else
+			{
+                //ReportContext _context = context;
+                using (var test = context)
+                {
+                    var adjust = new RawMaterialReportData
+                    {
+                        FiscalPeriod = Period,
+                        FiscalYear = Year,
+                        transactionTypeCode = trantype,
+                        transactionTypeText = context.RawMaterialReportDataContext.Where(a => a.transactionTypeCode == trantype).Select(a => a.transactionTypeText).FirstOrDefault().ToString(),
+                        materialCode = material,
+                        materialText = context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+                        OpeningBalance_Amount = OpAmount,
+                        OpeningBalance_QTY = OpQuantity,
+                        InBalance_Amount = InAmount,
+                        InBalance_QTY = InQUantiy,
+                        OutBalance_Amount = OutAMount,
+                        OutBalance_QTY = OutQuantity,
+                        EndingBalance_Amount = EdAmount,
+                        EndingBalance_QTY = EdQuantity,
+                        currencyCode = "USD",
+                        UOM = uom ?? "KG",
+                        GLText = "Manual Adjustment for " + context.RawMaterialMaster.Where(a => a.MaterialID == material).Select(a => a.Description).FirstOrDefault().ToString(),
+                        GLCode = "Manual_Adjustment",
+                        Note = note,
+                        SyncTime = DateTime.Now
+                    };
+
+                    context.RawMaterialReportDataContext.Add(adjust);
+                    context.SaveChanges();
+                }
             }
 
-			return "Adjustment for Raw Material has been added";
+
+
+            return "Adjustment for Raw Material has been added";
         }
-
-		//public string InsertCOA(ReportContext context, List<(string stock_Param, string coa_Param, string? Finding_Param)> Param, string InspectID1, string? InspectID2, string stockID1, string? stockID2, string PDF){
-
-		//	CertificateOfAnalysisArchive newCOA = new CertificateOfAnalysisArchive();
-		//	if (InspectID2 != null || InspectID2 != "") {
-  //              newCOA.InspectionID = InspectID1 + ";" + InspectID2;
-  //          }
-		//	else
-		//	{
-  //              newCOA.InspectionID = InspectID1;
-  //          }
-		//	newCOA.COAnum = Param[0].coa_Param;
-		//	if(stockID2 != null || stockID2 != "")
-		//	{
-		//		newCOA.IdentifiedStockID = stockID1 + ";" + stockID2;
-
-		//	}
-		//	else
-		//	{
-		//		newCOA.IdentifiedStockID = stockID1;
-
-  //          }
-		//	string currMaterial = context.InspectionContext.Where(a => a.InspectionID == InspectID1).Select(a => a.MaterialID).FirstOrDefault() ?? "No Material";
-		//	newCOA.MaterialID = currMaterial;
-		//	newCOA.Finding = Param[0].Finding_Param;
-		//	newCOA.CreationDateTime = DateTime.Now;
-		//	newCOA.PDF_Data = PDF ?? "<No PDF string>";
-
-		//	context.Add<CertificateOfAnalysisArchive>(newCOA);
-		//	context.SaveChanges();
-
-		//	return "Sucessfull";
-
-		//}
 
         public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
         {
@@ -828,9 +824,165 @@ namespace Report.Data {
 			
 
 		}
+
+        public static async Task<int> processCustInvoiceV3(ReportContext context, CustInvoice rawInvoice, string itemNoteParam = "No Data")
+        {
+
+
+			bool isUpdate = context.P_InvoiceContext.Any<P_CustInvoice>(pci =>  pci.InvoiceID  == rawInvoice.InvID);
+
+
+			// Processit now
+            P_CustInvoice procInvoice = new P_CustInvoice();
+            CustInvoiceItem rawCustInvoiceItem = context.CustInvoiceItem.Local.FirstOrDefault(a => a.Item_InvID == rawInvoice.InvID) ?? null;
+
+
+            //procInvoice.RawID = rawInvoice.ID;
+            procInvoice.InvoiceID = rawInvoice.InvID;
+
+            procInvoice.InvoiceDate = rawInvoice.Date;
+            procInvoice.CustomerName = rawInvoice.ip2_FormattedName;
+            procInvoice.CustomerAddress = rawInvoice.ip2_FormattedPostalAddressDescription;
+
+            // Use select NPWP on P_CustMasterContext
+            P_Customer resultCustomer = context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawInvoice.ip_PartyID) ?? null;
+            //.Select(c => c.NPWP)
+            //.Where(pc => pc.CompanyCode == rawInvoice.ip_PartyID)
+            //.ToList();
+
+            string NPWP = "00.000.000.0-000.000"; // Default Value
+            string RemitTo = "TTPNI"; // Default BTPN IDR
+
+            if (resultCustomer != null)
+            {
+                NPWP = resultCustomer.NPWP; // Get First
+                PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
+
+                if (CustomerPayType != null)
+                {
+                    RemitTo = CustomerPayType.PayCode;
+                }
+
+            }
+
+            procInvoice.CustomerID = rawInvoice.ip_PartyID;
+            procInvoice.SalesOrderID = rawCustInvoiceItem == null ? "0" : rawCustInvoiceItem.ItemBTDR_SalesOrderID;
+            procInvoice.NPWP = NPWP;
+
+            procInvoice.CurrencyCode = rawInvoice.CurrencyCode;
+
+            // Remit
+            procInvoice.TaxCode = rawCustInvoiceItem.ItemTAX_RateTypeCodeText;
+            procInvoice.Remit = RemitTo;
+
+
+
+
+            // Currently search on CustInvoice
+            // Later : Update to Use tbTermHd n tbTermDt
+            // 		   for termText n DueDate
+            procInvoice.TermCode = rawInvoice.cdt_PaymentTermsCode; //??
+            procInvoice.TermName = rawInvoice.cdt_PaymentTermsCodeText;
+            procInvoice.DueDate = rawInvoice.cdt_FullPaymentEndDate;
+
+
+
+            // Net, Gross n Tax
+            procInvoice.TotalNetAmount = rawInvoice.TotalNetAmount;
+            procInvoice.TotalTaxAmount = rawInvoice.TotalTaxAmount;
+            procInvoice.TotalGrossAmount = rawInvoice.TotalGrossAmount;
+
+            procInvoice.fgPrint = 0;
+			procInvoice.cancellationIndicator = rawInvoice.CancellationDocumentIndicator;
+
+            // ExchangeRate
+            procInvoice.exchangeRate = rawInvoice.exchangeRate;
+            procInvoice.exchangeDate = rawInvoice.exchangeDate;
+
+            procInvoice.processDateTime = DateTime.Now;
+
+            // Note n ItemNote
+            procInvoice.Note = rawInvoice.text_Content;
+
+            // ItemNote for LC Term Only
+            procInvoice.ItemNote = null;
+            if (procInvoice.TermName.ToUpper().Contains("LC"))
+            {
+                // Searching
+                CustInvoiceItem tempVal = context.CustInvoiceItem.Local.FirstOrDefault<CustInvoiceItem>(cii => cii.Item_InvID == procInvoice.InvoiceID && cii.ItemText_Content != null) ?? null;
+                if (tempVal != null)
+                {
+                    procInvoice.ItemNote = tempVal.ItemText_Content;
+                }
+                else
+                {
+                    procInvoice.ItemNote = itemNoteParam;
+                }
+
+
+            }
+            else
+            {
+                // Searching
+                CustInvoiceItem tempVal = context.CustInvoiceItem.Local.FirstOrDefault<CustInvoiceItem>(cii => cii.Item_InvID == procInvoice.InvoiceID && cii.ItemText_Content != null);
+                if (tempVal != null)
+                {
+                    procInvoice.ItemNote = tempVal.ItemText_Content;
+                }
+
+            }
+
+            // DateTime Calculated -> DueDate
+            // Default: null
+            // string? =/= string 
+            // temp
+            procInvoice.DueDateCalc = DataProcessing.calculateDueDate(DataProcessing._connectionString, procInvoice.InvoiceDate.Value, procInvoice.TermCode.ToString());
+            //procInvoice.DueDateCalc = DateTime.MaxValue;
+
+            // status code
+            procInvoice.Status = rawInvoice.ReleaseStatusCodeText;
+            procInvoice.StatusCode = rawInvoice.ReleaseStatusCode;
+            // Signature
+            string signature = "No Master Signature";
+
+            Signature invoiceSignature = context.Signature.SingleOrDefault<Signature>(s => s.Signature_Type == "Invoice");
+            if (invoiceSignature != null)
+            {
+                signature = invoiceSignature.Name_Signature;
+            }
+            procInvoice.Signature = signature;
+
+            if (isUpdate)
+			{
+
+				P_CustInvoice existingInvoice = context.P_InvoiceContext.Single<P_CustInvoice>(cc => cc.InvoiceID == procInvoice.InvoiceID);
+				
+				procInvoice.ID   = existingInvoice.ID;
+				procInvoice.Note = existingInvoice.Note;
+				
+				procInvoice.fgPrint	  = existingInvoice.fgPrint;
+				procInvoice.Signature = existingInvoice.Signature;
+				procInvoice.Remit     = existingInvoice.Remit;
+                procInvoice.ItemNote  = existingInvoice.ItemNote;
+                procInvoice.TermCode  = existingInvoice.TermCode;
+				procInvoice.TermName  = existingInvoice.TermName;
+
+				context.Entry<P_CustInvoice>(existingInvoice).CurrentValues.SetValues(procInvoice);
+            }
+			else 
+			{
+                context.P_InvoiceContext.Add(procInvoice);
+            }
+
+
 		
-		
-		public static async Task<int> processCustInvoiceItem (ReportContext context) {
+
+				return 200;
+
+
+        }
+
+        public static async Task<int> processCustInvoiceItem (ReportContext context) {
 			// Slim down - CustInvoiceItem
 			ReportContext _context = context;
 			
@@ -986,8 +1138,61 @@ namespace Report.Data {
 			}
 			return 200;
 		}
-		// Calculate DueDate using 
-		public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermCode)  {
+
+
+        /// <summary>
+        /// Method <c>processCustInvoiceItemV3</c> process inputed Raw data inform of <c>Report.Models.CustInvoiceItem</c>.
+        /// It take 3 argument context, rawInvoiceItem, lastChange.
+        /// </summary>
+        /// <param name="context">ORM EF Core Context</param>
+        /// <param name="rawInvoiceItem">Raw Data from SAP translated into <c>Report.Models.CustInvoiceItem</c> object</param>
+        /// <param name="lastChange"><c>DateTime?</c> that preferably point to data from invoice of <c>rawInvoiceItem</c></param>
+        public static async Task<int> processCustInvoiceItemV3(ReportContext context, CustInvoiceItem rawInvoiceItem, DateTime? lastChange = null)
+        {
+
+            // Slim down - CustInvoiceItem
+            ReportContext _context = context;
+
+
+			bool isUpdate = _context.P_InvoiceItemContext.Any<P_CustInvoiceItem>
+					(pic => pic.InvoiceID == rawInvoiceItem.Item_InvID 
+						 && pic.ItemID == rawInvoiceItem.Item_ID);
+
+            P_CustInvoiceItem custItem = new P_CustInvoiceItem();
+
+            custItem.InvoiceID = rawInvoiceItem.Item_InvID;
+            custItem.ItemID = rawInvoiceItem.Item_ID;
+            custItem.MaterialID = rawInvoiceItem.Item_ProductID;
+            custItem.ItemDescription = rawInvoiceItem.Item_Description;
+            custItem.Quantity = rawInvoiceItem.Item_Quantity;
+
+
+            // UoM Changed On Report only to keep data integrity
+            custItem.QuantityUnitCode = rawInvoiceItem.Item_QuantityUnitCode;
+            custItem.unitPrice = rawInvoiceItem.ItemMP_DecimalValue;
+            custItem.TotalPrice = rawInvoiceItem.ItemMP_CalculatedAmount;
+            custItem.DeliveryNoteID = rawInvoiceItem.ItemBTDR_DeliveryNoteID;
+
+            custItem.processDateTime = DateTime.Now;
+
+
+            if (isUpdate)
+			{
+				P_CustInvoiceItem existingItemEntry = _context.P_InvoiceItemContext.Single<P_CustInvoiceItem>		
+						(cc => cc.InvoiceID == custItem.InvoiceID && cc.ItemID == custItem.ItemID);
+
+				custItem.ID = existingItemEntry.ID;
+                context.Entry<P_CustInvoiceItem>(existingItemEntry).CurrentValues.SetValues(custItem);
+            }
+            else {
+				_context.P_InvoiceItemContext.Add(custItem);
+                
+            }
+			return 200;
+        }
+
+        // Calculate DueDate using 
+        public static DateTime? calculateDueDate(string _cred, DateTime invDate, string TermCode)  {
 			DateTime? result = null;
 			using (SqlConnection conn = new SqlConnection(connectionString: _cred)) {
 				//'2024/01/06', '20NM'
@@ -3442,7 +3647,24 @@ namespace Report.Data {
 			return 100;
 		}
 
-		public static int updateP_CustMasterBank(ReportContext context, string companyCode, string BankName) {
+		public void LockData(ReportContext context,int fiscalperiod, int fiscalyear){
+			PeriodLock updateData = context.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod.Equals(fiscalperiod) && a.FiscalYear.Equals(fiscalyear));
+
+			updateData.isLock = "y";
+			context.Update<PeriodLock>(updateData);
+			context.SaveChanges();
+		}
+
+        public void UnlockData(ReportContext context, int fiscalperiod, int fiscalyear)
+        {
+            PeriodLock updateData = context.PeriodLockContext.FirstOrDefault(a => a.FiscalPeriod.Equals(fiscalperiod) && a.FiscalYear.Equals(fiscalyear));
+
+            updateData.isLock = "n";
+            context.Update<PeriodLock>(updateData);
+            context.SaveChanges();
+        }
+
+        public static int updateP_CustMasterBank(ReportContext context, string companyCode, string BankName) {
 			P_Customer custMaster = context.P_CustomerContext.SingleOrDefault(pcm => pcm.CompanyCode == companyCode);
 
 

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Report.Data;
 using System.Collections;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewSales
@@ -10,9 +12,21 @@ namespace TaxIdnProject.Pages.PreviewSales
 		public string Base64Str = "";
 		public string Title = "";
 
+		private readonly ReportContext _context;
+
+		public IndexModel(ReportContext context) {
+			this._context = context;
+		}
+
 		public void OnGet(string Curr, DateTime FromDate, DateTime ToDate) {
+			
+
+
 			if (FromDate != null && ToDate != null) {
-				this.Base64Str = Convert.ToBase64String(this.GetPDFSales(Curr,FromDate,ToDate));
+				// Here check
+				DataSyncValidator.ValidateInvoiceData(this._context, FromDate, ToDate);
+
+                this.Base64Str = Convert.ToBase64String(this.GetPDFSales(Curr,FromDate,ToDate));
 				this.Title = FromDate.Month == ToDate.Month 
 					? "Sales Report " + FromDate.ToString("MMM") 
 					: "Sales Report " + FromDate.ToString("MMM") + " - " + ToDate.ToString("MMM");

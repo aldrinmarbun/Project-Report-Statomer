@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportAdminExpenses
@@ -42,9 +43,15 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getAdminExpenseData_SAPReport(month, year);
+                    }
+                    else if (isLocked)
+                    {
+                        Message = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportAdminExpenses");
                     }
                     else
                     {
@@ -57,40 +64,109 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+
+                    while (isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getAdminExpenseData_SAPReport_Interval(month, (int)Endmonth, year);
 
                     }
+                    else
+                    {
+                        Message = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportAdminExpenses");
+                    }
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             Message = "Loading Complete!";
-            return RedirectToPage("/ReportAdminExpenses/Index");
+            return RedirectToPage("/ReportAdminExpenses");
         }
 
-        public ActionResult OnPostGetExcel(int month, int Endmonth, int year)
+        public ActionResult OnPostGetExcel(int month, int Endmonth, int year, string reporttype)
         {
 
             byte[] excelByteTask = null;
+            ByDSync test = new ByDSync(_context);
 
-            if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+            if (reporttype == "summary")
             {
-                excelByteTask = this.GetExc_Interval(month, year, Endmonth);
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    Message = test.checkAdminExpenseData_SAPReport_Interval(month, Endmonth, year);
+                    if(Message == "success")
+                    {
+                        excelByteTask = this.GetExc_Interval(month, year, Endmonth);
+                    }
+                    
+                }
+                else
+                {
+                    Message = test.checkAdminExpenseData_SAPReport(month, year);
+                    if (Message == "success")
+                    {
+                        excelByteTask = this.GetExc(month, year);
+                    }
+                        
+                }
+            } else if (reporttype == "detail")
+            {
+                if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
+                {
+                    Message = test.checkAdminExpenseData_SAPReport_Interval(month, Endmonth, year);
+                    if (Message == "success")
+                    {
+                        excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    }
+                        
+                }
+                else
+                {
+                    Message = test.checkAdminExpenseData_SAPReport(month, year);
+                    if (Message == "success")
+                    {
+                        excelByteTask = this.GetExcDetail(month, year);
+                    }
+                        
+                }
+            }
+
+            if (Message == "success")
+            {
+                string fName = Endmonth != 0
+                ? String.Format("Admin Expense Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
+                : String.Format("Admin Expense Report For Period {0} Year {1}.xlsx", month, year);
+
+                //string sheetName = Endmonth != 0
+                //                 ? String.Format("Admin Exp - Period {0} Until {1} Year {2}", month, Endmonth, year)
+                //                 : String.Format("Admin Exp - Period {0} Year {1}", month, year);
+
+                string sheetName = "Admin Expense Report";
+
+                excelByteTask = ExcelManipulation.RenameExcelSheet(excelByteTask, sheetName);
+
+
+
+                return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
             }
             else
             {
-                excelByteTask = this.GetExc(month, year);
+                return LocalRedirect("~/ReportAdminExpenses");
             }
 
-            string fName = Endmonth != 0
-                         ? String.Format("Admin Expense Report For Period {0} Until {1} Year {2}.xlsx", month, Endmonth, year)
-                         : String.Format("Admin Expense Report For Period {0} Year {1}.xlsx", month, year);
-
-
-
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         public byte[] GetExc(int Month, int Year)
@@ -110,6 +186,35 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
         public byte[] GetExc_Interval(int Month, int Year, int Endmonth)
         {
             string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriodStart"] = Month;
+            param["FiscalPeriodEnd"] = Endmonth;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+        public byte[] GetExcDetail(int Month, int Year)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            Dictionary<string, object> param = new Dictionary<string, object>();
+
+            // Test param
+            param["FiscalPeriod"] = Month;
+            param["FiscalYear"] = Year;
+            Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param, exportType: "EXCELOPENXML");
+            pdfBytesTask.Wait();
+            byte[] pdfBytes = pdfBytesTask.Result;
+
+            return pdfBytes;
+        }
+        public byte[] GetExcDetail_Interval(int Month, int Year, int Endmonth)
+        {
+            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

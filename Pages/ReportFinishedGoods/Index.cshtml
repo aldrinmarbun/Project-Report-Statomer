@@ -3,11 +3,23 @@
 @{
     ViewData["Title"] = "Report Finished Goods";
 }
-@if (TempData["Message"] != null)
+@if (TempData["Message"] != null && !TempData["Message"].Equals("success"))
 {
     <script type="text/javascript">
         window.onload = function () {
             alert("@TempData["Message"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+@if (TempData["WarningMessage"] != null && !TempData["WarningMessage"].Equals("success"))
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@TempData["WarningMessage"]");
         }
         window.onunload = function () {
             window.location.reload();

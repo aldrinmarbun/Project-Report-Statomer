@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using ClosedXML.Excel;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Build.Framework;
 using OfficeOpenXml.Table.PivotTable;
 using Report.Data;
 using TaxIdnProject.SSRS;
@@ -44,9 +45,14 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getBalanceSheetData_SAPReport(month, year);
+                    }
+                    else if (isLocked) {
+                        WarningMessage = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportBalanceSheet");
                     }
                     else
                     {
@@ -59,11 +65,29 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+                    
+                    while(isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getBalanceSheetData_SAPReport_Interval(month, (int)Endmonth, year);
-
+                    }
+                    else
+                    {
+                        WarningMessage = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportBalanceSheet");
                     }
                 }
             }
@@ -72,42 +96,67 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             return LocalRedirect("/ReportBalanceSheet");
         }
 
-        public ActionResult OnPostGetExcel(int month, int? Endmonth, int year, string reportType)
+        public ActionResult OnPostGetExcel(int month, int Endmonth, int year, string reportType)
         {
 
             byte[] excelByteTask = null;
+            ByDSync test = new ByDSync(_context);
 
             if (reportType == "detail")
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
-                    excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    WarningMessage = test.checkBalanceSheetData_SAPReport_Interval(month, Endmonth, year);
+                    if(WarningMessage == "success")
+                    {
+                        excelByteTask = this.GetExcDetail_Interval(month, year, Endmonth);
+                    }
+                    
                 }
-                else if (Endmonth == null)
+                else if (Endmonth == 0)
                 {
-                    excelByteTask = this.GetExcDetail(month, year);
+                    WarningMessage = test.checkBalanceSheetData_SAPReport(month, year);
+                    if(WarningMessage == "success")
+                    {
+                        excelByteTask = this.GetExcDetail(month, year);
+                    }
+                    
                 }
             }
             else if (reportType == "summary")
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0))
                 {
-                    excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                    WarningMessage = test.checkBalanceSheetData_SAPReport_Interval(month, Endmonth, year);
+                    if(WarningMessage == "success")
+                    {
+                        excelByteTask = this.GetExcSummary_Interval(month, year, Endmonth);
+                    }
+                    
                 }
-                else if (Endmonth == null)
+                else if (Endmonth == 0)
                 {
-                    excelByteTask = this.GetExcSummary(month, year);
+                    WarningMessage = test.checkBalanceSheetData_SAPReport(month, year);
+                    if(WarningMessage == "success")
+                    {
+                        excelByteTask = this.GetExcSummary(month, year);
+                    }
+
                 }
             }
 
-
-            string fName = Endmonth != null
+            if (WarningMessage == "success")
+            {
+                string fName = Endmonth != null
                          ? String.Format("Balance Sheets For Period {0} Until {1} Year {2}.xlsx",month,Endmonth,year)
                          : String.Format("Balance Sheets For Period {0} Year {1}.xlsx", month, year);
 
-
-
-            return File(excelByteTask, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileDownloadName: fName);
+                return File(excelByteTask, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileDownloadName: fName);
+            }
+            else
+            {
+                return LocalRedirect("~/ReportBalanceSheet");
+            }
         }
 
         public byte[] GetExcDetail_Interval(int Month, int Year, int? Endmonth)

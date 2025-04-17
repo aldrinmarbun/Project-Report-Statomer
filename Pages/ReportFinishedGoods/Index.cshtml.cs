@@ -2,13 +2,17 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportFinishedGoods
 {
     public class IndexModel : PageModel
     {
-        
+
+        [TempData]
+        public string WarningMessage { get; set; }
+
         [TempData]
         public string Message { get; set; }
 
@@ -39,13 +43,20 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
 
             if (month != null && year != null)
             {
+                
                 var test = "Month : " + month + " Year : " + year;
 
                 if (Endmonth == null)
                 {
-                    if (isValid)
+                    bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == month && lck.FiscalYear == year && lck.isLock == "y");
+                    if (isValid && isLocked != true)
                     {
                         result = byDSync.getGoodsReportData_SAPReport(month, year);
+                    }
+                    else if (isLocked)
+                    {
+                        Message = "Period Lock | Period = " + month + ", Year = " + year;
+                        return LocalRedirect("/ReportFinishedGoods");
                     }
                     else
                     {
@@ -58,18 +69,35 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
                     bool validEndMonth = Endmonth >= month;
                     validEndMonth &= (Endmonth <= 12);
                     validEndMonth &= (Endmonth >= 1);
+                    int startMonth = month;
+
+                    while (isValid == true && startMonth <= Endmonth)
+                    {
+                        bool isLocked = _context.PeriodLockContext.Any(lck => lck.FiscalPeriod == startMonth && lck.FiscalYear == year && lck.isLock == "y");
+                        if (isLocked)
+                        {
+                            isValid = false;
+                        }
+                        else
+                        {
+                            startMonth++;
+                        }
+                    }
 
                     if (validEndMonth && isValid)
                     {
                         result = byDSync.getGoodsReportData_SAPReport_Interval(month, (int)Endmonth, year);
 
                     }
-
+                    else
+                    {
+                        Message = "Period Lock | Period = " + startMonth + ", Year = " + year;
+                        return LocalRedirect("/ReportFinishedGoods");
+                    }
 
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
-            ViewData["WarningMessage"] = result;
             this.Message = result;
             return LocalRedirect("/ReportFinishedGoods");
         }
@@ -81,21 +109,48 @@ namespace TaxIdnProject.Pages.ReportFinishedGoods
 
             if ((month != null && month != 0) && (year != null && year != 0) && (Endmonth != null && Endmonth != 0) && (Endyear != null && Endyear != 0))
             {
-                excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, Endmonth, year, Endyear);
+                if (isValid.validationResult)
+                {
+                    excelByteTask = this.GetExc_Interval(month, year, Endmonth, Endyear);
+                }
+                else
+                {
+                    this.WarningMessage = isValid.validationDesc;
+                }
+
+                
             }
             else
             {
-                excelByteTask = this.GetExc(month, year);
+
+                (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidateFinishedGoodReportData_V2(this._context, month, month, year, year);
+                if (isValid.validationResult)
+                {
+                    excelByteTask = this.GetExc(month, year);
+                }
+                else
+                {
+                    this.WarningMessage = isValid.validationDesc;
+                }
+                
             }
 
+            if(excelByteTask != null)
+            {
+                string fName = Endmonth != null && Endmonth != 0
+             ? String.Format("Finished Goods Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
+             : String.Format("Finished Goods Report For Period {0} Year {1}.xlsx", month, year);
 
-            string fName = Endmonth != null && Endmonth != 0
-                         ? String.Format("Finished Goods Report For Period {0} Year {2} Until Period {1} Year {3}.xlsx", month, Endmonth, year, Endyear)
-                         : String.Format("Finished Goods Report For Period {0} Year {1}.xlsx", month, year);
 
 
+                return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
+            }
+            else
+            {
+                return LocalRedirect("~/ReportFinishedGoods");
+            }
 
-            return File(excelByteTask, "application/vnd.ms-excel", fileDownloadName: fName);
         }
 
         public byte[] GetExc_Interval(int Month, int Year, int MonthEnd, int YearEnd)

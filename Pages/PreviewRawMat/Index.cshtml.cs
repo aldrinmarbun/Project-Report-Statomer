@@ -9,6 +9,8 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
     public class IndexModel : PageModel
     {
+        [ViewData]
+        public string log { get; set; }
         private readonly ReportContext _context;
         public IndexModel(ReportContext context)
         {
@@ -18,6 +20,7 @@ namespace TaxIdnProject.Pages.PreviewRawMat
         public string Title = "";
         public void OnGet(int month, int year, int monthEnd, int yearEnd)
         {
+            ByDSync test = new ByDSync(_context);
             if ((month == monthEnd) && (year == yearEnd))
             {
                 monthEnd = 0;
@@ -26,13 +29,22 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
             if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
-                this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                log = test.checkRawMaterialReportData_SAPReport_Interval(month, year, monthEnd, yearEnd);
+                if(log == "success")
+                {
+                    this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
+                    this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
+                }
+                
             }
             else if (monthEnd == 0)
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
-                this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year;
+                log = test.checkRawMaterialReportData_SAPReport(month, year);
+                if(log == "success")
+                {
+                    this.Base64Str = Convert.ToBase64String(this.GetPDF(month, year));
+                    this.Title = "Raw Material Report - " + "Month : " + month + " " + "Year : " + year;
+                }
             }
         }
 

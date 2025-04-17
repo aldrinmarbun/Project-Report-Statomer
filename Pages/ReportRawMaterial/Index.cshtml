@@ -4,7 +4,7 @@
 @{
     ViewData["Title"] = "Report Raw Material";
 }
-@if (TempData["Message"] != null)
+@if (TempData["Message"] != null && !TempData["Message"].Equals("success"))
 {
     <script type="text/javascript">
         window.onload = function () {

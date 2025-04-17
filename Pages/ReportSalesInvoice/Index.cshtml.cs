@@ -19,6 +19,7 @@ using System.Security.Policy;
 using ClosedXML.Excel;
 using TaxIdnProject.SSRS;
 using System.Configuration;
+using TaxIdnProject.Data;
 
 namespace Report.Pages.ReportSalesInvoice
 {
@@ -131,7 +132,10 @@ namespace Report.Pages.ReportSalesInvoice
 
         public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate, String Curr, String Group)
         {
-			string detailReportUrl = "/Staging/" + "Sales Report Detail - {0} {1}";
+            // Validation
+            DataSyncValidator.ValidateInvoiceData(this._context, FromDate, ToDate);
+
+            string detailReportUrl = "/Staging/" + "Sales Report Detail - {0} {1}";
 			string detailOffgrade = "/Staging/" + "Sales Report Detail Offgrade - {0} {1}";
 			
 			string groupName = Group == "Cust" ? "Customer" : "Invoice";

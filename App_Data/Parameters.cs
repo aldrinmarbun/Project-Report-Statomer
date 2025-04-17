@@ -112,7 +112,8 @@ namespace Report.Miscs
                                     +"RPFINGLAU04_Q0001QueryResults"
                                     +"?$format=json"
                                     +"&$select=TCLOSESTEP,CFISCPER,CGLACCT,KCAMOUNT_CURRCOMP,RCAMOUNT_CURRCOMP,TGLACCEXT,TGLACCT"
-                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE  eq 'ZI02'"
+                                    +"&$filter=PARA_FISCPER eq {0} and PARA_FISCYEAR eq {1} and PARA_REP_STRUCTURE eq 'ZI02' "
+                                    + "and (startswith(CGLACCT,'4') or startswith(CGLACCT,'3'))"
                                     +"&$top=50&$skip={2}";
 
             uriAPI["PNLReportAdminURI"] = workcenterBaseURI + "cc_home_analytics.svc/"
@@ -163,10 +164,30 @@ namespace Report.Miscs
                                     // Without Goods WIP
                                     + "PARA_PRDCTGYID eq '3030')";
 
-                                    // Inlude Finished Goods WIP  
-                                    //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
+            // Inlude Finished Goods WIP  
+            //+ "PARA_PRDCTGYID eq '3030' or PARA_PRDCTGYID eq '3040')";
 
-            // uriAP
+            // URI for Validate Invoice
+            uriAPI["InvoiceValidator"] = customWorkcenterURI 
+                                        + "khcustomerinvoice/CustomerInvoiceCollection?$format=json"
+                                        + "&$filter=Date ge datetime'{0}' and Date le datetime'{1}' "
+                                        + "and CancellationDocumentIndicator eq true"
+                                        + "&$select=ID,CancellationDocumentIndicator"
+                                        + "&$top=100&$skip={2}";
+
+            // URI for Invoice with filter 
+            uriAPI["InvoiceFilterURL"]=  this.uriAPI["CustomerInvoiceNew"]
+                            + "&$expand=PaymentControl,BuyerParty,BuyerParty/BuyerPartyName,"
+                            + "BuyerParty/BuyerPartyFormattedAddress,BusinessTransactionDocumentReference,"
+                            + "InvolvedParty,InvolvedParty/InvolvedPartyDisplayName,"
+                            + "InvolvedParty/InvolvedPartyFormattedAddress,CashDiscountTerms,"
+                            + "PriceAndTaxCalculation,Item,Item/ItemPriceAndTaxCalculation,"
+                            + "Item/ItemPriceAndTaxCalculation/ItemMainPrice,Item/ItemBusinessTransactionDocumentReference,"
+                            + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,"
+                            + "Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,"
+                            + "TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail"
+                            + "&$filter=Date ge datetime'{1}' and Date le datetime'{2}' and ProcessingTypeCode eq 'CI'&$top=100&$skip={0}";
+
 
             tableName = new Dictionary<string, string>();
 

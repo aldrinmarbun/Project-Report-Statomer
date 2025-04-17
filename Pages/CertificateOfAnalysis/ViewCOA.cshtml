@@ -3,17 +3,17 @@
 @{
     ViewData["Title"] = "Certificate Of Analysis - Archive COA";
     Layout = "_Layout";
-    
+
 }
 
 @if (TempData["Message"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@TempData["Message"]");
+        alert("@TempData["Message"]");
         }
         window.onunload = function () {
-            window.location.reload();
+        window.location.reload();
         }
     </script>
 }
@@ -33,89 +33,142 @@
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script>
         const showArchive = (CoaNumber) => {
-            // console.log(CoaNumber);
-            var url = "";
-            url = '/CertificateOfAnalysis/PreviewArchiveCOA/?COANumber=' + CoaNumber;
-            window.open(url, '_blank');
+        // console.log(CoaNumber);
+        var url = "";
+        url = '/CertificateOfAnalysis/PreviewArchiveCOA/?COANumber=' + CoaNumber;
+        window.open(url, '_blank');
         };
     </script>
 
     <script>
 
         function encodeToBase64URL(str) {
-            // Encode the string to Base64
-            let base64 = btoa(str);
+        // Encode the string to Base64
+        let base64 = btoa(str);
 
-            return base64;
+        return base64;
         }
 
         function redirectToNewTab(coanum) {
-            // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
-            // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
-            // console.log(compURL);
-            // window.open(compURL, '_blank');
-            // let  = document.getElementById('coanum').value;
-            let coanumb64 = encodeToBase64URL(coanum);
-            let b64Param = encodeB64BaseToB64URL(coanumb64);
+        // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
+        // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
+        // console.log(compURL);
+        // window.open(compURL, '_blank');
+        // let  = document.getElementById('coanum').value;
+        let coanumb64 = encodeToBase64URL(coanum);
+        let b64Param = encodeB64BaseToB64URL(coanumb64);
 
-            if (b64Param && b64Param !== "") {
-                const url = '/CertificateOfAnalysis/PreviewCOA/' + b64Param;
-                window.open(url, '_blank');
-            }
+        if (b64Param && b64Param !== "") {
+        const url = '/CertificateOfAnalysis/PreviewCOA/' + b64Param;
+        window.open(url, '_blank');
+        }
         }
 
     </script>
 
     <style>
-        .btnsubmit {
-            background-color: #04AA6D;
-            color: #FFFFFF;
-            padding: 4px 12px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
+
+        #copyCoaModalDialog.modal-dialog {
+        max-height: 80%; /* Limits the height to 80% of the viewport */
+        <!-- overflow-y: auto; /* Adds scrolling if content exceeds max-height */ -->
+        min-width: 958px;
+        width: 80%;
         }
 
-            .btnsubmit:hover {
-                background-color: #45a049;
-            }
+        #copyCoaModalContent.modal-content {
+        max-height: 800px;
+        }
+
+        /* Make the modal body take the full height of the modal */
+        #copyCoaModalBody.modal-body {
+        padding: 0;
+        height: 80vh;
+        min-width: 100vh;
+        }
+
+        #copyCoaModalBody.modal-body iframe {
+        width: 100%;
+        height: 100%;
+        }
+
+        @@media (min-width: 576px) {
+        #copyCoaModalDialog.modal-dialog {
+        max-width: 950px;
+        margin: 1.75rem auto;
+        }
+
+        }
+    </style>
+
+    <style>
+        .btnsubmit {
+        background-color: #04AA6D;
+        color: #FFFFFF;
+        padding: 4px 12px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        }
+
+        .btnsubmit:hover {
+        background-color: #45a049;
+        }
 
 
         .rowclean{
-            white-space: nowrap;
+        white-space: nowrap;
         }
     </style>
 </head>
 <script>
     function populateModal(coaNum){
-        document.getElementById('coanum').value = coaNum;
+    document.getElementById('coanum').value = coaNum;
     }
 </script>
 
 <body>
     <!-- Modal -->
-    <form method="post">
-    <div class="modal fade" id="ConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="CenterModal" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered" role="document">
-            <div class="modal-content">
+    <div class="modal fade" id="copyCoaModal" tabindex="-1" role="dialog" aria-labelledby="copyCoaModalLabel" aria-hidden="true">
+        <div id="copyCoaModalDialog" class="modal-dialog modal-dialog-centered">
+            <div id="copyCoaModalContent" class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLongTitle">Confirmation</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <h4 id="copyCoaModalTitle" class="modal-title" id="copyCoaModalLabel">Modal title</h4>
+                    <button type="button" class="close" data-dismiss="modal" aria-hidden="true">&times;</button>
+
                 </div>
-                <div class="modal-body">
-                    Are you sure you want to delete?
+                <div id="copyCoaModalBody" class="modal-body">
+                    <iframe id="copyCOAFrame" src="" width="140vh" height="100%" frameborder="0" allowtransparency="true"></iframe>
                 </div>
-                
+            </div>
+            <!-- /.modal-content -->
+        </div>
+        <!-- /.modal-dialog -->
+    </div>
+    <!-- /.modal -->
+
+    <!-- Modal -->
+    <form method="post">
+        <div class="modal fade" id="ConfirmationModal" tabindex="-1" role="dialog" aria-labelledby="CenterModal" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="exampleModalLongTitle">Confirmation</h5>
+                        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        Are you sure you want to delete?
+                    </div>
+
                     <div class="modal-footer">
                         <input type="hidden" id="coanum" name="coanum">
                         <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                         <button type="submit" class="btn btn-danger" asp-page-handler="DeleteInspectionArchive">Delete</button>
                     </div>
+                </div>
             </div>
         </div>
-    </div>
     </form>
 
     <!-- Input Field -->
@@ -126,10 +179,10 @@
         <input type="date" id="endDateInput" name="endDateInput" class="form-control" value="@DateTime.Now.ToString("yyyy'-'MM'-'dd")" required />
         <label>Material</label>
         <select id="material" name="material" class="form-control">
-            <option value="" selected> All </option>
+            <option value="" selected> All Material Group</option>
             @foreach (var material in Model.GetInspectMaterial())
             {
-@*                 int index = material.materialIdentity.IndexOf('(') + 1;
+                @*                 int index = material.materialIdentity.IndexOf('(') + 1;
                 int index2 = material.materialIdentity.IndexOf(')') - 1;
                 string MaterialGroup = material.materialIdentity.Substring(index, index2); *@
                 int i = 0;
@@ -156,11 +209,13 @@
                     <th scope="col">Status</th>
                     <th scope="col">View File</th>
                     <th scope="col">Action?</th>
+                    <th scope="col">Copy</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var data in Model.COAdata)
                 {
+                    string COANumB64Str = TaxIdnProject.Data.B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(data.COAnum)));
                     List<string> stockID = new List<string>(); // Initialize for stockID
                     List<string> inspectionID = new List<string>(); // Initialize for inspectionID
                     string FormattedStockID = "";
@@ -238,7 +293,7 @@
                         {
                             FormattedMaterialID = "";
                         }
-@*                         int count = materialID.Count;
+                        @*                         int count = materialID.Count;
                         int lenMaterialID = 0;
                         foreach (var b in materialID)
                         {
@@ -284,14 +339,44 @@
                             @if (data.fgActive == "y")
                             {
                                 <button class="btn btn-primary" data-toggle="modal" data-target="#ConfirmationModal" onclick="populateModal('@data.COAnum')">Delete</button>
-                            }else
-                            {
+                            } else {
                                 <button class="btn btn-danger" disabled>Delete</button>
                             }
+                        </td>
+                        <td class="rowclean">
+                            @if (data.inspectionIdentity.Contains(';'))
+                            {
+                                <button class="btn btn-secondary" disabled> Copy </button>
+
+                            }
+                            else
+
+                            {
+                                <button class="btn btn-warning" value="@data.COAnum" data-toggle="modal" data-target="#copyCoaModal" onclick="adjustFrameURL(this.value)"> Copy </button>
+                            }
+
                         </td>
                     </tr>
                 }
             </tbody>
         </table>
     }
+
+    <script>
+        const copyCOAURL = @Model.CopyCoaURL;
+
+
+        const adjustFrameURL = (value) => {
+            let b64COANum = encodeB64BaseToB64URL(btoa(value));
+            $('#copyCoaModalTitle').text("Copy Coa : ".concat(value));
+            $('#copyCOAFrame').attr('src',copyCOAURL.concat(`?b64CNum=${b64COANum}`));
+        };
+
+        const copyCOAModal = $('#copyCoaModal');
+        copyCOAModal.on('hidden.bs.modal', function(){
+            $('#copyCOAFrame').attr('src',"");
+        });
+
+
+    </script>
 </body>

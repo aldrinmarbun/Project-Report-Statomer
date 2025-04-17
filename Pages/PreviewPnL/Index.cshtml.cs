@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
 using System.Collections;
+using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewPnL
@@ -9,6 +10,9 @@ namespace TaxIdnProject.Pages.PreviewPnL
 
     public class IndexModel : PageModel
     {
+        [ViewData]
+        public string log { get; set; }
+
         private readonly ReportContext _context;
         public IndexModel(ReportContext context)
         {
@@ -26,24 +30,59 @@ namespace TaxIdnProject.Pages.PreviewPnL
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                 {
-                    this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
+
+
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, (int)monthEnd, year);
+                    if (isValid.validationResult) {
+                        this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
+                    } else {
+                        this.log = isValid.validationDesc;
+                    }
+                    
                     this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
                 }
                 else if (monthEnd == 0)
                 {
-                    this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
+                    if (isValid.validationResult)
+                    {
+                        this.Base64Str = Convert.ToBase64String(this.GetPDFDetail(month, year));
+                    }
+                    else
+                    {
+                        this.log = isValid.validationDesc;
+                    }                    
                     this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year;
                 }
             } else if (ReportType == "Summary")
             {
                 if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                 {
-                    this.Base64Str = Convert.ToBase64String(this.GetPDFSummary_Interval(month, year, monthEnd));
+
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, (int)monthEnd, year);
+                    if (isValid.validationResult)
+                    {
+                        this.Base64Str = Convert.ToBase64String(this.GetPDFSummary_Interval(month, year, monthEnd));
+                    }
+                    else
+                    {
+                        this.log = isValid.validationDesc;
+                    }                    
                     this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;
                 }
                 else if (monthEnd == 0)
                 {
-                    this.Base64Str = Convert.ToBase64String(this.GetPDFSummary(month, year));
+
+                    (bool validationResult, string validationDesc) isValid = DataSyncValidator.ValidatePNLReportData_V2(this._context, month, month, year);
+                    if (isValid.validationResult)
+                    {
+                        this.Base64Str = Convert.ToBase64String(this.GetPDFSummary(month, year));
+                    }
+                    else
+                    {
+                        this.log = isValid.validationDesc;
+                    }
+                    
                     this.Title = "Profit and Loss Report - " + "Month : " + month + " " + "Year : " + year;
                 }
             }

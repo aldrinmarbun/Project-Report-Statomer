@@ -829,7 +829,7 @@ namespace Report.Models
 		[Column(TypeName = "varchar(512)")]
 		public string? Note {get; set;}
 		
-		[Column(TypeName = "varchar(512)")]
+		[Column(TypeName = "varchar(MAX)")]
 		public string? ItemNote {get; set;}
 
   //      [Column(TypeName = "varchar(512)")]
@@ -838,8 +838,8 @@ namespace Report.Models
 		//public string? PLFinalDestAdress { get; set; }
 		//[Column(TypeName = "varchar(512)")]
 		//public string? PLTKIng { get; set; }  // ??? What does PL TKING mean 
-		//[Column(TypeName = "varchar(512)")]
-		//public string? PLTKIngAddress { get; set; }
+		[Column(TypeName = "varchar(512)")]
+		public string? cancellationIndicator { get; set; }
 		//// Status Released or Not
 		
         [Column(TypeName = "varchar(32)")]
@@ -1960,6 +1960,23 @@ namespace Report.Models
 
     }
 
+    public class PeriodLock{
+        // DB ID
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? FiscalPeriod { get; set; }
+
+        [Column(TypeName = "int")]
+        public int? FiscalYear { get; set; }
+
+        [Column(TypeName = "varchar(16)")]
+        public string? isLock {  get; set; }
+
+    }
 
     public class PNLReportData{
         // DB ID

@@ -3,19 +3,9 @@
 @{
 	ViewData["Title"] = "Report Balance Sheet";
 }
-@* @if (ViewData["WarningMessage"] != null)
-{
-    <script type="text/javascript">
-        window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
-        }
-        window.onunload = function () {
-            window.location.reload();
-        }
-    </script>
-} *@
 
-@if (TempData["WarningMessage"] != null)
+
+@if (TempData["WarningMessage"] != null && !TempData["WarningMessage"].Equals("success"))
 {
     <script type="text/javascript">
         window.onload = function () {

@@ -53,7 +53,7 @@ namespace TaxIdnProject.Pages.ReportRawMaterialAdjust
 
         }
 
-        public ActionResult OnPostAddData(int Period, int Year,string trantype, string material,int OpAmount,int OpQuantity, int InAmount, int InQUantiy, int OutAMount, int OutQuantity, int EdAmount, int EdQuantity, string uom, string note)
+        public ActionResult OnPostAddData(int Period, int Year,string trantype, string material,decimal OpAmount,decimal OpQuantity, decimal InAmount, decimal InQUantiy, decimal OutAMount, decimal OutQuantity, decimal EdAmount, decimal EdQuantity, string uom, string note)
         {
             DataProcessing x = new DataProcessing();
             string result = x.InsertManualAdjustment(_context, Period, Year, trantype, material, OpAmount, OpQuantity, InAmount, InQUantiy, OutAMount, OutQuantity, EdAmount, EdQuantity, uom, note);
