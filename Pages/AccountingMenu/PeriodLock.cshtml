@@ -182,7 +182,7 @@
                         <td>
                             @if (data.isLock == "n")
                             {
-                                <span>Active</span>
+                                <span>Unlocked</span>
                             }
                             else
                             {
@@ -197,7 +197,7 @@
                             }
                             else
                             {
-                                <button class="btn btn-secondary" disabled>Lock</button>
+                                <button class="btn btn-secondary" disabled>Has Been Locked</button>
                             }
                         </td>
                         <td style="padding-right:2rem;">
@@ -205,17 +205,17 @@
                             @if (data.FiscalPeriod >= currMonth - 1 && data.FiscalYear >= currYear){
                                 if(data.isLock == "y")
                                 {
-                                    <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#ConfirmationModal2" onclick="populateModal2('@data.FiscalPeriod','@data.FiscalYear')">Unlock</button>
+                                    <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#ConfirmationModal2" onclick="populateModal2('@data.FiscalPeriod','@data.FiscalYear')">Unlock Data</button>
                                 }
                                 else
                                 {
-                                    <button class="btn btn-success" disabled>Still Open</button>
+                                    <button class="btn btn-success" disabled>Period Still Open</button>
                                 }
 
                             }
                             else
                             {
-                                <button class="btn btn-secondary" disabled>Locked</button>
+                                <button class="btn btn-secondary" disabled>Cannot be Unlocked</button>
                             }
                         </td>
                     </tr>
