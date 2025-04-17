@@ -1,10 +1,65 @@
-﻿@page
+﻿@page "/Finance/ReportOutwardBank"
 @model TaxIdnProject.Pages.ReportOutwardBank.IndexModel
 
 @{
     ViewData["Title"] = "Outward Bank";
 }
+<head>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <style>
+        .accordion-header .d-flex {
+            width: 100%;
+            justify-content: space-between;
+        }
 
+        .px-2 {
+            padding-left: ($spacer * .5) !important;
+            padding-right: ($spacer * .5) !important;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .label-modal {
+            width: 120px;
+            height: 26px;
+        }
+
+        .form-container {
+            padding-left: 10%;
+        }
+
+        tr.rowform > td {
+            padding-bottom: 1em;
+        }
+
+        .lblcol {
+            padding-right: 20px;
+            width: 30%;
+        }
+
+        .inputcol {
+            width: 70%;
+            padding-left: 20px;
+        }
+
+        .btnsubmit {
+            background-color: #04AA6D;
+            color: #FFFFFF;
+            padding: 4px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+            .btnsubmit:hover {
+                background-color: #45a049;
+            }
+
+    </style>
+
+</head>
 @if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
@@ -17,58 +72,6 @@
     </script>
 }
 
-<style>
-    .accordion-header .d-flex {
-        width: 100%;
-        justify-content: space-between;
-    }
-
-    .px-2 {
-        padding-left: ($spacer * .5) !important;
-        padding-right: ($spacer * .5) !important;
-    }
-
-    .center {
-        text-align: center;
-    }
-
-    .label-modal {
-        width: 120px;
-        height: 26px;
-    }
-
-    .form-container {
-        padding-left: 10%;
-    }
-
-    tr.rowform > td {
-        padding-bottom: 1em;
-    }
-
-    .lblcol {
-        padding-right: 20px;
-        width: 30%;
-    }
-
-    .inputcol {
-        width: 70%;
-        padding-left: 20px;
-    }
-
-    .btnsubmit {
-        background-color: #04AA6D;
-        color: #FFFFFF;
-        padding: 4px 12px;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-    }
-
-        .btnsubmit:hover {
-            background-color: #45a049;
-        }
-
-</style>
 
 <h1>Outward Bank</h1>
 
@@ -92,9 +95,6 @@
                 </td>
             </tr>
             <tr class="rowform">
-@*                 <td class="lblcol">
-                    <button type="submit" class="btnsubmit">Get Data</button>
-                </td> *@
                 <td class="inputcol">
                     <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
                 </td>

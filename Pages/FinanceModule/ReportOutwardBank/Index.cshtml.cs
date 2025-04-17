@@ -5,8 +5,6 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
 {
     public class IndexModel : PageModel
     {
-        //public void OnGet()
-        //{
-        //}
+
     }
 }
