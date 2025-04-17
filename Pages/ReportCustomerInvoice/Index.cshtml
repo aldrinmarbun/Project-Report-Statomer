@@ -350,7 +350,7 @@
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#GetData">Get Data</button>
     <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#exampleModal3">View Data</button>
     <form asp-page-handler="ClearSession" method="post">
-        @if (Model.P_CustInvoice.Count() != 0 )
+        @if ((Model.P_CustInvoice?.Count() ?? 0) != 0)
         {
             <button type="submit" class="btn btn-warning btn-sm">Clear Filter</button>
         }
