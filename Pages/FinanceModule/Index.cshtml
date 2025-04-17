@@ -1,37 +1,23 @@
-﻿@page
-@model Report.Pages.FinanceMenu.IndexModel
+﻿@page "/Finance/FinanceMenu"
+@model Report.Pages.FinanceModule.IndexModel
 
 @{
     ViewData["Title"] = "Finance Menu";
 }
 
-<h1>Marketing Menu</h1>
 
-@if (ViewData["WarningMessage"] != null)
-{
-    <script type="text/javascript">
-        window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+<head>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <style>
+        .spt {
+            margin-right: 150px;
         }
-        window.onunload = function () {
-            window.location.reload();
-        }
-    </script>
-}
-
-<style>
-    .spt {
-        margin-right: 150px;
-    }
-</style>
-
-<p>
-    <label>     </label> @HttpContext.Session.GetString("_cntData")
-</p>
-
+    </style>
+</head>
 
 
 <div class="d-flex">
+    <h1>Finance Menu</h1>
     <div>
         <b class="spt">Form List</b>
         <ul style="margin-top: 1rem">
