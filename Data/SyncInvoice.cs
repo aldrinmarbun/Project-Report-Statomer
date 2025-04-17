@@ -2,6 +2,7 @@
 using Report.Data;
 using Report.Miscs;
 using Report.Models;
+using System.Collections.Generic;
 using System.Text;
 using TaxIdnProject.InternalService;
 
@@ -11,18 +12,26 @@ namespace TaxIdnProject.Data
     {
 
         /// <summary>
-        /// Synchronizes invoices within resultProcessInvoiceItem specified date range.
+        /// Synchronizes invoices within the specified date range using the resultProcessInvoiceItem logic.
         /// </summary>
         /// <param name="context">The database context used to access reporting data.</param>
         /// <param name="startDate">The start date of the synchronization interval.</param>
         /// <param name="endDate">The end date of the synchronization interval.</param>
+        /// <param name="lockService">The locking service used to manage concurrency during synchronization.</param>
         /// <param name="retry">The number of retry attempts in case of failure (default is 3).</param>
+        /// <param name="isDebug">Indicates whether debug mode is enabled.</param>
         /// <returns>A string indicating the result or status of the synchronization process.</returns>
-        public static string SynchronizeInvoicesInRange(ReportContext context, DateTime startDate, DateTime endDate,UniversalLockSevice lockSevice, int retry = 3)
+        public static string SynchronizeInvoicesInRange(
+            ReportContext context,
+            DateTime startDate,
+            DateTime endDate,
+            UniversalLockSevice lockSevice,
+            int retry = 3,
+            bool isDebug = false)
         {
 
             // Legal Processing TypeCode
-            List<string> allowedProcessingType = new List<string>() { "CI" };
+            //List<string> allowedProcessingType = new List<string>() { "CI" };
 
             // Container
             List<(CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems)>
@@ -62,11 +71,9 @@ namespace TaxIdnProject.Data
                 {
                     string currentInvoiceUrl = String.Format(urlInvoice, skipAmount, startDateFormated, endDateFormated);
 
-                    // DEBUG
-                    Console.WriteLine($"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:{currentInvoiceUrl.Substring(currentInvoiceUrl.IndexOf("&$top=100&$skip="))}");
-
-                    double milis = 0d;
-                    // END OF DEBUG
+                    string debugStringPos = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:"
+                                          + $"{currentInvoiceUrl.Substring(currentInvoiceUrl.IndexOf("&$top=100&$skip="))}";
+                    DebugInvoice(debugStringPos, isDebug);
 
                     JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceUrl, retry);
 
@@ -74,23 +81,22 @@ namespace TaxIdnProject.Data
                     moreFetch = resultsArray.Count == 100;
                     skipAmount += skipStep;
 
+                    // Metric
+                    DateTime _startParse = DateTime.Now;
+
                     foreach (JObject invoiceEntry in resultsArray)
                     {
-                        DateTime _startingParse = DateTime.Now;
                         (CustInvoice custInvoice,
                          List<CustInvoiceItem> custInvoiceItems)
-                         parsedInvoiceData = ParseInvoiceEntry(invoiceEntry, _client,
+                         parsedInvoiceData = ParseInvoiceEntry(context, invoiceEntry, _client,
                                                                urlSalesOrder, urlRateTarget);
-
-                        if (allowedProcessingType.Contains(parsedInvoiceData.custInvoice.ProcessingTypeCode)) {
-                            invoiceContainer.Add(parsedInvoiceData);
-                        }                        
-                        // DEBUG
-                        milis = milis + (DateTime.Now - _startingParse).TotalMilliseconds;
+                        invoiceContainer.Add(parsedInvoiceData);
                     }
+
                     // DEBUG
-                    TimeSpan  _avgParseTime = TimeSpan.FromMilliseconds((milis / resultsArray.Count));
-                    Console.WriteLine($"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}");
+                    TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    DebugInvoice(debugAvgParseTime, isDebug);
                    
 
                 }
@@ -109,20 +115,21 @@ namespace TaxIdnProject.Data
 
 
 
-
         /// <summary>
-        /// Parses resultProcessInvoiceItem JSON invoice entry into resultProcessInvoiceItem <c>CustInvoice</c> and its related <c>CustInvoiceItem</c> list,
-        /// using additional sales order data retrieved via an OData API.
+        /// Parses a JSON invoice entry into a <c>CustInvoice</c> object and its related list of <c>CustInvoiceItem</c> objects,
+        /// using additional sales order data retrieved via OData API calls.
         /// </summary>
-        /// <param name="invoiceValue">The <c>JObject</c> representing the invoice data.</param>
-        /// <param name="client">An <c>HttpClient</c> instance with the authentication header set.</param>
-        /// <param name="urlSalesOrder">The API URL for fetching sales order data for InvoiceText.</param>
-        /// <param name="urlExchangeRate">The API URL for fetching sales order data for InvoiceText.</param>
-        /// <param name="retry">The number of retry attempts in case of resultProcessInvoiceItem failed API call (default is 3).</param>
+        /// <param name="context">The database context used for any required lookups or logging.</param>
+        /// <param name="invoiceValue">The <c>JObject</c> representing the raw invoice data.</param>
+        /// <param name="client">An <c>HttpClient</c> instance with the necessary authentication headers set.</param>
+        /// <param name="urlSalesOrder">The API URL used to fetch sales order data related to the invoice.</param>
+        /// <param name="urlExchangeRate">The API URL used to fetch exchange rate data relevant to the invoice.</param>
+        /// <param name="retry">The number of retry attempts in case an API call fails (default is 3).</param>
         /// <returns>
-        /// A tuple containing the parsed <c>CustInvoice</c> and resultProcessInvoiceItem list of associated <c>CustInvoiceItem</c> objects.
+        /// A tuple containing the parsed <c>CustInvoice</c> object and a list of associated <c>CustInvoiceItem</c> objects.
         /// </returns>
         public static (CustInvoice custInvoice, List<CustInvoiceItem> custInvoiceItems) ParseInvoiceEntry(
+            ReportContext context,
             JObject invoiceValue,
             HttpClient client,
             string urlSalesOrder,
@@ -406,10 +413,36 @@ namespace TaxIdnProject.Data
 
             }
 
-            string currUrlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
-            (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, currUrlExchangeRate, retry);
-            custInvoiceContainer.exchangeRate = sapExchangeRate.exchangeRate;
-            custInvoiceContainer.exchangeDate = sapExchangeRate.exchangeDate;
+            bool isAddition = context.CustInvoice.Any<CustInvoice>(ci => ci.InvID != custInvoiceContainer.InvID);
+            
+
+            if (isAddition)
+            {
+                string currUrlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
+                (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, currUrlExchangeRate, retry);
+                custInvoiceContainer.exchangeRate = sapExchangeRate.exchangeRate;
+                custInvoiceContainer.exchangeDate = sapExchangeRate.exchangeDate;
+            }
+            else 
+            {
+                bool isUpdate = context.CustInvoice.Any<CustInvoice>(ci => ci.InvID == custInvoiceContainer.InvID && ci.LastChangeDateTime != custInvoiceContainer.LastChangeDateTime);
+                if (isUpdate)
+                {
+                    string currUrlExchangeRate = string.Format(urlExchangeRate, custInvoiceContainer.InvID);
+                    (decimal exchangeRate, DateTime exchangeDate) sapExchangeRate = FetchInvoiceExchangeInfo(client, currUrlExchangeRate, retry);
+                    custInvoiceContainer.exchangeRate = sapExchangeRate.exchangeRate;
+                    custInvoiceContainer.exchangeDate = sapExchangeRate.exchangeDate;
+
+                }
+                else {
+                    CustInvoice existingInvoice = context.CustInvoice.Single<CustInvoice>(ci => ci.InvID == custInvoiceContainer.InvID);
+                    custInvoiceContainer.exchangeRate = existingInvoice.exchangeRate ?? 0m;
+                    custInvoiceContainer.exchangeDate = existingInvoice.exchangeDate ?? DateTime.MinValue;
+                }
+
+
+            }
+
 
             // Invoice Item
             JToken itemsJson = invoiceValue.Value<JToken>("Item");
@@ -419,7 +452,9 @@ namespace TaxIdnProject.Data
             }
 
             // Fixing ItemNote
-            custInvoiceItemsContainer = FixInvoiceItemText(client, urlSalesOrder, custInvoiceItemsContainer);
+            // Not Efecient -> Dont take into account whether
+            //                 Invoice is Add or Update
+            custInvoiceItemsContainer = FixInvoiceItemText(context ,client, urlSalesOrder, custInvoiceItemsContainer);
 
 
 
@@ -594,12 +629,31 @@ namespace TaxIdnProject.Data
             return container;
         }
 
-
-        public static List<CustInvoiceItem> FixInvoiceItemText(HttpClient client, string urlSalesOrder, List<CustInvoiceItem> custInvoiceItems)
+        /// <summary>
+        /// Updates the text fields of a list of <c>CustInvoiceItem</c> objects by retrieving and applying 
+        /// additional sales order information from an external OData API.
+        /// </summary>
+        /// <param name="context">The database context used for logging or auxiliary data retrieval.</param>
+        /// <param name="client">An <c>HttpClient</c> instance with authentication headers configured for API access.</param>
+        /// <param name="urlSalesOrder">The API URL used to fetch sales order data relevant to invoice items.</param>
+        /// <param name="custInvoiceItems">The list of <c>CustInvoiceItem</c> objects to be updated.</param>
+        /// <returns>A list of <c>CustInvoiceItem</c> objects with updated text fields based on the fetched sales order data.</returns>
+        public static List<CustInvoiceItem> FixInvoiceItemText(
+            ReportContext context, 
+            HttpClient client, 
+            string urlSalesOrder, 
+            List<CustInvoiceItem> custInvoiceItems)
         {
 
-            // Container 
+            string invoiceID = custInvoiceItems.FirstOrDefault()?.Item_InvID ?? "";
+
+            // Container Try to get it from DB first
             List<(string SalesOrderNumber, string ItemTextNote)> ItemNoteBySO = new List<(string SalesOrderNumber, string ItemTextNote)>();
+            ItemNoteBySO = context.CustInvoiceItem.Where(cii => cii.Item_InvID == invoiceID && cii.Item_ID == "10").ToList()
+                //.DistinctBy(cii => cii.ItemBTDR_SalesOrderID)
+                .Select<CustInvoiceItem, (string SalesOrderNumber, string ItemTextNote)>
+                (cii => { return (SalesOrderNumber:cii.ItemBTDR_SalesOrderID, ItemTextNote:cii.ItemText_Content); }).ToList();
+
 
             // Fetching Data
             foreach (CustInvoiceItem invoiceItem in custInvoiceItems)
@@ -615,6 +669,7 @@ namespace TaxIdnProject.Data
                     }
                 }
             }
+
 
             // Apply data to each item
             foreach (CustInvoiceItem invoiceItem in custInvoiceItems)

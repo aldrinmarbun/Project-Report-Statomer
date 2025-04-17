@@ -186,7 +186,7 @@ namespace Report.Miscs
                             + "Item/ItemOriginCustomerInvoiceItemReference,Item/ItemParty,Item/SalesUnitItemParty,"
                             + "Item/ItemText,BillFromParty,BillToParty,OriginCustomerInvoiceReference,"
                             + "TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail"
-                            + "&$filter=Date ge datetime'{1}' and Date le datetime'{2}'&$top=100&$skip={0}";
+                            + "&$filter=Date ge datetime'{1}' and Date le datetime'{2}' and ProcessingTypeCode eq 'CI'&$top=100&$skip={0}";
 
 
             tableName = new Dictionary<string, string>();
