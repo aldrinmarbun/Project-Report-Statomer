@@ -2,7 +2,6 @@
 using Report.Data;
 using Report.Miscs;
 using Report.Models;
-using System.Collections.Generic;
 using System.Text;
 using TaxIdnProject.InternalService;
 
