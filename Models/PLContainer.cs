@@ -757,12 +757,63 @@ namespace Report.Models
 		public DateTime? exchangeDate { get; set; }
 		
     }
-	
-	
-	// A de-normalized
-	// Only FK to raw Table
-	// Dont update on changes 
-	public class P_CustInvoice {
+
+    [Table("tbOutwardBank")]
+    public class OutwardBank
+    {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [StringLength(128)]
+        public string OutwardTransferID { get; set; }
+
+        public DateTime PostingDate { get; set; }
+
+        [StringLength(256)]
+        public string Payee { get; set; }
+
+        [StringLength(256)]
+        public string PayeeBankAccountID { get; set; }
+
+        [StringLength(256)]
+        public string PayerBankAccountNumber { get; set; }
+
+        [StringLength(16)]
+        public string CostCenterNumber { get; set; }
+
+        [StringLength(64)]
+        public string GLAccountNumber { get; set; }
+
+        [StringLength(128)]
+        public string PRNumber { get; set; }
+
+        [StringLength(128)]
+        public string SCNumber { get; set; }
+
+        [StringLength(128)]
+        public string PONumber { get; set; }
+
+        [StringLength(128)]
+        public string RPONumber { get; set; }
+
+        [StringLength(128)]
+        public string SINumber { get; set; }
+
+        [Column(TypeName = "decimal(32,8)")]
+        public decimal Amount { get; set; }
+
+        public string Description { get; set; }
+
+        public string JsonData { get; set; }
+    }
+
+
+    // A de-normalized
+    // Only FK to raw Table
+    // Dont update on changes 
+    public class P_CustInvoice {
 		
 		[Key]
 		[Column(TypeName = "int")]

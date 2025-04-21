@@ -29,7 +29,7 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
             if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
             {
-                log = test.checkRawMaterialReportData_SAPReport_Interval(month, year, monthEnd, yearEnd);
+                log = test.checkRawMaterialReportData_SAPReport_Interval(month, monthEnd, year, yearEnd);
                 if(log == "success")
                 {
                     this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));

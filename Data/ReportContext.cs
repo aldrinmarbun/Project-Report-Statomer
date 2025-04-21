@@ -87,6 +87,9 @@ namespace Report.Data
 		public DbSet<Report.Models.BalanceSheetReportData> BalanceSheetContext { get; set; } = default!;
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
+		//Outward Bank Transfer
+		private DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default;
+
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
 
@@ -240,6 +243,9 @@ namespace Report.Data
 
 			//PeriodLock
 			modelBuilder.Entity<PeriodLock>().ToTable("tbPeriodLock");
+
+			//Outward Bank Transfer
+			modelBuilder.Entity<OutwardBank>().ToTable("tbOutwardBank");
 
 			// BalanceSheet Report Data
 			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
