@@ -76,7 +76,7 @@
 <h1>Outward Bank</h1>
 
 <div class="form-container">
-    <form asp-page-handler="SyncData" method="post">
+    <form method="post">
         <table>
             <tr class="rowform">
                 <td class="lblcol">
@@ -91,12 +91,12 @@
                     <label for="selectedMonth">Ending Date <strong>(Optional)</strong></label>
                 </td>
                 <td class="inputcol">
-                    <input type="number" class="form-control" id="endingDate" name="endingDate" placeholder="Ending Date" />
+                    <input type="date" class="form-control" id="endingDate" name="endDate" placeholder="Ending Date" />
                 </td>
             </tr>
             <tr class="rowform">
                 <td class="inputcol">
-                    <button type="button" class="btnsubmit" style="float:right;" onclick="redirectToNewTab()">Generate Report</button>
+                    <button type="submit" class="btnsubmit" style="float:right;" asp-page-handler="SyncData">Generate Report</button>
                 </td>
             </tr>
         </table>

@@ -24,7 +24,7 @@ namespace TaxIdnProject.Data
             ReportContext context,
             DateTime startDate,
             DateTime endDate,
-            UniversalLockSevice lockSevice,
+            FinanceLockService lockSevice,
             int retry = 3,
             bool isDebug = false)
         {
@@ -54,7 +54,8 @@ namespace TaxIdnProject.Data
 
             // Using max possible
             int skipAmount = 0;
-            int skipStep = 100;
+            int skipStep = 1;
+            //int skipStep = 100;
 
             // Loop Condition
             bool moreFetch = true;
@@ -75,21 +76,21 @@ namespace TaxIdnProject.Data
                     skipAmount += skipStep;
 
                     // Metric
-                    DateTime _startParse = DateTime.Now;
+                    //DateTime _startParse = DateTime.Now;
 
-                    foreach (JObject invoiceEntry in resultsArray)
-                    {
-                        (CustInvoice custInvoice,
-                         List<CustInvoiceItem> custInvoiceItems)
-                         parsedInvoiceData = ParseInvoiceEntry(context, invoiceEntry, _client,
-                                                               urlSalesOrder, urlRateTarget);
-                        invoiceContainer.Add(parsedInvoiceData);
-                    }
+                    //foreach (JObject invoiceEntry in resultsArray)
+                    //{
+                    //    (CustInvoice custInvoice,
+                    //     List<CustInvoiceItem> custInvoiceItems)
+                    //     parsedInvoiceData = ParseInvoiceEntry(context, invoiceEntry, _client,
+                    //                                           urlSalesOrder, urlRateTarget);
+                    //    invoiceContainer.Add(parsedInvoiceData);
+                    //}
 
-                    // DEBUG
-                    TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
-                    string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
-                    DebugInvoice(debugAvgParseTime, isDebug);
+                    //// DEBUG
+                    //TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    //string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    //DebugInvoice(debugAvgParseTime, isDebug);
 
 
                 }
@@ -97,13 +98,13 @@ namespace TaxIdnProject.Data
 
 
             string result = "";
-            lock (lockSevice)
-            {
-                result = SyncInvoiceToDatabase(context, ref invoiceContainer);
-                // Process it and add to DB
-                List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
+            //lock (lockSevice)
+            //{
+            //    result = SyncInvoiceToDatabase(context, ref invoiceContainer);
+            //    // Process it and add to DB
+            //    List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
 
-            }
+            //}
             return result;
         }
     }

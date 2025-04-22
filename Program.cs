@@ -34,6 +34,7 @@ builder.Logging.AddConsole();
 // ini mungkin error
 builder.Services.AddSingleton<COANumberService>(sp => { return new COANumberService(_conn); });
 builder.Services.AddSingleton<UniversalLockSevice>(sp => { return new UniversalLockSevice(); });
+builder.Services.AddSingleton<FinanceLockService>(sp => { return new FinanceLockService(); });
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 

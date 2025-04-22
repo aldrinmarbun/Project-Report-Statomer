@@ -91,7 +91,8 @@ namespace Report.Miscs
             uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
             uriAPI["OutwardBank"] = customWorkcenterURI + "khtestchild/PaymentOrderCollection?$format=json";
             uriAPI["OutwardBankExpand"] = "&$expand=Item,AccountingDocument,BusinessPartner,BusinessPartner/Common,BankDetails,HouseBankAccount"
-                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}'&$top=100&$skip={0}";
+                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3'"
+                                          + "&$top=1&$skip={0}";
 
 
 
