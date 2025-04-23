@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using DocumentFormat.OpenXml.Presentation;
 using Microsoft.EntityFrameworkCore;
 using Report.Models;
+using TaxIdnProject.Models;
 
 namespace Report.Data
 {
@@ -88,7 +89,8 @@ namespace Report.Data
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
 		//Outward Bank Transfer
-		private DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default;
+		public DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default;
+		public DbSet<F_DeliveryNote> F_DeliveryNoteContext { get; set; } = default;
 
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -246,9 +248,9 @@ namespace Report.Data
 
 			//Outward Bank Transfer
 			modelBuilder.Entity<OutwardBank>().ToTable("tbOutwardBank");
-
-			// BalanceSheet Report Data
-			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
+            modelBuilder.Entity<F_DeliveryNote>().ToTable("tbF_DeliveryNote");
+            // BalanceSheet Report Data
+            modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
 			
