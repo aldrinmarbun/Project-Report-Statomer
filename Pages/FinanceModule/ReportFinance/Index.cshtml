@@ -3,14 +3,73 @@
 @{
     ViewData["Title"] = "Report Finance";
 }
+<head>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="~/css/FinanceModule/ReportFinance/FinanceReportStyle.css"/>
+</head>
 
-
-<div>
-    <h1>Report Finance</h1>
-    <form>
-
-
+<div class="reportContainer">
+    <h1 style="margin-bottom:2%;">Report Finance</h1>
+    <form class="inline-form">
+        <div>
+            <span>Tipe Surat</span> <br>
+            <select id="letterType" name="letterType">
+                <option value="invoice" selected>Invoice</option>
+                <option value="deliverynote">Delivery Note</option>
+            </select>
+        </div>
+        <div>
+            <span>Tanggal Mulai</span> <br>
+            <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")">
+        </div>
+        <div>
+            <span>Tanggal Sampai</span> <br>
+            <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")">
+        </div>
+        <div>
+            <br>
+            <input type="button" id="submitFormFinanceReport" value=" Go ">
+        </div>
     </form>
+    
 
+    <div class="div-table" >
+        @*DeliveryNote Table*@
+        <table class="data-table" id="deliveryNoteTable">
+            <thead>
+                <tr>
+                    <th>Customer Code</th>
+                    <th>Customer Name</th>
+                    <th>Delivery Note No.</th>
+                    <th>Delivery Date</th>
+                    <th>Transporter</th>
+                    <th>Receive Date</th>
+                    <th>Delivery Date Until<br>Reveive Date</th>
+                    <th>Remark</th>
+                </tr>
+            </thead>
+            <tbody>
+            </tbody>
+        </table>
 
+        @* Invoice Table *@
+        <table class="data-table hidden" id="invoiceTable">
+            <thead>
+
+            </thead>
+            <tbody>
+
+            </tbody>
+        </table>
+
+    </div>
 </div>
+<script>
+    const uGetDeliveryNoteReport = "zxcvbn";
+
+</script>
+
+@section Scripts {
+    <script src="~/js/FinanceModule/ReportFinance/FinanceReportScript.js"></script>
+}

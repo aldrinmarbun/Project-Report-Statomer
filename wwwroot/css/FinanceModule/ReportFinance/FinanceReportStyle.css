@@ -1,0 +1,56 @@
+﻿.spt {
+    margin-right: 150px;
+}
+
+.reportContainer {
+    /* height: 95vh; */
+    display: block;
+    padding-left: 10px;
+}
+
+.container {
+    margin-right: 3%;
+}
+
+.inline-form {
+    display: flex;
+    flex-direction: row;
+    gap: 1.5%;
+}
+
+.div-table {
+    padding-top: 30px;
+    height: 75vh;
+}
+
+.data-table {
+    table-layout: fixed;
+    padding-top: 50px;
+    border-collapse: collapse;
+    width: 100%;
+    overflow-y: auto;
+}
+
+    .data-table th, .data-table td {
+        padding: 4px;
+        border: 1px solid #ddd;
+        text-align: left;
+    }
+
+    .data-table.hidden {
+        display: none;
+    }
+
+    .data-table thead tr th {
+        padding-left: 8px;
+        vertical-align: bottom;
+        text-align: left;
+    }
+
+    .data-table tr:nth-child(even) {
+        background-color: #f9f9f9; /* light gray for even rows */
+    }
+
+    .data-table tr:hover {
+        background-color: #f1f1f1; /* optional: highlight row on hover */
+    }
