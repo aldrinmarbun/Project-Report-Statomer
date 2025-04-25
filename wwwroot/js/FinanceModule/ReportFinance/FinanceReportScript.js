@@ -146,14 +146,20 @@ submitFormElm.on('click', async function (event) {
 
     if (vLetterType === "invoice")
     {
-        fSetHeaderValue('Invoice', vDateStart,vDateEnd);
+        fSetHeaderValue('@ Invoice', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
+        fshowElement(nDescriptionLetterType);
+
+
+
+        // Show last
         fshowElement(nInvoiceTable);
     }
     else if (vLetterType === "deliverynote")
     {
-        fSetHeaderValue('Delivery Note', vDateStart,vDateEnd);
+        fSetHeaderValue('@ Delivery Note', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
+        fshowElement(nDescriptionLetterType);
         
         currTableMetadata.letterType = "deliverynote";
         currTableMetadata.dateStart = vDateStart;
@@ -315,7 +321,7 @@ const fAddDeliveyNoteRow = (nTableBody, vData) => {
             fRemarkChangeHandler(event.target);
         });
 
-        trow.append(custCode, custName, delivNoteNo, 
+        trow.append(delivNoteNo, custCode, custName,  
                     deliveryDateColumn, transporterCode, receivedDateColumn, 
                     deliveryInteval, remarkCol, isUpdateCol);
         nTableBody.append(trow);
@@ -421,6 +427,7 @@ const fHideOnSaveBtnClick = ()  => {
     fHideElement(nDeliveyNoteTable);
     fHideElement(nInvoiceTable);
     fHideElement(nDescriptionHeader);
+    fHideElement(nDescriptionLetterType);
 };
 
 // Toggling a button avaibility -- or any input element really
