@@ -25,7 +25,11 @@
                 and variable value
   - ✨ feat : Add Header for clarity on which data 
                 to be saved or exported
-  - 🦺 saft : Add input sanitation for remark Delivery Note           
+  - 🦺 saft : Add input sanitation for remark Delivery Note
+  
+  v1.0.2 (2025-04-25) [linkv12]
+  - 🐛 fixed: Update delivery note can't be done on 
+                empty receivedDate
   ============================================================
 */
 
@@ -360,6 +364,8 @@ const fGetUpdatedDeliveryNote = (nTableBody) => {
             let vDeliveryNoteID = $(this).find('td.deliveryNoteNum').text().trim();
             let vReceivedDate = $(this).find('td.colReceivedDate').find('input.receivedDate').val();
             let vRemark = $(this).find('td.colRemark').find('input.remarkInput').val();
+
+            vReceivedDate = vReceivedDate == "" ? null : vReceivedDate;
 
             let vContainer = new PatchDeliveryNoteDTO(vDeliveryNoteID, vReceivedDate, vRemark);
             console.log(vContainer);
