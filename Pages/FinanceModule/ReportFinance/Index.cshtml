@@ -10,33 +10,50 @@
 </head>
 
 <div class="reportContainer">
-    <h1 style="margin-bottom:2%;">Report Finance</h1>
-    <form class="inline-form">
-        <div>
-            <span>Tipe Surat</span> <br>
-            <select id="letterType" name="letterType">
-                <option value="invoice" >Invoice</option>
-                <option value="deliverynote" selected>Delivery Note</option>
-            </select>
+    <div style="margin-bottom:2%;">
+        <h1 >Report Finance</h1>
+        <div id="descriptionHeader" class="descHeader hidden"><span id="letterTypeHeader">Delivery Note</span> @@ <span id="formatedDateHeader">dsfghjhkl<span></div>
+    </div>
+    <div style="display:flex; flex-direction:row;">
+        <div style="width:70%;">
+            <form class="inline-form">
+                <div>
+                    <span>Tipe Surat</span> <br>
+                    <select id="letterType" name="letterType">
+                        <option value="invoice">Invoice</option>
+                        <option value="deliverynote" selected>Delivery Note</option>
+                    </select>
+                </div>
+                <div>
+                    <span>Tanggal Mulai</span> <br>
+                    @* <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
+                    <input type="date" id="dateStart" value="2025-01-01">
+                </div>
+                <div>
+                    <span>Tanggal Sampai</span> <br>
+                    @* <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
+                    <input type="date" id="dateEnd" value="2025-01-07" min="2025-01-01">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitFormFinanceReport" value=" Go " class="inline-btn-sp">
+                </div>
+            </form>
+
         </div>
-        <div>
-            <span>Tanggal Mulai</span> <br>
-            @* <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
-            <input type="date" id="dateStart" value="2025-01-01">
+        <div class="inline-form right" style="width:30%;">
+            <div>
+                <br>
+                <button class="inline-btn-sp" id="saveBtn">Save</button>
+                <button class="inline-btn-sp" id="exportBtn">Export</button>
+            </div> 
         </div>
-        <div>
-            <span>Tanggal Sampai</span> <br>
-            @* <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
-            <input type="date" id="dateEnd" value="2025-01-07" min="2025-01-01">
-        </div>
-        <div>
-            <br>
-            <input type="button" id="submitFormFinanceReport" value=" Go ">
-        </div>
-    </form>
+
+    </div>
     
 
     <div class="div-table" >
+
         @*DeliveryNote Table*@
         <table class="data-table" id="deliveryNoteTable">
             <thead>
@@ -63,7 +80,7 @@
             <thead>
 
             </thead>
-            <tbody>
+            <tbody id="invoiceTableBody">
 
             </tbody>
         </table>
@@ -72,6 +89,7 @@
 </div>
 <script>
     const uGetDeliveryNoteReport = @Model.GetDeliveryNoteURL;
+    const uPatchDeliveryNote = @Model.PatchDeliveryNoteURL;
 
 </script>
 
