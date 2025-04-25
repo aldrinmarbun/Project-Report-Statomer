@@ -41,6 +41,7 @@
 
 .sidebar.active {
     width: 340px;
+    z-index: 5;
 }
 
 .sidebar #btn {
