@@ -5,8 +5,27 @@
   
   v1.0.0 (2025-04-23) [linkv12]
   - Initial release.
-  - ✨ feat: Fetching F_DeliveryNote data from internal API
+  - ✨ feat : Fetching F_DeliveryNote data from internal API
 
+  v1.0.1 (2025-04-25) [linkv12]
+  - ✨ feat : Dynamically populate deliveryNoteTable
+  - 🐛 fixed: ntBodyDeliveryNote select the correct tbody now
+  - ✨ feat : Add Event for recalculate remark
+               and its generic function
+  - ✨ feat : Update on deliverynote is now functional
+  - ✨ feat : Before Updating the Table for DeliveryNote now, 
+                all rows is cleared
+  - 🦺 vald : Add toggle to Save and Go button to prevent
+                misclick read as multiple input
+  - 🦺 saft : Add beforeunload to makesure the page reset
+                and used memory is freed up
+  - 🐛 fixed: Page state not reset on reload only 
+                CTRL+R reset the page state
+  - ✨ feat : Add reset function to reset the page state 
+                and variable value
+  - ✨ feat : Add Header for clarity on which data 
+                to be saved or exported
+  - 🦺 saft : Add input sanitation for remark Delivery Note           
   ============================================================
 */
 
@@ -15,19 +34,69 @@
   TODO List
   ============================================================
   
-  1. 🚧 WIP  : Dynnamically populate deliveryNoteTable
-  2. 🚀 feat : Add reset function to reset the page state and variable value
-  3. 🐛 fix  : Page state not reset on reload only CTRL+R reset the page state
+  1. 🚧 WIP  : Invoice part of Financial Report
+  2. 🚧 WIP  : Export button functionality
+  3. 🚧 WIP  : [Optional?] Filter to table
+  3. 🚧 WIP  : [Optional?] Order table content
 
   ============================================================
 */
+
+/*
+  ============================================================
+    CLASS 
+  ============================================================
+
+*/
+class PatchDeliveryNoteDTO {
+    constructor (deliveryNoteID, receivedDate, remark) {
+        this.deliveryNoteID = deliveryNoteID;
+        this.receivedDate = receivedDate;
+        this.remark = remark;
+    }
+
+}
+
+
+/*
+  ============================================================
+    END OF CLASS 
+  ============================================================
+*/
+
+/* 
+======================================================
+    VARIABLE DECLARATION
+======================================================
+
+*/
+
 
 const letterTypeElm = $("#letterType");
 const dateStartElm = $("#dateStart");
 const dateEndElm = $("#dateEnd");
 
+const defDateStart = dateStartElm.val();
+const defDateEnd = dateEndElm.val();
+
 const submitFormElm = $("#submitFormFinanceReport");
-const ntBodyDeliveryNote = $("deliveryNoteTableBody");
+
+const nDeliveyNoteTable = $("#deliveryNoteTable");
+const ntBodyDeliveryNote = $("#deliveryNoteTableBody");
+
+const nInvoiceTable  = $("#invoiceTable");
+const nInvoiceTableBody = $("#invoiceTableBody");
+
+
+//  This is for the description
+//  So user will know which data will be saved and exported
+const nDescriptionHeader = $('#descriptionHeader');
+const nDescriptionLetterType = $('#letterTypeHeader');
+const nDescriptionInterval = $('#formatedDateHeader');
+
+const nSaveBtn = $("#saveBtn");
+
+
 
 let currTableMetadata = {
     letterType: null,
@@ -35,6 +104,8 @@ let currTableMetadata = {
     dateEnd: null
 };
 
+// Ehh, list all of the url ever used
+let currURLsAllocation = [];
 
 
 dateStartElm.on('change', function () {
@@ -47,23 +118,39 @@ dateStartElm.on('change', function () {
 
     dateEndElm.attr('min', dateStartElm.val());
 
-    fGetDeliveryNoteDate(uGetDeliveryNoteReport,"1", "2");
 });
 
-submitFormElm.on('click', async function () {
-    // Date --> YYYY-MM-DD
+submitFormElm.on('click', async function (event) {
 
+
+    // Disable it
+    fToggleButtonAvailability(event.target);
+    // Date --> YYYY-MM-DD
+    
     console.log("lets gooooo.");
     let vLetterType = letterTypeElm.val();
     let vDateStart = dateStartElm.val();
     let vDateEnd = dateEndElm.val();
 
+
+    // Hide header and table
+    fHideOnSaveBtnClick();
+    
+    
+
+    // $('#descriptionHeader').toggleClass('hidden');
+
     if (vLetterType === "invoice")
     {
-
+        fSetHeaderValue('Invoice', vDateStart,vDateEnd);
+        fshowElement(nDescriptionHeader);
+        fshowElement(nInvoiceTable);
     }
     else if (vLetterType === "deliverynote")
     {
+        fSetHeaderValue('Delivery Note', vDateStart,vDateEnd);
+        fshowElement(nDescriptionHeader);
+        
         currTableMetadata.letterType = "deliverynote";
         currTableMetadata.dateStart = vDateStart;
         currTableMetadata.dateEnd = vDateEnd;
@@ -71,20 +158,57 @@ submitFormElm.on('click', async function () {
         console.log("inDelive Note");
         let oFetchResult = await fGetDeliveryNoteDate(uGetDeliveryNoteReport, vDateStart, vDateEnd);
         //console.log(oFetchResult);
-        if (oFetchResult.status == 200) {
-
-
+        if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
+            fPopulateDeliveryNoteTableBody(ntBodyDeliveryNote, oFetchResult.data);
+            fshowElement(nDeliveyNoteTable);
+        } else if (oFetchResult.status == 200 && oFetchResult.data.length == 0) {
+            alert(`No Data for  [${vDateStart}] to [${vDateEnd}]`);
         } else {
-            alert(``)
-
+            alert(`Something went wrong : [${oFetchResult.status}] ${oFetchResult.statusText}`);
         }
     }
+
+    // Enable it again
+    fToggleButtonAvailability(event.target);
 
 });
 
 
+nSaveBtn.on('click', function (event) {
+    console.log("Save button clicked!");
+
+    fToggleButtonAvailability(event.target);
 
 
+    let uPatchDeliveryNoteURL = uPatchDeliveryNote;
+
+    if (currTableMetadata.letterType != null) {
+        //invoice  -- deliverynote
+        if (currTableMetadata.letterType == "invoice") {
+            
+            
+
+        } else if (currTableMetadata.letterType == "deliverynote") {
+            
+            let vChanged = fGetUpdatedDeliveryNote(ntBodyDeliveryNote);
+            fPatchData(uPatchDeliveryNoteURL,  vChanged);
+        } else {
+            alert(`Something went wrong.`);
+
+        }
+
+    } else {
+        alert(`Please click go.`);
+    }
+
+    fToggleButtonAvailability(event.target);
+});
+
+/*
+  ============================================================
+    DeliveryNote
+  ============================================================
+*/
 const fGetDeliveryNoteDate = async (uDeliveryNote, vDateStart, vDateEnd) => {
 
     let uGetDeliveryNoteIterval = uDeliveryNote + `?startDate=${vDateStart}&endDate=${vDateEnd}`;
@@ -111,4 +235,297 @@ const fGetDeliveryNoteDate = async (uDeliveryNote, vDateStart, vDateEnd) => {
         console.error(`error : ${error}`);
     }
     return fetchResult;
+};
+const fPopulateDeliveryNoteTableBody = (nTableBody, vData) => {
+
+    //
+    fDeleteDeliveryNoteRows(nTableBody);
+    // 
+    vData.forEach(vDeliveryNote => {
+        try {
+            fAddDeliveyNoteRow(nTableBody, vDeliveryNote);
+
+        } catch (error) {
+            console.error(`[Error] ${vDeliveryNote.deliveryNoteID}, cause ${error}`)
+        }
+
+    });
+};
+const fAddDeliveyNoteRow = (nTableBody, vData) => { 
+    try {
+        let trow = $('<tr></tr>');
+        
+        let custCode = $('<td></td>').text(vData.customerCode);
+        let custName = $('<td></td>').text(vData.customerName);
+        let delivNoteNo = $('<td class="deliveryNoteNum"></td>').text(vData.deliveryNoteID);
+
+        
+
+        let vDeliveryDateString = vData.deliveryDate;
+        vDeliveryDateString = vDeliveryDateString == null || vDeliveryDateString == undefined
+                      ? ""
+                      : vData.deliveryDate.substring(0, vData.deliveryDate.indexOf("T"));
+
+        
+        
+        let deliveryDateColumn =  $('<td class="colDeliveryDate"></td>');
+        let deliveryDateInput = $(`<input disabled type="date" class="deliveryDate" value="${vDeliveryDateString}">`);
+        deliveryDateColumn.append(deliveryDateInput); 
+
+
+        let transporterCode = $('<td></td>').text(vData.transporterCode);
+        
+        let vReceivedDateString = vData.receiveDate;
+        vReceivedDateString = vReceivedDateString == null || vReceivedDateString == undefined
+                      ? ""
+                      : vData.receiveDate.substring(0, vData.receiveDate.indexOf("T"));
+
+        
+        
+        let receivedDateColumn =  $('<td class="colReceivedDate .column-no-padding"></td>');
+        let receivedDateInput = $(`<input type="date" class="receivedDate" value="${vReceivedDateString}">`);
+        receivedDateColumn.append(receivedDateInput); 
+
+        
+        let vInterval = fCalculateIntervalinDays(vDeliveryDateString, vReceivedDateString);
+        vInterval = vInterval == null ? '' : vInterval;
+        let deliveryInteval = $('<td class="deliveryInterval"></td>').text(vInterval);
+
+        let remarkCol = $('<td class="colRemark"></td>');
+        let vRemark = vData.remark;
+        vRemark = vRemark == null || vRemark == undefined
+                      ? ''
+                      : vRemark;
+
+        let remarkInput = $(`<input type="text" class="remarkInput" value="${vRemark}">`);
+        remarkCol.append(remarkInput);
+        let isUpdateCol = $('<td class="colIsUpdate hidden-column"></td>').text(0);
+
+        // Adding dynamic calculaiton
+        receivedDateInput.on('change', function(event) {
+            fReceivedDateChangeHandler(event.target);
+
+        });
+        
+        remarkInput.on('change', function(event) {
+            fRemarkChangeHandler(event.target);
+        });
+
+        trow.append(custCode, custName, delivNoteNo, 
+                    deliveryDateColumn, transporterCode, receivedDateColumn, 
+                    deliveryInteval, remarkCol, isUpdateCol);
+        nTableBody.append(trow);
+
+
+    }
+    catch (error) {
+        throw error;
+    }
+};
+const fDeleteDeliveryNoteRows = (nTableBody) => { 
+    // Remove EventListener
+    $(nTableBody).off('change', 'input.remarkInput').off('change', 'input.receivedDate');
+    // Remove All Rows
+    $(nTableBody).empty();
+
+};
+const fReceivedDateChangeHandler = (nReceivedDateInput) => {
+    let $row = $(nReceivedDateInput).closest('td').closest('tr');
+    
+    let vReceivedDateString = $(nReceivedDateInput).val();
+    let vDeliveryDateString = $row.find('td.colDeliveryDate').find('input.deliveryDate').val();
+
+    // Manipulation
+    $row.find('td.colIsUpdate').text(1);
+    $row.find('td.deliveryInterval').text(fCalculateIntervalinDays(vDeliveryDateString, vReceivedDateString));
+
+};
+
+const fRemarkChangeHandler = (nRemark) => {
+    let $nRemark = $(nRemark);
+    $nRemark.val(fSanitizeUserInput($nRemark.val()));
+
+    let $row = $(nRemark).closest('td').closest('tr');
+    $row.find('td.colIsUpdate').text(1);
+};
+
+const fGetUpdatedDeliveryNote = (nTableBody) => {
+    let results = [];
+    let $nTableBody = $(nTableBody);
+    
+    $nTableBody.find('tr').each(function (index, element) {
+
+        let $isUpdate = $(this).find('td.colIsUpdate').text().trim() == "1";
+        if ($isUpdate) {
+            let vDeliveryNoteID = $(this).find('td.deliveryNoteNum').text().trim();
+            let vReceivedDate = $(this).find('td.colReceivedDate').find('input.receivedDate').val();
+            let vRemark = $(this).find('td.colRemark').find('input.remarkInput').val();
+
+            let vContainer = new PatchDeliveryNoteDTO(vDeliveryNoteID, vReceivedDate, vRemark);
+            console.log(vContainer);
+            results.push(vContainer);
+        }
+    });
+
+    return results;
+};
+
+
+/*
+  ============================================================
+    END OF DeliveryNote
+  ============================================================
+*/
+
+
+/*  
+    ======================================================
+        General Helper function
+    ======================================================
+*/  
+
+// Try sanitize the uset input
+// Only allow a-z A-Z 0-9 _.- 
+const fSanitizeUserInput = (vUserInput) => {
+    return vUserInput.replace(/[^a-zA-Z0-9 _.-]/g, '');
+}
+
+// Headers 
+const fSetHeaderValue = (vLetterType, vDateStart, vDateEnd) => {
+    nDescriptionLetterType.text(vLetterType);
+    let vDateRange = `${fFormatedDate(vDateStart)} - ${fFormatedDate(vDateEnd)}`;
+    nDescriptionInterval.text(vDateRange);
+};
+
+// Only usable on class .hidden  in FinanceReportStyle.css
+const fshowElement = (nNode) => {
+    let $nNode = $(nNode);
+    $nNode.removeClass('hidden');
+};
+const fHideElement = (nNode) => {
+    let $nNode = $(nNode);
+    if (!$nNode.hasClass('hidden')) {
+        $nNode.addClass('hidden');
+    }
+};
+
+// Hide all ppreviously shown element
+// Header and table
+const fHideOnSaveBtnClick = ()  => {
+    fHideElement(nDeliveyNoteTable);
+    fHideElement(nInvoiceTable);
+    fHideElement(nDescriptionHeader);
+};
+
+// Toggling a button avaibility -- or any input element really
+const fToggleButtonAvailability = (nButton) => {
+    let $isDisabled = $(nButton).prop('disabled');
+    $(nButton).prop('disabled', !$isDisabled);
+};
+const fPatchData =  (uPatchUrl, vUpdatedData) => {
+
+    try {
+        if (vUpdatedData.length == 0) {
+            alert (`No data need to be updated.`)
+        } else {
+            try {
+                fetch(uPatchUrl,{
+                    method: 'PATCH',
+                    headers: {
+                        'Content-Type': 'application/json' 
+                    },
+                    body: JSON.stringify(vUpdatedData)
+                }).then (response => {
+                    if (response.status == 200) {
+                        alert('Data is updated');
+                    } else if (response.status == 207) {
+                        alert('Some data is NOT updated');
+                    } else {
+                        alert(`[${response.status}] Problem in updating data`);
+                    }
+
+                })
+
+            } catch (error) {
+                alert(`Error occured : ${error}`);
+
+            }
+
+
+        }    
+
+    } catch (error) {
+        alert(`Error occured : ${error}`);
+
+    }
+
+
+};
+const fCalculateIntervalinDays = (vDateStart, vDateEnd) => {
+    let oneDayinMilis = 24 * 60 * 60 * 1000;
+
+    if (!((vDateStart == "" || vDateStart == null || vDateStart == undefined) || 
+          (vDateEnd == "" || vDateEnd == null || vDateEnd == undefined))    
+    ) {
+        try {
+            let vStartingDate = new Date(vDateStart);
+            let vEndingDate = new Date(vDateEnd);
+        
+            if (vEndingDate < vStartingDate) {
+                return null;
+            } else {
+                return Math.round(Math.abs((vStartingDate - vEndingDate) / oneDayinMilis));
+            }
+        } catch {
+            return null;
+        }
+
+    } else {
+        return null;
+    }
+    
+
+};
+// Page reset 
+const fResetPage = () => {
+    // Reset this one
+    currTableMetadata = {
+        letterType: null,
+        dateStart: null,
+        dateEnd: null
+    };
+
+    // Hide the table
+    fHideElement(nInvoiceTable);
+    fHideElement(nDeliveyNoteTable);
+
+    // Reset it to default
+    dateStartElm.val(defDateStart);
+    dateEndElm.val(defDateEnd);
+
+};
+
+// ISO 8601 # YYYY-MM-DD
+const fFormatedDate = (vDateString) =>  {
+
+
+    // Custom format: 'Month Date, Year' (e.g., "April 25, 2025")
+    return formattedDate = (new Date(vDateString)).toLocaleDateString('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric'
+    });
+
+}
+
+// Clearing up and reseting the page
+window.onbeforeunload = () => {
+    // Free up all url
+    // cuz im paranoid like that
+    currURLsAllocation.forEach((vUrl) => {
+        window.URL.revokeObjectURL(vUrl);
+    });
+
+    // Reset the page state
+    fResetPage();
 };
