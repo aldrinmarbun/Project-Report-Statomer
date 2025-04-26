@@ -76,9 +76,77 @@
         </table>
 
         @* Invoice Table *@
+        @* data originated from P_CustInvoice *@
         <table class="data-table hidden" id="invoiceTable">
             <thead>
-
+                <tr>
+                    <th>Invoice<br>No.</th>
+                    <th>Customer Name</th>
+                    <th>Invoice Date</th>
+                    <th>Invoice Print Date</th>                         
+                    @* 
+                        INV_PRINTDate
+                        When is the Invoice Printed, from our internal system  
+                    
+                    *@
+                    <th>Term (Days)</th>                                
+                    @*  [UPDATEABLE P_CUSTINVOICE]
+                        Will correlate to the Invoice Term, Term hd or DT   
+                        [on Update by Marketing]  Try get the updated value from P_CustInvoice
+                                P_CustInvoice need to have #LastChangeDateTime to detect when is the row changed 
+                                by either user or our system (fgPrint, printDate)
+                                it will be separate to LastChangeDatetime SAP    
+                    *@
+                    <th>Due Date</th>                                   
+                    @* 
+                        [UPDATEABLE P_CUSTINVOICE] 
+                        When the Invoice is Due, calculated the same as updataeable value in P_CustInvoice
+                    *@
+                    <th>Curr</th>
+                    <th>Rate</th> 
+                    @*Exchange Rate*@
+                    <th>Amount Invoice</th> @* Amount payable in the Invoice*@ 
+                    <th>FP Print Date</th> 
+                    @*
+                        ReffName        : FP_PrintDate
+                        Type            : [INPUT]
+                        Desc            : EFaktur Pajak Print Date ?? I dunno, user will input it
+                    *@
+                    <th>Sent email/wa Date</th> 
+                    @*
+                        ReffName        : DG_ContactSentDate
+                        Type            : [INPUT]
+                        Desc            : When is the Invoice sent digitally throught email or whatsapp
+                    *@
+                    <th>konfirm sent date email/wa</th> 
+                    @*
+                        ReffName        : DG_Confirm_ContactSentDate
+                        Type            : [INPUT]
+                        Desc            : When is the Invoice is acknowledged by customer digitally throught email or whatsapp
+                    *@
+                    <th>Sent Date</th> 
+                    @*
+                        ReffName        : PHSY_CUSTSENTDate
+                        Type            : [INPUT]
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th>inv print until <br>sent date</th> 
+                    @*
+                        ReffName        : CALC_Interval_INVPrint
+                        Type            : [CALC]  ==> PHSY_CUSTSENTDate - INV_PRINTDate
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th>fp date until <br>sent date</th> 
+                    @*
+                        ReffName        : CALC_Interval_FPPrint
+                        Type            : [CALC] ==> FP_PrintDate - INV_PRINTDate
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th>Remark</th>
+                    <th class="hidden-column">
+                        isUpdated
+                    </th>
+                </tr>
             </thead>
             <tbody id="invoiceTableBody">
 
