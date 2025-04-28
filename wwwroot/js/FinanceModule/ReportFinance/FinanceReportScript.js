@@ -80,6 +80,12 @@ const letterTypeElm = $("#letterType");
 const dateStartElm = $("#dateStart");
 const dateEndElm = $("#dateEnd");
 
+
+// Report
+//  dReportStart
+const dExptReportStart = $("#dReportStart");
+const dExptReportEnd = $("#dReportStart");
+
 const defDateStart = dateStartElm.val();
 const defDateEnd = dateEndElm.val();
 
@@ -121,7 +127,17 @@ dateStartElm.on('change', function () {
     }
 
     dateEndElm.attr('min', dateStartElm.val());
+});
 
+dExptReportStart.on('change', function(){
+    let vDateStart = new Date(dExptReportStart.val());
+    let vDateEnd = new Date(dExptReportEnd.val());
+
+    if (vDateEnd < vDateStart) {
+        dExptReportEnd.val(dExptReportStart.val());
+    }
+
+    dExptReportEnd.attr('min', dExptReportStart.val());    
 });
 
 submitFormElm.on('click', async function (event) {
@@ -149,8 +165,11 @@ submitFormElm.on('click', async function (event) {
         fSetHeaderValue('@ Invoice', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
         fshowElement(nDescriptionLetterType);
+        fHideElement($("#paddingHeader"));
 
-
+        currTableMetadata.letterType = "invoice";
+        currTableMetadata.dateStart = vDateStart;
+        currTableMetadata.dateEnd = vDateEnd;
 
         // Show last
         fshowElement(nInvoiceTable);
@@ -160,6 +179,7 @@ submitFormElm.on('click', async function (event) {
         fSetHeaderValue('@ Delivery Note', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
         fshowElement(nDescriptionLetterType);
+        fHideElement($("#paddingHeader"));
         
         currTableMetadata.letterType = "deliverynote";
         currTableMetadata.dateStart = vDateStart;
@@ -515,6 +535,11 @@ const fResetPage = () => {
     // Reset it to default
     dateStartElm.val(defDateStart);
     dateEndElm.val(defDateEnd);
+    dateEndElm.attr('min', dateStartElm.val());
+
+    dExptReportStart.val(defDateStart);
+    dExptReportEnd.val(defDateEnd);
+    dExptReportEnd.attr('min', dExptReportStart.val());
 
 };
 
