@@ -200,7 +200,7 @@ namespace Report.Data {
                 if (isUpdate)
 				{
 					//_context
-					P_Customer existingEntry = _context.P_CustomerContext.Single<P_Customer>(p => p.ID == pCust.ID);
+					P_Customer existingEntry = _context.P_CustomerContext.Single<P_Customer>(p => p.CompanyCode == pCust.CompanyCode);
 					
 					pCust.ID = existingEntry.ID;
 					pCust.BankCode = existingEntry.BankCode;
