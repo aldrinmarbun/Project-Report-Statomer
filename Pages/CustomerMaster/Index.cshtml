@@ -7,46 +7,6 @@
 
 <h1>Customer Master</h1>
 
-<script>
-    const showingModalDetail_PCust = (compCode) => {
-        //console.log(compCode);
-        //console.log("Button Pressed");
-        let apiAddress = @Model.p_custdetailAPI_byCompCode;
-        apiAddress = apiAddress.concat(compCode);
-        let ajaxRequest  = new XMLHttpRequest();
- 
-
-        ajaxRequest.onreadystatechange = function() {
-            if (ajaxRequest.readyState == 4){
-                if (ajaxRequest.status == 200) {
-                    console.log(ajaxRequest.responseText);
-                    respText = ajaxRequest.responseText;
-                    let messagesArray = JSON.parse(respText);
-
-                    // console.log(messagesArray);
-
-                    let compCodeModalVal = document.getElementById("compCode_TextModal");
-                    let compNameModalVal = document.getElementById("compName_TextModal");
-                    
-                    compCodeModalVal.innerHTML = messagesArray.companyCode;
-                    compNameModalVal.innerHTML = messagesArray.companyName;
-                }
-            
-            }
-        
-        }
-
-
-        ajaxRequest.open('GET', apiAddress);
-        ajaxRequest.send();
-        
-
-    }
-    
-
-
-
-</script>
 
 @if (ViewData["WarningMessage"] != null)
 {
@@ -153,32 +113,64 @@
 </table>
 
 <div class="modal fade" id="custDetailModal" role="dialog" aria-labelledby="custDetailModalLabel">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog" style="max-width:33vw;" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="custDetailModalLabel">Cust Detail Modal</h5>
+                <h5 class="modal-title" id="custDetailModalLabel">Customer Detail</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
-               <table>
-                   <tr>
-                       <td>
-                            <span id="compCode_LabelModal">Company Code : </span>
-                       </td>
-                        <td><span id="compCode_TextModal"></span></td>
-                   </tr>
-                    <tr>
-                        <td>
-                            <span id="compName_LabelModal">Company Name : </span>
-                        </td>
-                        <td><span id="compName_TextModal"></span></td>
-                    </tr>
-               </table>
+                <div style="display:flex; flex-direction:column;">
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Company Code</span>
+                        <span id="compCode_TextModal" style="flex: 1 0 auto; width: auto; padding-left:1%;"></span>
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Company Name</span>
+                        <span id="compName_TextModal" style="flex: 1 0 auto; width: auto; padding-left:1%;"></span>
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Tax Code</span>
+                        <input id="compNPWP" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Address</span>
+                        <input id="compAddress1" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;"></span>
+                        <input id="compAddress2" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;"></span>
+                        <input id="compAddress3" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Cont. Person</span>
+                        <input id="compPhoneAddress" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;"></span>
+                        <input id="compPhoneAddress2" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Email</span>
+                        <input id="compEmail" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                    </div>
+                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                        <span style="flex: 0 0 30%;">Data Status</span>
+                        <input id="compIsOverwritable" type="checkbox" value="y"> 
+                        <label for="compIsOverwritable">isOverwritable</label>
+                    </div>
+                </div>
+
+
 
             </div>
             <div class="modal-footer">
+                <button id="bUpdateCustMaster"  type="button" data-dismiss="modal">Update Data</button>
                 <button type="button" data-dismiss="modal">Close</button>
             </div>
         </div>
@@ -186,3 +178,13 @@
     </div>
 
 </div>
+
+
+<script>
+    const uGetPCustDetail = @Model.p_custdetailAPI_byCompCode;
+
+</script>
+
+@section Scripts {
+    <script src="~/js/MasterData/CustMasterScript.js"></script>
+}
