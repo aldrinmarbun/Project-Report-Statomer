@@ -91,6 +91,7 @@ namespace Report.Data
 		//Outward Bank Transfer
 		public DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default;
 		public DbSet<F_DeliveryNote> F_DeliveryNoteContext { get; set; } = default;
+		public DbSet<F_CustInvoice> F_CustInvoiceContext { get; set; } = default;
 
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -249,6 +250,7 @@ namespace Report.Data
 			//Outward Bank Transfer
 			modelBuilder.Entity<OutwardBank>().ToTable("tbOutwardBank");
             modelBuilder.Entity<F_DeliveryNote>().ToTable("tbF_DeliveryNote");
+            modelBuilder.Entity<F_CustInvoice>().ToTable("tbF_Invoice");
             // BalanceSheet Report Data
             modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
 			// TimeStamp for Seeding

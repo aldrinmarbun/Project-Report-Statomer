@@ -229,7 +229,90 @@ namespace TaxIdnProject.Data
 
             return (statusCode, fDeliveryNotePatchValue.deliveryNoteID);
         }
-        
+
+
+        /// INVOICE
+
+        public static string SyncPInvoiceToFinanceInvoice(ReportContext context, FinanceLockService lockSevice, DateTime startDate, DateTime endDate) {
+            string result = "";
+
+            List<P_CustInvoice> lInvoices = new List<P_CustInvoice>();
+            List<F_CustInvoice> lFInvoices = new List<F_CustInvoice>();
+
+
+            lock (lockSevice)
+            {
+                // Get it from db
+                lInvoices = context.P_InvoiceContext
+                    .Where<P_CustInvoice>(pci => pci.InvoiceDate >= startDate
+                                              && pci.InvoiceDate < endDate)
+                    .ToList();
+
+                //lFInvoices = lInvoices.Select(dn => { return ParseDeliveryNote(dn); }).ToList();
+                //result = SyncFDeliveryNoteToDatabase(context, lFInvoices);
+            }
+
+            return result;
+        }
+
+        public static F_CustInvoice ParsePInvoice(P_CustInvoice pPCustInvoice) {
+            
+            F_CustInvoice vFCustInvoice = new F_CustInvoice();
+
+            vFCustInvoice.InvoiceNumber = pPCustInvoice.InvoiceID;
+            vFCustInvoice.CustomerCode = pPCustInvoice.CustomerID;
+            vFCustInvoice.CustomerName = pPCustInvoice.CustomerName;
+
+            vFCustInvoice.InvoiceDate = pPCustInvoice.InvoiceDate;
+            vFCustInvoice.InvoiceDueDate = (pPCustInvoice.DueDateCalc.HasValue) ? pPCustInvoice.DueDateCalc : pPCustInvoice.DueDate;
+
+            // [Add to P_CustInvoice for Later]
+            vFCustInvoice.InvoicePrintDate = null;
+
+            vFCustInvoice.TermCode = pPCustInvoice.TermCode;
+            //vFCustInvoice.TermDays = pPCustInvoice.Term  //--> Might Reffer to tbPay - something
+
+            vFCustInvoice.CurrencyCode = pPCustInvoice.CurrencyCode;
+            vFCustInvoice.ExchangeRate = pPCustInvoice.exchangeRate;
+
+
+            // [Change for Later] --> need Confirmation
+            vFCustInvoice.Amount = pPCustInvoice.TotalGrossAmount;
+
+            vFCustInvoice.Remark = "";
+
+
+            // [Add to P_CustInvoice for Latter]
+            vFCustInvoice.SAPLastChangeDateTime = null;                 // Invoice LastChangeDateTime
+            vFCustInvoice.LocalLastChangeDateTime = null;               // Denote when a value is locally updated
+
+            vFCustInvoice.CancellationIndicator = pPCustInvoice.cancellationIndicator;
+            vFCustInvoice.ReleaseStatusCode = pPCustInvoice.StatusCode;
+            vFCustInvoice.ReleaseStatus = pPCustInvoice.Status;
+
+
+            vFCustInvoice.fgPrint = null;
+
+
+
+            return vFCustInvoice;
+        }
+
+        public static bool isInvoiceParentUpdated ( P_CustInvoice parent, F_CustInvoice child ) {
+            bool isUpdated = false;
+
+            // Check it if it updated
+            isUpdated &= string.Equals(parent.cancellationIndicator, child.CancellationIndicator);
+            isUpdated &= string.Equals(parent.StatusCode, child.ReleaseStatusCode);
+            isUpdated &= string.Equals(parent.TermCode, child.TermCode);
+
+
+            return isUpdated;
+        }
+    
     
     }
 }
+
+
+
