@@ -1908,7 +1908,7 @@ namespace Report.Data
 
                 while (moreRecords)
                 {
-                    string filter = String.Format("&$expand=TaxExemption,BankDetails,EmployeeResponsible,Note,Identification,Common,AddressInformation,AddressInformation/CommunicationPreference,AddressInformation/WebSite," +
+                    string filter = String.Format("&$expand=TaxNumber,TaxExemption,BankDetails,EmployeeResponsible,Note,Identification,Common,AddressInformation,AddressInformation/CommunicationPreference,AddressInformation/WebSite," +
                         "AddressInformation/MobilePhone,AddressInformation/Facsimile,AddressInformation/Email" +
                         ",AddressInformation/PostalAddress,AddressInformation/ConventionalPhone,AddressInformation/AddressUsage,AddressInformation/AddressUsage/Customer,AddressInformation/FormattedAddress,TaxNumber,SalesArrangementSalesArrangement" +
                         ",AddressSnapshot,AddressSnapshot/AddressSnapshotPostalAddress" +
@@ -2695,10 +2695,8 @@ namespace Report.Data
 
                 cntData = incNumber != 0 ? $"{incNumber} customer(s) updated." : "No new data to update.";
                 if (incNumber > 0) {
-                    // Task<(int statusCode, string result)> 
-                    Task<int> processTask = DataProcessing.processCustMaster(taxcontext, overwriteAll);
+                    Task<int> processTask = DataProcessing.processCustMaster_V2(taxcontext, overwriteAll);
                     processTask.Wait();
-
 
                 }
 

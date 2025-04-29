@@ -60,9 +60,9 @@ namespace Report.Data {
 																		.ToList();
 			
 			int counter = 0;
-			
+
 			foreach (Report.Models.CustMaster rawCust in rawCustMasterList) {
-				
+
 				// Processed Customer
 				P_Customer procCust = _context.P_CustomerContext.FirstOrDefault(pc => pc.CompanyCode == rawCust.InternalID) ?? null;
 				bool addCust = false;
@@ -72,65 +72,55 @@ namespace Report.Data {
 					addCust = true;
 					procCust = new P_Customer();
 				} else {
-					updateCust = true;					
+					updateCust = true;
 				}
-				
+
 				if (addCust || updateCust) {
 					//procCust.RawID = rawCust.ID;
 					procCust.CompanyCode = rawCust.InternalID;
 					procCust.CompanyName = rawCust.BusinessPartnerFormattedName;
-					
+
 					procCust.FgActive = 999;
 					if (rawCust.LifeCycleStatusCode.Equals("2")) {
 						procCust.FgActive = 1;
-						
+
 					} else if (rawCust.LifeCycleStatusCode.Equals("4")) {
-						procCust.FgActive = 0;						
+						procCust.FgActive = 0;
 					}
 
-					// string address = "";
-					// address += rawCust.aiPostalAddress_StreetName;
-					// address += " ";
-
-					// if (!rawCust.aiPostalAddress_StreetSuffixName.Equals("-")) {
-					// address += rawCust.aiPostalAddress_StreetSuffixName;
-					// }
-					// address += ", ";
-					// address += rawCust.aiPostalAddress_StreetPostalCode + ", ";
-					// address += rawCust.aiPostalAddress_CityName;
 
 					procCust.Address = rawCust.AS_StreetName;
 					procCust.Address2 = rawCust.AS_StreetSuffixName;
 					procCust.Address3 = rawCust.AS_ADSStreetSuffixName;
-					
+
 					procCust.PhoneNumber1 = rawCust.aiConventionalPhone_FormattedNumberDescription;
 					procCust.PhoneNumber2 = rawCust.aiFacsimile_FormattedNumberDescription;
-					
+
 					procCust.Email = rawCust.aiEmail_NormalisedURI;
 					procCust.NPWP = rawCust.tn_TaxNumberID;
-					
+
 					procCust.DiscountTerm = rawCust.sa_CashDiscountTermsCode;
 					procCust.DiscountText = rawCust.sa_CashDiscountTermsCodeText;
 
 					procCust.BankCode = rawCust.bd_BankAccountID;
 					procCust.BankName = rawCust.bd_BankFormattedName;
-					
+
 					procCust.CreationDate = rawCust.CreationDateTime;
 					procCust.DateModified = rawCust.LastchangeDate;
-					
-					
-					
+
+
+
 					procCust.processDateTime = rawCust.localLastChange;
-					
-					
-					rawCust.processDateTime = rawCust.localLastChange;	
+
+
+					rawCust.processDateTime = rawCust.localLastChange;
 				}
-				
+
 				if (addCust) {
 					procCust.isOverwritable = "y";
 					_context.P_CustomerContext.Add(procCust);
 					// Update processDateTime == to localLastChange
-					_context.CustMaster.Update(rawCust);						
+					_context.CustMaster.Update(rawCust);
 				} else if (updateCust) {
 					if (procCust.isOverwritable == null) {
 						procCust.isOverwritable = "y";
@@ -150,8 +140,98 @@ namespace Report.Data {
 					
 			return 200;
 
-		}	
-		public string updateSignature (ReportContext context, string sig, string sigtype)
+		}
+
+        public static async Task<int> processCustMaster_V2(ReportContext context, bool overwriteAll = true)
+        {
+            // Slim down - CustMaster
+            ReportContext _context = context;
+            // _context.Database.ExecuteSqlRaw("SET IDENTITY_INSERT P_CustMaster ON");
+
+
+            List<Report.Models.CustMaster> rawCustMasterList = _context.CustMaster.ToList();
+
+            int counter = 0;
+
+            foreach (CustMaster rawCust in rawCustMasterList)
+            {
+				bool isUpdate = _context.P_CustomerContext.Any<P_Customer>(pc => pc.CompanyCode == rawCust.InternalID);
+
+				P_Customer pCust = new P_Customer();
+
+                pCust.CompanyCode = rawCust.InternalID;
+                pCust.CompanyName = rawCust.BusinessPartnerFormattedName;
+
+                pCust.FgActive = 999;
+                if (rawCust.LifeCycleStatusCode.Equals("2"))
+                {
+                    pCust.FgActive = 1;
+
+                }
+                else if (rawCust.LifeCycleStatusCode.Equals("4"))
+                {
+                    pCust.FgActive = 0;
+                }
+
+
+                pCust.Address = rawCust.AS_StreetName;
+                pCust.Address2 = rawCust.AS_StreetSuffixName;
+                pCust.Address3 = rawCust.AS_ADSStreetSuffixName;
+
+                pCust.PhoneNumber1 = rawCust.aiConventionalPhone_FormattedNumberDescription;
+                pCust.PhoneNumber2 = rawCust.aiFacsimile_FormattedNumberDescription;
+
+                pCust.Email = rawCust.aiEmail_NormalisedURI;
+                pCust.NPWP = rawCust.tn_TaxNumberID;
+
+                pCust.DiscountTerm = rawCust.sa_CashDiscountTermsCode;
+                pCust.DiscountText = rawCust.sa_CashDiscountTermsCodeText;
+
+                pCust.BankCode = rawCust.bd_BankAccountID;
+                pCust.BankName = rawCust.bd_BankFormattedName;
+
+                pCust.CreationDate = rawCust.CreationDateTime;
+                pCust.DateModified = rawCust.LastchangeDate;
+
+
+
+                pCust.processDateTime = DateTime.Now;
+
+                if (isUpdate)
+				{
+					//_context
+					P_Customer existingEntry = _context.P_CustomerContext.Single<P_Customer>(p => p.ID == pCust.ID);
+					
+					pCust.ID = existingEntry.ID;
+					pCust.BankCode = existingEntry.BankCode;
+					pCust.BankName = existingEntry.BankName;
+					pCust.isOverwritable = existingEntry.isOverwritable;
+
+                    if (pCust.isOverwritable == null)
+                    {
+                        pCust.isOverwritable = "y";
+                    } 
+
+					if (pCust.isOverwritable.Equals("y"))
+					{
+						_context.Entry<P_Customer>(existingEntry).CurrentValues.SetValues(pCust);
+					}
+                    
+                }
+				else {
+                    // 
+                    pCust.isOverwritable = "y";
+					_context.Add<P_Customer>(pCust);
+                }
+            }
+            _context.SaveChanges();
+
+
+            return 200;
+
+        }
+
+        public string updateSignature (ReportContext context, string sig, string sigtype)
 		{
             ReportContext _context = context;
 

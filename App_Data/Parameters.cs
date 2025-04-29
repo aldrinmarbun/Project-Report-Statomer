@@ -75,7 +75,7 @@ namespace Report.Miscs
             //uriAPI["SupplierInvoiceItem"] = customWorkcenterURI + "khsupplierinvoice/ItemCollection?$format=json&$expand=ItemTaxCalculation";
             uriAPI["SupplierInvoiceItem"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?$format=json&$expand=ExternalReference,SellerParty,SellerParty/SellerPartyName,SellerParty/SellerPartyAddress,Item";
             uriAPI["SupplierMaster"] = customWorkcenterURI + "khsupplier/SupplierCollection?$format=json&$expand=TaxNumber";
-            uriAPI["CustomerMaster"] = customWorkcenterURI + "khcustomer/CustomerCollection?$format=json&$expand=TaxNumber";
+            uriAPI["CustomerMaster"] = customWorkcenterURI + "khcustomer/CustomerCollection?$format=json";
             uriAPI["CustomerInvoice"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json&$expand=BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,CustomerInvoiceTextContent,Item";
             uriAPI["CustomerInvoiceNew"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json";
             //uriAPI["PostNoFakturOut"] = customWorkcenterURI + "khcustomerinvoice/TextCollectionCollection";   
