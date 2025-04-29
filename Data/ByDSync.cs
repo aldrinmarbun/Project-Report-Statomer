@@ -2294,7 +2294,7 @@ namespace Report.Data
 
 
                         var UpdateFlag = 0;
-                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
+                        //if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
                             UpdateFlag = 1;
 
                         if (existingCustomer != null)
