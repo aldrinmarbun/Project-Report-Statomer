@@ -89,7 +89,8 @@ namespace Report.Data
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
 
 		//Outward Bank Transfer
-		public DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default;
+		public DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default!;
+		public DbSet<Report.Models.OutwardBankItem> OutwardBankItemContext { get; set; } = default!;
 		public DbSet<F_DeliveryNote> F_DeliveryNoteContext { get; set; } = default;
 
 
@@ -248,6 +249,7 @@ namespace Report.Data
 
 			//Outward Bank Transfer
 			modelBuilder.Entity<OutwardBank>().ToTable("tbOutwardBank");
+			modelBuilder.Entity<OutwardBankItem>().ToTable("tbOutwardBankItem");
             modelBuilder.Entity<F_DeliveryNote>().ToTable("tbF_DeliveryNote");
             // BalanceSheet Report Data
             modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");

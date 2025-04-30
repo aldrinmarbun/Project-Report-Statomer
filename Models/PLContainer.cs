@@ -779,36 +779,63 @@ namespace Report.Models
 
         [StringLength(256)]
         public string PayerBankAccountNumber { get; set; }
-
-        [StringLength(16)]
-        public string CostCenterNumber { get; set; }
-
-        [StringLength(64)]
-        public string GLAccountNumber { get; set; }
-
-        [StringLength(128)]
-        public string PRNumber { get; set; }
-
-        [StringLength(128)]
-        public string SCNumber { get; set; }
-
-        [StringLength(128)]
-        public string PONumber { get; set; }
-
-        [StringLength(128)]
-        public string RPONumber { get; set; }
-
-        [StringLength(128)]
-        public string SINumber { get; set; }
-
-        [Column(TypeName = "decimal(32,8)")]
-        public decimal Amount { get; set; }
-
-        public string Description { get; set; }
-
-        public string JsonData { get; set; }
+        public DateTime LastChangeDateTime {  get; set; }
     }
 
+    [Table("tbOutwardBankItem")]
+    public class OutwardBankItem
+    {
+        [Key]
+        public int ID { get; set; }
+
+        [MaxLength(64)]
+        public string OutwardTransferID { get; set; }
+
+        [MaxLength(64)]
+        public string CostCenterNumber { get; set; }
+
+        [MaxLength(64)]
+        public string GLAccountNumber { get; set; }
+
+        [MaxLength(64)]
+        public string PRNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? PRDate { get; set; }
+
+        [MaxLength(64)]
+        public string SCNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? SCDate { get; set; }
+
+        [MaxLength(64)]
+        public string PONumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? PODate { get; set; }
+
+        [MaxLength(64)]
+        public string RPONumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? RPODate { get; set; }
+
+        [MaxLength(64)]
+        public string SINumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? SIDate { get; set; }
+
+        [Column(TypeName = "decimal(18, 2)")]
+        public decimal? Amount { get; set; }
+
+        [MaxLength(256)]
+        public string Description { get; set; }
+
+        [MaxLength(256)]
+        public string JsonData { get; set; }
+    }
 
     // A de-normalized
     // Only FK to raw Table

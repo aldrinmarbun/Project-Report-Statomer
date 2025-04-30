@@ -91,10 +91,18 @@ namespace Report.Miscs
             uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
             uriAPI["OutwardBank"] = customWorkcenterURI + "khtestchild/PaymentOrderCollection?$format=json";
             uriAPI["OutwardBankExpand"] = "&$expand=Item,AccountingDocument,BusinessPartner,BusinessPartner/Common,BankDetails,HouseBankAccount"
-                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3'"
-                                          + "&$top=1&$skip={0}";
+                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' and PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3'"
+                                          + "&$top=100&$skip={0}";
+            uriAPI["GoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$select=ID,Date&$filter=ID eq {0}";
+            uriAPI["NewSupplierInvoice"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?" +
+                "$format=json&$expand=PurchaseOrderReference,ConfirmedInboundDeliveryReference,ExternalReference,GoodsAndServiceAcknowledgementReference&" +
+                "$filter=TypeCode eq '004' and LifeCycleStatusCode eq '12' and ID eq '{0}'&$select=TransactionDate,PurchaseOrderReference/ID,GoodsAndServiceAcknowledgementReference/ID,ConfirmedInboundDeliveryReference/ID";
 
-
+            uriAPI["NewPurchaseOrder"] = customWorkcenterURI + "khpurchaseorder/PurchaseOrderCollection?$format=json&$expand=PR_Reference,Document_Reference" +
+                                        "&$filter=ID eq '{0}'" +
+                                        "&$select=ID,OrderedDateTime,Document_Reference/ID,Document_Reference/TypeCode,Document_Reference/TypeCodeText";
+            uriAPI["NewPurchaseRequest"] = customWorkcenterURI + "khpurchaserequest/PurchaseRequestCollection?$format=json&$filter=ID eq '{0}'" +
+                                        "&$expand=Item&$select=ID,Item/Description,Item/CreationDateTime";
 
             // Static Strictly for Single Purpose
             // Accepting only few parameter

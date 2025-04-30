@@ -1,7 +1,10 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using MessagePack.Formatters;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Newtonsoft.Json.Linq;
 using Report.Data;
 using Report.Miscs;
 using Report.Models;
+using System;
 using System.Text;
 using TaxIdnProject.InternalService;
 
@@ -11,7 +14,7 @@ namespace TaxIdnProject.Data
     {
 
         /// <summary>
-        /// Synchronizes invoices within the specified date range using the resultProcessInvoiceItem logic.
+        /// Synchronizes Outward Bank.
         /// </summary>
         /// <param name="context">The database context used to access reporting data.</param>
         /// <param name="startDate">The start date of the synchronization interval.</param>
@@ -48,7 +51,7 @@ namespace TaxIdnProject.Data
             string urlFormatted = _param.uriAPI["OutwardBank"] + _param.uriAPI["OutwardBankExpand"];
 
             string startDateFormated = startDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
-            string endDateFormated = endDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
+            string endDateFormated = endDate.ToString("yyyy'-'MM'-'dd'T'23':'59':'59");
 
             // 2024-12-11T00:00:00 
 
@@ -60,6 +63,8 @@ namespace TaxIdnProject.Data
             // Loop Condition
             bool moreFetch = true;
 
+            List<(OutwardBank, List<OutwardBankItem>)> parsedBankData = new List<(OutwardBank, List<OutwardBankItem>)>();
+
 
             using (HttpClient _client = new HttpClient())
             {
@@ -67,25 +72,25 @@ namespace TaxIdnProject.Data
                 // Main Loop of this Function
                 while (moreFetch)
                 {
-                    string currentInvoiceUrl = String.Format(urlFormatted, skipAmount, startDateFormated, endDateFormated);
+                    string currentOutwardBankUrl = String.Format(urlFormatted, skipAmount, startDateFormated, endDateFormated);
 
-                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceUrl, retry);
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentOutwardBankUrl, retry);
 
                     // Is that is the reaining data needed to be Fetched
                     moreFetch = resultsArray.Count == 100;
                     skipAmount += skipStep;
 
-                    // Metric
-                    //DateTime _startParse = DateTime.Now;
+                    
 
-                    //foreach (JObject invoiceEntry in resultsArray)
-                    //{
-                    //    (CustInvoice custInvoice,
-                    //     List<CustInvoiceItem> custInvoiceItems)
-                    //     parsedInvoiceData = ParseInvoiceEntry(context, invoiceEntry, _client,
-                    //                                           urlSalesOrder, urlRateTarget);
-                    //    invoiceContainer.Add(parsedInvoiceData);
-                    //}
+                    // Metric
+                    DateTime _startParse = DateTime.Now;
+
+                    foreach (JObject outwardBankEntry in resultsArray)
+                    {
+
+                        (OutwardBank, List<OutwardBankItem>) newData = OutwardBankParse(context, outwardBankEntry);
+                        parsedBankData.Add(newData);
+                    }
 
                     //// DEBUG
                     //TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
@@ -98,13 +103,359 @@ namespace TaxIdnProject.Data
 
 
             string result = "";
-            //lock (lockSevice)
-            //{
-            //    result = SyncInvoiceToDatabase(context, ref invoiceContainer);
-            //    // Process it and add to DB
-            //    List<(P_CustInvoice PInvoice, List<P_CustInvoiceItem> PInvoiceItems)> processInvoiceResultArray = SyncAndProcessRawInvoice(context, invoiceContainer);
+            lock (lockSevice)
+            {
+                //Add to DB
+                result = SyncOutwardBankToDatabase(context, parsedBankData);
 
-            //}
+            }
+            return result;
+        }
+
+        public static (OutwardBank outward, List<OutwardBankItem> outwardItem) OutwardBankParse(
+            ReportContext context,
+            JObject BankData
+            )
+        {
+
+            OutwardBank NewBankData = new OutwardBank();
+            List<OutwardBankItem> listItem = new List<OutwardBankItem>();
+            OutwardBankItem NewBankItem = new OutwardBankItem();
+
+            NewBankData.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+            NewBankData.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
+            NewBankData.LastChangeDateTime = BankData.Value<DateTime?>("LastChangeDateTime") ?? default;
+
+            //Get From Business Partner
+            JObject BusinessPartner = BankData.Value<JObject>("BusinessPartner");
+            JArray BusinessPartner_Common = BusinessPartner.Value<JArray>("Common");
+            //string? name = BusinessPartner_Common.Value<string?>("BusinessPartnerName").FirstOrDefault().ToString() ?? "";
+            foreach (var data in BusinessPartner_Common)
+            {
+                NewBankData.Payee = (BusinessPartner.Value<string?>("InternalID") ?? "") + " - " + (data.Value<string?>("BusinessPartnerName") ?? "");
+            }
+
+            //Get From House Bank Account
+            JObject HouseBankAccount = BankData.Value<JObject>("HouseBankAccount");
+            NewBankData.PayeeBankAccountID = HouseBankAccount.Value<string?>("Description") ?? default;
+            NewBankData.PayerBankAccountNumber = HouseBankAccount.Value<string?>("BankAccountID") ?? default;
+
+            JArray Item = BankData.Value<JArray>("Item");
+            if (Item.Count > 0)
+            {
+                int i = 1;
+                foreach (JToken data in Item)
+                {
+                    string TypeCode = data.Value<string>("TypeCode");
+                    if (TypeCode.Equals("127") == true)
+                    {
+                        //Get Outward Bank ID Reference
+                        NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+
+                        //Get Supplier Invoice ID
+                        NewBankItem.SINumber = data.Value<string>("ID2") ?? "";
+                        NewBankItem.Amount = data.Value<decimal>("NetAmount");
+
+                        (DateTime?, string?, string?, string?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
+
+                        NewBankItem.SIDate = SIextract.Item1;
+                        NewBankItem.PONumber = SIextract.Item2 ?? "";
+                        NewBankItem.RPONumber = SIextract.Item3 + ";" + SIextract.Item4 ?? "";
+
+                        (DateTime?, string?, string?) POextract = PurchaseOrderExtract(context, NewBankItem.PONumber);
+
+                        NewBankItem.PODate = POextract.Item1;
+                        NewBankItem.RPONumber = POextract.Item2 ?? "";
+
+                        System.Collections.Generic.Dictionary<string, string> Ref = new System.Collections.Generic.Dictionary<string, string>();
+
+                        bool? index1 = POextract.Item2.ToLower().Contains('|');
+                        //Double ID
+                        if (index1 == true)
+                        {
+                            string[] pairs = POextract.Item2.Split('|');
+                            foreach (string pair in pairs)
+                            {
+                                string[] inPair = pair.Split(";");
+                                if (inPair.Length == 2) // Ensure we have both ID and Type
+                                {
+                                    string id = inPair[0];
+                                    string type = inPair[1];
+
+                                    //Ref[id] = type; // Use the ID as the key and the Type as the value
+
+                                    if (type.Equals("Purchase Request"))
+                                    {
+                                        NewBankItem.RPODate = getPRDate(id, context);
+                                    }
+                                }
+                            }
+                        }
+                        else //SingleID
+                        {
+                            string[] singlePair = POextract.Item2.Split(';');
+                            string singleID = singlePair[0];
+                            string singleType = singlePair[1];
+                            if (singleType.Equals("Purchase Request"))
+                            {
+                                NewBankItem.RPODate = getPRDate(singleID, context);
+                            }
+                        }
+                        listItem.Add(NewBankItem);
+                    }
+                    if (i < data.Count())
+                    {
+                        NewBankItem = new OutwardBankItem();
+                    }
+                }
+
+            }
+            else
+            {
+                JArray AccountingDocument = BankData.Value<JArray>("AccountingDocument");
+            }
+
+            return (NewBankData, listItem);
+
+        }
+
+        public static (DateTime? SupplierInvoiceDate, string? PORef, string? GnSRef, string? GnSDocType) SupplierInvoiceExtract(
+            ReportContext context,
+            string SInum,
+            int retry = 3
+            )
+        {
+            bool moreFetch = true;
+            DateTime? SIdate = DateTime.MinValue;
+            string? PO = "0";
+            string? GnS = "0";
+            string? DocType = "";
+            // Get param
+            // Create BasicAuth
+            Parameters _param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Paramete
+            string urlSupplierInvoice = _param.uriAPI["NewSupplierInvoice"];
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentUrl = String.Format(urlSupplierInvoice, SInum);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentUrl, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+
+                    foreach (JObject data in resultsArray)
+                    {
+                        SIdate = data.Value<DateTime?>("TransactionDate") ?? null;
+                        //Get Purchase Order ID
+                        JToken POdata = data.Value<JToken>("PurchaseOrderReference");
+                        PO = POdata.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
+
+                        JToken Inbound = data.Value<JToken>("ConfirmedInboundDeliveryReference");
+                        if(Inbound.Count() > 0)
+                        {
+                            GnS = Inbound.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
+                            DocType = "Inbound Delivery";
+                        }
+                        else
+                        {
+                            JToken GnSData = data.Value<JToken>("GoodsAndServiceAcknowledgementReference");
+                            GnS = GnSData.FirstOrDefault().Value<JToken>("ID")?.ToString() ?? " ";
+                            DocType = "Goods and Service Acknowledgement";
+                        }
+
+                    }
+                }
+            }
+
+            return (SIdate,PO,GnS,DocType);
+
+        }
+
+        public static (DateTime? PODate, string? RPORef, string? RPODocType) PurchaseOrderExtract(
+            ReportContext context,
+            string POnum,
+            int retry = 3
+            )
+        {
+            bool moreFetch = true;
+            DateTime? POdate = DateTime.MinValue;
+            string? PO = "0";
+            string? RPO = "0";
+            string? SC = "";
+            bool? DocTypeSC = false;
+            string? PR = "";
+            bool? DocTypePR = false;
+            string? DocType = "";
+            // Get param
+            // Create BasicAuth
+            Parameters _param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Paramete
+            string urlPurchaseOrder = _param.uriAPI["NewPurchaseOrder"];
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentUrl = String.Format(urlPurchaseOrder, POnum);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentUrl, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+
+                    foreach (JObject data in resultsArray)
+                    {
+                        POdate = data.Value<DateTime?>("OrderedDateTime") ?? null;
+                        //Get Purchase Order ID
+                        JArray RefData = data.Value<JArray>("Document_Reference");
+                        
+                        foreach (JToken test in RefData)
+                        {
+                            string? TempDocType = test.Value<string>("TypeCode") ?? "";
+                            string? TempDocTypeText = test.Value<string>("TypeCodeText") ?? "";
+
+                            if (TempDocType.Equals("62"))
+                            {
+                                SC = test.Value<string>("ID") ?? "";
+                                DocTypeSC = true;
+                            }else if (TempDocType.Equals("108"))
+                            {
+                                PR = test.Value<string>("ID") ?? "";
+                                DocTypePR = true;
+                            }
+                        }
+
+                        //Assign ID and Doc Type to Variable
+                        if (DocTypePR == true && DocTypeSC == true)
+                        {
+                            RPO = PR + ";Purchase Request|" + SC + ";Shopping Cart";
+                            DocType = "Purchase Request;Shopping Cart";
+                        }
+                        else if(DocTypePR == true)
+                        {
+                            RPO = PR + ";Purchase Request";
+                            DocType = "Purchase Request";
+                        }
+                        else
+                        {
+                            RPO = SC + ";Shopping Cart";
+                            DocType = "Shopping Cart";
+                        }
+                    }
+                }
+            }
+
+            return (POdate, RPO, DocType);
+
+        }
+
+        public static DateTime? getPRDate(string? PR_ID, ReportContext context, int retry = 3)
+        {
+            bool moreFetch = true;
+            DateTime? PRdate = DateTime.MinValue;
+
+            // Get param
+            // Create BasicAuth
+            Parameters _param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Paramete
+            string urlSupplierInvoice = _param.uriAPI["NewPurchaseRequest"];
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentUrl = String.Format(urlSupplierInvoice, PR_ID);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentUrl, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+
+                    foreach (JObject data in resultsArray)
+                    {
+                        JToken Item = data.Value<JToken>("Item");
+                        PRdate = Item.FirstOrDefault().Value<DateTime?>("CreationDateTime") ?? DateTime.MinValue;
+                    }
+                }
+            }
+
+            return PRdate;
+
+        }
+
+        public static string? SyncOutwardBankToDatabase(ReportContext context, List<(OutwardBank outwardBank, List<OutwardBankItem> outwardBankItems)> BankData)
+        {
+            // Counter
+            int updateCounter = 0;
+            int additionCounter = 0;
+
+            foreach ((OutwardBank outwardBank, List<OutwardBankItem> outwardBankItems) data in BankData)
+            {
+                bool isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID));
+                bool isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
+                                                    && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+
+                //Update Data
+                if (!isUpToDate)
+                {
+                    OutwardBank existingEntry = context.OutwardBankContext.SingleOrDefault<OutwardBank>(ci => ci.OutwardTransferID == data.outwardBank.OutwardTransferID);
+                    data.outwardBank.OutwardTransferID = existingEntry.OutwardTransferID;
+
+                    //Update data for tbOutwardBank
+                    context.Entry<OutwardBank>(existingEntry).CurrentValues.SetValues(data.outwardBank);
+
+                    foreach (OutwardBankItem ItemEntry in data.outwardBankItems)
+                    {
+                        OutwardBankItem existingItemEntry = context.OutwardBankItemContext
+                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID
+                                                                     && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
+                        ItemEntry.OutwardTransferID = existingEntry.OutwardTransferID;
+
+                        context.Entry<OutwardBankItem>(existingItemEntry).CurrentValues.SetValues(ItemEntry);
+
+                    }
+                    updateCounter++;
+                }
+                //Add Data
+                else
+                {
+                    context.OutwardBankContext.Add(data.outwardBank);
+                    foreach (OutwardBankItem invoiceItemEntry in data.outwardBankItems)
+                    {
+                        context.OutwardBankItemContext.Add(invoiceItemEntry);
+                    }
+                    additionCounter++;
+                }
+            }
+
+            int rowCount = context.SaveChanges();
+            string result = additionCounter != 0 ? $"{additionCounter} Outward Bank(s) Data Added.\n" : "No Outward Bank(s) Data Added.\n";
+            result = updateCounter != 0 ? $"{result}{updateCounter} Outward Bank(s) Data Updated." : $"{result}No Outward Bank(s) Data Updated.";
             return result;
         }
     }
