@@ -124,33 +124,12 @@ namespace Report.Pages.CustomerMaster
 
             if (action == "UpdateData")
             {
-                string cntData = byDSync.UpdateCustomerMasters();
+                string cntData = byDSync.UpdateCustomerMasters(true);
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }
 
             return LocalRedirect("/CustomerMaster");
         }
-
-        public void OnPostEditCust(string? compCode) { 
-            
-            
-        
-        }
-
-        //public IActionResult OnGetCSV()
-        //{
-        //    ByDSync byDSync = new ByDSync(_context);
-
-        //    MemoryStream stream = new MemoryStream();
-
-        //    byDSync.generateCSV(stream, tanggalDariString, tanggalSampaiString, kodeCustomerString);
-        //    stream.Position = 0;
-
-        //    return File(stream, "application/octet-stream", "EFakturOut.csv");
-        //    stream.Close();
-        //    stream.Dispose();
-        //    //PLContainer.Clear();
-        //}
 
     }
 }

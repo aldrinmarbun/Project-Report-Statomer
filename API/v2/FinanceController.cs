@@ -74,7 +74,7 @@ namespace TaxIdnProject.API.v2
 
             // Calling Sync
             //SyncDeliveryNotesToFinanceDeliveryNotes
-            string syncResult = LocalSyncDeliveryNoteFinance.SyncDeliveryNotesToFinanceDeliveryNotes(this._context, this._lockService, startDateTime, endDateTime);
+            string syncResult = LocalSyncFinance.SyncDeliveryNotesToFinanceDeliveryNotes(this._context, this._lockService, startDateTime, endDateTime);
 
 
             List<F_DeliveryNote> lFDeliveryNotes = this._context.F_DeliveryNoteContext
@@ -103,7 +103,7 @@ namespace TaxIdnProject.API.v2
 
                 foreach (PatchDeliveryNoteDTO patchDeliveryNoteValue in updateFDeliveryNotes) {
                     (int statusCode, string deliveryNoteID) vResult = 
-                        LocalSyncDeliveryNoteFinance.PatchUpdateFDeliveryNote(this._context, 
+                        LocalSyncFinance.PatchUpdateFDeliveryNote(this._context, 
                             (deliveryNoteID : patchDeliveryNoteValue.DeliveryNoteID, 
                              receivedDate   : patchDeliveryNoteValue.ReceivedDate,
                              remark         : patchDeliveryNoteValue.Remark));
