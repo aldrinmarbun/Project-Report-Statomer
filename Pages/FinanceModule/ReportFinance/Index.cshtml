@@ -109,7 +109,7 @@
                         When is the Invoice Printed, from our internal system  
 
                     *@
-                    <th>Term (Days)</th>                                
+                    <th>Term</th>                                
                     @*  [UPDATEABLE P_CUSTINVOICE]
                         Will correlate to the Invoice Term, Term hd or DT   
                         [on Update by Marketing]  Try get the updated value from P_CustInvoice
@@ -223,6 +223,9 @@
 <script>
     const uGetDeliveryNoteReport = @Model.GetDeliveryNoteURL;
     const uPatchDeliveryNote = @Model.PatchDeliveryNoteURL;
+
+    const uGetInvoiceReport = @Model.GetInvoiceURL;
+    const uPatchInvoice = @Model.PatchInvoiceURL;
     
 </script>
 
