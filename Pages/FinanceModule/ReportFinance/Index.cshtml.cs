@@ -12,7 +12,8 @@ namespace TaxIdnProject.Pages.FinanceModule.ReportFinance
         public string GetDeliveryNoteURL { get; set; }
         public string PatchDeliveryNoteURL { get; set; }
 
-        public string displayCOAURL { get; set; }
+        public string GetInvoiceURL { get; set; }
+        public string PatchInvoiceURL { get; set; }
 
         public IndexModel(ReportContext context)
         {
@@ -24,6 +25,9 @@ namespace TaxIdnProject.Pages.FinanceModule.ReportFinance
             // Generate API and URL based on Request
             this.GetDeliveryNoteURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/deliverynotes/`";
             this.PatchDeliveryNoteURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/deliverynotes/`";
+            
+            this.GetInvoiceURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/invoices/`";
+            this.PatchInvoiceURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/invoices/`";
         }
     }
 }

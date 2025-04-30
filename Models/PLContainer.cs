@@ -938,10 +938,14 @@ namespace Report.Models
 		public DateTime? exchangeDate { get; set; }
 		
 		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
-		
-		
-		
-	}
+
+        public DateTime? InvoicePrintDate { get; set; }
+        // This One is MetaData
+        public DateTime? SAPLastChangeDateTime { get; set; }    // Last update by sap
+        public DateTime? LocalLastChangeDateTime { get; set; }   // Last update by our system
+
+
+    }
 
     public class CustInvoiceItem
     {

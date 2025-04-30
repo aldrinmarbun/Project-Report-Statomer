@@ -58,7 +58,25 @@ class PatchDeliveryNoteDTO {
         this.receivedDate = receivedDate;
         this.remark = remark;
     }
+}
 
+class PatchInvoicesDTO  {
+    constructor (   InvoiceNumber, 
+                    InvoiceFPPrintDate,
+                    InvoiceSentEmailDate,
+                    InvoiceConfirmedSentEmailDate,
+                    InvoiceSentLetterDate,
+                    Remark
+                ){
+        
+        this.InvoiceNumber = InvoiceNumber;
+        this.InvoiceFPPrintDate = InvoiceFPPrintDate;
+        this.InvoiceSentEmailDate = InvoiceSentEmailDate;
+        this.InvoiceConfirmedSentEmailDate = InvoiceConfirmedSentEmailDate;
+        this.InvoiceSentLetterDate = InvoiceSentLetterDate;
+        this.Remark = Remark;
+ 
+    }
 }
 
 
@@ -171,8 +189,21 @@ submitFormElm.on('click', async function (event) {
         currTableMetadata.dateStart = vDateStart;
         currTableMetadata.dateEnd = vDateEnd;
 
-        // Show last
-        fshowElement(nInvoiceTable);
+
+        console.log("in Invoice");
+        let oFetchResult = await fGetInvoiceDate(uGetInvoiceReport, vDateStart, vDateEnd);
+        if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
+            fPopulateInvoiceTableBody(nInvoiceTableBody, oFetchResult.data);
+            // Show last
+            fshowElement(nInvoiceTable);
+        } else if (oFetchResult.status == 200 && oFetchResult.data.length == 0) {
+            alert(`No Invoice Data for  [${vDateStart}] to [${vDateEnd}]`);
+        } else {
+            alert(`Something went wrong : [${oFetchResult.status}] ${oFetchResult.statusText}`);
+        }
+
+
+
     }
     else if (vLetterType === "deliverynote")
     {
@@ -192,10 +223,12 @@ submitFormElm.on('click', async function (event) {
             fPopulateDeliveryNoteTableBody(ntBodyDeliveryNote, oFetchResult.data);
             fshowElement(nDeliveyNoteTable);
         } else if (oFetchResult.status == 200 && oFetchResult.data.length == 0) {
-            alert(`No Data for  [${vDateStart}] to [${vDateEnd}]`);
+            alert(`No Delivery Note Data for  [${vDateStart}] to [${vDateEnd}]`);
         } else {
             alert(`Something went wrong : [${oFetchResult.status}] ${oFetchResult.statusText}`);
         }
+
+        
     }
 
     // Enable it again
@@ -215,7 +248,8 @@ nSaveBtn.on('click', function (event) {
     if (currTableMetadata.letterType != null) {
         //invoice  -- deliverynote
         if (currTableMetadata.letterType == "invoice") {
-            
+            let vChanged = fGetUpdatedInvoice(nInvoiceTableBody);
+            console.log(vChanged);
             
 
         } else if (currTableMetadata.letterType == "deliverynote") {
@@ -394,7 +428,7 @@ const fGetUpdatedDeliveryNote = (nTableBody) => {
             vReceivedDate = vReceivedDate == "" ? null : vReceivedDate;
 
             let vContainer = new PatchDeliveryNoteDTO(vDeliveryNoteID, vReceivedDate, vRemark);
-            console.log(vContainer);
+            //console.log(vContainer);
             results.push(vContainer);
         }
     });
@@ -408,7 +442,258 @@ const fGetUpdatedDeliveryNote = (nTableBody) => {
     END OF DeliveryNote
   ============================================================
 */
+/*
+  ============================================================
+    Invoice
+  ============================================================
+*/
+const fGetInvoiceDate = async (uInvoice, vDateStart, vDateEnd) => {
 
+    let uGetInvoiceIterval = uInvoice + `?startDate=${vDateStart}&endDate=${vDateEnd}`;
+
+    let fetchResult = new Object();
+    fetchResult.status = 0;
+    fetchResult.statusText = null;
+    fetchResult.data = null;
+
+
+    try {
+        let response = await fetch(uGetInvoiceIterval);
+        fetchResult.status = response.status;
+        fetchResult.statusText = response.statusText; 
+
+        let data = null;
+        try {
+            fetchResult.data = await response.json();
+        } catch (err){
+            console.error(`error : ${err}`);
+        }
+    }
+    catch (error) {
+        console.error(`error : ${error}`);
+    }
+    return fetchResult;
+};
+
+const fPopulateInvoiceTableBody = (nTableBody, vData) => {
+
+    //
+    fDeleteInvoiceRows(nTableBody);
+    // 
+    vData.forEach(vInvoice => {
+        try {
+            fAddInvoiceRow(nTableBody, vInvoice);
+
+        } catch (error) {
+            console.error(`[Error] ${vInvoice.invoiceNumber}, cause ${error}`)
+        }
+
+    });
+};
+
+const fAddInvoiceRow = (nTableBody, vData) => { 
+    try {
+        let trow = $('<tr></tr>');
+        
+        let invoiceNumColumn = $('<td class="invoiceNumColumn"></td>').text(vData.invoiceNumber);
+        let custNameColumn = $('<td></td>').text(vData.customerName);
+        
+
+        let invoiceDateColumn = $('<td class="invoiceDateCol"></td>')
+                    .append($(`<input class="invoiceDateInput" type="date" disabled` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceDate)}">`));    
+
+        let invoicePrintDateColumn = $('<td class="invoicePrintDateCol"></td>')
+                    .append($(`<input class="invoicePrintDateInput" type="date" disabled` 
+                            + ` value="${fTranslateAPIDate(vData.invoicePrintDate)}">`));
+
+        // Change to term name later 
+        let invoiceTermColumn = $('<td></td>').text(vData.termCode);
+
+        let invoiceDueDateColumn = $('<td class="invoiceDueDateCol"></td>')
+                    .append($(`<input class="invoiceDueDateInput" type="date" disabled` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceDueDate)}">`));
+
+        let invoiceCurrColumn = $('<td></td>').text(vData.currencyCode);
+        
+        // Reverse Excange Rate
+        let exchangeRate = (vData.exchangeRate <= 0 || vData.exchangeRate == null || vData.exchangeRate == undefined)
+                         ? 0
+                         : (1/vData.exchangeRate)
+
+        let invoiceRateColumn = $('<td></td>').text(exchangeRate);                    
+
+        let invoiceAmountColumn = $('<td></td>').text(vData.amount);
+        
+
+        // [INPUT]
+        let invoiceFPPrintDateColumn = $('<td class="invoiceFPPrintDateCol"></td>')
+                    .append($(`<input class="invoiceFPPrintDateInput" type="date"` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceFPPrintDate)}">`));
+
+        let invoiceSentEmailDateColumn = $('<td class="invoiceSentEmailDateCol"></td>')
+                    .append($(`<input class="invoiceSentEmailDateInput" type="date"` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceSentEmailDate)}">`));
+
+        let invoiceConfirmedSentEmailDateColumn = $('<td class="invoiceConfirmedSentEmailDateCol"></td>')
+                    .append($(`<input class="invoiceConfirmedSentEmailDateInput" type="date"` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceConfirmedSentEmailDate)}">`));
+
+        let invoiceSentLetterDateColumn = $('<td class="invoiceSentLetterDateCol"></td>')
+                    .append($(`<input class="invoiceSentLetterDateInput" type="date"` 
+                            + ` value="${fTranslateAPIDate(vData.invoiceSentLetterDate)}">`));
+
+        let invoiceRemarkColumn = $('<td class="invoiceRemarkCol"></td>')
+                    .append($(`<input type="text" class="invoiceRemarkInput"`
+                            + ` value="${fRemarkSafety(vData.remark)}">`));
+        
+
+
+        // CALC_Interval_INVPrint - [CALC]  ==> PHSY_CUSTSENTDate - INV_PRINTDate                    
+        let invoicePrintUntilSentColumn = $('<td class="invoicePrintUntilSentCol"></td>')
+                        .text(fCalculateIntervalinDays(
+                                $(invoicePrintDateColumn).find(".invoicePrintDateInput").val(),
+                                $(invoiceSentLetterDateColumn).find(".invoiceSentLetterDateInput").val()    
+                        ));
+        
+        // CALC_Interval_FPPrint] - [CALC] ==> FP_PrintDate - INV_PRINTDate
+        let invoiceFPUntilSentColumn = $('<td class="invoiceFPPrintUntilSentCol"></td>')
+            .text(fCalculateIntervalinDays(
+                    $(invoiceFPPrintDateColumn).find(".invoiceFPPrintDateInput").val(),
+                    $(invoiceSentLetterDateColumn).find(".invoiceSentLetterDateInput").val()    
+            ));
+
+        let invoiceIsUpdateColumn = $('<td class="colIsUpdate hidden-column"></td>').text(0);
+
+
+
+        
+        // Adding dynamic calculation
+        $(invoiceFPPrintDateColumn).find(".invoiceFPPrintDateInput").on('change', function(event) {
+            fGenericInvoiceCallbackHandler(event.target);
+            let $currRow = $(event.target).closest('td').closest('tr'); 
+
+            let vStartInvoiceFPPrintDate = $(event.target).val(); 
+            let vEndDate =  $currRow.find(".invoiceSentLetterDateColumn").find(".invoiceSentLetterDateInput").val();
+
+            fAssignIntervalText($currRow.find('.invoiceFPPrintUntilSentCol'), vStartInvoiceFPPrintDate, vEndDate);
+        });
+
+        $(invoiceSentEmailDateColumn).find(".invoiceSentEmailDateInput").on('change', function(event) {
+            fGenericInvoiceCallbackHandler(event.target);
+        });
+
+        $(invoiceConfirmedSentEmailDateColumn).find(".invoiceConfirmedSentEmailDateInput").on('change', function(event) {
+            fGenericInvoiceCallbackHandler(event.target);
+        });
+
+
+        $(invoiceSentLetterDateColumn).find(".invoiceSentLetterDateInput").on('change', function(event) {
+            fGenericInvoiceCallbackHandler(event.target);
+
+            let $currRow = $(event.target).closest('td').closest('tr'); 
+            let vStartInvoicePrintDate = $currRow.find(".invoicePrintDateCol").find(".invoicePrintDateInput").val();
+            let vStartInvoiceFPPrintDate = $currRow.find(".invoiceFPPrintDateCol").find(".invoiceFPPrintDateInput").val();
+
+            let vEndDate = $(event.target).val();   
+            
+            fAssignIntervalText($currRow.find('.invoicePrintUntilSentCol'), vStartInvoicePrintDate, vEndDate);
+            fAssignIntervalText($currRow.find('.invoiceFPPrintUntilSentCol'), vStartInvoiceFPPrintDate, vEndDate);
+
+        });
+        
+
+        // will loop couple of times at most -> 2x
+        invoiceRemarkColumn.find('.invoiceRemarkInput')
+            .on('change',null,null , function(event) {
+                fGenericInvoiceCallbackHandler(event.target);
+                $(event.target).val(fSanitizeUserInput($(event.target).val()))
+        });
+
+        trow.append(invoiceNumColumn, custNameColumn, invoiceDateColumn,  
+                    invoicePrintDateColumn, invoiceTermColumn, invoiceDueDateColumn, 
+                    invoiceCurrColumn, invoiceRateColumn, invoiceAmountColumn,
+                    invoiceFPPrintDateColumn, invoiceSentEmailDateColumn, invoiceConfirmedSentEmailDateColumn,
+                    invoiceSentLetterDateColumn,  invoicePrintUntilSentColumn,
+                    invoiceFPUntilSentColumn, invoiceRemarkColumn, invoiceIsUpdateColumn
+                );
+        nTableBody.append(trow);
+    }
+    catch (error) {
+        throw error;
+    }
+};
+
+
+const fGenericInvoiceCallbackHandler = (oEventEmmiter) => {
+    let $currRow = $(oEventEmmiter).closest('td').closest('tr');
+    $currRow.find('td.colIsUpdate').text(1);
+};
+
+const fAssignIntervalText = (nTarget, vStartDate, vEndingDate) => {
+    // Text
+    nTarget.text(fCalculateIntervalinDays(vStartDate, vEndingDate));
+};
+
+const fDeleteInvoiceRows = (nTableBody) => { 
+    // Remove EventListener
+    $(nTableBody)
+        .off('change', 'input.invoiceFPPrintDateInput')
+        .off('change', 'input.invoiceSentEmailDateInput')
+        .off('change', 'input.invoiceConfirmedSentEmailDateInput')
+        .off('change', 'input.invoiceSentLetterDateInput')
+        .off('change', 'input.invoiceRemarkInput');
+    // Remove All Rows
+    $(nTableBody).empty();
+
+};
+
+const fGetUpdatedInvoice = (nTableBody) => {
+    let results = [];
+    let $nTableBody = $(nTableBody);
+    
+    $nTableBody.find('tr').each(function (index, element) {
+
+        let $isUpdate = $(this).find('td.colIsUpdate').text().trim() == "1";
+        if ($isUpdate) {
+
+            // this.InvoiceNumber = InvoiceNumber;
+            // this.InvoiceFPPrintDate = InvoiceFPPrintDate;
+            // this.InvoiceSentEmailDate = InvoiceSentEmailDate;
+            // this.InvoiceConfirmedSentEmailDate = InvoiceConfirmedSentEmailDate;
+            // this.InvoiceSentLetterDate = InvoiceSentLetterDate;
+            // this.Remark = Remark;
+     
+
+            let vInvoiceNumber = $(this).find('td.invoiceNumColumn').text().trim();
+            let vInvoiceFPPrintDate = $(this).find('td.invoiceFPPrintDateCol')
+                                             .find('input.invoiceFPPrintDateInput').val();
+            let vInvoiceSentEmailDate = $(this).find('td.invoiceSentEmailDateCol').find('input.invoiceSentEmailDateInput').val();
+            let vInvoiceConfirmedSentEmailDate = $(this).find('td.invoiceConfirmedSentEmailDateCol')
+                                                        .find('input.invoiceConfirmedSentEmailDateInput').val();
+            let vInvoiceSentLetterDate = $(this).find('td.invoiceSentLetterDateCol')
+                                                .find('input.invoiceSentLetterDateInput').val();
+            let vRemark = $(this).find('td.invoiceRemarkCol').find('input.invoiceRemarkInput').val();
+
+            // Fix
+            vInvoiceFPPrintDate = vInvoiceFPPrintDate == "" ? null : vInvoiceFPPrintDate;
+            vInvoiceSentEmailDate = vInvoiceSentEmailDate == "" ? null : vInvoiceSentEmailDate;
+            vInvoiceConfirmedSentEmailDate = vInvoiceConfirmedSentEmailDate == "" ? null : vInvoiceConfirmedSentEmailDate;
+            vInvoiceSentLetterDate = vInvoiceSentLetterDate == "" ? null : vInvoiceSentLetterDate;
+
+
+            let vContainer = new PatchInvoicesDTO(
+                vInvoiceNumber,             vInvoiceFPPrintDate, 
+                vInvoiceSentEmailDate,      vInvoiceConfirmedSentEmailDate, 
+                vInvoiceSentLetterDate,     vRemark
+            );
+            // console.log(vContainer);
+            results.push(vContainer);
+        }
+    });
+
+    return results;
+};
 
 /*  
     ======================================================
@@ -555,6 +840,20 @@ const fFormatedDate = (vDateString) =>  {
     });
 
 }
+
+const fTranslateAPIDate = (vDateString) => {
+    return  (vDateString == null || vDateString == undefined)
+                ? ""
+                : vDateString.substring(0, vDateString.indexOf("T"));
+
+};
+
+const fRemarkSafety = (vRemark) => {
+    return (vRemark == null || vRemark == undefined)
+        ? ''
+        : fSanitizeUserInput(vRemark);
+
+};
 
 // Clearing up and reseting the page
 window.onbeforeunload = () => {

@@ -24,6 +24,19 @@ namespace TaxIdnProject.API.v2
 
         }
 
+        public class PatchInvoiceDTO { 
+        
+            public string? InvoiceNumber { get; set; }
+            public DateTime? InvoiceFPPrintDate { get; set; }
+
+            public DateTime? InvoiceSentEmailDate { get; set; }
+            public DateTime? InvoiceConfirmedSentEmailDate { get; set; }
+            public DateTime? InvoiceSentLetterDate { get; set; }
+            public string? Remark { get; set; }
+        }
+
+
+
         // Set DB Context
         private readonly ReportContext _context;
         private readonly FinanceLockService _lockService;
@@ -137,5 +150,107 @@ namespace TaxIdnProject.API.v2
                 return StatusCode(207, new { message = "Some value failed to be updated."});
             }
         }
+
+
+        /// Invoiceess
+        
+        /// <summary>
+        ///  This one for invoice
+        /// </summary>
+        /// <param name="startDate"></param>
+        /// <param name="endDate"></param>
+        /// <returns></returns>
+        [HttpGet("invoices")]
+        public IActionResult GetInvoicesByInterval(
+                            [FromQuery] string startDate = "0000-01-01",
+                            [FromQuery] string endDate = "9999-12-31")
+        {
+
+            DateTime startDateTime = DateTime.MinValue;
+            DateTime endDateTime = DateTime.MaxValue;
+
+            try
+            {
+                startDateTime = DateTime.ParseExact(startDate, "yyyy'-'MM'-'dd", null);
+                endDateTime = DateTime.ParseExact(endDate, "yyyy'-'MM'-'dd", null);
+            }
+            catch (Exception ex)
+            {
+                startDateTime = DateTime.MinValue;
+                endDateTime = DateTime.MaxValue;
+
+            }
+
+
+            if (endDateTime != DateTime.MaxValue)
+            {
+                endDateTime = endDateTime.AddDays(1);
+            }
+
+            //  Calling Sync
+            //  SyncPInvoiceToFinanceInvoices
+            string syncResult = LocalSyncFinance.SyncPInvoiceToFinanceInvoices(this._context, this._lockService, startDateTime, endDateTime);
+
+
+            List<F_CustInvoice> lFDeliveryNotes = this._context.F_CustInvoiceContext
+                                    .Where<F_CustInvoice>(fdn => fdn.InvoiceDate >= startDateTime
+                                                               && fdn.InvoiceDate < endDateTime)
+                                    .ToList()
+                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator.ToUpper(), "true".ToUpper())
+                                                               && string.Equals(fdn.ReleaseStatus, "Released"))
+                                    .ToList();
+
+            return Ok(lFDeliveryNotes);
+        }
+
+        [HttpPatch("invoices")]
+        public IActionResult PatchInvoices([FromBody] List<PatchInvoiceDTO> updateInvoices)
+        {
+
+
+            Console.WriteLine($"[{updateInvoices[0].InvoiceNumber}] - {updateInvoices[0].Remark.ToString()}");
+
+
+            List<(int statusCode, string invoiceNumber)> lUpdateResults = new List<(int statusCode, string invoiceNumber)>();
+
+            lock (this._lockService)
+            {
+
+                foreach (PatchInvoiceDTO patchInvoiceValue in updateInvoices)
+                {
+                    (int statusCode, string invoiceNumber) vResult =
+                        LocalSyncFinance.PatchUpdateFInvoice(this._context, patchInvoiceValue);
+                    lUpdateResults.Add(vResult);
+                }
+
+            }
+
+            //Console.WriteLine($"[{lUpdateResults[0].statusCode}] {lUpdateResults[0].deliveryNoteID}");
+            //return Ok($"[{lUpdateResults[0].statusCode}] {lUpdateResults[0].deliveryNoteID}");
+
+            List<int> lStatusCodes = lUpdateResults.Select<(int statusCode, string invoiceNumber), int>(s => s.statusCode)
+                .Distinct<int>()
+                .ToList();
+
+            if (lStatusCodes.Count == 0)
+            {
+                // Something is very wrong if this one is returned
+                return BadRequest(new
+                {
+                    statuscode = 400,
+                    message = "Empty Input / output"
+                });
+
+            }
+            else if (lStatusCodes.Count == 1)
+            {
+                return StatusCode(lStatusCodes[0]);
+            }
+            else
+            {
+                return StatusCode(207, new { message = "Some value failed to be updated." });
+            }
+        }
+
     }
 }
