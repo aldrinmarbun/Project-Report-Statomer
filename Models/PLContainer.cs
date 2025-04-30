@@ -769,17 +769,17 @@ namespace Report.Models
         [StringLength(128)]
         public string OutwardTransferID { get; set; }
 
-        public DateTime PostingDate { get; set; }
+        public DateTime? PostingDate { get; set; }
 
         [StringLength(256)]
-        public string Payee { get; set; }
+        public string? Payee { get; set; }
 
         [StringLength(256)]
-        public string PayeeBankAccountID { get; set; }
+        public string? PayeeBankAccountID { get; set; }
 
         [StringLength(256)]
-        public string PayerBankAccountNumber { get; set; }
-        public DateTime LastChangeDateTime {  get; set; }
+        public string? PayerBankAccountNumber { get; set; }
+        public DateTime? LastChangeDateTime {  get; set; }
     }
 
     [Table("tbOutwardBankItem")]
@@ -792,37 +792,40 @@ namespace Report.Models
         public string OutwardTransferID { get; set; }
 
         [MaxLength(64)]
-        public string CostCenterNumber { get; set; }
+        public string? CostCenterNumber { get; set; }
 
         [MaxLength(64)]
-        public string GLAccountNumber { get; set; }
+        public string? GLAccountNumber { get; set; }
+
+        [MaxLength(128)]
+        public string? GLAccountDescription {  get; set; }
 
         [MaxLength(64)]
-        public string PRNumber { get; set; }
+        public string? PRNumber { get; set; }
 
         [Column(TypeName = "datetime2(7)")]
         public DateTime? PRDate { get; set; }
 
         [MaxLength(64)]
-        public string SCNumber { get; set; }
+        public string? SCNumber { get; set; }
 
         [Column(TypeName = "datetime2(7)")]
         public DateTime? SCDate { get; set; }
 
         [MaxLength(64)]
-        public string PONumber { get; set; }
+        public string? PONumber { get; set; }
 
         [Column(TypeName = "datetime2(7)")]
         public DateTime? PODate { get; set; }
 
         [MaxLength(64)]
-        public string RPONumber { get; set; }
+        public string? RPONumber { get; set; }
 
         [Column(TypeName = "datetime2(7)")]
         public DateTime? RPODate { get; set; }
 
         [MaxLength(64)]
-        public string SINumber { get; set; }
+        public string? SINumber { get; set; }
 
         [Column(TypeName = "datetime2(7)")]
         public DateTime? SIDate { get; set; }
@@ -831,10 +834,10 @@ namespace Report.Models
         public decimal? Amount { get; set; }
 
         [MaxLength(256)]
-        public string Description { get; set; }
+        public string? Description { get; set; }
 
         [MaxLength(256)]
-        public string JsonData { get; set; }
+        public string? JsonData { get; set; }
     }
 
     // A de-normalized
