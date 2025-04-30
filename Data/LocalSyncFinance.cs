@@ -13,7 +13,7 @@ namespace TaxIdnProject.Data
     /// This class is responsible for handling the synchronization process of delivery notes within a specified date range, 
     /// ensuring data consistency through the use of locking mechanisms and database context management.
     /// </remarks>
-    public class LocalSyncDeliveryNoteFinance
+    public class LocalSyncFinance
     {
 
         /// <summary>
