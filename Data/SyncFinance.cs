@@ -501,6 +501,10 @@ namespace TaxIdnProject.Data
                     }
                     updateCounter++;
                 }
+                else if(isUpdate && isUpdate)
+                {
+
+                }
                 //Add Data
                 else
                 {

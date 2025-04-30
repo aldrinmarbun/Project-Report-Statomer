@@ -786,6 +786,8 @@ namespace Report.Models
     public class OutwardBankItem
     {
         [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
 
         [MaxLength(64)]
