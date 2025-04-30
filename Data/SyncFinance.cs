@@ -128,12 +128,40 @@ namespace TaxIdnProject.Data
 
             //Get From Business Partner
             JObject BusinessPartner = BankData.Value<JObject>("BusinessPartner");
-            JArray BusinessPartner_Common = BusinessPartner.Value<JArray>("Common");
-            //string? name = BusinessPartner_Common.Value<string?>("BusinessPartnerName").FirstOrDefault().ToString() ?? "";
-            foreach (var data in BusinessPartner_Common)
+
+            JArray? BusinessPartner_Common = BusinessPartner.Value<JArray>("Common") ?? new JArray();
+            int count_common = BusinessPartner_Common.Count();
+            foreach (JObject commonObject in BusinessPartner_Common)
             {
-                NewBankData.Payee = (BusinessPartner.Value<string?>("InternalID") ?? "") + " - " + (data.Value<string?>("BusinessPartnerName") ?? "");
+                count_common = commonObject.Count;
+                break;
             }
+
+            if (count_common > 2)
+            {
+                foreach (var data in BusinessPartner_Common)
+                {
+                    NewBankData.Payee = (BusinessPartner.Value<string?>("InternalID") ?? "") + " - " + (data.Value<string?>("BusinessPartnerName") ?? "");
+                }
+            }
+            else
+            {
+                JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
+                JArray AccountingDocumentItem = AccountingDocument.Value<JArray>("AccountingDocumentItem");
+                foreach (JToken data in AccountingDocumentItem)
+                {
+                    string DebitCreditCode = data.Value<string>("DebitCreditCode");
+                    if (DebitCreditCode.Equals("1") && (data.Value<string>("ChartOfAccountsItemCode").Equals("111299") || data.Value<string>("ChartOfAccountsItemCode").Equals("111298")))
+                    {
+                        JToken CashItem = data.Value<JToken>("CashLedgerAccountItem");
+                        NewBankData.Payee = CashItem.Value<string>("BusinessPartnerFormattedName") + " - " + AccountingDocumentItem.FirstOrDefault().Value<JToken>("currencyCode").ToString();
+                        break;
+                    }
+                }
+            }
+
+
+
 
             //Get From House Bank Account
             JObject HouseBankAccount = BankData.Value<JObject>("HouseBankAccount");
@@ -147,6 +175,7 @@ namespace TaxIdnProject.Data
                 foreach (JToken data in Item)
                 {
                     string TypeCode = data.Value<string>("TypeCode");
+                    //Only Get Supplier Invoice Type
                     if (TypeCode.Equals("127") == true)
                     {
                         //Get Outward Bank ID Reference
@@ -159,48 +188,53 @@ namespace TaxIdnProject.Data
                         (DateTime?, string?, string?, string?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
 
                         NewBankItem.SIDate = SIextract.Item1;
-                        NewBankItem.PONumber = SIextract.Item2 ?? "";
-                        NewBankItem.RPONumber = SIextract.Item3 + ";" + SIextract.Item4 ?? "";
-
-                        (DateTime?, string?, string?) POextract = PurchaseOrderExtract(context, NewBankItem.PONumber);
-
-                        NewBankItem.PODate = POextract.Item1;
-                        NewBankItem.RPONumber = POextract.Item2 ?? "";
-
-                        System.Collections.Generic.Dictionary<string, string> Ref = new System.Collections.Generic.Dictionary<string, string>();
-
-                        bool? index1 = POextract.Item2.ToLower().Contains('|');
-                        //Double ID
-                        if (index1 == true)
+                        //Check if PO ref is not empty
+                        if (!SIextract.Item2.Equals("Empty"))
                         {
-                            string[] pairs = POextract.Item2.Split('|');
-                            foreach (string pair in pairs)
+                            NewBankItem.PONumber = SIextract.Item2 ?? "";
+                            NewBankItem.RPONumber = SIextract.Item3 + ";" + SIextract.Item4 ?? "";
+
+                            (DateTime?, string?, string?) POextract = PurchaseOrderExtract(context, NewBankItem.PONumber);
+
+                            NewBankItem.PODate = POextract.Item1;
+                            NewBankItem.RPONumber = POextract.Item2 ?? "";
+
+                            System.Collections.Generic.Dictionary<string, string> Ref = new System.Collections.Generic.Dictionary<string, string>();
+
+                            bool? index1 = POextract.Item2.ToLower().Contains('|');
+                            //Double ID
+                            if (index1 == true)
                             {
-                                string[] inPair = pair.Split(";");
-                                if (inPair.Length == 2) // Ensure we have both ID and Type
+                                string[] pairs = POextract.Item2.Split('|');
+                                foreach (string pair in pairs)
                                 {
-                                    string id = inPair[0];
-                                    string type = inPair[1];
-
-                                    //Ref[id] = type; // Use the ID as the key and the Type as the value
-
-                                    if (type.Equals("Purchase Request"))
+                                    string[] inPair = pair.Split(";");
+                                    if (inPair.Length == 2) // Ensure we have both ID and Type
                                     {
-                                        NewBankItem.RPODate = getPRDate(id, context);
+                                        string id = inPair[0];
+                                        string type = inPair[1];
+
+                                        //Ref[id] = type; // Use the ID as the key and the Type as the value
+
+                                        if (type.Equals("Purchase Request"))
+                                        {
+                                            NewBankItem.RPODate = getPRDate(id, context);
+                                        }
                                     }
                                 }
                             }
-                        }
-                        else //SingleID
-                        {
-                            string[] singlePair = POextract.Item2.Split(';');
-                            string singleID = singlePair[0];
-                            string singleType = singlePair[1];
-                            if (singleType.Equals("Purchase Request"))
+                            else //SingleID
                             {
-                                NewBankItem.RPODate = getPRDate(singleID, context);
+                                string[] singlePair = POextract.Item2.Split(';');
+                                string singleID = singlePair[0];
+                                string singleType = singlePair[1];
+                                if (singleType.Equals("Purchase Request"))
+                                {
+                                    NewBankItem.RPODate = getPRDate(singleID, context);
+                                }
                             }
                         }
+
                         listItem.Add(NewBankItem);
                     }
                     if (i < data.Count())
@@ -212,7 +246,24 @@ namespace TaxIdnProject.Data
             }
             else
             {
-                JArray AccountingDocument = BankData.Value<JArray>("AccountingDocument");
+                NewBankData.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
+                JArray AccountingDocumentItem = AccountingDocument.Value<JArray>("AccountingDocumentItem");
+                foreach (JToken data in AccountingDocumentItem)
+                {
+                    string SubledgerAccountTypeCode = data.Value<string>("SubledgerAccountTypeCode");
+                    if (SubledgerAccountTypeCode.Equals("09"))
+                    {
+                        NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
+                        NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
+                        NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
+                        NewBankItem.Description = data.Value<string>("Note") ?? "";
+
+                        JToken OverHeadCostItem = data.Value<JToken>("OverheadCostLedgerAccountItem") ?? default;
+                        string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
+                        NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
+                    }
+                }
             }
 
             return (NewBankData, listItem);
@@ -258,22 +309,31 @@ namespace TaxIdnProject.Data
                     {
                         SIdate = data.Value<DateTime?>("TransactionDate") ?? null;
                         //Get Purchase Order ID
+                        //Check if PO is not exist
                         JToken POdata = data.Value<JToken>("PurchaseOrderReference");
-                        PO = POdata.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
-
-                        JToken Inbound = data.Value<JToken>("ConfirmedInboundDeliveryReference");
-                        if(Inbound.Count() > 0)
+                        if(POdata.Count() > 0)
                         {
-                            GnS = Inbound.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
-                            DocType = "Inbound Delivery";
+                            PO = POdata.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
+
+                            JToken Inbound = data.Value<JToken>("ConfirmedInboundDeliveryReference");
+                            if (Inbound.Count() > 0)
+                            {
+                                GnS = Inbound.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
+                                DocType = "Inbound Delivery";
+                            }
+                            else
+                            {
+                                JToken GnSData = data.Value<JToken>("GoodsAndServiceAcknowledgementReference");
+                                GnS = GnSData.FirstOrDefault().Value<JToken>("ID")?.ToString() ?? " ";
+                                DocType = "Goods and Service Acknowledgement";
+                            }
                         }
                         else
                         {
-                            JToken GnSData = data.Value<JToken>("GoodsAndServiceAcknowledgementReference");
-                            GnS = GnSData.FirstOrDefault().Value<JToken>("ID")?.ToString() ?? " ";
-                            DocType = "Goods and Service Acknowledgement";
+                            PO = "Empty";
+                            GnS = "Empty";
+                            DocType = "Empty";
                         }
-
                     }
                 }
             }
@@ -421,7 +481,7 @@ namespace TaxIdnProject.Data
                                                     && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
 
                 //Update Data
-                if (!isUpToDate)
+                if (isUpdate && !isUpToDate)
                 {
                     OutwardBank existingEntry = context.OutwardBankContext.SingleOrDefault<OutwardBank>(ci => ci.OutwardTransferID == data.outwardBank.OutwardTransferID);
                     data.outwardBank.OutwardTransferID = existingEntry.OutwardTransferID;
@@ -458,6 +518,51 @@ namespace TaxIdnProject.Data
             result = updateCounter != 0 ? $"{result}{updateCounter} Outward Bank(s) Data Updated." : $"{result}No Outward Bank(s) Data Updated.";
             return result;
         }
+
+        public static string? getCostCenterID(string? CostCenter_UUID, ReportContext context, int retry = 3)
+        {
+            bool moreFetch = true;
+            string? CostCenter_ID = "Empty" ?? "";
+
+            // Get param
+            // Create BasicAuth
+            Parameters _param = new Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Paramete
+            string urlCostCenter = _param.uriAPI["NewCostCenterMaster"];
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentUrl = String.Format(urlCostCenter);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentUrl, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+
+                    foreach (JObject data in resultsArray)
+                    {
+                        string UUID = data.Value<string>("UUID");
+                        if (UUID.Equals(CostCenter_UUID))
+                        {
+                            CostCenter_ID = data.Value<string>("ID") ?? "Empty";
+                        }
+                    }
+                }
+            }
+
+            return CostCenter_ID;
+
+        }
+
     }
 }
 

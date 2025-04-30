@@ -9,6 +9,9 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
 {
     public class IndexModel : PageModel
     {
+        [ViewData]
+        public string WarningMessage { get; set; }
+
         private readonly ReportContext _context;
 
         private readonly FinanceLockService _fs;
@@ -21,10 +24,10 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
 
         public List<OutwardBank> OutwardBank {  get; set; }
 
-        public void OnPostSyncData(DateTime startDate, DateTime endDate)
+        public ActionResult OnPostSyncData(DateTime startDate, DateTime endDate)
         {
-
-            SyncFinance.SyncOutwardBank(_context, startDate, endDate, _fs);
+            WarningMessage = SyncFinance.SyncOutwardBank(_context, startDate, endDate, _fs);
+            return LocalRedirect("/ReportOutwardBank");
         }
     }
 }
