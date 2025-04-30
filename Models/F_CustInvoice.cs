@@ -24,9 +24,10 @@ namespace TaxIdnProject.Models
         public DateTime?    InvoiceDueDate { get; set; }                   // Calculated using Stored Procedure
         public DateTime?    InvoicePrintDate { get; set; }
 
-        [Column(TypeName = "varchar(8)")]
+        [Column(TypeName = "varchar(128)")]
         public string?      TermCode { get; set; }
-        public int?         TermDays { get; set; }
+        [Column(TypeName = "varchar(128)")]
+        public string?      TermName { get; set; }
 
         [Column(TypeName = "varchar(32)")]
         public string?      CurrencyCode { get; set; }
@@ -43,7 +44,7 @@ namespace TaxIdnProject.Models
 
         public DateTime? InvoiceSentEmailDate { get; set; }
         public DateTime? InvoiceConfirmedSentEmailDate { get; set; }
-        public DateTime? InvoiceSentLetterDateTime { get; set; }
+        public DateTime? InvoiceSentLetterDate { get; set; }
 
         [Column(TypeName = "varchar(MAX)")]
         public string? Remark { get; set; }
