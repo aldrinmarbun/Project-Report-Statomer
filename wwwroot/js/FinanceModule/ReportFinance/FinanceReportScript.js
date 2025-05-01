@@ -2,11 +2,14 @@
   ============================================================
   ChangeLog FinanceReportScript.js
   ============================================================
+  v1.0.3 (2025-04-30) [linkv12]
+  - ✨ feat : Add Invoice function to Finance Report
+                InvoiceDTO and GetInvoices
   
-  v1.0.0 (2025-04-23) [linkv12]
-  - Initial release.
-  - ✨ feat : Fetching F_DeliveryNote data from internal API
-
+  v1.0.2 (2025-04-25) [linkv12]
+  - 🐛 fixed: Update delivery note can't be done on 
+                empty receivedDate
+  
   v1.0.1 (2025-04-25) [linkv12]
   - ✨ feat : Dynamically populate deliveryNoteTable
   - 🐛 fixed: ntBodyDeliveryNote select the correct tbody now
@@ -26,10 +29,11 @@
   - ✨ feat : Add Header for clarity on which data 
                 to be saved or exported
   - 🦺 saft : Add input sanitation for remark Delivery Note
-  
-  v1.0.2 (2025-04-25) [linkv12]
-  - 🐛 fixed: Update delivery note can't be done on 
-                empty receivedDate
+
+  v1.0.0 (2025-04-23) [linkv12]
+  - Initial release.
+  - ✨ feat : Fetching F_DeliveryNote data from internal API
+
   ============================================================
 */
 
@@ -38,10 +42,10 @@
   TODO List
   ============================================================
   
-  1. 🚧 WIP  : Invoice part of Financial Report
+  1. 🚧 WIP  : Implement Patch Invoice functionality
   2. 🚧 WIP  : Export button functionality
   3. 🚧 WIP  : [Optional?] Filter to table
-  3. 🚧 WIP  : [Optional?] Order table content
+  4. 🚧 WIP  : [Optional?] Order table content
 
   ============================================================
 */
@@ -623,7 +627,6 @@ const fAddInvoiceRow = (nTableBody, vData) => {
         throw error;
     }
 };
-
 
 const fGenericInvoiceCallbackHandler = (oEventEmmiter) => {
     let $currRow = $(oEventEmmiter).closest('td').closest('tr');
