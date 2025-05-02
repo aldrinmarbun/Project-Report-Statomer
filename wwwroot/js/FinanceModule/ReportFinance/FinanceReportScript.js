@@ -2,6 +2,13 @@
   ============================================================
   ChangeLog FinanceReportScript.js
   ============================================================
+
+  v1.0.4 (2025-05-02) [linkv12]
+  - ✨ feat : Implement Invoice Update using 
+                patch to Finance Report
+  - 💄 ui    : Improve Finance Report Invoice
+                now use proper number format
+
   v1.0.3 (2025-04-30) [linkv12]
   - ✨ feat : Add Invoice function to Finance Report
                 InvoiceDTO and GetInvoices
@@ -42,10 +49,9 @@
   TODO List
   ============================================================
   
-  1. 🚧 WIP  : Implement Patch Invoice functionality
-  2. 🚧 WIP  : Export button functionality
-  3. 🚧 WIP  : [Optional?] Filter to table
-  4. 🚧 WIP  : [Optional?] Order table content
+  1. 🚧 WIP  : Export button functionality [20% Done]
+  2. 🚧 WIP  : [Optional?] Filter to table
+  3. 🚧 WIP  : [Optional?] Order table content
 
   ============================================================
 */
@@ -253,8 +259,9 @@ nSaveBtn.on('click', function (event) {
         //invoice  -- deliverynote
         if (currTableMetadata.letterType == "invoice") {
             let vChanged = fGetUpdatedInvoice(nInvoiceTableBody);
+
             console.log(vChanged);
-            
+            fPatchData(uPatchInvoice, vChanged);
 
         } else if (currTableMetadata.letterType == "deliverynote") {
             
@@ -497,6 +504,8 @@ const fPopulateInvoiceTableBody = (nTableBody, vData) => {
 
 const fAddInvoiceRow = (nTableBody, vData) => { 
     try {
+
+        let vNumFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
         let trow = $('<tr></tr>');
         
         let invoiceNumColumn = $('<td class="invoiceNumColumn"></td>').text(vData.invoiceNumber);
@@ -522,12 +531,12 @@ const fAddInvoiceRow = (nTableBody, vData) => {
         
         // Reverse Excange Rate
         let exchangeRate = (vData.exchangeRate <= 0 || vData.exchangeRate == null || vData.exchangeRate == undefined)
-                         ? 0
-                         : (1/vData.exchangeRate)
+                         ? vNumFormat.format(0)
+                         : vNumFormat.format(parseFloat((1/vData.exchangeRate)));
 
         let invoiceRateColumn = $('<td></td>').text(exchangeRate);                    
 
-        let invoiceAmountColumn = $('<td></td>').text(vData.amount);
+        let invoiceAmountColumn = $('<td style="text-align: right;"></td>').text(vNumFormat.format(parseFloat(vData.amount)));
         
 
         // [INPUT]
@@ -697,6 +706,30 @@ const fGetUpdatedInvoice = (nTableBody) => {
 
     return results;
 };
+
+/*  
+    ======================================================
+        Export Report
+    ======================================================
+*/  
+$('#exportFinRptBtn').on('click', function(event) {
+    // Disable Button
+    fToggleButtonAvailability(event.target);
+    // Exporting
+
+    let vExportVariable = {
+        dateStart:      $('#dReportStart').val(),
+        dateEnd:        $('#dReportEnd').val(),
+        letterType:     $('#selectIntervalType').val(),
+        paymentStatus:  $('#selectPaymentStatus').val()
+    }
+
+    
+
+    console.log(vExportVariable);
+    // Enable it again
+    fToggleButtonAvailability(event.target);
+});
 
 /*  
     ======================================================
