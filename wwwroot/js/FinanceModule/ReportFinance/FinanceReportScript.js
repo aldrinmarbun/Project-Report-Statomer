@@ -6,6 +6,7 @@
   v1.0.5 (2025-05-05) [linkv12]
   - 🐛 fixed: on Change FP Print Date not
                 behaving properly, typo on class name
+  - ♻️ ref  : remove Export button
 
   v1.0.4 (2025-05-02) [linkv12]
   - ✨ feat : Implement Invoice Update using 
@@ -53,9 +54,11 @@
   TODO List
   ============================================================
   
-  1. 🚧 WIP  : Export button functionality [20% Done]
-  2. 🚧 WIP  : [Optional?] Filter to table
-  3. 🚧 WIP  : [Optional?] Order table content
+  1. 🚧 WIP  : Filter to table on Customer Name and Invoice No.
+            Invoice No.         Cust. Name
+            [           ]       [             ]     [Filter] [Clear Filter] 
+                                                             <only when there is actualy filter>
+  2. 🚧 WIP  : [Optional?] Order table content
 
   ============================================================
 */
@@ -112,12 +115,6 @@ const letterTypeElm = $("#letterType");
 const dateStartElm = $("#dateStart");
 const dateEndElm = $("#dateEnd");
 
-
-// Report
-//  dReportStart
-const dExptReportStart = $("#dReportStart");
-const dExptReportEnd = $("#dReportStart");
-
 const defDateStart = dateStartElm.val();
 const defDateEnd = dateEndElm.val();
 
@@ -161,16 +158,6 @@ dateStartElm.on('change', function () {
     dateEndElm.attr('min', dateStartElm.val());
 });
 
-dExptReportStart.on('change', function(){
-    let vDateStart = new Date(dExptReportStart.val());
-    let vDateEnd = new Date(dExptReportEnd.val());
-
-    if (vDateEnd < vDateStart) {
-        dExptReportEnd.val(dExptReportStart.val());
-    }
-
-    dExptReportEnd.attr('min', dExptReportStart.val());    
-});
 
 submitFormElm.on('click', async function (event) {
 
@@ -717,29 +704,6 @@ const fGetUpdatedInvoice = (nTableBody) => {
     return results;
 };
 
-/*  
-    ======================================================
-        Export Report
-    ======================================================
-*/  
-$('#exportFinRptBtn').on('click', function(event) {
-    // Disable Button
-    fToggleButtonAvailability(event.target);
-    // Exporting
-
-    let vExportVariable = {
-        dateStart:      $('#dReportStart').val(),
-        dateEnd:        $('#dReportEnd').val(),
-        letterType:     $('#selectIntervalType').val(),
-        paymentStatus:  $('#selectPaymentStatus').val()
-    }
-
-    
-
-    console.log(vExportVariable);
-    // Enable it again
-    fToggleButtonAvailability(event.target);
-});
 
 /*  
     ======================================================
@@ -867,10 +831,6 @@ const fResetPage = () => {
     dateStartElm.val(defDateStart);
     dateEndElm.val(defDateEnd);
     dateEndElm.attr('min', dateStartElm.val());
-
-    dExptReportStart.val(defDateStart);
-    dExptReportEnd.val(defDateEnd);
-    dExptReportEnd.attr('min', dExptReportStart.val());
 
 };
 
