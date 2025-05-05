@@ -1,4 +1,5 @@
-﻿using MessagePack.Formatters;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using MessagePack.Formatters;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Newtonsoft.Json.Linq;
 using Report.Data;
@@ -169,6 +170,7 @@ namespace TaxIdnProject.Data
             NewBankData.PayerBankAccountNumber = HouseBankAccount.Value<string?>("BankAccountID") ?? default;
 
             JArray Item = BankData.Value<JArray>("Item");
+            //For Suuplier Invoice Reference
             if (Item.Count > 0)
             {
                 int i = 1;
@@ -218,7 +220,14 @@ namespace TaxIdnProject.Data
 
                                         if (type.Equals("Purchase Request"))
                                         {
-                                            NewBankItem.RPODate = getPRDate(id, context);
+                                            DateTime? PRDate = getPRDate(id, context);
+                                            NewBankItem.RPODate = PRDate;
+                                            NewBankItem.PRNumber = id;
+                                            NewBankItem.PRDate = PRDate;
+                                        }
+                                        else if(type.Equals("Shopping Cart"))
+                                        {
+                                            NewBankItem.SCNumber = id;
                                         }
                                     }
                                 }
@@ -230,9 +239,21 @@ namespace TaxIdnProject.Data
                                 string singleType = singlePair[1];
                                 if (singleType.Equals("Purchase Request"))
                                 {
-                                    NewBankItem.RPODate = getPRDate(singleID, context);
+                                    DateTime? PRDate = getPRDate(singleID, context);
+                                    NewBankItem.RPODate = PRDate;
+                                    NewBankItem.PRNumber = singleID;
+                                    NewBankItem.PRDate = PRDate;
+                                }else if (singleType.Equals("Shopping Cart"))
+                                {
+                                    NewBankItem.SCNumber = singleID;
                                 }
                             }
+                        }
+                        //If Purchase Order Reference is empty, get the invoice description
+                        else if(SIextract.Item4.Equals("Invoice Description"))
+                        {
+                            //If PO ID is empty
+                            NewBankItem.Description = SIextract.Item3;
                         }
 
                         listItem.Add(NewBankItem);
@@ -240,20 +261,23 @@ namespace TaxIdnProject.Data
                     if (i < data.Count())
                     {
                         NewBankItem = new OutwardBankItem();
+                        i += 1;
                     }
                 }
 
             }
-            else
+            else //For GL Account Reference
             {
-                NewBankData.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
                 JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
                 JArray AccountingDocumentItem = AccountingDocument.Value<JArray>("AccountingDocumentItem");
                 foreach (JToken data in AccountingDocumentItem)
                 {
+                    
                     string SubledgerAccountTypeCode = data.Value<string>("SubledgerAccountTypeCode");
+                    //Get Only Cost Center Sub Ledger
                     if (SubledgerAccountTypeCode.Equals("09"))
                     {
+                        NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
                         NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
                         NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
                         NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
@@ -262,8 +286,13 @@ namespace TaxIdnProject.Data
                         JToken OverHeadCostItem = data.Value<JToken>("OverheadCostLedgerAccountItem") ?? default;
                         string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
                         NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
+
+                        listItem.Add(NewBankItem);
+
+                        NewBankItem = new OutwardBankItem();
                     }
                 }
+                
             }
 
             return (NewBankData, listItem);
@@ -328,12 +357,15 @@ namespace TaxIdnProject.Data
                                 DocType = "Goods and Service Acknowledgement";
                             }
                         }
-                        else
+                        else//Scenario if Purchase Order is empty
                         {
                             PO = "Empty";
-                            GnS = "Empty";
-                            DocType = "Empty";
+                            GnS = data.Value<string?>("InvoiceDescription") ?? null;
+                            DocType = "Invoice Description";
                         }
+
+                        
+
                     }
                 }
             }
@@ -427,7 +459,10 @@ namespace TaxIdnProject.Data
 
         }
 
-        public static DateTime? getPRDate(string? PR_ID, ReportContext context, int retry = 3)
+        public static DateTime? getPRDate(
+            string? PR_ID, 
+            ReportContext context, 
+            int retry = 3)
         {
             bool moreFetch = true;
             DateTime? PRdate = DateTime.MinValue;
@@ -468,7 +503,10 @@ namespace TaxIdnProject.Data
 
         }
 
-        public static string? SyncOutwardBankToDatabase(ReportContext context, List<(OutwardBank outwardBank, List<OutwardBankItem> outwardBankItems)> BankData)
+        public static string? SyncOutwardBankToDatabase(
+            ReportContext context, 
+            List<(OutwardBank outwardBank, 
+                List<OutwardBankItem> outwardBankItems)> BankData)
         {
             // Counter
             int updateCounter = 0;
@@ -523,7 +561,9 @@ namespace TaxIdnProject.Data
             return result;
         }
 
-        public static string? getCostCenterID(string? CostCenter_UUID, ReportContext context, int retry = 3)
+        public static string? getCostCenterID(string? CostCenter_UUID, 
+            ReportContext context, 
+            int retry = 3)
         {
             bool moreFetch = true;
             string? CostCenter_ID = "Empty" ?? "";

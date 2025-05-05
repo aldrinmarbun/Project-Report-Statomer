@@ -27,7 +27,7 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
         public ActionResult OnPostSyncData(DateTime startDate, DateTime endDate)
         {
             WarningMessage = SyncFinance.SyncOutwardBank(_context, startDate, endDate, _fs);
-            return LocalRedirect("/ReportOutwardBank");
+            return LocalRedirect("/Finance/ReportOutwardBank");
         }
     }
 }

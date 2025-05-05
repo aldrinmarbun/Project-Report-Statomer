@@ -97,7 +97,8 @@ namespace Report.Miscs
             uriAPI["GoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$select=ID,Date&$filter=ID eq {0}";
             uriAPI["NewSupplierInvoice"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?" +
                 "$format=json&$expand=PurchaseOrderReference,ConfirmedInboundDeliveryReference,ExternalReference,GoodsAndServiceAcknowledgementReference&" +
-                "$filter=TypeCode eq '004' and LifeCycleStatusCode eq '12' and ID eq '{0}'&$select=TransactionDate,PurchaseOrderReference/ID,GoodsAndServiceAcknowledgementReference/ID,ConfirmedInboundDeliveryReference/ID";
+                "$filter=TypeCode eq '004' and LifeCycleStatusCode eq '12' and ID eq '{0}'&" +
+                "$select=TransactionDate,PurchaseOrderReference/ID,GoodsAndServiceAcknowledgementReference/ID,ConfirmedInboundDeliveryReference/ID,InvoiceDescription";
 
             uriAPI["NewPurchaseOrder"] = customWorkcenterURI + "khpurchaseorder/PurchaseOrderCollection?$format=json&$expand=PR_Reference,Document_Reference" +
                                         "&$filter=ID eq '{0}'" +
