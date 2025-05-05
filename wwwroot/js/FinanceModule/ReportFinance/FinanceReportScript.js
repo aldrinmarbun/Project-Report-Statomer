@@ -3,6 +3,10 @@
   ChangeLog FinanceReportScript.js
   ============================================================
 
+  v1.0.5 (2025-05-05) [linkv12]
+  - 🐛 fixed: on Change FP Print Date not
+                behaving properly, typo on class name
+
   v1.0.4 (2025-05-02) [linkv12]
   - ✨ feat : Implement Invoice Update using 
                 patch to Finance Report
@@ -505,7 +509,8 @@ const fPopulateInvoiceTableBody = (nTableBody, vData) => {
 const fAddInvoiceRow = (nTableBody, vData) => { 
     try {
 
-        let vNumFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2, minimumFractionDigits: 2 });
+        let vNumFormat = new Intl.NumberFormat("de-DE", 
+                { maximumFractionDigits: 2, minimumFractionDigits: 2 });
         let trow = $('<tr></tr>');
         
         let invoiceNumColumn = $('<td class="invoiceNumColumn"></td>').text(vData.invoiceNumber);
@@ -582,14 +587,19 @@ const fAddInvoiceRow = (nTableBody, vData) => {
 
         
         // Adding dynamic calculation
+        // console.log($(invoiceFPPrintDateColumn));
         $(invoiceFPPrintDateColumn).find(".invoiceFPPrintDateInput").on('change', function(event) {
+
+            // console.log("On Change FP Print Date");
             fGenericInvoiceCallbackHandler(event.target);
             let $currRow = $(event.target).closest('td').closest('tr'); 
 
             let vStartInvoiceFPPrintDate = $(event.target).val(); 
-            let vEndDate =  $currRow.find(".invoiceSentLetterDateColumn").find(".invoiceSentLetterDateInput").val();
+            let vEndDate = $currRow.find(".invoiceSentLetterDateCol").find(".invoiceSentLetterDateInput").val();
 
-            fAssignIntervalText($currRow.find('.invoiceFPPrintUntilSentCol'), vStartInvoiceFPPrintDate, vEndDate);
+            // console.log(vStartInvoiceFPPrintDate, vEndDate);
+            fAssignIntervalText($currRow.find('.invoiceFPPrintUntilSentCol'), 
+                vStartInvoiceFPPrintDate, vEndDate);
         });
 
         $(invoiceSentEmailDateColumn).find(".invoiceSentEmailDateInput").on('change', function(event) {
