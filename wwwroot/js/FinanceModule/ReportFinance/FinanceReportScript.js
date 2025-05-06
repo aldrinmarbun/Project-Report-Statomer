@@ -3,6 +3,9 @@
   ChangeLog FinanceReportScript.js
   ============================================================
 
+  v1.0.6 (2025-05-06) [linkv12]
+  - ✨ feat : Filter to table on Customer Name and Invoice No.
+                Now Implemented properly
   v1.0.5 (2025-05-05) [linkv12]
   - 🐛 fixed: on Change FP Print Date not
                 behaving properly, typo on class name
@@ -54,11 +57,7 @@
   TODO List
   ============================================================
   
-  1. 🚧 WIP  : Filter to table on Customer Name and Invoice No.
-            Invoice No.         Cust. Name
-            [           ]       [             ]     [Filter] [Clear Filter] 
-                                                             <only when there is actualy filter>
-  2. 🚧 WIP  : [Optional?] Order table content
+  1. 🚧 WIP  : [Optional?] Order table content
 
   ============================================================
 */
