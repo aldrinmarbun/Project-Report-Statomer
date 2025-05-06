@@ -98,7 +98,9 @@ namespace TaxIdnProject.API.v2
                                                                && string.Equals(fdn.ReleaseStatusText, "Released"))
                                     .ToList();
 
-            return Ok(lFDeliveryNotes);
+            List<GetFDeliveryNoteViewDTO> lViewFDeliveryNote = lFDeliveryNotes.Select<F_DeliveryNote, GetFDeliveryNoteViewDTO>(fdn => { return new GetFDeliveryNoteViewDTO(fdn); }).ToList();
+
+            return Ok(lViewFDeliveryNote);
         }
 
 
@@ -155,7 +157,7 @@ namespace TaxIdnProject.API.v2
         /// Invoiceess
         
         /// <summary>
-        ///  This one for invoice
+        ///  This one for invoice will return a GetFInvoiceViewDTO
         /// </summary>
         /// <param name="startDate"></param>
         /// <param name="endDate"></param>
@@ -192,7 +194,7 @@ namespace TaxIdnProject.API.v2
             string syncResult = LocalSyncFinance.SyncPInvoiceToFinanceInvoices(this._context, this._lockService, startDateTime, endDateTime);
 
 
-            List<F_CustInvoice> lFDeliveryNotes = this._context.F_CustInvoiceContext
+            List<F_CustInvoice> lFInvoices = this._context.F_CustInvoiceContext
                                     .Where<F_CustInvoice>(fdn => fdn.InvoiceDate >= startDateTime
                                                                && fdn.InvoiceDate < endDateTime)
                                     .ToList()
@@ -200,7 +202,10 @@ namespace TaxIdnProject.API.v2
                                                                && string.Equals(fdn.ReleaseStatus, "Released"))
                                     .ToList();
 
-            return Ok(lFDeliveryNotes);
+            List<GetFInvoiceViewDTO> lViewFInvoices = lFInvoices.Select<F_CustInvoice, GetFInvoiceViewDTO>(fc => { return new GetFInvoiceViewDTO(fc); }).ToList();
+
+
+            return Ok(lViewFInvoices);
         }
 
         [HttpPatch("invoices")]

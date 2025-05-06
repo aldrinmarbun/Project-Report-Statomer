@@ -46,7 +46,20 @@ namespace TaxIdnProject.Data
                                             && dn.AP_StartDateTime < endDate)
                     .ToList();
 
-                lFDeliveryNotes = lDeliveryNotes.Select(dn => { return ParseDeliveryNote(dn); }).ToList();
+                lFDeliveryNotes = lDeliveryNotes.Select(dn => {
+
+                    List<P_CustInvoiceItem> tempInvoiceItem = context.P_InvoiceItemContext
+                                .Where<P_CustInvoiceItem>(pcii => pcii.DeliveryNoteID == dn.NoteID).ToList();
+                    string? InvoiceID = tempInvoiceItem.Count == 0 
+                                      ? null 
+                                      : tempInvoiceItem.Select<P_CustInvoiceItem, string?>(p => p.InvoiceID).Distinct().Count() > 1
+                                            ? tempInvoiceItem.First<P_CustInvoiceItem>().InvoiceID
+                                            : tempInvoiceItem.First<P_CustInvoiceItem>().InvoiceID;
+
+
+                    return ParseDeliveryNote(dn, InvoiceID); 
+                    
+                    }).ToList();
                 result = SyncFDeliveryNoteToDatabase(context, lFDeliveryNotes);
             }
 
@@ -57,15 +70,17 @@ namespace TaxIdnProject.Data
         /// Parses a <see cref="DeliveryNote"/> object and converts it into an <see cref="F_DeliveryNote"/> object.
         /// </summary>
         /// <param name="deliveryNoteEntry">The <see cref="DeliveryNote"/> object to be parsed.</param>
+        /// <param name="InvoiceID">The InvoiceID of the delivery Note object to be parsed.</param>
         /// <returns>
         /// A populated <see cref="F_DeliveryNote"/> object containing the mapped data from the input.
         /// </returns>
-        public static F_DeliveryNote ParseDeliveryNote(DeliveryNote deliveryNoteEntry)
+        public static F_DeliveryNote ParseDeliveryNote(DeliveryNote deliveryNoteEntry, string? InvoiceID)
         {
 
             F_DeliveryNote fDeliveryNote = new F_DeliveryNote();
 
             fDeliveryNote.DeliveryNoteID = deliveryNoteEntry.NoteID;
+            fDeliveryNote.InvoiceID = InvoiceID;
 
             fDeliveryNote.CustomerCode = deliveryNoteEntry.PRP_PartyID;
             fDeliveryNote.CustomerName = deliveryNoteEntry.PRPName_FormattedName;
@@ -118,9 +133,11 @@ namespace TaxIdnProject.Data
 
                     fDNoteEntry.ID = existingEntry.ID;
                     fDNoteEntry.ReceiveDate = existingEntry.ReceiveDate;
+                    fDNoteEntry.InvoiceID = existingEntry.InvoiceID;
 
                     fDNoteEntry.DeliveryInterval = calculateDateInterval(fDNoteEntry.DeliveryDate, fDNoteEntry.ReceiveDate);
                     fDNoteEntry.Remark = existingEntry.Remark;
+                    fDNoteEntry._metadata = existingEntry._metadata;
 
                     context.Entry<F_DeliveryNote>(existingEntry).CurrentValues.SetValues(fDNoteEntry);
 
@@ -134,10 +151,12 @@ namespace TaxIdnProject.Data
                         .Single<F_DeliveryNote>(fdn => string.Equals(fdn.DeliveryNoteID, fDNoteEntry.DeliveryNoteID));
 
                     fDNoteEntry.ID = existingEntry.ID;
+                    fDNoteEntry.InvoiceID = existingEntry.InvoiceID;
 
                     fDNoteEntry.ReceiveDate = existingEntry.ReceiveDate;
                     fDNoteEntry.Remark = existingEntry.Remark;
                     fDNoteEntry.DeliveryInterval = existingEntry.DeliveryInterval;
+                    fDNoteEntry._metadata = existingEntry._metadata;
                 }
                 // is Needed to be added to db
                 else if (!isUpdate) 
@@ -245,7 +264,7 @@ namespace TaxIdnProject.Data
             vFCustInvoice.InvoicePrintDate = null;
 
             vFCustInvoice.TermCode = pPCustInvoice.TermCode;
-            //vFCustInvoice.TermDays = pPCustInvoice.Term  //--> Might Reffer to tbPay - something
+            vFCustInvoice.TermName = pPCustInvoice.TermName;  //--> Term Name show on hover in the text
 
             vFCustInvoice.CurrencyCode = pPCustInvoice.CurrencyCode;
             vFCustInvoice.ExchangeRate = pPCustInvoice.exchangeRate;
@@ -265,8 +284,8 @@ namespace TaxIdnProject.Data
             vFCustInvoice.ReleaseStatusCode = pPCustInvoice.StatusCode;
             vFCustInvoice.ReleaseStatus = pPCustInvoice.Status;
 
-
             vFCustInvoice.fgPrint = null;
+            
 
 
 
@@ -320,8 +339,10 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
-                    fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
-                    fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
+                    fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
+                    fInvoiceEntry._metadata = existingEntry._metadata;
+                    //fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
+                    //fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
 
 
                     fInvoiceEntry.Remark = existingEntry.Remark;
@@ -344,8 +365,10 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
-                    fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
-                    fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
+                    fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
+                    fInvoiceEntry._metadata = existingEntry._metadata;
+                    //fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
+                    //fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
 
                     fInvoiceEntry.Remark = existingEntry.Remark;
                 }
