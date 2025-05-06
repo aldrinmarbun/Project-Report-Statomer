@@ -67,9 +67,29 @@
                 <button class="inline-btn-sp" id="saveBtn">Save</button>
             </div> 
         </div>
-
     </div>
-
+    <div style="display:flex; flex-direction:row;">
+        <div style="width:70%;">
+            <form class="inline-form">
+                <div>
+                    <span>Invoice No.</span> <br>
+                    <input type="text" id="invoiceNoFilter" value="" placeholder=" Invoice No. ex: 4341">
+                </div>
+                <div>
+                    <span>Customer Name</span> <br>
+                    <input type="text" id="custNameFilter" value="" placeholder=" Customer Name ex: Matahari">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitFilter" value=" Filter " class="inline-btn-sp">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitClearFilter" value=" Clear Filter " class="inline-btn-sp">
+                </div>
+            </form>        
+        </div>
+    </div>
 
     <div class="div-table" >
 
@@ -77,8 +97,8 @@
         <table class="data-table hidden" id="deliveryNoteTable">
             <thead>
                 <tr>
-                    <th>Delivery Note <br>No.</th>
-                    <th>Customer Code</th>
+                    <th>Delivery <br>Note No.</th>
+                    <th>Invoice No.</th>
                     <th>Customer Name</th>
                     <th>Delivery Date</th>
                     <th>Transporter</th>
@@ -122,7 +142,7 @@
                         When the Invoice is Due, calculated the same as updataeable value in P_CustInvoice
                     *@
                     <th>Curr</th>
-                    <th>Rate</th> 
+                    <th class="hidden-column">Rate</th> 
                     @*Exchange Rate*@
                     <th>Amount Invoice</th> @* Amount payable in the Invoice*@ 
                     <th>FP Print Date</th> 
@@ -161,7 +181,7 @@
                         Type            : [CALC] ==> FP_PrintDate - INV_PRINTDate
                         Desc            : When is the Physical Invoice sent to the customer
                     *@
-                    <th>Remark</th>
+                    <th style="min-width: 100px;">Remark</th>
                     <th class="hidden-column">
                         isUpdated
                     </th>

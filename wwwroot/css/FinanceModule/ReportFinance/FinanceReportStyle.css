@@ -127,6 +127,7 @@
         margin: 0;
         outline: none;
         appearance: none;
+        min-width: 200px;
     }
 
 
@@ -134,6 +135,10 @@
     padding: 0%;
 }
 .hidden-column {
+    display: none;
+}
+
+.hidden-row {
     display: none;
 }
 

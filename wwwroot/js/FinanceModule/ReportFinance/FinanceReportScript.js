@@ -135,7 +135,10 @@ const nDescriptionInterval = $('#formatedDateHeader');
 
 const nSaveBtn = $("#saveBtn");
 
-
+let currFilterMetaData = {
+    invoiceNo:  "",
+    custName:   ""
+}
 
 let currTableMetadata = {
     letterType: null,
@@ -166,12 +169,13 @@ submitFormElm.on('click', async function (event) {
     fToggleButtonAvailability(event.target);
     // Date --> YYYY-MM-DD
     
-    console.log("lets gooooo.");
+    //console.log("lets gooooo.");
     let vLetterType = letterTypeElm.val();
     let vDateStart = dateStartElm.val();
     let vDateEnd = dateEndElm.val();
 
 
+    $("#submitClearFilter").click();
     // Hide header and table
     fHideOnSaveBtnClick();
     
@@ -191,7 +195,7 @@ submitFormElm.on('click', async function (event) {
         currTableMetadata.dateEnd = vDateEnd;
 
 
-        console.log("in Invoice");
+        //console.log("in Invoice");
         let oFetchResult = await fGetInvoiceDate(uGetInvoiceReport, vDateStart, vDateEnd);
         if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
             fPopulateInvoiceTableBody(nInvoiceTableBody, oFetchResult.data);
@@ -217,7 +221,7 @@ submitFormElm.on('click', async function (event) {
         currTableMetadata.dateStart = vDateStart;
         currTableMetadata.dateEnd = vDateEnd;
 
-        console.log("inDelive Note");
+        //console.log("inDelive Note");
         let oFetchResult = await fGetDeliveryNoteDate(uGetDeliveryNoteReport, vDateStart, vDateEnd);
         //console.log(oFetchResult);
         if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
@@ -251,7 +255,7 @@ nSaveBtn.on('click', function (event) {
         if (currTableMetadata.letterType == "invoice") {
             let vChanged = fGetUpdatedInvoice(nInvoiceTableBody);
 
-            console.log(vChanged);
+            //console.log(vChanged);
             fPatchData(uPatchInvoice, vChanged);
 
         } else if (currTableMetadata.letterType == "deliverynote") {
@@ -321,8 +325,8 @@ const fAddDeliveyNoteRow = (nTableBody, vData) => {
     try {
         let trow = $('<tr></tr>');
         
-        let custCode = $('<td></td>').text(vData.customerCode);
-        let custName = $('<td></td>').text(vData.customerName);
+        let custCode = $('<td class="invoiceNumColumn"></td>').text(vData.invoiceID);
+        let custName = $('<td class="customerNameColumn"></td>').text(vData.customerName);
         let delivNoteNo = $('<td class="deliveryNoteNum"></td>').text(vData.deliveryNoteID);
 
         
@@ -339,7 +343,12 @@ const fAddDeliveyNoteRow = (nTableBody, vData) => {
         deliveryDateColumn.append(deliveryDateInput); 
 
 
-        let transporterCode = $('<td></td>').text(vData.transporterCode);
+        let transporterCode = $('<td></td>').text(
+            (typeof vData.transporterCode !== 'string' || !vData.transporterCode ) 
+            ? '' 
+            : vData.transporterCode.substring(0,3)
+        
+        );
         
         let vReceivedDateString = vData.receiveDate;
         vReceivedDateString = vReceivedDateString == null || vReceivedDateString == undefined
@@ -501,7 +510,7 @@ const fAddInvoiceRow = (nTableBody, vData) => {
         let trow = $('<tr></tr>');
         
         let invoiceNumColumn = $('<td class="invoiceNumColumn"></td>').text(vData.invoiceNumber);
-        let custNameColumn = $('<td></td>').text(vData.customerName);
+        let custNameColumn = $('<td class="customerNameColumn"></td>').text(vData.customerName);
         
 
         let invoiceDateColumn = $('<td class="invoiceDateCol"></td>')
@@ -513,7 +522,7 @@ const fAddInvoiceRow = (nTableBody, vData) => {
                             + ` value="${fTranslateAPIDate(vData.invoicePrintDate)}">`));
 
         // Change to term name later 
-        let invoiceTermColumn = $('<td></td>').text(vData.termCode);
+        let invoiceTermColumn = $(`<td title="${vData.termName}"></td>`).text(vData.termCode);
 
         let invoiceDueDateColumn = $('<td class="invoiceDueDateCol"></td>')
                     .append($(`<input class="invoiceDueDateInput" type="date" disabled` 
@@ -526,7 +535,7 @@ const fAddInvoiceRow = (nTableBody, vData) => {
                          ? vNumFormat.format(0)
                          : vNumFormat.format(parseFloat((1/vData.exchangeRate)));
 
-        let invoiceRateColumn = $('<td></td>').text(exchangeRate);                    
+        let invoiceRateColumn = $('<td class="hidden-column"></td>').text(exchangeRate);                    
 
         let invoiceAmountColumn = $('<td style="text-align: right;"></td>').text(vNumFormat.format(parseFloat(vData.amount)));
         
@@ -704,6 +713,90 @@ const fGetUpdatedInvoice = (nTableBody) => {
     return results;
 };
 
+/*  
+    ======================================================
+        Filter
+    ======================================================
+*/ 
+
+$("#submitFilter").on('click', function(event) {
+    let vInvoiceNo = fSanitizeUserInput($('#invoiceNoFilter').val());
+    let vCustName  = fSanitizeUserInput($('#custNameFilter').val()); 
+    
+    currFilterMetaData.invoiceNo = vInvoiceNo;
+    currFilterMetaData.custName = vCustName;
+    //console.log(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+    fFilterTable(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+});
+
+$("#submitClearFilter").on('click', function(event){
+
+    $('#invoiceNoFilter').val("");
+    $('#custNameFilter').val("");
+
+    currFilterMetaData = {
+        invoiceNo:  "",
+        custName:   ""
+    }
+
+    fClearFilter();
+
+
+}); 
+
+$('#invoiceNoFilter').on('change', function(event) {
+    let vCleanInput = fSanitizeUserInput($(this).val());
+
+    if (vCleanInput == $(this).val()) {
+        $(this).val(vCleanInput);
+    }
+});
+
+$('#custNameFilter').on('change', function(event) {
+    let vCleanInput = fSanitizeUserInput($(this).val());
+
+    if (vCleanInput == $(this).val()) {
+        $(this).val(vCleanInput);
+    }
+});  
+
+const fFilterTable = (vTableName, vInvoiceNoFilter, vCustomerNameFilter) => {
+    if (vTableName === "invoice" || vTableName === "deliverynote") {
+        let vTableBody = vTableName === "invoice" ? $('#invoiceTableBody') : $('#deliveryNoteTableBody');
+        let vColTranslattion = {
+            InvoiceNo: "invoiceNumColumn",
+            CustomerName: "customerNameColumn"
+        };
+
+        let vTableRows = $(vTableBody).find("tr");
+
+        //console.log(vTableRows);
+        vTableRows.each(function(index, tr){
+            
+            let vCurrInvoice = $(tr).find(`td.${vColTranslattion.InvoiceNo}`).text().toUpperCase();
+            let vCurrCustName = $(tr).find(`td.${vColTranslattion.CustomerName}`).text().toUpperCase();
+            
+            
+            let isValidRow = true ;
+            isValidRow &= (vCustomerNameFilter == "") ? true : vCurrCustName.includes(vCustomerNameFilter);
+            isValidRow &= (vInvoiceNoFilter == "") ? true : vCurrInvoice.includes(vInvoiceNoFilter);
+
+            if (!isValidRow) {
+                //console.log(vCurrCustName, vCurrInvoice)    ;
+                $(tr).addClass('hidden-row');
+            }
+        });
+    }
+};
+
+const fClearFilter  = ()  =>  {
+    $('#invoiceTableBody').find('tr.hidden-row').each(function(index, tr){
+        $(tr).removeClass('hidden-row');
+    });
+    $('#deliveryNoteTableBody').find('tr.hidden-row').each(function(index, tr){
+        $(tr).removeClass('hidden-row');
+    });
+};
 
 /*  
     ======================================================
@@ -714,7 +807,7 @@ const fGetUpdatedInvoice = (nTableBody) => {
 // Try sanitize the uset input
 // Only allow a-z A-Z 0-9 _.- 
 const fSanitizeUserInput = (vUserInput) => {
-    return vUserInput.replace(/[^a-zA-Z0-9 _.-]/g, '');
+    return vUserInput.replace(/['"`<>]/g, '');
 }
 
 // Headers 
@@ -816,6 +909,8 @@ const fCalculateIntervalinDays = (vDateStart, vDateEnd) => {
 };
 // Page reset 
 const fResetPage = () => {
+
+
     // Reset this one
     currTableMetadata = {
         letterType: null,
@@ -823,6 +918,10 @@ const fResetPage = () => {
         dateEnd: null
     };
 
+    currFilterMetaData = {
+        invoiceNo:  "",
+        custName:   ""
+    }
     // Hide the table
     fHideElement(nInvoiceTable);
     fHideElement(nDeliveyNoteTable);
