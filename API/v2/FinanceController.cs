@@ -35,7 +35,39 @@ namespace TaxIdnProject.API.v2
             public string? Remark { get; set; }
         }
 
+        public class PostReportFinanceDTO
+        {
+            
+            public bool? IsSyncSap { get; set; }
+            public DateTime? StartDate { get; set; }
+            public DateTime? EndDate { get; set; }
+            public string? PaymentStatus { get; set; }
+            public DateTime? PartialDate { get; set; }
 
+            public bool IsValid { get {
+                    bool result = true;
+                    result &= this.IsSyncSap.HasValue;
+                    result &= this.StartDate.HasValue;
+                    result &= this.EndDate.HasValue;
+                    result &= !string.IsNullOrEmpty(this.PaymentStatus);
+                    if (string.Equals(this.PaymentStatus, "Partial")) {
+                        result &= this.PartialDate.HasValue;
+                    }
+                    return result;
+                } }
+            //class 
+            //{
+            //    constructor(isSyncSap, startDate, endDate, paymentStatus, partialDate)
+            //    {
+            //        this.isSyncSap = isSyncSap;
+            //        this.startDate = startDate;
+            //        this.endDate = endDate;
+            //        this.paymentStatus = paymentStatus;
+            //        this.partialDate = partialDate;
+            //    }
+            //}
+
+        }
 
         // Set DB Context
         private readonly ReportContext _context;
@@ -208,6 +240,46 @@ namespace TaxIdnProject.API.v2
             return Ok(lViewFInvoices);
         }
 
+        [HttpGet("exportinvoicesid")]
+        public IActionResult GetInvoicesNumberByInterval(
+                    [FromQuery] string startDate = "0000-01-01",
+                    [FromQuery] string endDate = "9999-12-31")
+        {
+
+            DateTime startDateTime = DateTime.MinValue;
+            DateTime endDateTime = DateTime.MaxValue;
+
+            try
+            {
+                startDateTime = DateTime.ParseExact(startDate, "yyyy'-'MM'-'dd", null);
+                endDateTime = DateTime.ParseExact(endDate, "yyyy'-'MM'-'dd", null);
+            }
+            catch (Exception ex)
+            {
+                startDateTime = DateTime.MinValue;
+                endDateTime = DateTime.MaxValue;
+
+            }
+
+
+            if (endDateTime != DateTime.MaxValue)
+            {
+                endDateTime = endDateTime.AddDays(1);
+            }
+
+            List<string> lInvoicesID = this._context.F_CustInvoiceContext
+                                    .Where<F_CustInvoice>(fdn => fdn.InvoiceDate >= startDateTime
+                                                               && fdn.InvoiceDate < endDateTime)
+                                    .ToList()
+                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator.ToUpper(), "true".ToUpper())
+                                                               && string.Equals(fdn.ReleaseStatus, "Released"))
+                                    .ToList()
+                                    .Select<F_CustInvoice, string>(f => f.InvoiceNumber)
+                                    .ToList();
+
+            return Ok(lInvoicesID); 
+        }
+
         [HttpPatch("invoices")]
         public IActionResult PatchInvoices([FromBody] List<PatchInvoiceDTO> updateInvoices)
         {
@@ -257,5 +329,42 @@ namespace TaxIdnProject.API.v2
             }
         }
 
+        [HttpPost("exportfinancereport")]
+        public IActionResult PostFinanceReportExport([FromBody] PostReportFinanceDTO exportRequest) {
+
+
+            try
+            {
+                byte[] fileReuslt = new byte[] { 1, 2, 3, 4 };
+                string fileName = "ErrorIfReturned";
+                string fileExt = ".xlsx";
+
+                if (exportRequest.IsValid)
+                {
+                    if (exportRequest.IsSyncSap ?? false) {
+                        
+                    }
+                    this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+                    return File(fileReuslt,
+                                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                                string.Format("{0}{1}", fileName, fileExt)
+                        );
+
+
+                }
+                else
+                {
+                    return BadRequest(new { isRequestValid = false, obj = exportRequest });
+                }
+                
+            }
+            catch (Exception e) {
+                return BadRequest(new { isRequestValid = false, obj = exportRequest, err = e.Message });
+            }
+
+
+
+
+        }
     }
 }
