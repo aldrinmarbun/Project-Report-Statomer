@@ -4,9 +4,11 @@ using Newtonsoft.Json.Linq;
 using Report.Data;
 using Report.Models;
 using System.Linq;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.InternalService;
 using TaxIdnProject.Models;
+using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.API.v2
 {
@@ -39,6 +41,8 @@ namespace TaxIdnProject.API.v2
         {
             
             public bool? IsSyncSap { get; set; }
+
+            // Start Date 
             public DateTime? StartDate { get; set; }
             public DateTime? EndDate { get; set; }
             public string? PaymentStatus { get; set; }
@@ -55,17 +59,18 @@ namespace TaxIdnProject.API.v2
                     }
                     return result;
                 } }
-            //class 
-            //{
-            //    constructor(isSyncSap, startDate, endDate, paymentStatus, partialDate)
-            //    {
-            //        this.isSyncSap = isSyncSap;
-            //        this.startDate = startDate;
-            //        this.endDate = endDate;
-            //        this.paymentStatus = paymentStatus;
-            //        this.partialDate = partialDate;
-            //    }
-            //}
+
+            public bool IsDateValid { get {
+                    bool result = true;
+                    if (this.StartDate.HasValue && this.EndDate.HasValue)
+                    {
+                        result &= this.StartDate.Value <= this.EndDate.Value;
+                    }
+                    else {
+                        result = false;
+                    }
+                    return result; 
+                } }
 
         }
 
@@ -332,34 +337,112 @@ namespace TaxIdnProject.API.v2
         [HttpPost("exportfinancereport")]
         public IActionResult PostFinanceReportExport([FromBody] PostReportFinanceDTO exportRequest) {
 
+            // Safely add One day incase it overflow to year 10000
+            Func<DateTime, DateTime> FSafeAddOneDay = (vDate) => {
+                return (vDate < DateTime.MaxValue.Date)
+                    ? vDate.AddDays(1).Date
+                    : vDate.Date;
+            };
 
+            Func<Task<byte[]>, byte[]> FWaitingTaskBytes = (vTask) => {
+                vTask.Wait();
+                return vTask.Result;
+            };
+
+            // Setting File name
+            byte[] fileReuslt = new byte[] { 1, 2, 3, 4 };
+            string fileName = "ErrorIfReturned";
+            string fileExt = ".xlsx";
+            this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+
+            // In case error
+            // Try-catch it for Exception
             try
             {
-                byte[] fileReuslt = new byte[] { 1, 2, 3, 4 };
-                string fileName = "ErrorIfReturned";
-                string fileExt = ".xlsx";
-
-                if (exportRequest.IsValid)
+                // If the Request is Valid
+                // No null for the field - required
+                if (exportRequest.IsValid && exportRequest.IsDateValid)
                 {
-                    if (exportRequest.IsSyncSap ?? false) {
-                        
+                    // Date Safety
+
+                    // The date is valid 
+                    // Just making sure now
+                    // If Interval not valid just throw error
+                    DateTime starDate = exportRequest.StartDate?.Date ?? DateTime.MinValue.Date;
+                    DateTime endDate = exportRequest.EndDate?.Date ?? DateTime.MaxValue.Date;
+
+                    // Just in case
+                    // I mean if you still use this code in Dec 31, 9999 or A time traveler
+                    // Consider making new code
+                    if (starDate == DateTime.MinValue.Date || endDate == DateTime.MaxValue.Date)
+                    {
+                        // So its not valid since it null ?? imposibble
+                        throw new Exception(message: "Date Error one or more value is invalid");
                     }
-                    this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+                    else if (starDate > endDate)
+                    {
+                        // This one if interval invalid
+                        throw new Exception(message: $"Interval invalid startDate: {starDate.ToString("dd/MM/yyyy")} > "
+                                                   + $"endDate: {endDate.ToString("dd/MM/yyyy")}");
+
+                    }
+
+                    // End of Date Safety
+
+
+
+                    // Check if sync needed to be done
+                    // And check if its an Online Function
+                    if (exportRequest.IsSyncSap ?? false) {
+                        // Just run the sync since it requested by user
+                        LocalSyncFinance.SyncInvoiceReceiptNumber(context: this._context,
+                                lockSevice: this._lockService,
+                                startDate: starDate,
+                                endDate: FSafeAddOneDay(endDate));
+                    }
+
+                    // This one is exporting
+                    string financeReportURL = ReportURI.ReportUriDictionary["FinancialReport"];
+                    Dictionary<string, object> reportParam = new Dictionary<string, object>()
+                    {
+                        {"StartDate", starDate.ToString("MM/dd/yyyy")},                                         // StartDate
+                        {"EndDate", endDate.ToString("MM/dd/yyyy")},                                            // EndDate
+                        {"PaymentStatus", exportRequest?.PaymentStatus ?? "Full"},                              // PaymentStatus
+                        {"PartialDate", exportRequest?.PartialDate?.Date.ToString("MM/dd/yyyy")                 // PartialDate
+                                               ?? DateTime.MinValue.Date.ToString("MM/dd/yyyy")}
+                    };
+
+                    // EXCELOPENXML
+                    byte[] reportBytes = FWaitingTaskBytes(
+                        SSRSDownloader.GenerateSSRSReportV2(
+                            reportPath: financeReportURL, 
+                            parameters: reportParam, 
+                            exportType: "EXCELOPENXML"));
+
+                    if (reportBytes.Length > 0) {
+                        fileName = $"Finance Report {starDate.ToString("MMM dd yyyy")} - {endDate.ToString("MMM dd yyyy")}";
+                    }
                     return File(fileReuslt,
                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                 string.Format("{0}{1}", fileName, fileExt)
-                        );
+                    );
 
 
                 }
                 else
                 {
-                    return BadRequest(new { isRequestValid = false, obj = exportRequest });
+                    // It can be either valid or not
+                    // for the date and obj in general 
+                    // but for shorthand if any of the above false
+                    // its a bad request
+                    return BadRequest(new { isRequestValid = exportRequest.IsValid ,
+                                            isDateValid = exportRequest.IsDateValid, 
+                                            obj = exportRequest });
                 }
                 
             }
             catch (Exception e) {
-                return BadRequest(new { isRequestValid = false, obj = exportRequest, err = e.Message });
+                return BadRequest(new { isRequestValid = false, isDateValid = exportRequest.IsDateValid, obj = exportRequest, err = e.Message });
             }
 
 
