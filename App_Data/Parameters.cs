@@ -106,6 +106,9 @@ namespace Report.Miscs
             uriAPI["NewPurchaseRequest"] = customWorkcenterURI + "khpurchaserequest/PurchaseRequestCollection?$format=json&$filter=ID eq '{0}'" +
                                         "&$expand=Item&$select=ID,Item/Description,Item/CreationDateTime";
             uriAPI["NewCostCenterMaster"] = customWorkcenterURI + "khtester/CostCentreCollection?$format=json";
+            uriAPI["NewGoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$filter=ID eq '{0}'&$select=ID,TransactionDate";
+            uriAPI["NewConfirmedInboundDeliv"] = customWorkcenterURI + "khconfirmeddelivnote/ConfirmedInboundDeliveryCollection?$format=json" +
+                                        "&$filter=ID eq '{0}'&$expand=Date&$select=ID,Date";
 
             // Static Strictly for Single Purpose
             // Accepting only few parameter

@@ -92,10 +92,10 @@
 
 <script>
     function redirectToNewTabFinishedGoods() {
-        const month = document.getElementById('month').value;
-        const year = document.getElementById('year').value;
-        const monthEnd = document.getElementById('Endmonth').value;
-        const yearEnd = document.getElementById('Endyear').value;
+        let month = parseInt(document.getElementById('month').value);
+        let year = parseInt(document.getElementById('year').value);
+        let monthEnd = parseInt(document.getElementById('Endmonth').value);
+        let yearEnd = parseInt(document.getElementById('Endyear').value);
 
         //Check if only EndYear has value
         if (yearEnd && yearEnd !== ""){

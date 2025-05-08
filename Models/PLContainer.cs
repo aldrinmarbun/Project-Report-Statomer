@@ -832,6 +832,15 @@ namespace Report.Models
         [Column(TypeName = "datetime2(7)")]
         public DateTime? SIDate { get; set; }
 
+        [MaxLength(64)]
+        public string? DocNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? DocDate { get; set; }
+
+        [MaxLength(256)]
+        public string? DocType { get; set; }
+
         [Column(TypeName = "decimal(18, 2)")]
         public decimal? Amount { get; set; }
 
