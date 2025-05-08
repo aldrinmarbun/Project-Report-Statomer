@@ -65,12 +65,31 @@
             <div>
                 <br>
                 <button class="inline-btn-sp" id="saveBtn">Save</button>
-                <button class="inline-btn-sp" id="exportBtn" data-bs-toggle="modal" data-bs-target="#financeReportExportModal">Export</button>
             </div> 
         </div>
-
     </div>
-
+    <div style="display:flex; flex-direction:row;">
+        <div style="width:70%;">
+            <form class="inline-form">
+                <div>
+                    <span>Invoice No.</span> <br>
+                    <input type="text" id="invoiceNoFilter" value="" placeholder=" Invoice No. ex: 4341">
+                </div>
+                <div>
+                    <span>Customer Name</span> <br>
+                    <input type="text" id="custNameFilter" value="" placeholder=" Customer Name ex: Matahari">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitFilter" value=" Filter " class="inline-btn-sp">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitClearFilter" value=" Clear Filter " class="inline-btn-sp">
+                </div>
+            </form>        
+        </div>
+    </div>
 
     <div class="div-table" >
 
@@ -78,8 +97,8 @@
         <table class="data-table hidden" id="deliveryNoteTable">
             <thead>
                 <tr>
-                    <th>Delivery Note <br>No.</th>
-                    <th>Customer Code</th>
+                    <th>Delivery <br>Note No.</th>
+                    <th>Invoice No.</th>
                     <th>Customer Name</th>
                     <th>Delivery Date</th>
                     <th>Transporter</th>
@@ -123,7 +142,7 @@
                         When the Invoice is Due, calculated the same as updataeable value in P_CustInvoice
                     *@
                     <th>Curr</th>
-                    <th>Rate</th> 
+                    <th class="hidden-column">Rate</th> 
                     @*Exchange Rate*@
                     <th>Amount Invoice</th> @* Amount payable in the Invoice*@ 
                     <th>FP Print Date</th> 
@@ -162,7 +181,7 @@
                         Type            : [CALC] ==> FP_PrintDate - INV_PRINTDate
                         Desc            : When is the Physical Invoice sent to the customer
                     *@
-                    <th>Remark</th>
+                    <th style="min-width: 100px;">Remark</th>
                     <th class="hidden-column">
                         isUpdated
                     </th>
@@ -176,49 +195,6 @@
     </div>
 </div>
 
-<div class="modal fade" id="financeReportExportModal" tabindex="-1" role="dialog" aria-labelledby="financeReportExportTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="financeReportExportTitle">Export Finance Report</h5>
-                <button type="button" class="close inline-btn-sp" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div style="display:flex; flex-direction:column;">
-                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
-                        <span style="flex: 0 0 30%;">Tanggal Dari</span>
-                        <input id="dReportStart" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defStart">
-                    </div>
-                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
-                        <span style="flex: 0 0 30%;">Tanggal Sampai</span>
-                        <input id="dReportEnd" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defEnd" min="@defStart">
-                    </div>
-                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
-                        <span style="flex: 0 0 30%;">Type Interval</span>
-                        <select id="selectIntervalType" style="flex: 1 0 auto; width: auto; padding-left:5%;">
-                            <option value="invoice">Invoice</option>                                @* Invoice Posting Date *@
-                            <option value="deliverynote" selected>Delivery Note</option>            @* DeliveryNote Posting Date *@
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
-                        <span style="flex: 0 0 30%;">Payment Status</span>
-                        <select id="selectPaymentStatus" style="flex: 1 0 auto; width: auto; padding-left:5%;">
-                            <option value="all" selected>All Payment Status</option>                @* All of Payment Status *@                      
-                            <option value="paid" >Paid Invoice</option>                             @* Only Paid one *@                 
-                            <option value="outstanding">Outstanding Payment</option>                @* Outstanding Payment*@                           
-                        </select>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
-                <button id="exportFinRptBtn" type="button" class="btn btn-primary btn-sm">Export Report</button>
-            </div>
-        </div>
-    </div>
-</div>
 
 <script>
     const uGetDeliveryNoteReport = @Model.GetDeliveryNoteURL;

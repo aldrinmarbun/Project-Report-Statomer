@@ -1,0 +1,105 @@
+﻿@page "/Finance/ReportFinance/Export"
+@model TaxIdnProject.Pages.FinanceModule.ReportFinance.ExportFinanceReportModel
+@{
+    ViewData["Title"] = "Export Report Finance";
+}
+
+@{
+
+    // Prod
+    // string defStart = DateTime.Now.ToString("yyyy-MM-dd");
+    // string defEnd = DateTime.Now.ToString("yyyy-MM-dd");
+
+    // Test
+    string defStart = "2025-01-01";
+    string defEnd = "2025-01-07";
+}
+
+
+<head>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="~/css/FinanceModule/ReportFinance/FinanceReportStyle.css" />
+</head>
+
+<div class="reportContainer">
+    <div style="margin-bottom:2%;">
+        <h1>Export Report Finance</h1>
+    </div>
+    <div class="content-container" style="margin-inline: 30%; min-height: 80vh;">
+        @*Have to be in middle*@
+        <div style="display:flex; flex-direction:column;">
+
+            <div class="inline-form right">
+                <button id="exportFinRptBtn" type="button" class="btn btn-primary btn-sm">Export Report</button>
+            </div>
+            <div id="syncSAPDom" style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                <span style="flex: 0 0 30%;">Sync SAP</span>
+                <div style="flex: 1 0 auto; width: auto; ">
+                    <label style="padding-right:5%;">
+                        <input type="radio" name="sapSyncInput" value="yes">
+                        Yes
+                    </label>
+                    <label>
+                        <input type="radio" name="sapSyncInput" value="no" checked>
+                        No
+                    </label>
+                </div>
+            </div>
+            @*Date Here Reffer to InvoiceDate*@
+            <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                <span style="flex: 0 0 30%;">Tanggal Dari</span>
+                <input id="dReportStart" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defStart">
+            </div>
+            <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                <span style="flex: 0 0 30%;">Tanggal Sampai</span>
+                <input id="dReportEnd" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defEnd" min="@defStart">
+            </div>
+
+            <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                <span style="flex: 0 0 30%;">Payment Status</span>
+                <div style="flex: 1 0 auto; width: auto; ">
+                    <label style="padding-right:5%;">
+                        <input type="radio" name="paymentStatus" value="Full" checked>
+                        Full
+                    </label>
+                    <label>
+                        <input type="radio" name="paymentStatus" value="Partial">
+                        Partial
+                    </label>
+                </div>
+            </div>
+            <div id="exportFormPadding" class="row-form-export" >
+                <br>    
+            </div>
+            <div id="partialDateDiv" class="row-form-export hidden-form">
+                <span style="flex: 0 0 30%;"> Tanggal Partial</span>
+                <input id="dReportPartial" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defEnd">
+            </div>
+        </div>
+    </div>
+<!-- Toast container -->
+<div id="nToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
+    <div id="exportReportToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header">
+        <!-- <img src="..." class="rounded me-2" alt="..."> -->
+        <strong class="me-auto">Export Progress</strong>
+        <!-- <small>11 mins ago</small> -->
+        <button type="button" class="btn-close" data-dismiss="toast" aria-label="Close" id="closeToast"></button>
+        </div>
+        <div class="toast-body">
+            <div class="row-form-export"> 
+                <div class="spinner"></div>
+            </div>
+        </div>
+  </div>
+</div>
+
+<script>
+    const uGetInvoiceNumbers = @Model.GetInvoiceNumbersURL;
+    const uPostExportFinanceReport = @Model.PostExportRequestURL;
+</script>
+
+@section Scripts {
+    <script src="~/js/FinanceModule/ReportFinance/FinanceReportExportScript.js"></script>
+}

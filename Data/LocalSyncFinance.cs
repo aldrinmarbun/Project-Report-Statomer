@@ -1,6 +1,12 @@
-﻿using Report.Data;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Vml.Office;
+using Newtonsoft.Json.Linq;
+using Report.Data;
+using Report.Miscs;
 using Report.Models;
+using System.Diagnostics;
 using System.Linq;
+using System.Text;
 using TaxIdnProject.InternalService;
 using TaxIdnProject.Models;
 using static PdfSharp.Capabilities;
@@ -46,7 +52,20 @@ namespace TaxIdnProject.Data
                                             && dn.AP_StartDateTime < endDate)
                     .ToList();
 
-                lFDeliveryNotes = lDeliveryNotes.Select(dn => { return ParseDeliveryNote(dn); }).ToList();
+                lFDeliveryNotes = lDeliveryNotes.Select(dn => {
+
+                    List<P_CustInvoiceItem> tempInvoiceItem = context.P_InvoiceItemContext
+                                .Where<P_CustInvoiceItem>(pcii => pcii.DeliveryNoteID == dn.NoteID).ToList();
+                    string? InvoiceID = tempInvoiceItem.Count == 0 
+                                      ? null 
+                                      : tempInvoiceItem.Select<P_CustInvoiceItem, string?>(p => p.InvoiceID).Distinct().Count() > 1
+                                            ? tempInvoiceItem.First<P_CustInvoiceItem>().InvoiceID
+                                            : tempInvoiceItem.First<P_CustInvoiceItem>().InvoiceID;
+
+
+                    return ParseDeliveryNote(dn, InvoiceID); 
+                    
+                    }).ToList();
                 result = SyncFDeliveryNoteToDatabase(context, lFDeliveryNotes);
             }
 
@@ -57,15 +76,17 @@ namespace TaxIdnProject.Data
         /// Parses a <see cref="DeliveryNote"/> object and converts it into an <see cref="F_DeliveryNote"/> object.
         /// </summary>
         /// <param name="deliveryNoteEntry">The <see cref="DeliveryNote"/> object to be parsed.</param>
+        /// <param name="InvoiceID">The InvoiceID of the delivery Note object to be parsed.</param>
         /// <returns>
         /// A populated <see cref="F_DeliveryNote"/> object containing the mapped data from the input.
         /// </returns>
-        public static F_DeliveryNote ParseDeliveryNote(DeliveryNote deliveryNoteEntry)
+        public static F_DeliveryNote ParseDeliveryNote(DeliveryNote deliveryNoteEntry, string? InvoiceID)
         {
 
             F_DeliveryNote fDeliveryNote = new F_DeliveryNote();
 
             fDeliveryNote.DeliveryNoteID = deliveryNoteEntry.NoteID;
+            fDeliveryNote.InvoiceID = InvoiceID;
 
             fDeliveryNote.CustomerCode = deliveryNoteEntry.PRP_PartyID;
             fDeliveryNote.CustomerName = deliveryNoteEntry.PRPName_FormattedName;
@@ -118,9 +139,11 @@ namespace TaxIdnProject.Data
 
                     fDNoteEntry.ID = existingEntry.ID;
                     fDNoteEntry.ReceiveDate = existingEntry.ReceiveDate;
+                    fDNoteEntry.InvoiceID = existingEntry.InvoiceID;
 
                     fDNoteEntry.DeliveryInterval = calculateDateInterval(fDNoteEntry.DeliveryDate, fDNoteEntry.ReceiveDate);
                     fDNoteEntry.Remark = existingEntry.Remark;
+                    fDNoteEntry._metadata = existingEntry._metadata;
 
                     context.Entry<F_DeliveryNote>(existingEntry).CurrentValues.SetValues(fDNoteEntry);
 
@@ -134,10 +157,12 @@ namespace TaxIdnProject.Data
                         .Single<F_DeliveryNote>(fdn => string.Equals(fdn.DeliveryNoteID, fDNoteEntry.DeliveryNoteID));
 
                     fDNoteEntry.ID = existingEntry.ID;
+                    fDNoteEntry.InvoiceID = existingEntry.InvoiceID;
 
                     fDNoteEntry.ReceiveDate = existingEntry.ReceiveDate;
                     fDNoteEntry.Remark = existingEntry.Remark;
                     fDNoteEntry.DeliveryInterval = existingEntry.DeliveryInterval;
+                    fDNoteEntry._metadata = existingEntry._metadata;
                 }
                 // is Needed to be added to db
                 else if (!isUpdate) 
@@ -205,6 +230,203 @@ namespace TaxIdnProject.Data
         }
 
 
+        
+        public static void SyncInvoiceReceiptNumber (
+            ReportContext context, 
+            FinanceLockService lockSevice, 
+            DateTime startDate, 
+            DateTime endDate, 
+            int retry=3, 
+            bool isDebug = false) {
+            
+            // Sync it from SAP to LOCAL F_CustInvoice 
+            // Get it from SAP
+            Dictionary<string, JObject> receiptDataFromSAP = GetInvoiceReceiptNumberByInterval(startDate, endDate, retry, isDebug);
+
+            lock (lockSevice) {
+                List<F_CustInvoice> lFInvoices = context.F_CustInvoiceContext
+                        .Where<F_CustInvoice>(f => f.InvoiceDate >= startDate && f.InvoiceDate <= endDate)
+                        .ToList<F_CustInvoice>();
+
+                int rowCount = UpdateInvoiceReceiptNumber(context, lFInvoices, receiptDataFromSAP);
+            
+            }
+
+
+        }
+
+        public static Dictionary<string, JObject> GetInvoiceReceiptNumberByInterval (
+            DateTime startDate,
+            DateTime endDate,
+            int retry = 3,
+            bool isDebug = false)
+        {
+            // Result Container
+            Dictionary<string, JObject> result = new Dictionary<string, JObject>();
+            Dictionary<string, List<JObject>> tempContainer = new Dictionary<string, List<JObject>>();
+
+            // Get param
+            // Create BasicAuth
+            Report.Miscs.Parameters _param = new Report.Miscs.Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Parameter
+            string urlGetInvoiceReceiptNumber = _param.uriAPI["FinanceReportReceiptURL"];
+
+            string startDateFormated = startDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
+            string endDateFormated = endDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
+
+            // Using max possible
+            int skipAmount = 0;
+            int skipStep = 100;
+
+            // Loop Condition
+            bool moreFetch = true;
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentInvoiceReceiptURL = String.Format(urlGetInvoiceReceiptNumber, skipAmount, startDateFormated, endDateFormated);
+
+                    string debugStringPos = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:"
+                                          + $"{currentInvoiceReceiptURL.Substring(currentInvoiceReceiptURL.IndexOf("&$top=100&$skip="))}";
+                    SyncInvoice.DebugInvoice(debugStringPos, isDebug);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceReceiptURL, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+                    skipAmount += skipStep;
+
+                    // Metric
+                    DateTime _startParse = DateTime.Now;
+
+                    foreach (JObject invoiceReceiptEntry in resultsArray)
+                    {
+                        // is key exist ?
+
+                        (string InvoiceNumber, JObject ReceiptData) parseResult = ParseInvoiceReceiptEntry(invoiceReceiptEntry);
+                        if (tempContainer.ContainsKey(parseResult.InvoiceNumber))
+                        {
+                            tempContainer[parseResult.InvoiceNumber].Add(parseResult.ReceiptData);
+                        }
+                        else {
+                            tempContainer[parseResult.InvoiceNumber] = new List<JObject> { parseResult.ReceiptData };
+                        }
+                    }
+
+                    // DEBUG
+                    TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    SyncInvoice.DebugInvoice(debugAvgParseTime, isDebug);
+
+
+                }
+            }
+
+
+            // Done Fetching data
+            // Formating it to json that i wanted
+            // {isPaidInFull: false, _r : []}
+            // Make the _r here
+
+            foreach (KeyValuePair<string, List<JObject>> kvp in tempContainer) {
+                if (!string.IsNullOrEmpty(kvp.Key) && result.ContainsKey(kvp.Key)) {
+                    result[kvp.Key] = new JObject { { "_r", new JArray(kvp.Value)} };
+                }   
+            }
+
+
+
+            return result;
+        }
+
+
+        
+        public static int UpdateInvoiceReceiptNumber(ReportContext context, List<F_CustInvoice> lFInvoices, Dictionary<string, JObject> receiptDictionary) {
+
+            Func<F_CustInvoice, string, F_CustInvoice> updateReceiptData = (currFInvoice, receiptData) =>
+            {
+                currFInvoice.ReceiptData = receiptData;
+                return currFInvoice;
+            };
+
+            foreach (F_CustInvoice currFInvoice in lFInvoices) {
+
+                decimal invoiceAmount = currFInvoice.Amount ?? 0;
+                string receiptData = currFInvoice.ReceiptData  ?? new JObject { { "isPaidInFull", false } }.ToString(Newtonsoft.Json.Formatting.None);
+                
+                JObject receiptDataObject = JObject.Parse(receiptData);
+                if (!(receiptDataObject["isPaidInFull"]?.Value<bool>() ?? false)) {
+                    //bool isReceiptNumbersExist = receiptDataObject.ContainsKey("_r");
+
+                    // Add More Complex Logic if needed
+                    if (receiptDictionary.ContainsKey(currFInvoice.InvoiceNumber))
+                    {
+                        // Safely 
+                        // Check if _r exist 
+                        // And Count > 0
+                        bool isValid = (receiptDictionary[currFInvoice.InvoiceNumber]["_r"]?.Value<JArray>() ?? new JArray()).Count() > 0;
+                        // If the Receipt data from SAP is Valid more than one
+                        if (isValid)
+                        {
+                            receiptDataObject["_r"] = receiptDictionary[currFInvoice.InvoiceNumber]["_r"]?.Value<JArray>() ?? new JArray();
+                            decimal sumSAPAmount = (receiptDictionary[currFInvoice.InvoiceNumber]["_r"]?.Value<JArray>() ?? new JArray())
+                                    .Sum(recData => recData["receiptAmount"]?.Value<decimal>() ?? 0);
+
+                            // IF sum in SAP and Invoice is all 0   --> Something
+                            // and sumSAPAmount == invoiceAmount    --> paid in full
+                            if (!(sumSAPAmount == 0 && invoiceAmount == 0) && (sumSAPAmount == invoiceAmount))
+                            {
+                                receiptDataObject["isPaidInFull"] = true;
+                            }
+                        }
+                    }
+
+
+
+                    // Should Update or Not
+                    // Update only if receiptData changed
+                    // Add more careful update later
+                    context.Entry<F_CustInvoice>(currFInvoice).CurrentValues.SetValues(updateReceiptData(currFInvoice, receiptDataObject.ToString(Newtonsoft.Json.Formatting.None)));
+
+                }
+            }
+
+
+            return context.SaveChanges(); 
+        }
+
+        public static (string InvoiceNumber, JObject ReceiptData) ParseInvoiceReceiptEntry(JObject invoiceReceiptEntry) {
+            // JObject -> with
+            //    {receiptNumber: 123435, receiptDate: DateTime,  receiptDescription: text, receiptAmount: decimal, currencyCode: text}
+
+            string invoiceID = invoiceReceiptEntry["ID"]?.Value<string>() ?? null;
+
+            string receiptNumber = invoiceReceiptEntry["PaymentOrder"]?["ID"]?.Value<string>() ?? $"[{invoiceID.ToString()}]ERROR - NoReceiptNumber";
+            DateTime? receiptDate = invoiceReceiptEntry["PaymentOrder"]?["AccountingTransactionDate"]?.Value<DateTime?>();
+
+            string currencyCode = invoiceReceiptEntry["currencyCode"]?.Value<string>() ?? "";
+            decimal receiptAmount = invoiceReceiptEntry["NetAmount"]?.Value<decimal>() ?? 0;
+            
+            string receiptDescription = invoiceReceiptEntry["PaymentOrder"]?["PaymentOrderDescription"]?.Value<string>() ?? $"";
+            JObject receiptData = new JObject
+                                {
+                                    { "receiptNumber", receiptNumber},
+                                    { "receiptDate", receiptDate},
+                                    { "receiptDescription", receiptDescription},
+                                    { "receiptAmount", receiptAmount},
+                                    { "currencyCode", currencyCode}
+                                };
+            return (InvoiceNumber: invoiceID, ReceiptData: receiptData);
+        }
+
         /// INVOICE
 
         public static string SyncPInvoiceToFinanceInvoices
@@ -245,7 +467,7 @@ namespace TaxIdnProject.Data
             vFCustInvoice.InvoicePrintDate = null;
 
             vFCustInvoice.TermCode = pPCustInvoice.TermCode;
-            //vFCustInvoice.TermDays = pPCustInvoice.Term  //--> Might Reffer to tbPay - something
+            vFCustInvoice.TermName = pPCustInvoice.TermName;  //--> Term Name show on hover in the text
 
             vFCustInvoice.CurrencyCode = pPCustInvoice.CurrencyCode;
             vFCustInvoice.ExchangeRate = pPCustInvoice.exchangeRate;
@@ -265,8 +487,19 @@ namespace TaxIdnProject.Data
             vFCustInvoice.ReleaseStatusCode = pPCustInvoice.StatusCode;
             vFCustInvoice.ReleaseStatus = pPCustInvoice.Status;
 
+            // Receipt Data -->  in which have 2 property
+            // --- isPaidInFull         (bool)
+            // --- _r                   (JArray)
+            //              contains    {   receiptNumber: 123435,
+            //                              receiptDate: DateTime,
+            //                              receiptDescription: text,
+            //                              receiptAmount: decimal,
+            //                              currencyCode: text
+            //                          }
+            vFCustInvoice.ReceiptData = new JObject { {"isPaidInFull", false } }.ToString(Newtonsoft.Json.Formatting.None);
 
             vFCustInvoice.fgPrint = null;
+            
 
 
 
@@ -320,8 +553,10 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
-                    fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
-                    fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
+                    fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
+                    fInvoiceEntry._metadata = existingEntry._metadata;
+                    //fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
+                    //fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
 
 
                     fInvoiceEntry.Remark = existingEntry.Remark;
@@ -344,8 +579,10 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
-                    fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
-                    fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
+                    fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
+                    fInvoiceEntry._metadata = existingEntry._metadata;
+                    //fInvoiceEntry.ReceiptNumber = existingEntry.ReceiptNumber;
+                    //fInvoiceEntry.ReceiptPostingDate = existingEntry.ReceiptPostingDate;
 
                     fInvoiceEntry.Remark = existingEntry.Remark;
                 }
