@@ -420,7 +420,7 @@ namespace TaxIdnProject.API.v2
                             exportType: "EXCELOPENXML"));
 
                     if (reportBytes.Length > 0) {
-                        fileName = $"Finance Report {starDate.ToString("MMM dd yyyy")} - {endDate.ToString("MMM dd yyyy")}";
+                        fileName = $"Finance Report{starDate.ToString("MMM_dd_yyyy")} - {endDate.ToString("MMM_dd_yyyy")}";
                     }
                     return File(fileReuslt,
                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
