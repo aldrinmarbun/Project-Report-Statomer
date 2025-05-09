@@ -51,7 +51,7 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     else if (isLocked)
                     {
                         Message = "Period Lock | Period = " + month + ", Year = " + year;
-                        return LocalRedirect("/ReportAdminExpenses");
+                        return RedirectToPage("/ReportAdminExpenses");
                     }
                     else
                     {
@@ -87,7 +87,7 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     else
                     {
                         Message = "Period Lock | Period = " + startMonth + ", Year = " + year;
-                        return LocalRedirect("/ReportAdminExpenses");
+                        return RedirectToPage("/ReportAdminExpenses");
                     }
                 }
             }

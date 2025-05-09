@@ -780,6 +780,7 @@ namespace Report.Models
         [StringLength(256)]
         public string? PayerBankAccountNumber { get; set; }
         public DateTime? LastChangeDateTime {  get; set; }
+        public DateTime? PrintDate {  get; set; }
     }
 
     [Table("tbOutwardBankItem")]

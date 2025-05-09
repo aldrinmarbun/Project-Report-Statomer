@@ -70,19 +70,82 @@
             }
 
     </style>
-
 </head>
-@if (TempData["WarningMessage"] != null)
-{
-    <script type="text/javascript">
-        window.onload = function () {
-            alert("@TempData["WarningMessage"]");
-        }
-        window.onunload = function () {
-            window.location.reload();
-        }
-    </script>
-}
+
+@* <script>
+    function populateModalEdit(OutwardBankID){
+        document.getElementById('OutwardBankID').value = OutwardBankID;
+        document.getElementById('OutwardBankID').textContent = OutwardBankID;
+
+    }
+</script> *@
+
+<script>
+    function populateModalEdit(OutwardTransferID) {
+        fetch(`/Finance/ReportOutwardBank?handler=OutwardBankItem&id=${OutwardTransferID}`)
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('modalOutwardBankTableBody');
+                tableBody.innerHTML = ''; // Clear previous contents
+
+                console.log(data);
+
+                data.forEach((item) => {
+                    console.log(item);
+                    const row = document.createElement('tr');
+                    console.log(item.OutwardTransferID, item.GLAccountDescription, item.Description);
+                    row.innerHTML = `
+                        <td>${item.outwardTransferID}</td>
+                        <td>${item.glAccountNumber}</td>
+                        <td>${item.description}</td>
+                    `;
+                    
+                    // console.log(row);
+                    
+
+                    tableBody.appendChild(row);
+                });
+
+                $('#OutwardDetail').modal('show'); // Show the modal
+            })
+            .catch(err => {
+                console.error("Error fetching outward bank items:", err);
+            });
+    }
+
+</script>
+
+
+<div class="modal" id="OutwardDetail" tabindex="-1" role="dialog" aria-labelledby="OutwardDetail" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>OutwardBankID</th>
+                            <th>GL Account</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalOutwardBankTableBody">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
 
 
 <h1>Outward Bank</h1>
@@ -108,11 +171,83 @@
             </tr>
             <tr class="rowform">
                 <td class="inputcol">
-                    <button type="submit" class="btnsubmit" style="float:right;" asp-page-handler="SyncData">Generate Report</button>
+                    <button type="submit" class="btnsubmit" style="float:right;" asp-page-handler="SyncData">Sync Data</button>
                 </td>
             </tr>
         </table>
-
     </form>
 </div>
 
+<div class="Data-container">
+    <h2>View Data</h2>
+    <form method="post">
+        <table>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="dateFrom">Start Date</label>
+                </td>
+                <td class="inputcol">
+                    <input type="date" class="form-control" id="startDate2" name="startDate2" required placeholder="Starting Date" />
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedMonth">Ending Date </strong></label>
+                </td>
+                <td class="inputcol">
+                    <input type="date" class="form-control" id="endingDate2" name="endDate2" placeholder="Ending Date" />
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="lblcol">
+                    <label for="selectedPayee">Customer Name <strong>(Optional)</strong></label>
+                </td>
+                <td class="inputcol">
+                    <input type="search" class="form-control" id="payee" name="payee" placeholder="Customer Name" />
+                </td>
+            </tr>
+            <tr class="rowform">
+                <td class="inputcol">
+                    <button type="submit" class="btnsubmit" style="float:right;" asp-page-handler="ViewData">Confirm</button>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+@if (Model.OutwardBankContainer != null)
+{
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th scope="col">Outward Transfer ID</th>
+                <th scope="col">Posting Date</th>
+                <th scope="col">Customer Name</th>
+                <th scope="col">Bank Name</th>
+                <th scope="col">Bank Number</th>
+                <th scope="col">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach(var data in Model.OutwardBankContainer)
+            {
+                string Payee = data.Payee;
+                string[] CustomerName = Payee.Split(" - ");
+                Payee = CustomerName[1];
+
+                <tr>
+                    <td class="rowclean">@data.OutwardTransferID</td>
+                    <td class="rowclean">@data.PostingDate?.ToString("dd/MMM/yyyy")</td>
+                    <td class="rowclean">@Payee</td>
+                    <td class="rowclean">@data.PayeeBankAccountID</td>
+                    <td class="rowclean">@data.PayerBankAccountNumber</td>
+                    <td class="rowclean">
+                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#OutwardDetail" onclick="populateModalEdit('@data.OutwardTransferID')">
+                            View
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

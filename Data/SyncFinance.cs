@@ -277,18 +277,18 @@ namespace TaxIdnProject.Data
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
 
                         //Get Doc Number
-                        NewBankItem.DocNumber = BankData.Value<string?>("ID2") ?? default;
-                        NewBankItem.DocDate = BankData.Value<DateTime?>("OriginalDocumentDate") ?? DateTime.MinValue;
+                        NewBankItem.DocNumber = data.Value<string?>("ID2") ?? default;
+                        NewBankItem.DocDate = data.Value<DateTime?>("OriginalDocumentDate") ?? DateTime.MinValue;
                         //Get Doc Description
-                        NewBankItem.Description = BankData.Value<string?>("Description") ?? default;
+                        NewBankItem.Description = data.Value<string?>("ID") ?? default;
                         NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
                         NewBankItem.DocType = "Payable";
+
+                        listItem.Add(NewBankItem);
                     }
-                    if (i < data.Count())
-                    {
-                        NewBankItem = new OutwardBankItem();
-                        i += 1;
-                    }
+
+                    NewBankItem = new OutwardBankItem();
+                    i += 1;
                 }
 
             }
