@@ -213,8 +213,8 @@ namespace Report.Miscs
                             + "&$filter=OriginalDocumentDate ge datetime'{0}' "
                             + "and OriginalDocumentDate le datetime'{1}' "
                             + "and TypeCode eq '28' "
-                            + "and PaymentOrder/PropertyMovementDirectionCode eq '2'"
-                            + "&$expand=PaymentOrder"
+                            + "and Paym
+                            + "&$expand=PaymeentOrder/PropertyMovementDirectionCode eq '2'"ntOrder"
                             + "&$select=ID,TypeCode,TypeCodeText,BankFeeAmount,"
                             + "currencyCode,currencyCodeText,NetAmount,OriginalDocumentDate,"
                             + "PaymentOrder/ID,PaymentOrder/PaymentOrderDescription,"
@@ -222,7 +222,7 @@ namespace Report.Miscs
                             + "PaymentOrder/PropertyMovementDirectionCodeText,"
                             + "PaymentOrder/AccountingTransactionDate"
                             + "&$top=100"
-                            + "&$skip={3}";
+                            + "&$skip={2}";
 
             tableName = new Dictionary<string, string>();
 
