@@ -612,6 +612,7 @@ namespace TaxIdnProject.Data
                 F_CustInvoice existingEntry = context.F_CustInvoiceContext
                                 .Single<F_CustInvoice>(fdn => fdn.InvoiceNumber == fInvoicePatchValue.InvoiceNumber);
 
+                existingEntry.ReceiptPODate = fInvoicePatchValue.ReceiptPODate;
                 existingEntry.InvoiceFPPrintDate = fInvoicePatchValue.InvoiceFPPrintDate;
                 existingEntry.InvoiceSentEmailDate = fInvoicePatchValue.InvoiceSentEmailDate;
                 existingEntry.InvoiceConfirmedSentEmailDate = fInvoicePatchValue.InvoiceConfirmedSentEmailDate;

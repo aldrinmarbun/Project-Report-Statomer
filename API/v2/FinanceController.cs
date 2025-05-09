@@ -29,6 +29,8 @@ namespace TaxIdnProject.API.v2
         public class PatchInvoiceDTO { 
         
             public string? InvoiceNumber { get; set; }
+
+            public DateTime? ReceiptPODate { get; set; }
             public DateTime? InvoiceFPPrintDate { get; set; }
 
             public DateTime? InvoiceSentEmailDate { get; set; }
@@ -413,11 +415,12 @@ namespace TaxIdnProject.API.v2
                     };
 
                     // EXCELOPENXML
-                    byte[] reportBytes = FWaitingTaskBytes(
-                        SSRSDownloader.GenerateSSRSReportV2(
-                            reportPath: financeReportURL, 
-                            parameters: reportParam, 
-                            exportType: "EXCELOPENXML"));
+                    byte[] reportBytes = new byte[0];
+                    //byte[] reportBytes = FWaitingTaskBytes(
+                    //    SSRSDownloader.GenerateSSRSReportV2(
+                    //        reportPath: financeReportURL, 
+                    //        parameters: reportParam, 
+                    //        exportType: "EXCELOPENXML"));
 
                     if (reportBytes.Length > 0) {
                         fileName = $"Finance Report{starDate.ToString("MMM_dd_yyyy")} - {endDate.ToString("MMM_dd_yyyy")}";
