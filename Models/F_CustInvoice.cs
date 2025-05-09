@@ -45,6 +45,7 @@ namespace TaxIdnProject.Models
         public DateTime? InvoiceSentEmailDate { get; set; }
         public DateTime? InvoiceConfirmedSentEmailDate { get; set; }
         public DateTime? InvoiceSentLetterDate { get; set; }
+        public DateTime? ReceiptPODate { get; set; }
 
         [Column(TypeName = "varchar(MAX)")]
         public string? Remark { get; set; }
@@ -97,6 +98,7 @@ namespace TaxIdnProject.Models
 
         // INPUT
         // This one is Faktur Pajak PrintDate
+        public DateTime?    ReceiptPODate                      { get; set; }              
         public DateTime?    InvoiceFPPrintDate                 { get; set; }
 
         public DateTime?    InvoiceSentEmailDate               { get; set; }
@@ -128,6 +130,7 @@ namespace TaxIdnProject.Models
 
             this.Amount = parent.Amount;
 
+            this.ReceiptPODate = parent.ReceiptPODate;
             this.InvoiceFPPrintDate = parent.InvoiceFPPrintDate;
             this.InvoiceSentEmailDate = parent.InvoiceSentEmailDate;
             this.InvoiceConfirmedSentEmailDate = parent.InvoiceConfirmedSentEmailDate;

@@ -222,7 +222,7 @@ namespace Report.Miscs
                             + "PaymentOrder/PropertyMovementDirectionCodeText,"
                             + "PaymentOrder/AccountingTransactionDate"
                             + "&$top=100"
-                            + "&$skip={3}";
+                            + "&$skip={2}";
 
             tableName = new Dictionary<string, string>();
 

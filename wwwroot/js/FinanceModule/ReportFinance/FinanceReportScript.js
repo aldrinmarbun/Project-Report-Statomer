@@ -540,6 +540,10 @@ const fAddInvoiceRow = (nTableBody, vData) => {
         
 
         // [INPUT]
+        let receiptPODateColum = $('<td class="receiptPODateCol"></td>')
+                    .append($(`<input class="receiptPODateInput" type="date"` 
+                            + ` value="${fTranslateAPIDate(vData.receiptPODate)}">`));
+
         let invoiceFPPrintDateColumn = $('<td class="invoiceFPPrintDateCol"></td>')
                     .append($(`<input class="invoiceFPPrintDateInput" type="date"` 
                             + ` value="${fTranslateAPIDate(vData.invoiceFPPrintDate)}">`));
@@ -619,6 +623,11 @@ const fAddInvoiceRow = (nTableBody, vData) => {
             fAssignIntervalText($currRow.find('.invoiceFPPrintUntilSentCol'), vStartInvoiceFPPrintDate, vEndDate);
 
         });
+
+        $(receiptPODateColum).find('.receiptPODateInput')
+            .on('change', function(event) {
+                fGenericInvoiceCallbackHandler(event.target);
+            });
         
 
         // will loop couple of times at most -> 2x
@@ -630,7 +639,7 @@ const fAddInvoiceRow = (nTableBody, vData) => {
 
         trow.append(invoiceNumColumn, custNameColumn, invoiceDateColumn,  
                     invoicePrintDateColumn, invoiceTermColumn, invoiceDueDateColumn, 
-                    invoiceCurrColumn, invoiceRateColumn, invoiceAmountColumn,
+                    invoiceCurrColumn, invoiceRateColumn, invoiceAmountColumn, receiptPODateColum,
                     invoiceFPPrintDateColumn, invoiceSentEmailDateColumn, invoiceConfirmedSentEmailDateColumn,
                     invoiceSentLetterDateColumn,  invoicePrintUntilSentColumn,
                     invoiceFPUntilSentColumn, invoiceRemarkColumn, invoiceIsUpdateColumn

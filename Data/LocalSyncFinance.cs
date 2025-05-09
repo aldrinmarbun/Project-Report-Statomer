@@ -292,11 +292,11 @@ namespace TaxIdnProject.Data
                 // Main Loop of this Function
                 while (moreFetch)
                 {
-                    string currentInvoiceReceiptURL = String.Format(urlGetInvoiceReceiptNumber, skipAmount, startDateFormated, endDateFormated);
+                    string currentInvoiceReceiptURL = String.Format(urlGetInvoiceReceiptNumber, startDateFormated, endDateFormated, skipAmount);
 
-                    string debugStringPos = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:"
-                                          + $"{currentInvoiceReceiptURL.Substring(currentInvoiceReceiptURL.IndexOf("&$top=100&$skip="))}";
-                    SyncInvoice.DebugInvoice(debugStringPos, isDebug);
+                    //string debugStringPos = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:"
+                    //                      + $"{currentInvoiceReceiptURL.Substring(currentInvoiceReceiptURL.IndexOf("&$top=100&$skip="))}";
+                    //SyncInvoice.DebugInvoice(debugStringPos, isDebug);
 
                     JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceReceiptURL, retry);
 
@@ -337,7 +337,7 @@ namespace TaxIdnProject.Data
             // Make the _r here
 
             foreach (KeyValuePair<string, List<JObject>> kvp in tempContainer) {
-                if (!string.IsNullOrEmpty(kvp.Key) && result.ContainsKey(kvp.Key)) {
+                if (!string.IsNullOrEmpty(kvp.Key)) {
                     result[kvp.Key] = new JObject { { "_r", new JArray(kvp.Value)} };
                 }   
             }
@@ -612,6 +612,7 @@ namespace TaxIdnProject.Data
                 F_CustInvoice existingEntry = context.F_CustInvoiceContext
                                 .Single<F_CustInvoice>(fdn => fdn.InvoiceNumber == fInvoicePatchValue.InvoiceNumber);
 
+                existingEntry.ReceiptPODate = fInvoicePatchValue.ReceiptPODate;
                 existingEntry.InvoiceFPPrintDate = fInvoicePatchValue.InvoiceFPPrintDate;
                 existingEntry.InvoiceSentEmailDate = fInvoicePatchValue.InvoiceSentEmailDate;
                 existingEntry.InvoiceConfirmedSentEmailDate = fInvoicePatchValue.InvoiceConfirmedSentEmailDate;
