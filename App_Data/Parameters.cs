@@ -213,8 +213,8 @@ namespace Report.Miscs
                             + "&$filter=OriginalDocumentDate ge datetime'{0}' "
                             + "and OriginalDocumentDate le datetime'{1}' "
                             + "and TypeCode eq '28' "
-                            + "and Paym
-                            + "&$expand=PaymeentOrder/PropertyMovementDirectionCode eq '2'"ntOrder"
+                            + "and PaymentOrder/PropertyMovementDirectionCode eq '2'"
+                            + "&$expand=PaymentOrder"
                             + "&$select=ID,TypeCode,TypeCodeText,BankFeeAmount,"
                             + "currencyCode,currencyCodeText,NetAmount,OriginalDocumentDate,"
                             + "PaymentOrder/ID,PaymentOrder/PaymentOrderDescription,"
