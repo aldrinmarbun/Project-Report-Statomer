@@ -17,7 +17,7 @@ namespace TaxIdnProject.Pages.PreviewInvoiceB
 		public string Title = "";
 		public void OnGet(string InvoiceId) {
 			if (InvoiceId != null) {
-				if (DataProcessing.incrementInvoiceFgPrint(this._context, InvoiceId) == 200) {
+				if (DataProcessing.updateInvoiceMetadata(this._context, InvoiceId) == 200) {
 					this.Base64Str = Convert.ToBase64String(this.GetPDF(InvoiceId));
 					this.Title = "Customer Invoice - " + InvoiceId;
 				}

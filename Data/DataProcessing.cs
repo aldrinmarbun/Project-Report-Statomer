@@ -3702,12 +3702,16 @@ namespace Report.Data {
             return 200;
         }
 
-		public static int incrementInvoiceFgPrint(ReportContext context, string InvoiceId){
+		// Increment fgPrint &&
+		//	InvoicePrintDate if its null
+		public static int updateInvoiceMetadata(ReportContext context, string InvoiceId){
 			P_CustInvoice InvoiceData = context.P_InvoiceContext.FirstOrDefault<P_CustInvoice>(p => p.InvoiceID == InvoiceId) ?? null;
 
 			if (InvoiceData != null) {
-				InvoiceData.fgPrint = InvoiceData.fgPrint + 1; 
-
+				InvoiceData.fgPrint = InvoiceData.fgPrint + 1;
+				if (!InvoiceData.InvoicePrintDate.HasValue) {
+                    InvoiceData.InvoicePrintDate = DateTime.Now.Date;
+                }				
 				context.P_InvoiceContext.Update(InvoiceData);
 				context.SaveChanges();
 				return 200;
