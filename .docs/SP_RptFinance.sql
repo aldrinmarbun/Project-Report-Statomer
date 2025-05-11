@@ -57,7 +57,7 @@ BEGIN
 		InvoicePrintDateTilFPDate	int,			-- Kalkulasi		Invoice Print Date 	-> FP Print Date
 		InvoicePrintTilSentDate		int,			-- Kalkulasi		Invoice Print Date  -> SentDate
 		FPDateTilSentDate			int,			-- Kalkulasi		FP Print Date  		-> SentDate
-		DelayPayment				int,			-- Kalkulasi		??
+		DelayPayment				int,			-- Kalkulasi		paymentDate-DueDate
 		DelayPayment2				int,			-- Kalkulasi		??
 		AmountInvoice				decimal(32,12),	
 		AmountPaid					decimal(32,12),	-- ReceiptDate	$._r.[*].receiptAmount
@@ -205,7 +205,8 @@ BEGIN
 	-- LOGIC FOR JOINING 
 	-- FROM INVOICE -> SJ -> Receipt
 	-- 1 Invoice -> n SJ
-	-- 1 Invoice -> n Receipt
+	-- 1 Invoice -> m Receipt
+	-- 1 Invoice -> n.m entry
 
 
 	--SELECT * FROM @FInvoiceCont AS FIC
@@ -255,8 +256,20 @@ BEGIN
 			DELETE FROM @financeReportResult
 			WHERE	IsPaidInFull = 0				-- Remove the partial	
 		END
-		
+	
+	
+	UPDATE	@financeReportResult
+	SET		SJDateTilReceiveSJDate = dbo.SF_IntervalDate(DeliveryDate, DeliveryReceiveDate, 0),
+			InvoiceDateTilPrintDate = dbo.SF_IntervalDate(InvoiceDate, InvoicePrintDate, 0),
+			InvoicePrintDateTilFPDate = dbo.SF_IntervalDate(InvoicePrintDate, FPPrintDate, 0),
+			InvoicePrintTilSentDate = dbo.SF_IntervalDate(InvoicePrintDate, SentDate, 0),
+			FPDateTilSentDate = dbo.SF_IntervalDate(FPPrintDate, SentDate, 0),
+			DelayPayment = dbo.SF_IntervalDate(InvoiceDueDate, PaymentDate, 0),
+			DelayPayment2 = dbo.SF_IntervalDate(InvoiceDueDate, PaymentDate, 1)
+
+	
 	SELECT * FROM @financeReportResult
 	-- SP_RptFinanceExport '01-01-2025', '01-07-2025', 'FULL', null
 END
 GO
+SP_RptFinanceExport '01-01-2025', '01-07-2025', 'FULL', null
