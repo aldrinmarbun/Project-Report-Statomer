@@ -435,6 +435,9 @@ namespace TaxIdnProject.Data
 
             List<P_CustInvoice> lInvoices = new List<P_CustInvoice>();
             List<F_CustInvoice> lFInvoices = new List<F_CustInvoice>();
+            
+            // FOR Alias 
+            List<TermHd> lTerms = context.TermHdContext.ToList();
 
 
             lock (lockSevice)
@@ -445,14 +448,14 @@ namespace TaxIdnProject.Data
                                               && pci.InvoiceDate < endDate)
                     .ToList();
 
-                lFInvoices = lInvoices.Select(inv => { return ParsePInvoice(inv); }).ToList();
+                lFInvoices = lInvoices.Select(inv => { return ParsePInvoice(inv, lTerms); }).ToList();
                 result = SyncFInvoiceToDatabase(context, lFInvoices);
             }
 
             return result;
         }
 
-        public static F_CustInvoice ParsePInvoice(P_CustInvoice pPCustInvoice) {
+        public static F_CustInvoice ParsePInvoice(P_CustInvoice pPCustInvoice, List<TermHd> lTerms) {
             
             F_CustInvoice vFCustInvoice = new F_CustInvoice();
 
@@ -464,10 +467,10 @@ namespace TaxIdnProject.Data
             vFCustInvoice.InvoiceDueDate = (pPCustInvoice.DueDateCalc.HasValue) ? pPCustInvoice.DueDateCalc : pPCustInvoice.DueDate;
 
             // [Add to P_CustInvoice for Later]
-            vFCustInvoice.InvoicePrintDate = null;
+            vFCustInvoice.InvoicePrintDate = pPCustInvoice.InvoicePrintDate;
 
             vFCustInvoice.TermCode = pPCustInvoice.TermCode;
-            vFCustInvoice.TermName = pPCustInvoice.TermName;  //--> Term Name show on hover in the text
+            vFCustInvoice.TermName = lTerms.SingleOrDefault<TermHd>(th => string.Equals(th.TermCode, vFCustInvoice.TermCode))?.TermAlias ?? pPCustInvoice.TermName;  //--> Term Name show on hover in the text
 
             vFCustInvoice.CurrencyCode = pPCustInvoice.CurrencyCode;
             vFCustInvoice.ExchangeRate = pPCustInvoice.exchangeRate;
@@ -527,16 +530,20 @@ namespace TaxIdnProject.Data
 
 
                 bool isUpdate = context.F_CustInvoiceContext.Any<F_CustInvoice>(fdn => string.Equals(fdn.InvoiceNumber, fInvoiceEntry.InvoiceNumber));
-                bool isUpToDate = isUpdate && (isUpdate
-                        // Check with entry in DB with current iterated value
-                        ? !isFInvoiceUpdated(
-                            context.F_CustInvoiceContext
-                                   .Single<F_CustInvoice> 
-                                   (fdn => string.Equals(fdn.InvoiceNumber, 
-                                                         fInvoiceEntry.InvoiceNumber)), 
-                            fInvoiceEntry)
-                        // if its not Update ofcourse it will be false
-                        : false);
+
+                // Uptodate should return true
+                // if entry and db equal
+                // and false if not
+                bool isUpToDate = isUpdate
+                            // Check with entry in DB with current iterated value
+                            ? isFInvoiceUptoDate(
+                                context.F_CustInvoiceContext
+                                       .Single<F_CustInvoice> 
+                                       (fdn => string.Equals(fdn.InvoiceNumber, 
+                                                             fInvoiceEntry.InvoiceNumber)), 
+                                fInvoiceEntry)
+                            // if its not Update ofcourse it will be true
+                            : false;
 
 
                 // is Needed to be updated
@@ -551,6 +558,7 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentEmailDate = existingEntry.InvoiceSentEmailDate;
                     fInvoiceEntry.InvoiceConfirmedSentEmailDate = existingEntry.InvoiceConfirmedSentEmailDate;
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
+                    fInvoiceEntry.ReceiptPODate = existingEntry.ReceiptPODate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
                     fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
@@ -577,6 +585,7 @@ namespace TaxIdnProject.Data
                     fInvoiceEntry.InvoiceSentEmailDate = existingEntry.InvoiceSentEmailDate;
                     fInvoiceEntry.InvoiceConfirmedSentEmailDate = existingEntry.InvoiceConfirmedSentEmailDate;
                     fInvoiceEntry.InvoiceSentLetterDate = existingEntry.InvoiceSentLetterDate;
+                    fInvoiceEntry.ReceiptPODate = existingEntry.ReceiptPODate;
 
                     fInvoiceEntry.fgPrint = existingEntry.fgPrint;
                     fInvoiceEntry.ReceiptData = existingEntry.ReceiptData;
@@ -665,10 +674,15 @@ namespace TaxIdnProject.Data
             return isUpdated;
         }
 
-        public static bool isFInvoiceUpdated(F_CustInvoice inDB, F_CustInvoice inCurr) {
-            bool isUpdated = false;
+        public static bool isFInvoiceUptoDate(F_CustInvoice inDB, F_CustInvoice inCurr) {
+
+            // Return true if the entry in db is equal
+            // with current F_Invoice 
+            bool isUpdated = true;
 
             // Check it if it updated
+            isUpdated &= inDB.InvoicePrintDate.Equals(inCurr.InvoicePrintDate);
+            isUpdated &= string.Equals(inDB.TermName, inCurr.TermName);
             isUpdated &= string.Equals(inDB.CancellationIndicator, inCurr.CancellationIndicator);
             isUpdated &= string.Equals(inDB.ReleaseStatusCode, inCurr.ReleaseStatusCode);
             isUpdated &= string.Equals(inDB.TermCode, inCurr.TermCode);

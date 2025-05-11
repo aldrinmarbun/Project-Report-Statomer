@@ -1726,8 +1726,10 @@ namespace Report.Models
 		
 		// Concurency Check and Tracking
 		public DateTime DateModified {get; private set;}
+        [Column(TypeName = "varchar(25)")]
+        public string? TermAlias { get; set; }
 
-	}
+    }
 	
 	public class TermDt {
 		
