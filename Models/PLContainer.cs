@@ -1677,8 +1677,11 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(150)")]
 		public string? BankAddr { get; set; }
-		
-		[Column(TypeName = "varchar(40)")]
+
+        [Column(TypeName = "varchar(1024)")]
+        public string? BankAddr2 { get; set; }
+
+        [Column(TypeName = "varchar(40)")]
 		public string? FgNotes { get; set; }
 		
 		[Column(TypeName = "varchar(30)")]
