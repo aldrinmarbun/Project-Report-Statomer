@@ -3,9 +3,13 @@
   ChangeLog FinanceReportScript.js
   ============================================================
 
+  v1.0.7 (2025-05-11) [linkv12]
+  - ✨ feat : Short TermName is Used now
+
   v1.0.6 (2025-05-06) [linkv12]
   - ✨ feat : Filter to table on Customer Name and Invoice No.
                 Now Implemented properly
+                
   v1.0.5 (2025-05-05) [linkv12]
   - 🐛 fixed: on Change FP Print Date not
                 behaving properly, typo on class name
@@ -521,7 +525,7 @@ const fAddInvoiceRow = (nTableBody, vData) => {
                             + ` value="${fTranslateAPIDate(vData.invoicePrintDate)}">`));
 
         // Change to term name later 
-        let invoiceTermColumn = $(`<td title="${vData.termName}"></td>`).text(vData.termCode);
+        let invoiceTermColumn = $(`<td title="${vData.termCode}"></td>`).text(vData.termName);
 
         let invoiceDueDateColumn = $('<td class="invoiceDueDateCol"></td>')
                     .append($(`<input class="invoiceDueDateInput" type="date" disabled` 
