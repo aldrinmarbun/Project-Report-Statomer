@@ -9,7 +9,7 @@
   v1.0.6 (2025-05-06) [linkv12]
   - ✨ feat : Filter to table on Customer Name and Invoice No.
                 Now Implemented properly
-                
+
   v1.0.5 (2025-05-05) [linkv12]
   - 🐛 fixed: on Change FP Print Date not
                 behaving properly, typo on class name
@@ -81,7 +81,8 @@ class PatchDeliveryNoteDTO {
 }
 
 class PatchInvoicesDTO  {
-    constructor (   InvoiceNumber, 
+    constructor (   InvoiceNumber,
+                    ReceiptPODate, 
                     InvoiceFPPrintDate,
                     InvoiceSentEmailDate,
                     InvoiceConfirmedSentEmailDate,
@@ -90,6 +91,7 @@ class PatchInvoicesDTO  {
                 ){
         
         this.InvoiceNumber = InvoiceNumber;
+        this.ReceiptPODate = ReceiptPODate;
         this.InvoiceFPPrintDate = InvoiceFPPrintDate;
         this.InvoiceSentEmailDate = InvoiceSentEmailDate;
         this.InvoiceConfirmedSentEmailDate = InvoiceConfirmedSentEmailDate;
@@ -696,6 +698,7 @@ const fGetUpdatedInvoice = (nTableBody) => {
      
 
             let vInvoiceNumber = $(this).find('td.invoiceNumColumn').text().trim();
+            let vReceiptPODate = $(this).find('td.receiptPODateCol').find('input.receiptPODateInput').val();
             let vInvoiceFPPrintDate = $(this).find('td.invoiceFPPrintDateCol')
                                              .find('input.invoiceFPPrintDateInput').val();
             let vInvoiceSentEmailDate = $(this).find('td.invoiceSentEmailDateCol').find('input.invoiceSentEmailDateInput').val();
@@ -706,6 +709,7 @@ const fGetUpdatedInvoice = (nTableBody) => {
             let vRemark = $(this).find('td.invoiceRemarkCol').find('input.invoiceRemarkInput').val();
 
             // Fix
+            vReceiptPODate = vReceiptPODate == "" ? null : vReceiptPODate;
             vInvoiceFPPrintDate = vInvoiceFPPrintDate == "" ? null : vInvoiceFPPrintDate;
             vInvoiceSentEmailDate = vInvoiceSentEmailDate == "" ? null : vInvoiceSentEmailDate;
             vInvoiceConfirmedSentEmailDate = vInvoiceConfirmedSentEmailDate == "" ? null : vInvoiceConfirmedSentEmailDate;
@@ -713,9 +717,11 @@ const fGetUpdatedInvoice = (nTableBody) => {
 
 
             let vContainer = new PatchInvoicesDTO(
-                vInvoiceNumber,             vInvoiceFPPrintDate, 
-                vInvoiceSentEmailDate,      vInvoiceConfirmedSentEmailDate, 
-                vInvoiceSentLetterDate,     vRemark
+                vInvoiceNumber,             vReceiptPODate,             
+                vInvoiceFPPrintDate,        vInvoiceSentEmailDate,      
+                vInvoiceConfirmedSentEmailDate, 
+                vInvoiceSentLetterDate,     
+                vRemark
             );
             // console.log(vContainer);
             results.push(vContainer);
