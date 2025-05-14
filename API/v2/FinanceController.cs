@@ -39,6 +39,15 @@ namespace TaxIdnProject.API.v2
             public string? Remark { get; set; }
         }
 
+        public class PatchOutwardDTO
+        {
+            public int ID { get; set; }
+            public string? OutwardBankID { get; set; }
+
+            public string? Description { get; set; }
+
+        }
+
         public class PostReportFinanceDTO
         {
             
@@ -451,6 +460,59 @@ namespace TaxIdnProject.API.v2
 
 
 
+        }
+
+        [HttpPatch("outwarditem")]
+        public IActionResult PatchOutwardItem([FromBody] List<PatchOutwardDTO> updateOutwardItems)
+        {
+
+
+            List<(int statusCode, string outwardItemID)> lUpdateResults = new List<(int statusCode, string outwardItemID)>();
+
+            lock (this._lockService)
+            {
+
+                foreach (PatchOutwardDTO item in updateOutwardItems)
+                {
+                        try {
+                            OutwardBankItem exist = _context.OutwardBankItemContext.SingleOrDefault(a => a.ID == item.ID && a.OutwardTransferID == item.OutwardBankID);
+                            exist.Description = item.Description;
+                            _context.Update(exist);
+                            _context.SaveChanges();
+                            lUpdateResults.Add((200, item.ID.ToString()));
+                        }
+                        catch (Exception e)
+                        {
+                            lUpdateResults.Add((400, item.ID.ToString()));
+                        }
+                }
+            }
+
+            //Console.WriteLine($"[{lUpdateResults[0].statusCode}] {lUpdateResults[0].deliveryNoteID}");
+            //return Ok($"[{lUpdateResults[0].statusCode}] {lUpdateResults[0].deliveryNoteID}");
+
+            List<int> lStatusCodes = lUpdateResults.Select<(int statusCode, string deliveryNoteID), int>(s => s.statusCode)
+                .Distinct<int>()
+                .ToList();
+
+            if (lStatusCodes.Count == 0)
+            {
+                // Something is very wrong if this one is returned
+                return BadRequest(new
+                {
+                    statuscode = 400,
+                    message = "Empty Input / output"
+                });
+
+            }
+            else if (lStatusCodes.Count == 1)
+            {
+                return StatusCode(lStatusCodes[0]);
+            }
+            else
+            {
+                return StatusCode(207, new { message = "Some value failed to be updated." });
+            }
         }
     }
 }

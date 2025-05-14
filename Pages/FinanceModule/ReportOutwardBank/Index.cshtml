@@ -94,10 +94,19 @@
                     console.log(item);
                     const row = document.createElement('tr');
                     console.log(item.OutwardTransferID, item.GLAccountDescription, item.Description);
+                    let RPOnumber = item.rpoNumber == null || item.rpoNumber == undefined || item.rpoNumber == '' ? ' ' : item.rpoNumber.split(";")[0];
+                    console.log(RPOnumber); // Output: 22
                     row.innerHTML = `
-                        <td>${item.outwardTransferID}</td>
-                        <td>${item.glAccountNumber}</td>
-                        <td>${item.description}</td>
+                        <td class="OutwardTransferID_V">${item.outwardTransferID}</td>
+                        <td style="text-align: center;">${item.docType || ' '}</td>
+                        <td style="text-align: center;">${item.glAccountNumber || ' '}</td>
+                        <td style="text-align: center;">${item.glAccountDescription || ' '}</td>
+                        <td style="text-align: center;">${item.siNumber || ' '}</td>
+                        <td style="text-align: center;">${item.poNumber || ' '}</td>
+                        <td style="text-align: center;">${RPOnumber || ' '}</td>
+                        <td style="text-align: center;">${item.scNumber || ' '};${item.prNumber || ' '}</td>
+                        <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.description}"></td>
+                        <input class="ID_V" type="hidden" value="${item.id}">
                     `;
                     
                     // console.log(row);
@@ -112,15 +121,14 @@
                 console.error("Error fetching outward bank items:", err);
             });
     }
-
 </script>
 
 
 <div class="modal" id="OutwardDetail" tabindex="-1" role="dialog" aria-labelledby="OutwardDetail" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="exampleModalLongTitle">Modal title</h5>
+                <h5 class="modal-title" id="exampleModalLongTitle">Outward Bank Details</h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
                 </button>
@@ -130,8 +138,14 @@
                     <thead>
                         <tr>
                             <th>OutwardBankID</th>
-                            <th>GL Account</th>
-                            <th>Description</th>
+                            <th style="text-align: center;">Doc Type</th>
+                            <th style="text-align: center;">GL Account</th>
+                            <th style="text-align: center;">GL Description</th>
+                            <th style="text-align: center;">SI Number</th>
+                            <th style="text-align: center;">PO Number</th>
+                            <th style="text-align: center;">RPO Number</th>
+                            <th style="text-align: center;">PP Number</th>
+                            <th style="text-align: center;">Description</th>
                         </tr>
                     </thead>
                     <tbody id="modalOutwardBankTableBody">
@@ -141,7 +155,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary">Save changes</button>
+                <button type="button" class="btn btn-primary" id="SaveOutwardItem">Save changes</button>
             </div>
         </div>
     </div>
@@ -150,7 +164,7 @@
 
 <h1>Outward Bank</h1>
 
-<div class="form-container">
+@* <div class="Data-container">
     <form method="post">
         <table>
             <tr class="rowform">
@@ -176,9 +190,75 @@
             </tr>
         </table>
     </form>
+</div> *@
+
+<div>
+    <h2>Sync Data</h2>
+    <form method="post">
+        <table>
+            <tr>
+                <td style="padding-right:10rem;">
+                    <label for="dateFrom">Start Date</label>
+                </td>
+                <td>
+                    <input type="date" class="form-control" id="startDate" name="startDate" required placeholder="Starting Date" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label for="selectedMonth">Ending Date </strong></label>
+                </td>
+                <td>
+                    <input type="date" class="form-control" id="endingDate" name="endDate" placeholder="Ending Date" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <button type="submit" class="btnsubmit" asp-page-handler="ViewData">Confirm</button>
+                </td>
+            </tr>
+        </table>
+    </form>
 </div>
 
-<div class="Data-container">
+<div>
+    <h2 style="padding-top:3rem;" >View Data</h2>
+    <form method="post">
+        <table>
+            <tr>
+                <td style="padding-right:10rem;">
+                    <label for="dateFrom">Start Date</label>
+                </td>
+                <td>
+                    <input type="date" class="form-control" id="startDate2" name="startDate2" required placeholder="Starting Date" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label for="selectedMonth">Ending Date </strong></label>
+                </td>
+                <td>
+                    <input type="date" class="form-control" id="endingDate2" name="endDate2" placeholder="Ending Date" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <label for="selectedPayee">Customer Name <strong>(Optional)</strong></label>
+                </td>
+                <td>
+                    <input type="search" class="form-control" id="payee" name="payee" placeholder="Customer Name" />
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <button type="submit" class="btnsubmit" asp-page-handler="ViewData">Confirm</button>
+                </td>
+            </tr>
+        </table>
+    </form>
+</div>
+
+@* <div class="Data-container">
     <h2>View Data</h2>
     <form method="post">
         <table>
@@ -214,7 +294,7 @@
         </table>
     </form>
 </div>
-
+ *@
 @if (Model.OutwardBankContainer != null)
 {
     <table class="table table-striped">
@@ -250,4 +330,8 @@
             }
         </tbody>
     </table>
+}
+
+@section Scripts {
+    <script src="~/js/FinanceModule/ReportFinance/OutwardBankScript.js"></script>
 }

@@ -1,0 +1,16 @@
+﻿@TaxIdnProject_HostAddress = https://localhost:5001
+
+PATCH {{TaxIdnProject_HostAddress}}/api/v2/finance/outwarditem
+Content-Type: application/json
+
+{
+  [
+  
+    {
+      "iD" : 12,
+      "Bank
+    }
+  ]
+}
+
+###

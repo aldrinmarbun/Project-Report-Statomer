@@ -51,7 +51,7 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     else if (isLocked)
                     {
                         Message = "Period Lock | Period = " + month + ", Year = " + year;
-                        return RedirectToPage("/ReportAdminExpenses");
+                        return LocalRedirect("~/ReportAdminExpenses");
                     }
                     else
                     {
@@ -87,13 +87,13 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
                     else
                     {
                         Message = "Period Lock | Period = " + startMonth + ", Year = " + year;
-                        return RedirectToPage("/ReportAdminExpenses");
+                        return LocalRedirect("~/ReportAdminExpenses");
                     }
                 }
             }
             //Task a = byDSync.getPNLData(DateOnly.FromDateTime(this.DateFrom), DateOnly.FromDateTime(this.DateTo),coa);
             Message = "Loading Complete!";
-            return RedirectToPage("/ReportAdminExpenses");
+            return LocalRedirect("~/ReportAdminExpenses");
         }
 
         public ActionResult OnPostGetExcel(int month, int Endmonth, int year, string reporttype)
