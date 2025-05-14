@@ -364,7 +364,7 @@ namespace TaxIdnProject.API.v2
             byte[] fileReuslt = new byte[] { 1, 2, 3, 4 };
             string fileName = "ErrorIfReturned";
             string fileExt = ".xlsx";
-            this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+            
 
             // In case error
             // Try-catch it for Exception
@@ -434,7 +434,9 @@ namespace TaxIdnProject.API.v2
                     if (reportBytes.Length > 0) {
                         fileName = $"Finance Report{starDate.ToString("MMM_dd_yyyy")} - {endDate.ToString("MMM_dd_yyyy")}";
                     }
-                    return File(fileReuslt,
+
+                    this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+                    return File(reportBytes,
                                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                 string.Format("{0}{1}", fileName, fileExt)
                     );

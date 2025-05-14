@@ -6,7 +6,7 @@
         public static IReadOnlyDictionary<string, string> ReportUriDictionary { get; } = new Dictionary<string, string>() 
         {
             /*!!ENSURE EXIST!!*/ 
-            {"FinancialReport", "/Reports_Testing/UNDER CONSTRUCTION/Report_Finance"}           // Finance Report from Finance Module
+            {"FinancialReport", "/v2/FinanceModule/ReportFinance"}           // Finance Report from Finance Module
         };
 
 
