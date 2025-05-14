@@ -135,8 +135,8 @@ namespace Report.Pages.ReportSalesDetail
             // Validation
             DataSyncValidator.ValidateInvoiceData(this._context, FromDate, ToDate);
 
-            string detailReportUrl = "/Staging/" + "Sales Report Detail - {0} {1}";
-			string detailOffgrade = "/Staging/" + "Sales Report Detail Offgrade - {0} {1}";
+            string detailReportUrl = "/Report_Production/" + "Sales Report Detail - {0} {1}";
+			string detailOffgrade = "/Report_Production/" + "Sales Report Detail Offgrade - {0} {1}";
 			
 			string groupName = Group == "Cust" ? "Customer" : "Invoice";
 			
