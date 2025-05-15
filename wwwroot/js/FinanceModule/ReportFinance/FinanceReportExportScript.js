@@ -42,15 +42,15 @@ class PostReportFinanceDTO{
   ============================================================
 */
 
-let nExportToast = $('#exportReportToast');
+// let nExportToast = $('#exportReportToast');
 
-$('#closeToast').on('click', function(event) {
-    nExportToast.hide();
-});
+// $('#closeToast').on('click', function(event) {
+//     nExportToast.hide();
+// });
 
 $("#exportFinRptBtn").on('click', async function(event) {
     fToggleButtonAvailability(event.target);
-    nExportToast.show();
+    // nExportToast.show();
 
     
 
@@ -69,7 +69,10 @@ $("#exportFinRptBtn").on('click', async function(event) {
     // console.log(typeof(oFetchResult.status));
     if (oFetchResult.status == 200) {
         fDownloadBlob(oFetchResult);
-
+        alert("File Downloaded !");
+    } else {
+        // console.log(oFetchResult);
+        alert(`Export Failed :  ${oFetchResult.error}`);
     }
 
     console.log(vParam);
@@ -120,6 +123,7 @@ const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) =>  
     fetchResult.statusText = null;
     fetchResult.filename = 'report.xlsx';               // Default Filename
     fetchResult.data = null;                            // Blob data
+    fetchResult.error = 'default error';
 
     try {
         let response = await fetch(uPostUpdateInvoiceReceipt,{
@@ -138,7 +142,16 @@ const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) =>  
             try {
                 fetchResult.data = await response.blob();
             } catch (err){
+                
                 console.error(`error : ${err}`);
+            }
+        } else if (response.status == 400) {
+
+            try {
+                let vTemp = await response.json();
+                fetchResult.error = vTemp.err;
+            } catch (err) {
+                fetchResult.error = err;
             }
         }
 

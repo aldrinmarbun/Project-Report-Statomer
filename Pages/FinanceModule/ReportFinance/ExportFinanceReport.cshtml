@@ -31,7 +31,9 @@
         <div style="display:flex; flex-direction:column;">
 
             <div class="inline-form right">
-                <button id="exportFinRptBtn" type="button" class="btn btn-primary btn-sm">Export Report</button>
+                <button id="exportFinRptBtn" 
+                        type="button" 
+                        class="btn btn-primary btn-sm">Export Report</button>
             </div>
             <div id="syncSAPDom" style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
                 <span style="flex: 0 0 30%;">Sync SAP</span>
@@ -78,21 +80,6 @@
             </div>
         </div>
     </div>
-<!-- Toast container -->
-<div id="nToastContainer" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1100;">
-    <div id="exportReportToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
-        <div class="toast-header">
-        <!-- <img src="..." class="rounded me-2" alt="..."> -->
-        <strong class="me-auto">Export Progress</strong>
-        <!-- <small>11 mins ago</small> -->
-        <button type="button" class="btn-close" data-dismiss="toast" aria-label="Close" id="closeToast"></button>
-        </div>
-        <div class="toast-body">
-            <div class="row-form-export"> 
-                <div class="spinner"></div>
-            </div>
-        </div>
-  </div>
 </div>
 
 <script>
