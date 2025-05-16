@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportRawMaterial
@@ -152,7 +153,8 @@ namespace TaxIdnProject.Pages.ReportRawMaterial
 
         public byte[] GetExc_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";
+            string url = ReportURI.ReportUriDictionary["BalanceOfRawMatInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -169,7 +171,8 @@ namespace TaxIdnProject.Pages.ReportRawMaterial
 
         public byte[] GetExc(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly_V2";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly_V2";
+            string url = ReportURI.ReportUriDictionary["BalanceOfRawMatMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

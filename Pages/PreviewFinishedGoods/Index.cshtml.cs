@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
@@ -57,10 +58,11 @@ namespace TaxIdnProject.Pages.PreviewFinishedGoods
             }
         }
 
-
+        // Balance Of Finished Goods Interval
         public byte[] GetPDF_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Interval";
+            string url = ReportURI.ReportUriDictionary["BalanceOfFinishedGoodInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -75,9 +77,12 @@ namespace TaxIdnProject.Pages.PreviewFinishedGoods
             return pdfBytes;
         }
 
+
+        // Balance Of Finished Goods Monthly
         public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Monthly";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfGoods_Monthly";
+            string url = ReportURI.ReportUriDictionary["BalanceOfFinishedGoodMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

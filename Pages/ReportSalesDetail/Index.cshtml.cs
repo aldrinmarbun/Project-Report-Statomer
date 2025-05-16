@@ -20,6 +20,7 @@ using ClosedXML.Excel;
 using TaxIdnProject.SSRS;
 using System.Configuration;
 using TaxIdnProject.Data;
+using TaxIdnProject.App_Data;
 
 namespace Report.Pages.ReportSalesDetail
 {
@@ -135,14 +136,41 @@ namespace Report.Pages.ReportSalesDetail
             // Validation
             DataSyncValidator.ValidateInvoiceData(this._context, FromDate, ToDate);
 
-            string detailReportUrl = "/Report_Production/" + "Sales Report Detail - {0} {1}";
-			string detailOffgrade = "/Report_Production/" + "Sales Report Detail Offgrade - {0} {1}";
+            // string detailReportUrl = "/Report_Production/" + "Sales Report Detail - {0} {1}";
+			// string detailOffgrade = "/Report_Production/" + "Sales Report Detail Offgrade - {0} {1}";
 			
 			string groupName = Group == "Cust" ? "Customer" : "Invoice";
 			
 			
-			detailReportUrl = String.Format(detailReportUrl, groupName, Curr);
-			detailOffgrade = String.Format(detailOffgrade, groupName, Curr);
+			// detailReportUrl = String.Format(detailReportUrl, groupName, Curr);
+			// detailOffgrade = String.Format(detailOffgrade, groupName, Curr);
+
+            // get the url using REPORTURI static class  
+            string _detailNormalURL = "";
+            string _detailOffGradeURL = "";
+            if (Curr.ToUpper() == "IDR")
+            {
+                _detailNormalURL = Group.ToUpper() == "CUST"
+                                 ? ReportURI.ReportUriDictionary["SalesDetailCustomerIDR"]
+                                 : ReportURI.ReportUriDictionary["SalesDetailInvoiceIDR"];
+
+                _detailOffGradeURL = Group.ToUpper() == "CUST"
+                                 ? ReportURI.ReportUriDictionary["SalesOffGradeCustomerIDR"]
+                                 : ReportURI.ReportUriDictionary["SalesOffGradeInvoiceIDR"];
+
+            }
+            else
+            { 
+                _detailNormalURL = Group.ToUpper() == "CUST"
+                                 ? ReportURI.ReportUriDictionary["SalesDetailCustomerUSD"]
+                                 : ReportURI.ReportUriDictionary["SalesDetailInvoiceUSD"];
+
+                _detailOffGradeURL = Group.ToUpper() == "CUST"
+                                 ? ReportURI.ReportUriDictionary["SalesOffGradeCustomerUSD"]
+                                 : ReportURI.ReportUriDictionary["SalesOffGradeInvoiceUSD"];
+
+                
+            }
 			
 			Dictionary<string, object> reportParam = new Dictionary<string, object>() {
                 {"FromDate",FromDate},
@@ -157,11 +185,11 @@ namespace Report.Pages.ReportSalesDetail
             // excelByteTask.Wait();
             // byte[] excelBytes = excelByteTask.Result;
 			
-			Task<byte[]> excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailReportUrl, reportParam, exportType: "EXCELOPENXML");
+			Task<byte[]> excelByteTask = SSRSDownloader.GenerateSSRSReportV2(_detailNormalURL, reportParam, exportType: "EXCELOPENXML");
             excelByteTask.Wait();
 			excelByteList.Add(excelByteTask.Result);
 			
-			excelByteTask = SSRSDownloader.GenerateSSRSReportV2(detailOffgrade, reportParam, exportType:"EXCELOPENXML");
+			excelByteTask = SSRSDownloader.GenerateSSRSReportV2(_detailOffGradeURL, reportParam, exportType:"EXCELOPENXML");
             excelByteTask.Wait();
 			excelByteList.Add(excelByteTask.Result);
 			

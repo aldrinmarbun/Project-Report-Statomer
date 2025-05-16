@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
 using System.Collections;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewDeliveryNote
@@ -27,7 +28,8 @@ namespace TaxIdnProject.Pages.PreviewDeliveryNote
 
         public byte[] GetPDF(string DeliveryNoteID)
         {
-            string url = "/Report_Production/" + "DeliveryNote";
+            // string url = "/Report_Production/" + "DeliveryNote";
+            string url = ReportURI.ReportUriDictionary["DeliveryNote"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

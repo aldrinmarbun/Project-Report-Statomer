@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
@@ -169,9 +170,11 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
         }
 
+        // Administration Summary Monthly
         public byte[] GetExc(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            string url = ReportURI.ReportUriDictionary["AdministrationSummaryMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -183,9 +186,12 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
             return pdfBytes;
         }
+
+        // Administration Summary Interval
         public byte[] GetExc_Interval(int Month, int Year, int Endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            string url = ReportURI.ReportUriDictionary["AdministrationSummaryInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -198,9 +204,12 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
             return pdfBytes;
         }
+
+        // Administration Detail Monthly
         public byte[] GetExcDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -212,9 +221,12 @@ namespace TaxIdnProject.Pages.ReportAdminExpenses
 
             return pdfBytes;
         }
+
+        // Administration Detail Interval
         public byte[] GetExcDetail_Interval(int Month, int Year, int Endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

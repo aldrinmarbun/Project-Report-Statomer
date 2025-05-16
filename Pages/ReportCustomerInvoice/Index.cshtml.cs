@@ -22,6 +22,7 @@ using DocumentFormat.OpenXml.Presentation;
 using Microsoft.CodeAnalysis.Differencing;
 using TaxIdnProject.InternalService;
 using TaxIdnProject.Data;
+using TaxIdnProject.App_Data;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -51,9 +52,6 @@ namespace Report.Pages.ReportCustomerInvoice
         public const string SessionKdeCustomer = "_KodeCustomer";
         public const string SessionNotif = "_cntData";
         public const string Preview = "_view";
-
-        private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
-        //private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
         private const string InvoiceReportExport = "http://localhost:4400/ReportStatomer/Pages/ReportViewer.aspx?%2fReports_Testing%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
         private const string InvIDParameter = "&InvIDParameter=";
 
@@ -158,7 +156,9 @@ namespace Report.Pages.ReportCustomerInvoice
         }
 
         public ActionResult GetPDF(string invID,string filename) {
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -181,7 +181,8 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public ActionResult GetPreview(string invID, string filename)
         {
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -196,7 +197,8 @@ namespace Report.Pages.ReportCustomerInvoice
         public ActionResult GetPDFV2(string invID)
         {
             string filename = invID + "_CustomerInvoice.pdf";
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

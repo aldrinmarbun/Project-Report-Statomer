@@ -6,6 +6,7 @@ using TaxIdnProject.SSRS;
 using System;
 using System.Globalization;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using TaxIdnProject.App_Data;
 
 namespace TaxIdnProject.Pages.PreviewProductionCost
 {
@@ -93,9 +94,11 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
             }
         }
 
+        // Administration Summary Monthly
         public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            string url = ReportURI.ReportUriDictionary["AdministrationSummaryMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -109,9 +112,11 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
             return pdfBytes;
         }
 
+        // Administration Summary Interval
         public byte[] GetPDF_Interval(int Month, int Year, int endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+            string url = ReportURI.ReportUriDictionary["AdministrationSummaryInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -126,9 +131,11 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
             return pdfBytes;
         }
 
+        // Administration Detail Monthly
         public byte[] GetPDFDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -142,9 +149,11 @@ namespace TaxIdnProject.Pages.PreviewProductionCost
             return pdfBytes;
         }
 
+        // Administration Detail Interval
         public byte[] GetPDF_IntervalDetail(int Month, int Year, int endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
