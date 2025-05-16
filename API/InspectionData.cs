@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Report.Data;
 using Report.Models;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
@@ -912,8 +913,11 @@ namespace TaxIdnProject.API
         {
             // Hardcoded Harus ada format baru
             // Dan SP baru
-            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V5";
-            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V6";
+            //string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V5";
+            //string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V6";
+
+            string url_Single = ReportURI.ReportUriDictionary["COASingle"];
+            string url_Double = ReportURI.ReportUriDictionary["COADouble"];
 
             string currUrl = coaAmount == 1 ? url_Single : url_Double;
 

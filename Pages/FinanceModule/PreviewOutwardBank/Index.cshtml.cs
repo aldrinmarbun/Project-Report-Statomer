@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
@@ -26,7 +27,8 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
 
         public byte[] GetPDF(string outwardID)
         {
-            string url = "/Reports_Testing/" + "Outward Bank Transfer_ V1";
+            //string url = "/Reports_Testing/" + "Outward Bank Transfer_ V1";
+            string url = ReportURI.ReportUriDictionary["OutwardBank"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
