@@ -18,6 +18,7 @@
 }
 <head>
     <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+   <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
     <style>
         .accordion-header .d-flex {
             width: 100%;
@@ -115,11 +116,29 @@
                     tableBody.appendChild(row);
                 });
 
+                document.getElementById("PrintBank").value = OutwardTransferID;
+                console.log("Outward Bank ID : ",document.getElementById("PrintBank").value);
+
                 $('#OutwardDetail').modal('show'); // Show the modal
             })
             .catch(err => {
                 console.error("Error fetching outward bank items:", err);
             });
+    }
+</script>
+
+<script>
+    function redirectToNewTab(id) {
+        
+        console.log("passed ID : ",id);
+
+        if (id && id !== "") {
+            const url = '/PreviewOutwardBank/' + id;
+            console.log(url);
+            window.open(url, '_blank');
+        }else{
+            alert("Failed to pass ID");
+        }
     }
 </script>
 
@@ -145,7 +164,7 @@
                             <th style="text-align: center;">PO Number</th>
                             <th style="text-align: center;">RPO Number</th>
                             <th style="text-align: center;">PP Number</th>
-                            <th style="text-align: center;">Description</th>
+                            <th style="text-align: center; min-width:200px">Description</th>
                         </tr>
                     </thead>
                     <tbody id="modalOutwardBankTableBody">
@@ -156,6 +175,7 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary" id="SaveOutwardItem">Save changes</button>
+                <button type="button" class="btn btn-success" id="PrintBank" onclick="redirectToNewTab(this.value)">Preview</button>
             </div>
         </div>
     </div>
@@ -214,7 +234,7 @@
             </tr>
             <tr>
                 <td>
-                    <button type="submit" class="btnsubmit" asp-page-handler="ViewData">Confirm</button>
+                    <button type="submit" class="btnsubmit" asp-page-handler="SyncData">Confirm</button>
                 </td>
             </tr>
         </table>
