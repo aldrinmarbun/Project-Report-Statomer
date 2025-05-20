@@ -47,7 +47,7 @@ namespace Report.Data {
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
-        // SVR-SAP02\STMSERVER2022 for prod connection string
+        // SVR-SAP02\STMSERVER2022; for prod connection string
 
         public static async Task<int> processCustMaster(ReportContext context, bool overwriteAll = false) {
 			// Slim down - CustMaster
