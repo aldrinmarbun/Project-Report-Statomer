@@ -420,7 +420,7 @@ namespace TaxIdnProject.API.v2
                         {"EndDate", endDate.ToString("MM/dd/yyyy")},                                            // EndDate
                         {"PaymentStatus", exportRequest?.PaymentStatus ?? "Full"},                              // PaymentStatus
                         {"PartialDate", exportRequest?.PartialDate?.Date.ToString("MM/dd/yyyy")                 // PartialDate
-                                               ?? DateTime.MinValue.Date.ToString("MM/dd/yyyy")}
+                                               ?? null}
                     };
 
                     // EXCELOPENXML
