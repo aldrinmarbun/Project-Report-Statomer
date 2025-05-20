@@ -5,11 +5,11 @@
     ViewData["Title"] = "Outward Bank";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+            alert("@TempData["WarningMessage"]");
         }
         window.onunload = function () {
             window.location.reload();
@@ -18,7 +18,7 @@
 }
 <head>
     <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
-   <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css">
     <style>
         .accordion-header .d-flex {
             width: 100%;
@@ -73,14 +73,6 @@
     </style>
 </head>
 
-@* <script>
-    function populateModalEdit(OutwardBankID){
-        document.getElementById('OutwardBankID').value = OutwardBankID;
-        document.getElementById('OutwardBankID').textContent = OutwardBankID;
-
-    }
-</script> *@
-
 <script>
     function populateModalEdit(OutwardTransferID) {
         fetch(`/Finance/ReportOutwardBank?handler=OutwardBankItem&id=${OutwardTransferID}`)
@@ -98,26 +90,26 @@
                     let RPOnumber = item.rpoNumber == null || item.rpoNumber == undefined || item.rpoNumber == '' ? ' ' : item.rpoNumber.split(";")[0];
                     console.log(RPOnumber); // Output: 22
                     row.innerHTML = `
-                        <td class="OutwardTransferID_V">${item.outwardTransferID}</td>
-                        <td style="text-align: center;">${item.docType || ' '}</td>
-                        <td style="text-align: center;">${item.glAccountNumber || ' '}</td>
-                        <td style="text-align: center;">${item.glAccountDescription || ' '}</td>
-                        <td style="text-align: center;">${item.siNumber || ' '}</td>
-                        <td style="text-align: center;">${item.poNumber || ' '}</td>
-                        <td style="text-align: center;">${RPOnumber || ' '}</td>
-                        <td style="text-align: center;">${item.scNumber || ' '};${item.prNumber || ' '}</td>
-                        <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.description}"></td>
-                        <input class="ID_V" type="hidden" value="${item.id}">
-                    `;
-                    
+                            <td class="OutwardTransferID_V">${item.outwardTransferID}</td>
+                            <td style="text-align: center;">${item.docType || ' '}</td>
+                            <td style="text-align: center;">${item.glAccountNumber || ' '}</td>
+                            <td style="text-align: center;">${item.glAccountDescription || ' '}</td>
+                            <td style="text-align: center;">${item.siNumber || ' '}</td>
+                            <td style="text-align: center;">${item.poNumber || ' '}</td>
+                            <td style="text-align: center;">${RPOnumber || ' '}</td>
+                            <td style="text-align: center;">${item.scNumber || ' '};${item.prNumber || ' '}</td>
+                            <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.description}"></td>
+                            <input class="ID_V" type="hidden" value="${item.id}">
+                        `;
+
                     // console.log(row);
-                    
+
 
                     tableBody.appendChild(row);
                 });
 
                 document.getElementById("PrintBank").value = OutwardTransferID;
-                console.log("Outward Bank ID : ",document.getElementById("PrintBank").value);
+                console.log("Outward Bank ID : ", document.getElementById("PrintBank").value);
 
                 $('#OutwardDetail').modal('show'); // Show the modal
             })
@@ -129,14 +121,14 @@
 
 <script>
     function redirectToNewTab(id) {
-        
-        console.log("passed ID : ",id);
+
+        console.log("passed ID : ", id);
 
         if (id && id !== "") {
             const url = '/PreviewOutwardBank/' + id;
             console.log(url);
             window.open(url, '_blank');
-        }else{
+        } else {
             alert("Failed to pass ID");
         }
     }
@@ -242,7 +234,7 @@
 </div>
 
 <div>
-    <h2 style="padding-top:3rem;" >View Data</h2>
+    <h2 style="padding-top:3rem;">View Data</h2>
     <form method="post">
         <table>
             <tr>
@@ -278,43 +270,6 @@
     </form>
 </div>
 
-@* <div class="Data-container">
-    <h2>View Data</h2>
-    <form method="post">
-        <table>
-            <tr class="rowform">
-                <td class="lblcol">
-                    <label for="dateFrom">Start Date</label>
-                </td>
-                <td class="inputcol">
-                    <input type="date" class="form-control" id="startDate2" name="startDate2" required placeholder="Starting Date" />
-                </td>
-            </tr>
-            <tr class="rowform">
-                <td class="lblcol">
-                    <label for="selectedMonth">Ending Date </strong></label>
-                </td>
-                <td class="inputcol">
-                    <input type="date" class="form-control" id="endingDate2" name="endDate2" placeholder="Ending Date" />
-                </td>
-            </tr>
-            <tr class="rowform">
-                <td class="lblcol">
-                    <label for="selectedPayee">Customer Name <strong>(Optional)</strong></label>
-                </td>
-                <td class="inputcol">
-                    <input type="search" class="form-control" id="payee" name="payee" placeholder="Customer Name" />
-                </td>
-            </tr>
-            <tr class="rowform">
-                <td class="inputcol">
-                    <button type="submit" class="btnsubmit" style="float:right;" asp-page-handler="ViewData">Confirm</button>
-                </td>
-            </tr>
-        </table>
-    </form>
-</div>
- *@
 @if (Model.OutwardBankContainer != null)
 {
     <table class="table table-striped">
@@ -329,7 +284,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach(var data in Model.OutwardBankContainer)
+            @foreach (var data in Model.OutwardBankContainer)
             {
                 string Payee = data.Payee;
                 string[] CustomerName = Payee.Split(" - ");

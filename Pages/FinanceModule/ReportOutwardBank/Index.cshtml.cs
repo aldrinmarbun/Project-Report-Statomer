@@ -9,7 +9,7 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
 {
     public class IndexModel : PageModel
     {
-        [ViewData]
+        [TempData]
         public string WarningMessage { get; set; }
 
         private readonly ReportContext _context;

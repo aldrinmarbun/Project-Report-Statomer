@@ -6,10 +6,12 @@ class OutwardBankItem {
     }
 }
 
+//Listen for button ID = SaveOutwardItem
 document.getElementById("SaveOutwardItem").addEventListener("click", (event) => {
     saveOutwardItem(event);
 });
 
+//Update function for Outward -> from #modalOutwardBankTableBody
 function saveOutwardItem(event) {
     let listItem = [];
     $("#modalOutwardBankTableBody").find("tr").each(function (index, outwardItemRow) {
@@ -27,9 +29,14 @@ function saveOutwardItem(event) {
     console.log(listItem);
 
     //Temporary Solution -> needs to be maintain
-    fPatchData("https://localhost:5001/api/v2/finance/outwarditem/", listItem);
+    //fPatchData("https://localhost:5001/api/v2/finance/outwarditem/", listItem);
+    console.log("/api/v2/finance/outwarditem/");
+    fPatchData("/api/v2/finance/outwarditem/", listItem);
+
+
 }
 
+//General patch data function
 const fPatchData = (uPatchUrl, vUpdatedData) => {
 
     try {

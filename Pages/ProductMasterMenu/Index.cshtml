@@ -1,0 +1,45 @@
+﻿@page
+@model TaxIdnProject.Pages.ProductMasterMenu.IndexModel
+@{
+    ViewData["Title"] = "COA Menu";
+}
+
+<h1>Product Group Master Menu</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<style>
+    .spt {
+        margin-right: 150px;
+    }
+</style>
+
+<p>
+    <label>     </label> @HttpContext.Session.GetString("_cntData")
+</p>
+
+
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Menu List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/ProductMasterMenu/Edit" class="nav-link active">Edit Data</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/ProductMasterMenu/Add" class="nav-link active">Add Data</a>
+            </li>
+        </ul>
+    </div>
+</div>

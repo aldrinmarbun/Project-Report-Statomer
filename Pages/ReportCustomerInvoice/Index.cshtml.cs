@@ -309,6 +309,9 @@ namespace Report.Pages.ReportCustomerInvoice
                                     a.CustomerName.Contains(kodeCustomer3))
                         .OrderBy(a => a.InvoiceID)
                         .ToList(); // Synchronous call
+
+                    P_CustInvoice = P_CustInvoice.Where(a => a.cancellationIndicator.Equals("False") &&
+                                    a.StatusCode.Equals("3")).ToList();
                 }
                 else
                 {
@@ -317,6 +320,9 @@ namespace Report.Pages.ReportCustomerInvoice
                                     a.InvoiceDate <= tanggalSampaiDateTime)
                         .OrderBy(a => a.InvoiceID)
                         .ToList(); // Synchronous call
+
+                    P_CustInvoice = P_CustInvoice.Where(a => a.cancellationIndicator.Equals("False") &&
+                                    a.StatusCode.Equals("3")).ToList();
                 }
             }
 
