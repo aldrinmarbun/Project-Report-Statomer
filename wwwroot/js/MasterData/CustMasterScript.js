@@ -112,7 +112,7 @@ const fPatchPCustMaster = () => {
     oPatchDTOPCustMaster.phonenumber1 = fSanitizeUserInput($("#compPhoneAddress").val());
     oPatchDTOPCustMaster.phonenumber2 =  fSanitizeUserInput($("#compPhoneAddress2").val());
     oPatchDTOPCustMaster.email =  fSanitizeUserInput($("#compEmail").val());
-    oPatchDTOPCustMaster.bankCode = $("#compBankCode").val();
+    oPatchDTOPCustMaster.bankCode = $("#compBankCode").val() == "*" ? null :  $("#compBankCode").val();
 
     oPatchDTOPCustMaster.isOverwritable =  $($("#compIsOverwritable")[0]).prop("checked") ? "y" : "n";
 

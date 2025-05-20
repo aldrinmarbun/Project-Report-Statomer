@@ -83,7 +83,7 @@ namespace TaxIdnProject.API
 
                     pCust.Email = updatedState.Email;
                     
-                    pCust.BankCode=updatedState.BankCode;
+                    pCust.BankCode=string.IsNullOrEmpty(updatedState.BankCode) ?  pCust.BankCode : updatedState.BankCode;
 
                     this._context.Entry<P_Customer>(pCust).CurrentValues.SetValues(pCust);
 
