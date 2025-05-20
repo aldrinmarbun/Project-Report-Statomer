@@ -9,7 +9,7 @@ class PatchDTOPCustMaster {
         npwp, address,
         address2, address3,
         phonenumber1, phonenumber2,
-        email, isOverwritable) {
+        email,bankCode, isOverwritable) {
         this.companyCode = companyCode;
         this.npwp = npwp;
         this.address = address;
@@ -18,6 +18,7 @@ class PatchDTOPCustMaster {
         this.phonenumber1 = phonenumber1;
         this.phonenumber2 = phonenumber2;
         this.email = email;
+        this.bankCode=bankCode;
         this.isOverwritable = isOverwritable;
     }
 }
@@ -63,6 +64,21 @@ const showingModalDetail_PCust = (compCode) => {
                 $("#compPhoneAddress2").val(messagesArray.phoneNumber2);
                 $("#compEmail").val(messagesArray.email);
 
+                let vBankCode = messagesArray.bankCode;
+                
+
+                // Set it to placeholder 
+                // In case no value 
+                $("#compBankCode").val("*");
+
+                // Check Again if the value is in Select
+                $("#compBankCode option").each(function() {
+                    if ($(this).val() === vBankCode) {
+                        $("#compBankCode").val($(this).val());
+                    }
+                });
+
+
                 if (messagesArray.isOverwritable == 'y' || messagesArray.isOverwritable == null){
                     $($("#compIsOverwritable")[0]).prop("checked", true);
 
@@ -96,6 +112,7 @@ const fPatchPCustMaster = () => {
     oPatchDTOPCustMaster.phonenumber1 = fSanitizeUserInput($("#compPhoneAddress").val());
     oPatchDTOPCustMaster.phonenumber2 =  fSanitizeUserInput($("#compPhoneAddress2").val());
     oPatchDTOPCustMaster.email =  fSanitizeUserInput($("#compEmail").val());
+    oPatchDTOPCustMaster.bankCode = $("#compBankCode").val();
 
     oPatchDTOPCustMaster.isOverwritable =  $($("#compIsOverwritable")[0]).prop("checked") ? "y" : "n";
 

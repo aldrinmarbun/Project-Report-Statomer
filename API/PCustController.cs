@@ -22,6 +22,8 @@ namespace TaxIdnProject.API
             public string? PhoneNumber1 { get; set; }
             public string? PhoneNumber2 { get; set; }
             public string? Email { get; set; }
+            public string? BankCode { get; set; }
+
             public string? isOverwritable { get; set; }
 
         }
@@ -77,9 +79,11 @@ namespace TaxIdnProject.API
 
                     pCust.PhoneNumber1 = updatedState.PhoneNumber1;
                     pCust.PhoneNumber2 = updatedState.PhoneNumber2;
+                    
 
                     pCust.Email = updatedState.Email;
                     
+                    pCust.BankCode=updatedState.BankCode;
 
                     this._context.Entry<P_Customer>(pCust).CurrentValues.SetValues(pCust);
 
