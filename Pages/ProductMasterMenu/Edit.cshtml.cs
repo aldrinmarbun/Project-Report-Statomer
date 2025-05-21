@@ -7,7 +7,7 @@ namespace TaxIdnProject.Pages.ProductMasterMenu
 {
     public class EditModel : PageModel
     {
-        [ViewData]
+        [TempData]
         public string WarningMessage { get; set; }
 
         private readonly ReportContext _context;
@@ -19,24 +19,38 @@ namespace TaxIdnProject.Pages.ProductMasterMenu
 
         public IList<Report.Models.ProductGroup> ProductModel { get; set; } = default!;
 
-        public ActionResult OnPostProductAdd(string MaterialID, string MaterialGroup, string Desc, string Category, string Group, string Status)
+        public void OnGet()
+        {
+            if(_context.ProductGroupContext != null)
+            {
+                ProductModel = _context.ProductGroupContext.ToList();
+            }
+        }
+
+        public ActionResult OnPostProductEdit(string MaterialID_data, string MaterialGroup, string Description, string Category, string Group, string Status)
         {
 
-            ProductGroup newData = new ProductGroup();
+            ProductGroup EditData = _context.ProductGroupContext.FirstOrDefault(a => a.MaterialID == MaterialID_data) ?? null;
 
-            newData.MaterialID = MaterialID;
-            newData.MaterialGroup = MaterialGroup;
-            newData.MaterialDesc = Desc;
-            newData.ProductCat = Category;
-            newData.Group = Group;
-            newData.fgActive = Status;
+            if(EditData != null)
+            {
+                EditData.MaterialGroup = MaterialGroup;
+                EditData.MaterialDesc = Description;
+                EditData.ProductCat = Category;
+                EditData.MaterialGroup = Group;
+                EditData.fgActive = Status;
 
-            _context.ProductGroupContext.Add(newData);
-            _context.SaveChanges();
+                _context.Update(EditData);
+                _context.SaveChanges();
 
-            WarningMessage = "Data sucessfully added!";
+                WarningMessage = "Data Succesfully updated!";
+            }
+            else //If No data found
+            {
+                WarningMessage = "No Data";
+            }
 
-            return LocalRedirect("/ProductMasterMenu/Add");
+            return LocalRedirect("/ProductMasterMenu/Edit");
         }
     }
 }

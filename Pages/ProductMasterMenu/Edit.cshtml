@@ -4,6 +4,18 @@
     ViewData["Title"] = "Product Group Master - Edit";
 }
 
+@if (TempData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@TempData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
 <head>
     <link rel="stylesheet" href="~/Report.styles.css" asp-append-version="true" />
     <script src="~/js/site.js"></script>
@@ -18,66 +30,118 @@
     </div>
 </head>
 
+<script>
+    function populateModal(MaterialID, MaterialGroup, Description, Category, Group, fgActive) {
+        document.getElementById('MaterialID').textContent = MaterialID;
+        document.getElementById('MaterialID_data').value = MaterialID;
+        document.getElementById('MaterialGroup').value = MaterialGroup;
+        document.getElementById('Description').value = Description;
+        document.getElementById('Category').value = Category;
+        document.getElementById('Group').value = Group;
+        document.getElementById('Status').value = fgActive;
+    }
+</script>
+
+<style>
+    .center{
+        text-align:center;
+    }
+
+    .custom-modal-size {
+        max-width: 800px; /* Set custom width */
+    }
+
+        .custom-modal-size .modal-content {
+            height: 100%; /* Stretch content to fill height */
+        }
+</style>
+
+
+@* For Edit Modal *@
+<form method="post">
+    <div class="modal fade" id="EditModal" tabindex="-1" role="dialog" aria-labelledby="CenterModal" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered  custom-modal-size" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="exampleModalLongTitle">Edit Material Data</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <label class="col-form-label">Material ID:</label>
+                    <span id="MaterialID" name="MaterialID" style="font-weight: bold;"></span><br>
+
+                    <label for="MaterialGroup" class="col-form-label">Material Group:</label>
+                    <input type="text" class="form-control" id="MaterialGroup" name="MaterialGroup">
+
+                    <label for="Description" class="col-form-label">Material Description:</label>
+                    <input type="text" class="form-control" id="Description" name="Description">
+
+                    <label for="Category" class="col-form-label">Product Category:</label>
+                    <input type="text" class="form-control" id="Category" name="Category">
+
+                    <label for="Group" class="col-form-label">Group:</label>
+                    <input type="text" class="form-control" id="Group" name="Group">
+
+                    <label for="Status" class="col-form-label">Status<i> (Choose)</i>:</label>
+                    <select class="form-control" id="Status" name="Status">
+                        <option value="y" selected>Active</option>
+                        <option value="n">Disabled</option>
+                    </select>
+
+                </div>
+
+                <div class="modal-footer">
+                    <input type="hidden" id="MaterialID_data" name="MaterialID_data"></input>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" asp-page-handler="ProductEdit">Edit</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
 <table class="table table-striped period-lock-table">
     <thead>
         <tr>
-            <th scope="col" style="text-align: center;">Fiscal Period</th>
-            <th scope="col" style="text-align: center;">Fiscal Year</th>
-            <th scope="col" style="text-align: center;">Status</th>
+            <th scope="col" style="text-align: center;">Material ID</th>
+            <th scope="col" style="text-align: center;">Material Group</th>
+            <th scope="col" style="text-align: center;">Description</th>
+            <th scope="col" style="text-align: center;">Category</th>
+            <th scope="col" style="text-align: center;">Group</th>
+            <th scope="col" style="text-align: center;">Active?</th>
             <th scope="col" style="text-align: center;">Action</th>
-            <th scope="col" style="text-align: center;">Open Period?</th>
         </tr>
     </thead>
     <tbody>
-        @if (Model.periodLocks != null)
+        @if (Model.ProductModel != null)
         {
-            foreach (var data in Model.periodLocks)
+            foreach (var data in Model.ProductModel)
             {
-                int currMonth = DateTime.Now.Month;
-                int currYear = DateTime.Now.Year;
                 <tr>
-                    <td class="rowclean">@data.FiscalPeriod</td>
-                    <td class="rowclean">@data.FiscalYear</td>
-                    <td>
-                        @if (data.isLock == "n")
+                    <td class="center">@data.MaterialID</td>
+                    <td class="center">@data.MaterialGroup</td>
+                    <td class="center">@data.MaterialDesc</td>
+                    <td class="center">@data.ProductCat</td>
+                    <td class="center">@data.Group</td>
+                    <td class="center">
+                        @if (data.fgActive.Equals("y"))
                         {
-                            <span>Unlocked</span>
+                            <span>Active</span>
                         }
                         else
                         {
-                            <span>Locked</span>
+                            <span>Not Active</span>
                         }
                     </td>
-                    <td>
-                        @* for lock data *@
-                        @if (data.isLock == "n")
-                        {
-                            <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#ConfirmationModal" onclick="populateModal('@data.FiscalPeriod','@data.FiscalYear')">Lock</button>
-                        }
-                        else
-                        {
-                            <button class="btn btn-secondary" disabled>Has Been Locked</button>
-                        }
-                    </td>
-                    <td style="padding-right:2rem;">
-                        @* for unlock data *@
-                        @if (data.FiscalPeriod >= currMonth - 1 && data.FiscalYear >= currYear)
-                        {
-                            if (data.isLock == "y")
-                            {
-                                <button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#ConfirmationModal2" onclick="populateModal2('@data.FiscalPeriod','@data.FiscalYear')">Unlock Data</button>
-                            }
-                            else
-                            {
-                                <button class="btn btn-success" disabled>Period Still Open</button>
-                            }
-
-                        }
-                        else
-                        {
-                            <button class="btn btn-secondary" disabled>Cannot be Unlocked</button>
-                        }
-                    </td>
+                    <td class="center"><button type="submit" class="btn btn-primary" data-toggle="modal" data-target="#EditModal" onclick="populateModal('@data.MaterialID',
+                                                                                                                                                        '@data.MaterialGroup',
+                                                                                                                                                        '@data.MaterialDesc',
+                                                                                                                                                        '@data.ProductCat',
+                                                                                                                                                        '@data.Group',
+                                                                                                                                                        '@data.fgActive')">Edit</button></td>
+                    
                 </tr>
             }
         }
