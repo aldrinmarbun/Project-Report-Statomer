@@ -12,10 +12,10 @@
 @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
+        window.onload = function () {
             alert("@ViewData["WarningMessage"]");
         }
-    using Report.Models;
+        using Report.Models;
         window.onunload = function () {
             window.location.reload();
         }
@@ -33,7 +33,7 @@
         padding-right: ($spacer * .5) !important;
     }
 
-    .center{
+    .center {
         text-align: center;
     }
 </style>
@@ -78,8 +78,8 @@
             <th>
                 Address
             </th>
-@*             <th>
-                Payment Terms
+            @*             <th>
+            Payment Terms
             </th> *@
             <th>
                 Email
@@ -94,7 +94,7 @@
         </tr>
     </thead>
     <tbody>
-         @foreach (var group in Model.P_Customers)
+        @foreach (var group in Model.P_Customers)
         {
             <tr>
                 <td>@group.CompanyCode</td>
@@ -104,13 +104,13 @@
                 <td>@group.PhoneNumber1</td>
                 <td>@group.NPWP</td>
                 <td>
-                    <button onclick="showingModalDetail_PCust('@group.CompanyCode')"  data-toggle="modal" data-target="#custDetailModal">Action</button>
+                    <button onclick="showingModalDetail_PCust('@group.CompanyCode')" data-toggle="modal" data-target="#custDetailModal">Action</button>
                 </td>
             </tr>
 
-                
-            
-        } 
+
+
+        }
     </tbody>
 </table>
 
@@ -162,34 +162,30 @@
                         <input id="compEmail" type="text" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
                     </div>
                     <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;"></div>
-                        <span style="flex: 0 0 30%;">Bank</span>
-                        <select  id="compBankCode" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
-                            @{
-                                <option value="*" selected disabled>Select a Bank</option>
-                                foreach(PayType payType in Model.payTypeData) {
-                                    <option value="@payType.PayCode">@payType.BankBranch&nbsp;@payType.NoRekening&nbsp;@payType.CurrCode</option>
-                                }
+                    <span style="flex: 0 0 30%;">Bank</span>
+                    <select id="compBankCode" style="flex: 1 0 auto; width: auto; padding-left:1%;" value="">
+                        @{
+                            <option value="*" selected disabled>Select a Bank</option>
+                            foreach (PayType payType in Model.payTypeData)
+                            {
+                                <option value="@payType.PayCode">@payType.BankBranch&nbsp;@payType.NoRekening&nbsp;@payType.CurrCode</option>
                             }
-                        </select>
-                    </div>
-                    <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
-                        <span style="flex: 0 0 30%;">Data Status</span>
-                        <input id="compIsOverwritable" type="checkbox" value="y"> 
-                        <label for="compIsOverwritable">isOverwritable</label>
-                    </div>
+                        }
+                    </select>
                 </div>
-
-
-
+                <div style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+                    <span style="flex: 0 0 30%;">Data Status</span>
+                    <input id="compIsOverwritable" type="checkbox" value="y">
+                    <label for="compIsOverwritable">isOverwritable</label>
+                </div>
             </div>
             <div class="modal-footer">
-                <button id="bUpdateCustMaster"  type="button" data-dismiss="modal">Update Data</button>
+                <button id="bUpdateCustMaster" type="button" data-dismiss="modal">Update Data</button>
                 <button type="button" data-dismiss="modal">Close</button>
             </div>
         </div>
-
     </div>
-
+</div>
 </div>
 
 
