@@ -1,7 +1,7 @@
 ﻿@page
 @model TaxIdnProject.Pages.CertificateOfAnalysis.ViewInspectionModel
 @{
-    ViewData["Title"] = "Certificate Of A";
+    ViewData["Title"] = "Certificate Of Analysis";
 }
 @if (ViewData["Message"] != null)
 {
@@ -181,7 +181,7 @@
                         <input type="date" class="form-control" id="endmonth" name="endmonth"  required />
 
                     </td>
-                    <td style="padding-inline:15px;">
+@*                     <td style="padding-inline:15px;">
                         <label for="selectedMaterial">Select Material</label>
                         <select id="material" name="material" class="form-control" style="min-width: 200px;">
                             <option value="" selected> Not Selected </option>
@@ -190,7 +190,7 @@
                                 <option value=@material.MaterialID>@material.MaterialGroup</option>
                             }
                         </select>
-                    </td>
+                    </td> *@
                     <td class="inputcol" style="padding-left:20px;padding-bottom: 15px;" colspan="1">
                         </br><button type="submit" asp-page-handler="ViewData" class="btn btn-success" style="margin-top: 15px;">View Data</button>
                     </td>

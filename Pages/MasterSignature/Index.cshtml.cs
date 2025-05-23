@@ -20,7 +20,7 @@ namespace Report.Pages.Signature
         DateOnly tanggalDari1;
         DateOnly tanggalSampai1;
         string kodeCustomer1;
-        
+
         DateOnly tanggalDari2;
         DateOnly tanggalSampai2;
         string kodeCustomer2;
@@ -34,7 +34,7 @@ namespace Report.Pages.Signature
         DateTime? tanggalDariString;
         DateTime? tanggalSampaiString;
         string? kodeCustomerString;
-        
+
 
         string? FilterGLAcc;
 
@@ -51,15 +51,15 @@ namespace Report.Pages.Signature
             _context = context;
         }
 
-        public IList<Report.Models.Signature> Signature { get;set; } = default!;
+        public IList<Report.Models.Signature> SignatureContainer { get; set; } = default!;
 
-        //public async Task OnGetAsync()
-        //{
-        //    if (_context.Signature != null)
-        //    {
-        //        Signature = await _context.Signature.ToListAsync();
-        //    }
-        //}
+        public void OnGet()
+        {
+            if (_context.Signature != null)
+            {
+                SignatureContainer = _context.Signature.ToList();
+            }
+        }
 
         public ActionResult OnPostSigUpdate(string Signature, string SignatureType)
         {
@@ -67,7 +67,7 @@ namespace Report.Pages.Signature
             if (!Signature.Equals("") && Signature != null)
             {
                 DataProcessing test = new DataProcessing();
-                string sig = test.updateSignature(_context,Signature,SignatureType);
+                string sig = test.updateSignature(_context, Signature, SignatureType);
                 HttpContext.Session.SetString(SessionNotif, sig);
             }
             else

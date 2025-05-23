@@ -43,7 +43,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -936,7 +936,7 @@ namespace Report.Data {
             if (resultCustomer != null)
             {
                 NPWP = resultCustomer.NPWP; // Get First
-                PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName);
+                PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName); //have to be handled
 
                 if (CustomerPayType != null)
                 {

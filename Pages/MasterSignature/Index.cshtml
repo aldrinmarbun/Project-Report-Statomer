@@ -55,7 +55,7 @@
         <label for="exampleFormControlInput2" class="form-label">Signature Type</label>
         <select class="form-control" id="SignatureType" name="SignatureType" required>
             <option value="" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;"></option>
-            @foreach (var sig in Model.Signature)
+            @foreach (var sig in Model.SignatureContainer)
             {
                 <option value="@sig.Signature_Type" style="margin-left: 1rem; margin-top: 5px; margin-bottom: 5px;">@sig.Signature_Type</option>
             }

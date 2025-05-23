@@ -79,7 +79,7 @@ namespace Report.Pages.ReportSales
 
         //    return File(pdfBytes, "application/pdf", fileDownloadName: filename);
 
-            public ActionResult OnPostGenerateReportSales(DateTime FromDate, DateTime ToDate)
+            public void OnPostGenerateReportSales(DateTime FromDate, DateTime ToDate)
             {
             //string url = "/Reports_Testing/" + "SalesReportV3";
             //Dictionary<string, string> param = new Dictionary<string, string>();
@@ -99,7 +99,7 @@ namespace Report.Pages.ReportSales
             //             : String.Format("SalesReport-{0}_{1}.xlsx", FromDate.ToString("MMM yyyy"), ToDate.ToString("MMM yyyy"));
 
             //return File(pdfBytes, "application/pdf", fileDownloadName: fName);
-            return LocalRedirect("/ReportSales");
+            //return LocalRedirect("/ReportSales");
         }
 
     }

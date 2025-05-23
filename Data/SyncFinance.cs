@@ -651,9 +651,11 @@ namespace TaxIdnProject.Data
 
                     foreach (OutwardBankItem ItemEntry in data.outwardBankItems)
                     {
+                        //OutwardBankItem existingItemEntry = context.OutwardBankItemContext
+                        //        .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID
+                        //                                             && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
                         OutwardBankItem existingItemEntry = context.OutwardBankItemContext
-                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID
-                                                                     && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
+                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID);
                         ItemEntry.OutwardTransferID = existingEntry.OutwardTransferID;
 
                         context.Entry<OutwardBankItem>(existingItemEntry).CurrentValues.SetValues(ItemEntry);

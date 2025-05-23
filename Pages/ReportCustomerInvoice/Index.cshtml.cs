@@ -265,38 +265,31 @@ namespace Report.Pages.ReportCustomerInvoice
             }
         }
 
-        public IActionResult OnPostView()
+        public IActionResult OnPostView(DateTime? dariTanggal3, DateTime? sampaiTanggal3, string? namaCustomer)
         {
             // Parse form/query parameters
-            string dariTanggal = Request.Query["dariTanggal3"];
-            string sampaiTanggal = Request.Query["sampaiTanggal3"];
-            string namaCustomer = Request.Query["namaCustomer"];
+            //string dariTanggal = Request.Query["dariTanggal3"];
+            //string sampaiTanggal = Request.Query["sampaiTanggal3"];
+            //string namaCustomer = Request.Query["namaCustomer"];
 
             // Parse date range with defaults
-            var tanggalDari3 = !string.IsNullOrEmpty(dariTanggal) ? DateOnly.Parse(dariTanggal) : DateOnly.MinValue;
-            var tanggalSampai3 = !string.IsNullOrEmpty(sampaiTanggal) ? DateOnly.Parse(sampaiTanggal) : DateOnly.MaxValue;
+            //var tanggalDari3 = !string.IsNullOrEmpty(dariTanggal) ? DateOnly.Parse(dariTanggal) : DateOnly.MinValue;
+            //var tanggalSampai3 = !string.IsNullOrEmpty(sampaiTanggal) ? DateOnly.Parse(sampaiTanggal) : DateOnly.MaxValue;
 
-            // Assign customer code
-            var kodeCustomer3 = !string.IsNullOrEmpty(namaCustomer) ? namaCustomer : string.Empty;
+            //// Assign customer code
+            //var kodeCustomer3 = !string.IsNullOrEmpty(namaCustomer) ? namaCustomer : string.Empty;
 
-            // Warning messages for missing date range
-            if (tanggalDari3 == DateOnly.MinValue)
-            {
-                ViewData["WarningMessage"] = "Tanggal Dari Harap Diisi untuk menghindari overload data!";
-            }
-            if (tanggalSampai3 == DateOnly.MaxValue)
-            {
-                ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
-            }
+            //// Save to session
+            //HttpContext.Session.SetString("SessionTglDari", tanggalDari3.ToString());
+            //HttpContext.Session.SetString("SessionTglSampai", tanggalSampai3.ToString());
+            //HttpContext.Session.SetString("SessionKdeCustomer", kodeCustomer3);
 
-            // Save to session
-            HttpContext.Session.SetString("SessionTglDari", tanggalDari3.ToString());
-            HttpContext.Session.SetString("SessionTglSampai", tanggalSampai3.ToString());
-            HttpContext.Session.SetString("SessionKdeCustomer", kodeCustomer3);
-
-            // Convert DateOnly to DateTime for Entity Framework queries
-            DateTime tanggalDariDateTime = tanggalDari3.ToDateTime(TimeOnly.MinValue);
-            DateTime tanggalSampaiDateTime = tanggalSampai3.ToDateTime(TimeOnly.MaxValue);
+            //// Convert DateOnly to DateTime for Entity Framework 
+            TimeSpan Awal = new TimeSpan(0, 0, 0);
+            TimeSpan Akhir = new TimeSpan(23, 59, 59);
+            DateTime? tanggalDariDateTime = dariTanggal3 + Awal;
+            DateTime? tanggalSampaiDateTime = sampaiTanggal3 + Akhir;
+            string? kodeCustomer3 = namaCustomer ?? "";
 
             // Retrieve invoice data
             if (_context.P_InvoiceContext != null)

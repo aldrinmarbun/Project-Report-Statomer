@@ -32,7 +32,7 @@ namespace TaxIdnProject.Pages.PreviewBalanceSheet
                 {
                     if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
                     {
-                        log = test.checkBalanceSheetData_SAPReport_Interval(month, year, monthEnd);
+                        log = test.checkBalanceSheetData_SAPReport_Interval(month, monthEnd, year);
                         if(log == "success") {
                             this.Base64Str = Convert.ToBase64String(this.GetPDFDetail_Interval(month, year, monthEnd));
                             this.Title = "Balance Sheet Report - " + "Month : " + month + " " + "Year : " + year + " Until - " + "Month : " + monthEnd + " " + "Year : " + year;

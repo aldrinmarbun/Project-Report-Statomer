@@ -42,9 +42,9 @@
             { "BalanceSheetSummaryInterval", "/v2/AccountingModule/BalanceSheet_Summary_Interval"},
             { "BalanceSheetSummaryMonthly", "/v2/AccountingModule/BalanceSheet_Summary_Monthly"},
             { "ProfitAndLossDetailMonthly", "/v2/AccountingModule/ProfitAndLoss_Detail"},
-            { "ProfitAndLossDetailInterval", "/v2/AccounntingModule/ProfitAndLoss_Detail_Interval"},
+            { "ProfitAndLossDetailInterval", "/v2/AccountingModule/ProfitAndLoss_Detail_Interval"},
             { "ProfitAndLossSummaryMonthly", "/v2/AccountingModule/ProfitAndLoss_Summary"},
-            { "ProfitAndLossSummarynterval", "/v2/AccounntingModule/ProfitAndLoss_Summary_Interval"}
+            { "ProfitAndLossSummarynterval", "/v2/AccountingModule/ProfitAndLoss_Summary_Interval"}
         };
 
 
