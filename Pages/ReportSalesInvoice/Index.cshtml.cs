@@ -131,9 +131,11 @@ namespace Report.Pages.ReportSalesInvoice
             { tanggalSampaiString = DateTime.Parse(HttpContext.Session.GetString(SessionTglSampai)); }
         }
 
-        public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate, String Curr, String Group)
+        public ActionResult OnPostGenerateReport(DateTime FromDate, DateTime ToDate, string Curr)
         {
 
+            // Ini Cuma buat Invoice kan
+            string Group = "InvID";
             // Validation
             DataSyncValidator.ValidateInvoiceData(this._context, FromDate, ToDate);
 
