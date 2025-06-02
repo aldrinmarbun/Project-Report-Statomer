@@ -599,6 +599,7 @@ namespace TaxIdnProject.API
                 // This deconstruction of JObject
                 DateTime COADate;
                 JArray InspectionData;
+                string COARemark = "";
                 List<EtherealInspection> EthInspList = new List<EtherealInspection>();
 
 
@@ -647,6 +648,8 @@ namespace TaxIdnProject.API
                 //COADate = jObj.GetValue<DateTime>("COADate");
                 InspectionData = (JArray)jObj.GetValue("InspectionData");
                 COADate = (DateTime)jObj.GetValue("COADate");
+                COARemark = (string)jObj.GetValue("COARemark");
+
 
                 foreach (JObject inspectionDataObject in InspectionData)
                 {
@@ -745,6 +748,8 @@ namespace TaxIdnProject.API
                     rawInput: jObj,
                     jsonInspectionData: finalResult,
                     coaDate: COADate,
+                    // Add coaRemark: COARemark,
+                    coaRemark: COARemark,
                     packedIdentifiedStock: IdentfiedPacked,
                     packedMaterialInfo: materialPacked);
 
@@ -789,6 +794,7 @@ namespace TaxIdnProject.API
             string packedMaterialInfo,
             string packedIdentifiedStock,
             JObject rawInput,
+            string coaRemark,
             JArray jsonInspectionData,
             DateTime coaDate)
         {
@@ -802,7 +808,8 @@ namespace TaxIdnProject.API
             /// jsonInspectionData      : input for  SP contains JArray in 
             ///                           [{num, analysis, instpection, etc}] a Array that can be easly 
             ///                           have converted to string using ToString()
-            /// coaDate                 : COA Date, input date_ for backdateing COA                          
+            /// coaDate                 : COA Date, input date_ for backdateing COA       
+            /// coaRemark               : Remark for COA                   
 
 
             // For SSRS Paramter
@@ -849,7 +856,7 @@ namespace TaxIdnProject.API
                 reportParameter["COADate"] = coaDate;
                 reportParameter["COANum"] = coaNum;
                 reportParameter["jsonInput"] = jsonInspectionData.ToString();
-
+                reportParameter["COARemark"] = coaRemark;
 
                 int numberOfCOANumber = isSingle ? 1 : 2;
                 byte[] pdfBytes = this.GenerateCOAPDF(numberOfCOANumber, reportParameter);
