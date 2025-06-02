@@ -389,6 +389,7 @@ namespace TaxIdnProject.API
         }
 
         // POST api/<InspectionData>/GenerateNewCOAReport
+        // @Deprecated
         [HttpPost("GenerateNewCOAReport")]
         public async Task<ActionResult<string>> PostNewCOAReport([FromBody] string? b64Json)
         {
@@ -548,6 +549,7 @@ namespace TaxIdnProject.API
                     rawInput: jObj,
                     jsonInspectionData: finalResult,
                     coaDate: COADate,
+                    coaRemark: "",
                     packedIdentifiedStock: IdentfiedPacked,
                     packedMaterialInfo: materialPacked);
 
@@ -615,6 +617,8 @@ namespace TaxIdnProject.API
                 {
                     // Try to parse the intpu @b64Str
                     jObj = JObject.Parse(Encoding.ASCII.GetString(Convert.FromBase64String(b64Str)));
+
+                    // If jObj have no 
                 }
                 catch
                 {
@@ -648,7 +652,7 @@ namespace TaxIdnProject.API
                 //COADate = jObj.GetValue<DateTime>("COADate");
                 InspectionData = (JArray)jObj.GetValue("InspectionData");
                 COADate = (DateTime)jObj.GetValue("COADate");
-                COARemark = (string)jObj.GetValue("COARemark");
+                COARemark = jObj.GetValue("COARemark")?.ToString() ?? "";
 
 
                 foreach (JObject inspectionDataObject in InspectionData)
@@ -743,7 +747,7 @@ namespace TaxIdnProject.API
                 //Console.WriteLine(finalResult.ToString());
                 //COADate
 
-                CertificateOfAnalysisArchive a = GenerateCOA(
+                CertificateOfAnalysisArchive currentCOA = GenerateCOA(
                     isSingle: isSingle,
                     rawInput: jObj,
                     jsonInspectionData: finalResult,
@@ -753,7 +757,7 @@ namespace TaxIdnProject.API
                     packedIdentifiedStock: IdentfiedPacked,
                     packedMaterialInfo: materialPacked);
 
-                if (a == null)
+                if (currentCOA == null)
                 {
                     // Not Supposed to happen
                     return BadRequest();
@@ -761,12 +765,12 @@ namespace TaxIdnProject.API
                 else
                 {
                     if (!_context.COAArchieveContext
-                            .Any(ca => ca.COAnum.Equals(a.COAnum)))
+                            .Any(ca => ca.COAnum.Equals(currentCOA.COAnum)))
                     {
-                        _context.COAArchieveContext.Add(a);
+                        _context.COAArchieveContext.Add(currentCOA);
                         _context.SaveChanges();
-                        string safeCoa = B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(a.COAnum)));
-                        return Created($"~/PreviewCOA/{safeCoa}", a.COAnum);
+                        string safeCoa = B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(currentCOA.COAnum)));
+                        return Created($"~/PreviewCOA/{safeCoa}", currentCOA.COAnum);
                     }
 
                 }

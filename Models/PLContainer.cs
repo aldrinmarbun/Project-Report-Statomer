@@ -1982,7 +1982,8 @@ namespace Report.Models
         //                      }, more
         //                  ]
         //              }, more
-        //          ]
+        //          ],
+        //          "COARemark" : string
         //      }
         [Column(TypeName = "varchar(Max)")]
         public string jsonObject { get; set; }

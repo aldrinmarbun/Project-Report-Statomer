@@ -148,9 +148,6 @@
 </head>
 <body>
     <div class="form-container">
-
-
-
         @if (!string.IsNullOrEmpty(Model.warningText))
         {
             <h1>Error</h1>
@@ -258,9 +255,18 @@
                     }
 
                 }
-
                 <tr class="rowform">
-                    <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
+                    <td class="def_col">
+                        Remark
+                    </td>
+                    <td class="def_col">
+                        <Input id="coaRemarkInput" type="text"></Input>
+                    </td>
+                </tr>
+                <tr class="rowform">
+                    <td class="def_col" style="text-align: center;">
+                        <button class="btnCancel" onclick="resetForm()">Reset Form</button>
+                    </td>
 
                     <td class="def_col" style="text-align: center;" colspan="1">
                         <button id="saveCOABtn" class="btnsubmit" onclick="generateCOA()">Save COA</button>
@@ -404,7 +410,8 @@
 
                 jObject.COADate = $("#inspDate").val();
                 jObject.InspectionData = inspDat;
-
+                jObject.COARemark = fSanitizeUserInput($("#coaRemarkInput").val());
+                
                 // console.log(jObject);
                 // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
                 // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
@@ -749,6 +756,12 @@
                 // messageDiv.textContent = 'Input field lost focus!';
                 // messageDiv.style.color = 'red';
             });
+
+            // Try sanitize the uset input
+            // Only allow a-z A-Z 0-9 _.- 
+            const fSanitizeUserInput = (vUserInput) => {
+                return vUserInput.replace(/['"`<>]/g, '');
+            }
 
         </script>
 
