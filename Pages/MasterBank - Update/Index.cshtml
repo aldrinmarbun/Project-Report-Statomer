@@ -46,6 +46,57 @@
     <label>     </label> @HttpContext.Session.GetString("_cntData")
 </p>
 
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let payCodeSelect = document.getElementById('PayCode');
+            let payNameInput = document.getElementById('PayName');
+
+            payCodeSelect.addEventListener('change', async function () {
+                let selectedPayCode = document.getElementById('PayCode').value;
+                
+
+                if (selectedPayCode) {
+                    try {
+                        // Make an AJAX request to your backend endpoint
+                        const response = await fetch(`/MasterBank - Update?handler=GetPayName&payCode=${selectedPayCode}`);
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const payTypeData = await response.json();
+
+                        console.log(payTypeData);
+
+                        document.getElementById('PayName').value = payTypeData.payName;
+                        document.getElementById('CurrCode').value = payTypeData.currCode;
+                        document.getElementById('Bank').value = payTypeData.bank;
+                        document.getElementById('NoRek').value = payTypeData.noRekening;
+                        document.getElementById('NamaRek').value = payTypeData.namaRekening;
+                        document.getElementById('BankBranch').value = payTypeData.bankBranch;
+                        document.getElementById('BankAddr').value = payTypeData.bankAddr;
+                        document.getElementById('BankAddr2').value = payTypeData.bankAddr2;
+                        document.getElementById('FgNotes').value = payTypeData.fgNotes;
+
+                        // const data = await response.json(); // Assuming your backend returns JSON
+
+                        // // Set the Pay Name input field
+                        // payNameInput.value = data.payName || ''; // Use || '' to handle potential null/undefined
+
+                    } catch (error) {
+                        console.error('Error fetching Pay Name:', error);
+                        payNameInput.value = ''; // Clear input on error
+                    }
+                } else {
+                    // payNameInput.value = ''; // Clear input if no pay code is selected
+                    console.log("No Data?")
+                }
+            });
+        });
+    </script>
+}
+
 
 
 <form asp-page-handler="BankUpdate" method="post">
@@ -84,8 +135,12 @@
         <input type="input" class="form-control" id="BankBranch" name="BankBranch" placeholder="ex : Bank Mizuho Indonesia" required>
     </div>
     <div class="mb-3">
-        <label for="exampleFormControlInput1" class="form-label">Bank Addr</label>
+        <label for="exampleFormControlInput1" class="form-label">Bank Address</label>
         <textarea type="input" class="form-control" id="BankAddr" name="BankAddr" placeholder="ex : Gedung Menara Astra" required></textarea>
+    </div>
+    <div class="mb-3">
+        <label for="exampleFormControlInput1" class="form-label">Bank Address 2</label>
+        <textarea type="input" class="form-control" id="BankAddr2" name="BankAddr2" placeholder="ex : Gedung Menara Astra" required></textarea>
     </div>
     <div class="mb-3">
         <label for="exampleFormControlInput1" class="form-label">FgNotes</label>

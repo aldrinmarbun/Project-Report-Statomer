@@ -791,6 +791,9 @@ namespace Report.Models
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int ID { get; set; }
 
+        [MaxLength(128)]
+        public string? ObjectID { get; set; }
+
         [MaxLength(64)]
         public string OutwardTransferID { get; set; }
 

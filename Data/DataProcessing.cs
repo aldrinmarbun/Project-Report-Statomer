@@ -43,7 +43,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
+		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -357,7 +357,7 @@ namespace Report.Data {
             return "Adjustment for Raw Material has been added";
         }
 
-        public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)
+        public string UpdateBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string bankaddr2, string fgnotes)
         {
             ReportContext _context = context;
 
@@ -370,6 +370,7 @@ namespace Report.Data {
 			existingBank.NamaRekening = namarek;
 			existingBank.BankBranch = bankbranch;
 			existingBank.BankAddr = bankaddr;
+			existingBank.BankAddr2 = bankaddr2;
 			existingBank.FgNotes = fgnotes;
 
             _context.PayTypeContext.Update(existingBank);
@@ -414,7 +415,7 @@ namespace Report.Data {
 
         }
 
-        public string UpdateTerm(ReportContext context, string termcode, string termname, string typerange, int xperiod, int xrange, string condition, int addDay, decimal percentage, decimal ppn)
+        public string UpdateTerm(ReportContext context, string termcode, string termname, string typerange, int xperiod, int xrange, string condition, int addDay, string termalias, decimal percentage, decimal ppn)
         {
             ReportContext _context = context;
 
@@ -428,9 +429,10 @@ namespace Report.Data {
 			exTermHd.XRange = xrange;
 			exTermHd.Condition = condition;
 			exTermHd.AddDay = addDay;
+			exTermHd.TermAlias = termalias;
 
-			//For TermDt
-			exTermDt.Period = xperiod;
+            //For TermDt
+            exTermDt.Period = xperiod;
 			exTermDt.TypeRange = typerange;
 			exTermDt.XRange = xrange;
 			exTermDt.Percentage = percentage;
@@ -936,7 +938,7 @@ namespace Report.Data {
             if (resultCustomer != null)
             {
                 NPWP = resultCustomer.NPWP; // Get First
-                PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.Bank == resultCustomer.BankName); //have to be handled
+                PayType CustomerPayType = context.PayTypeContext.FirstOrDefault<PayType>(py => py.PayCode == resultCustomer.BankCode); //have to be handled
 
                 if (CustomerPayType != null)
                 {

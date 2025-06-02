@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using Report.Models;
 using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
@@ -18,6 +19,13 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
         public string Title = "";
         public void OnGet(string id)
         {
+            OutwardBank data = _context.OutwardBankContext.FirstOrDefault(a => a.OutwardTransferID == id) ?? null;
+            if(data != null)
+            {
+                data.PrintDate = DateTime.Now;
+                _context.Update(data);
+                _context.SaveChanges();
+            }
             if (id != null)
             {
                 this.Base64Str = Convert.ToBase64String(this.GetPDF(id));

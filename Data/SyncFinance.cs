@@ -125,12 +125,6 @@ namespace TaxIdnProject.Data
             OutwardBankItem NewBankItem = new OutwardBankItem();
 
             NewBankData.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
-
-            bool check = false;
-            if (NewBankData.OutwardTransferID.Equals("1745"))
-            {
-                check = true;
-            }
             
             NewBankData.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
             NewBankData.LastChangeDateTime = BankData.Value<DateTime?>("LastChangeDateTime") ?? default;
@@ -190,6 +184,7 @@ namespace TaxIdnProject.Data
                     {
                         //Get Outward Bank ID Reference
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.ObjectID = BankData.Value<string?>("ObjectID") ?? default;
                         NewBankItem.DocType = "Supplier Invoice";
 
                         //Get Supplier Invoice ID
@@ -304,6 +299,7 @@ namespace TaxIdnProject.Data
                     if (SubledgerAccountTypeCode.Equals("09"))
                     {
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
                         NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
                         NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
                         NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
@@ -655,10 +651,13 @@ namespace TaxIdnProject.Data
                         //        .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID
                         //                                             && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
                         OutwardBankItem existingItemEntry = context.OutwardBankItemContext
-                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID);
-                        ItemEntry.OutwardTransferID = existingEntry.OutwardTransferID;
+                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID && ci.ObjectID == ItemEntry.ObjectID);
+                        //ItemEntry.OutwardTransferID = existingEntry.OutwardTransferID;
+                        //ItemEntry.ID = existingEntry.ID;
 
-                        context.Entry<OutwardBankItem>(existingItemEntry).CurrentValues.SetValues(ItemEntry);
+                        context.OutwardBankItemContext.Update(existingItemEntry);
+
+                        //context.Entry<OutwardBankItem>(existingItemEntry).CurrentValues.SetValues(ItemEntry);
 
                     }
                     updateCounter++;
