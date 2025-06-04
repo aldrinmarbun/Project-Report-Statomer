@@ -453,7 +453,10 @@ namespace TaxIdnProject.Data
             // Fixing ItemNote
             // Not Efecient -> Dont take into account whether
             //                 Invoice is Add or Update
-            custInvoiceItemsContainer = FixInvoiceItemText(context ,client, urlSalesOrder, custInvoiceItemsContainer);
+            bool isItemTextExist = custInvoiceItemsContainer.Any<CustInvoiceItem>(cii => !string.IsNullOrEmpty(cii.ItemText_Content));
+            custInvoiceItemsContainer = isItemTextExist
+                                      ? custInvoiceItemsContainer 
+                                      : FixInvoiceItemText(context, client, urlSalesOrder, custInvoiceItemsContainer);
 
 
 
