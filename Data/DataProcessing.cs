@@ -380,6 +380,26 @@ namespace Report.Data {
 
         }
 
+        public string UpdateInspectionMaster(ReportContext context, string findingCode, string findingName, string findingUOM, string findingSpec, string findingMethod, string materialGroup, string Activate)
+        {
+            ReportContext _context = context;
+
+            tbInspectionMaster existingInspectionData = _context.InspectionMasterContext.First(p => p.FindingCode == findingCode);
+
+			existingInspectionData.FindingName = findingName;
+			existingInspectionData.FindingUOM = findingUOM;
+			existingInspectionData.FindingSpecification = findingSpec;
+			existingInspectionData.FindingMethod = findingMethod;
+			existingInspectionData.MaterialGroup = materialGroup;
+			existingInspectionData.fgActive = Activate;
+
+            _context.InspectionMasterContext.Update(existingInspectionData);
+            _context.SaveChanges();
+
+            return "tbInspectionMaster has been updated";
+
+        }
+
         public string InsertTerm(ReportContext context, string termcode, string termname, string typerange, int xperiod, int xrange, string condition, int addDay, decimal percentage, decimal ppn)
         {
             //ReportContext _context = context;
