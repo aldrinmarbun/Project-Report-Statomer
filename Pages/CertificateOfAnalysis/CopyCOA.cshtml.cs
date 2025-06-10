@@ -39,6 +39,8 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         // 
         public EtherealInspection? InspectionData { get; set; }
 
+        public string COARemark { get; set; }
+
         public CopyCOAModel(ReportContext context)
         {
             nullInputWarning = null;
@@ -209,7 +211,9 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
                         }
 
                         this.InspectionData = EthInspList.First();
-                        if (this.InspectionData == null) {
+                        this.COARemark = jObj?.GetValue<string?>("COARemark") ?? "";
+                        if (this.InspectionData == null)
+                        {
                             nullInputWarning = "Something went wrong.";
                         }
                     }

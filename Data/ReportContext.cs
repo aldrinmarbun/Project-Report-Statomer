@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using DocumentFormat.OpenXml.Presentation;
 using Microsoft.EntityFrameworkCore;
 using Report.Models;
+using TaxIdnProject.Models;
 
 namespace Report.Data
 {
@@ -86,6 +87,12 @@ namespace Report.Data
 
 		public DbSet<Report.Models.BalanceSheetReportData> BalanceSheetContext { get; set; } = default!;
 		private DbSet<Report.Models.Credential> CredentialContext { get; set; } = default!;
+
+		//Outward Bank Transfer
+		public DbSet<Report.Models.OutwardBank> OutwardBankContext { get; set; } = default!;
+		public DbSet<Report.Models.OutwardBankItem> OutwardBankItemContext { get; set; } = default!;
+		public DbSet<F_DeliveryNote> F_DeliveryNoteContext { get; set; } = default;
+		public DbSet<F_CustInvoice> F_CustInvoiceContext { get; set; } = default;
 
 
 		public DbSet<Credential> GetCredentialContext {get {return this.CredentialContext;}}
@@ -241,8 +248,13 @@ namespace Report.Data
 			//PeriodLock
 			modelBuilder.Entity<PeriodLock>().ToTable("tbPeriodLock");
 
-			// BalanceSheet Report Data
-			modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
+			//Outward Bank Transfer
+			modelBuilder.Entity<OutwardBank>().ToTable("tbOutwardBank");
+			modelBuilder.Entity<OutwardBankItem>().ToTable("tbOutwardBankItem");
+            modelBuilder.Entity<F_DeliveryNote>().ToTable("tbF_DeliveryNote");
+            modelBuilder.Entity<F_CustInvoice>().ToTable("tbF_Invoice");
+            // BalanceSheet Report Data
+            modelBuilder.Entity<BalanceSheetReportData>().ToTable("tbBalanceSheetData");
 			// TimeStamp for Seeding
 			DateTime seedingTime = DateTime.Now;
 			

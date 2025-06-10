@@ -1,0 +1,189 @@
+﻿.spt {
+    margin-right: 150px;
+}
+
+.reportContainer {
+    /* height: 95vh; */
+    display: block;
+    padding-left: 10px;
+}
+
+.container {
+    margin-right: 3%;
+}
+
+.inline-form {
+    display: flex;
+    flex-direction: row;
+    gap: 1.5%;
+}
+
+.inline-form.right {
+    justify-content: flex-end;
+}
+
+.inline-btn-sp {
+    margin-inline: 7px;
+    padding-inline: 12px;
+    border-radius: 4px;
+}
+
+#letterType {
+    padding-inline: 12px;
+
+}
+
+
+
+.div-table {
+    margin-top: 30px;
+    height: 60vh;
+    overflow-y: auto;
+    font-size: .99vw;
+}
+
+.data-table {
+    table-layout: auto;
+    padding-top: 50px;
+    border-collapse: collapse;
+    width: 100%;
+    overflow-y: auto;
+    padding-left: 20px;
+}
+
+    .data-table thead {
+        position: sticky;
+        top: 0;
+        background-color: #ddd;
+        z-index: 1; 
+    }
+
+    .data-table th {
+        padding: 4px;
+        text-align: left;
+        white-space: nowrap;
+        z-index: 1; 
+        /* border: 2px solid #000; */
+        border: 1px solid #ddd;
+    }
+    
+    .data-table td {
+        padding: 4px;
+        border: 1px solid #ddd;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .data-table.hidden {
+        display: none;
+    }
+
+    .data-table thead tr th {
+        padding-left: 8px;
+        vertical-align: bottom;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .data-table tr:nth-child(even) {
+        background-color: #f9f9f9; /* light gray for even rows */
+    }
+
+    .data-table > tbody tr:hover {
+        background-color: #f1f1f1; /* optional: highlight row on hover */
+    }
+
+    .data-table > tbody input:disabled {
+        border:none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+        margin: 0;
+        outline: none;
+        pointer-events: none;
+        appearance: none;
+    }
+    .data-table > tbody input {
+        border:none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+        margin: 0;
+        width: 100%;   
+        height: 100%;  
+        box-sizing: border-box;
+        outline: none;
+    }
+
+    .data-table > tbody input[type="text"] {
+        padding-left: 10px;
+        border:none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        padding: 0;
+        margin: 0;
+        outline: none;
+        appearance: none;
+        min-width: 200px;
+    }
+
+
+.column-no-padding {
+    padding: 0%;
+}
+.hidden-column {
+    display: none;
+}
+
+.hidden-row {
+    display: none;
+}
+
+.descHeader {
+    display: inline;
+}
+
+.descHeader.hidden {
+    display: none;
+}
+
+
+.row-form-export {
+    display: flex; 
+    gap: 8px; 
+    width: 100%; 
+    padding-top: 6px;
+    padding-inline: 6px;
+}
+
+.row-form-export.hidden-form{
+    display: none;
+}
+
+
+.spinner {
+    border: 4px solid #f3f3f3; /* Light gray background */
+    border-top: 4px solid #3498db; /* Blue color for the spinner */
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    animation: spin 1s linear infinite; /* Animation to rotate */
+  }
+
+  .spinner.hidden {
+    display: none;
+    border: 4px solid #f3f3f3; /* Light gray background */
+    border-top: 4px solid #3498db; /* Blue color for the spinner */
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+  }
+
+  /* Animation for rotating the spinner */
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }

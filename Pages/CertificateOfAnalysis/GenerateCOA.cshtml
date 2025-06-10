@@ -248,10 +248,17 @@
                             </select>
                             </td>
                         </tr>
-            
             }
 
         }
+        <tr class="rowform"></tr>
+            <td class="def_col">
+                Remark
+            </td>
+            <td class="def_col">
+                <Input id="coaRemarkInput" type="text" colspan="2"></Input>
+            </td>
+        </tr>
 
         <tr class="rowform">
             <td class="def_col" style="text-align: center;"><button class="btnCancel" onclick="resetForm()">Reset Form</button></td>
@@ -301,6 +308,7 @@
     const apiAddressMaterialGroup = @Model.getMaterialGroupAPI;
     const apiInspectionFinding = @Model.getInspectionFindingsAPI;
     const apiMaterialSpec = @Model.getMatSpecAPI;
+    const apiPostCOAPDF = @Model.postGenerateCOAPDF;
 
     const urlDisplayCOA = @Model.displayCOAURL;
 
@@ -407,12 +415,47 @@
 
         jObject.COADate = $("#inspDate").val();
         jObject.InspectionData = inspDat;
+        jObject.COARemark = fSanitizeUserInput($("#coaRemarkInput").val());
 
-        // console.log(jObject);
-        let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
-        let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
-        //console.log(compURL);
-        window.open(compURL, '_blank');
+
+                // console.log(jObject);
+                // let b64Param = encodeB64BaseToB64URL(btoa(JSON.stringify(jObject)));
+                // let compURL = urlDisplayCOA.concat(`?jsonObjectB64=${b64Param}`)
+                //console.log(compURL);
+                // window.open(compURL, '_blank');
+
+        let compApi = apiPostCOAPDF;
+        // console.log(`APIURL:${compApi}`);
+        let result = undefined;
+        fetch(compApi, {
+            method: "POST",
+            headers:{
+                "Content-Type": "application/json",
+            },
+            body : JSON.stringify(jObject)
+
+        }).then(res => {
+            if (res.status == 201) {
+                return res.json();
+            } else {
+                throw new Error(`Response status: ${res.status}`);
+            }
+        }).then(data => { result = data; })
+        .catch(err => { console.log(`error : ${err}`) });
+
+        if (result !== undefined) {
+            // console.log(`Result : ${result}`);
+            // console.log(result);
+            let COANumberB64 = encodeB64BaseToB64URL(btoa(result));
+            let compURL = urlDisplayCOA.concat(COANumberB64);
+            //console.log(compURL);
+            window.open(compURL, '_blank');
+
+        } else {
+            console.log(`FAIL Result : ${result}`);
+            console.log(result);
+            alert("Error Bad Request: Check connection and SSRS");
+        }
     };
 
     // Fetch Findings by InspectionID
@@ -825,9 +868,14 @@
         }
 
 
-
         // messageDiv.textContent = 'Input field lost focus!';
         // messageDiv.style.color = 'red';
     });
+
+    // Try sanitize the uset input
+    // Only allow a-z A-Z 0-9 _.-
+    const fSanitizeUserInput = (vUserInput) => {
+        return vUserInput.replace(/['"`<>]/g, '');
+    }
 
 </script>

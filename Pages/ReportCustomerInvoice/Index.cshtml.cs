@@ -22,6 +22,7 @@ using DocumentFormat.OpenXml.Presentation;
 using Microsoft.CodeAnalysis.Differencing;
 using TaxIdnProject.InternalService;
 using TaxIdnProject.Data;
+using TaxIdnProject.App_Data;
 
 namespace Report.Pages.ReportCustomerInvoice
 {
@@ -51,9 +52,6 @@ namespace Report.Pages.ReportCustomerInvoice
         public const string SessionKdeCustomer = "_KodeCustomer";
         public const string SessionNotif = "_cntData";
         public const string Preview = "_view";
-
-        private const string InvoiceReportRender = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Command=Render&rc:Toolbar=False";
-        //private const string InvoiceReportExport = "http://localhost:14000/ReportServer?%2ftest%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
         private const string InvoiceReportExport = "http://localhost:4400/ReportStatomer/Pages/ReportViewer.aspx?%2fReports_Testing%2fCustomerInvoiceTemplate&rs:Format=PDF&rc:Toolbar=False";
         private const string InvIDParameter = "&InvIDParameter=";
 
@@ -158,7 +156,9 @@ namespace Report.Pages.ReportCustomerInvoice
         }
 
         public ActionResult GetPDF(string invID,string filename) {
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -181,7 +181,8 @@ namespace Report.Pages.ReportCustomerInvoice
 
         public ActionResult GetPreview(string invID, string filename)
         {
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -196,7 +197,8 @@ namespace Report.Pages.ReportCustomerInvoice
         public ActionResult GetPDFV2(string invID)
         {
             string filename = invID + "_CustomerInvoice.pdf";
-            string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            // string url = "/Report_Production/" + "CustomerInvoiceTemplate";
+            string url = ReportURI.ReportUriDictionary["Invoice"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -263,38 +265,31 @@ namespace Report.Pages.ReportCustomerInvoice
             }
         }
 
-        public IActionResult OnPostView()
+        public IActionResult OnPostView(DateTime? dariTanggal3, DateTime? sampaiTanggal3, string? namaCustomer)
         {
             // Parse form/query parameters
-            string dariTanggal = Request.Query["dariTanggal3"];
-            string sampaiTanggal = Request.Query["sampaiTanggal3"];
-            string namaCustomer = Request.Query["namaCustomer"];
+            //string dariTanggal = Request.Query["dariTanggal3"];
+            //string sampaiTanggal = Request.Query["sampaiTanggal3"];
+            //string namaCustomer = Request.Query["namaCustomer"];
 
             // Parse date range with defaults
-            var tanggalDari3 = !string.IsNullOrEmpty(dariTanggal) ? DateOnly.Parse(dariTanggal) : DateOnly.MinValue;
-            var tanggalSampai3 = !string.IsNullOrEmpty(sampaiTanggal) ? DateOnly.Parse(sampaiTanggal) : DateOnly.MaxValue;
+            //var tanggalDari3 = !string.IsNullOrEmpty(dariTanggal) ? DateOnly.Parse(dariTanggal) : DateOnly.MinValue;
+            //var tanggalSampai3 = !string.IsNullOrEmpty(sampaiTanggal) ? DateOnly.Parse(sampaiTanggal) : DateOnly.MaxValue;
 
-            // Assign customer code
-            var kodeCustomer3 = !string.IsNullOrEmpty(namaCustomer) ? namaCustomer : string.Empty;
+            //// Assign customer code
+            //var kodeCustomer3 = !string.IsNullOrEmpty(namaCustomer) ? namaCustomer : string.Empty;
 
-            // Warning messages for missing date range
-            if (tanggalDari3 == DateOnly.MinValue)
-            {
-                ViewData["WarningMessage"] = "Tanggal Dari Harap Diisi untuk menghindari overload data!";
-            }
-            if (tanggalSampai3 == DateOnly.MaxValue)
-            {
-                ViewData["WarningMessage"] = "Tanggal Sampai Harap Diisi untuk menghindari overload data!";
-            }
+            //// Save to session
+            //HttpContext.Session.SetString("SessionTglDari", tanggalDari3.ToString());
+            //HttpContext.Session.SetString("SessionTglSampai", tanggalSampai3.ToString());
+            //HttpContext.Session.SetString("SessionKdeCustomer", kodeCustomer3);
 
-            // Save to session
-            HttpContext.Session.SetString("SessionTglDari", tanggalDari3.ToString());
-            HttpContext.Session.SetString("SessionTglSampai", tanggalSampai3.ToString());
-            HttpContext.Session.SetString("SessionKdeCustomer", kodeCustomer3);
-
-            // Convert DateOnly to DateTime for Entity Framework queries
-            DateTime tanggalDariDateTime = tanggalDari3.ToDateTime(TimeOnly.MinValue);
-            DateTime tanggalSampaiDateTime = tanggalSampai3.ToDateTime(TimeOnly.MaxValue);
+            //// Convert DateOnly to DateTime for Entity Framework 
+            TimeSpan Awal = new TimeSpan(0, 0, 0);
+            TimeSpan Akhir = new TimeSpan(23, 59, 59);
+            DateTime? tanggalDariDateTime = dariTanggal3 + Awal;
+            DateTime? tanggalSampaiDateTime = sampaiTanggal3 + Akhir;
+            string? kodeCustomer3 = namaCustomer ?? "";
 
             // Retrieve invoice data
             if (_context.P_InvoiceContext != null)
@@ -307,6 +302,9 @@ namespace Report.Pages.ReportCustomerInvoice
                                     a.CustomerName.Contains(kodeCustomer3))
                         .OrderBy(a => a.InvoiceID)
                         .ToList(); // Synchronous call
+
+                    P_CustInvoice = P_CustInvoice.Where(a => a.cancellationIndicator.Equals("False") &&
+                                    a.StatusCode.Equals("3")).ToList();
                 }
                 else
                 {
@@ -315,6 +313,9 @@ namespace Report.Pages.ReportCustomerInvoice
                                     a.InvoiceDate <= tanggalSampaiDateTime)
                         .OrderBy(a => a.InvoiceID)
                         .ToList(); // Synchronous call
+
+                    P_CustInvoice = P_CustInvoice.Where(a => a.cancellationIndicator.Equals("False") &&
+                                    a.StatusCode.Equals("3")).ToList();
                 }
             }
 

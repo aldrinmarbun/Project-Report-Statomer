@@ -93,9 +93,9 @@ namespace TaxIdnProject.Data
                     }
 
                     // DEBUG
-                    TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
-                    string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
-                    DebugInvoice(debugAvgParseTime, isDebug);
+                    //TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    //string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    //DebugInvoice(debugAvgParseTime, isDebug);
                    
 
                 }
@@ -453,7 +453,10 @@ namespace TaxIdnProject.Data
             // Fixing ItemNote
             // Not Efecient -> Dont take into account whether
             //                 Invoice is Add or Update
-            custInvoiceItemsContainer = FixInvoiceItemText(context ,client, urlSalesOrder, custInvoiceItemsContainer);
+            bool isItemTextExist = custInvoiceItemsContainer.Any<CustInvoiceItem>(cii => !string.IsNullOrEmpty(cii.ItemText_Content));
+            custInvoiceItemsContainer = isItemTextExist
+                                      ? custInvoiceItemsContainer 
+                                      : FixInvoiceItemText(context, client, urlSalesOrder, custInvoiceItemsContainer);
 
 
 

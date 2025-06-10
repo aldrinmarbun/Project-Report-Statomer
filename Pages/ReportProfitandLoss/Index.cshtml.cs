@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.SSRS;
 
@@ -177,9 +178,12 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
 
         }
 
+
+        // Detail Interval
         public byte[] GetExcDetail_Interval(int Month, int Year, int? MonthEnd)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Detail_Interval_V0.1";
+            // string url = "/Reports_Testing/" + "ProfitAndLoss_Detail_Interval_V0.1";
+            string url = ReportURI.ReportUriDictionary["ProfitAndLossDetailInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -193,9 +197,11 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
             return pdfBytes;
         }
 
+        // Summary Interval
         public byte[] GetExcSummary_Interval(int Month, int Year, int? MonthEnd)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Summary_Interval_V2";
+            // string url = "/Reports_Testing/" + "ProfitAndLoss_Summary_Interval_V2";
+            string url = ReportURI.ReportUriDictionary["ProfitAndLossSummarynterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -209,9 +215,11 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
             return pdfBytes;
         }
 
+        // Summary Detail
         public byte[] GetExcDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Detail";
+            // string url = "/Reports_Testing/" + "ProfitAndLoss_Detail";
+            string url = ReportURI.ReportUriDictionary["ProfitAndLossDetailMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -224,9 +232,11 @@ namespace TaxIdnProject.Pages.ReportProfitandLoss
             return pdfBytes;
         }
 
+        // Summary Monthly
         public byte[] GetExcSummary(int Month, int Year)
         {
-            string url = "/Reports_Testing/" + "ProfitAndLoss_Summary_V2";
+            // string url = "/Reports_Testing/" + "ProfitAndLoss_Summary_V2";
+            string url = ReportURI.ReportUriDictionary["ProfitAndLossSummaryMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

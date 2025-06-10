@@ -12,6 +12,22 @@ namespace TaxIdnProject.API
     [Produces("application/json")]
     public class PCustController : ControllerBase
     {
+
+        public class PatchDTO_PCustMaster { 
+            public string CompanyCode { get; set; }
+            public string? NPWP { get; set; }
+            public string? Address { get; set; }
+            public string? Address2 { get; set; }
+            public string? Address3 { get; set; }
+            public string? PhoneNumber1 { get; set; }
+            public string? PhoneNumber2 { get; set; }
+            public string? Email { get; set; }
+            public string? BankCode { get; set; }
+
+            public string? isOverwritable { get; set; }
+
+        }
+
         // Set DB Context
         private readonly ReportContext _context;
         public PCustController(ReportContext context)
@@ -41,6 +57,54 @@ namespace TaxIdnProject.API
 
                 return hu;
             }
+        }
+
+        [HttpPatch]
+        public async Task<ActionResult> PatchCustomerMaster([FromBody] PatchDTO_PCustMaster updatedState) {
+
+            ObjectResult result = StatusCode(502, new { message = "Its not supposed to happen" });
+
+            try
+            {
+                bool isExist = this._context.P_CustomerContext.Any<P_Customer>(p => p.CompanyCode == updatedState.CompanyCode);
+                if (isExist) 
+                {
+                    P_Customer pCust = this._context.P_CustomerContext.Single<P_Customer>(p => p.CompanyCode == updatedState.CompanyCode);
+
+                    pCust.NPWP = updatedState.NPWP;
+                    
+                    pCust.Address = updatedState.Address;
+                    pCust.Address2 = updatedState.Address2;
+                    pCust.Address3 = updatedState.Address3;
+
+                    pCust.PhoneNumber1 = updatedState.PhoneNumber1;
+                    pCust.PhoneNumber2 = updatedState.PhoneNumber2;
+                    
+
+                    pCust.Email = updatedState.Email;
+                    
+                    pCust.BankCode=string.IsNullOrEmpty(updatedState.BankCode) ?  pCust.BankCode : updatedState.BankCode;
+
+                    this._context.Entry<P_Customer>(pCust).CurrentValues.SetValues(pCust);
+
+                    this._context.SaveChanges();
+
+                    result = StatusCode(200, new { message = $"Data for {pCust.CompanyCode} is Updated." });
+                }
+                else 
+                {
+                    throw new Exception("Not Exist or More than one Exist");
+                }
+            }
+            catch (Exception e)
+            {
+                result.Value = new { message = e.Message};
+            }
+            
+
+
+
+            return result;
         }
 
 

@@ -51,6 +51,9 @@ namespace Report.Pages.UpdateTerm
             _context = context;
         }
 
+        [TempData]
+        public string? WarningMessage {  get; set; }
+
         public IList<Report.Models.TermHd> TermHd { get;set; } = default!;
         public IList<Report.Models.TermDt> TermDt { get; set; } = default!;
 
@@ -66,14 +69,21 @@ namespace Report.Pages.UpdateTerm
             }
         }
 
-        public ActionResult OnPostTermUpdate(string TermCode, string TermName, string TypeRange,int XPeriod, int XRange, string Condition, int AddDay, decimal Percentage, decimal PPn)
+        public ActionResult OnPostTermUpdate(string TermCode, string TermName, string TypeRange,int XPeriod, int XRange, string Condition, int AddDay,string TermAlias, decimal Percentage, decimal PPn)
         {
 
             DataProcessing test = new DataProcessing();
-            string term = test.UpdateTerm(_context,TermCode,TermName,TypeRange,XPeriod,XRange,Condition,AddDay,Percentage,PPn);
-            HttpContext.Session.SetString(SessionNotif, term);
+            WarningMessage = test.UpdateTerm(_context,TermCode,TermName,TypeRange,XPeriod,XRange,Condition,AddDay,TermAlias,Percentage,PPn);
 
-            return LocalRedirect("/CustomerMasterInput");
+            return LocalRedirect("/MasterTerm - Update");
+        }
+
+        public JsonResult OnGetTermData(string Code)
+        {
+            Report.Models.TermHd TermHDData = _context.TermHdContext.FirstOrDefault(a => a.TermCode.Equals(Code)) ?? null;
+            Report.Models.TermDt TermDTData = _context.TermDtContext.FirstOrDefault(a => a.TermCode.Equals(Code)) ?? null;
+
+            return new JsonResult(new {TermHDData.TermName, TermHDData.TypeRange, TermHDData.XPeriod, TermHDData.XRange,TermHDData.Condition, TermHDData.AddDay, TermDTData.Percentage, TermDTData.PPn, TermHDData.TermAlias});
         }
 
         //public IActionResult OnGetCSV()

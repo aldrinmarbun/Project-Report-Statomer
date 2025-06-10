@@ -4,6 +4,7 @@ using System.Collections;
 using TaxIdnProject.SSRS;
 using PdfSharp.Pdf;
 using PdfSharp.Pdf.IO;
+using TaxIdnProject.App_Data;
 
 
 namespace TaxIdnProject.Pages.PreviewSalesDetail
@@ -63,26 +64,34 @@ namespace TaxIdnProject.Pages.PreviewSalesDetail
             {
                 if (Group.Equals("Cust"))
                 {
-                    url = "/Report_Production/" + "Sales Report Detail - Customer USD";
-                    url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer USD";
+                    //url = "/Report_Production/" + "Sales Report Detail - Customer USD";
+                    url = ReportURI.ReportUriDictionary["SalesDetailCustomerUSD"];
+                    //url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer USD";
+                    url_offgrade = ReportURI.ReportUriDictionary["SalesOffGradeCustomerUSD"];
                 }
                 else if (Group.Equals("InvID"))
                 {
-                    url = "/Report_Production/" + "Sales Report Detail - Invoice USD";
-                    url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice USD";
+                    //url = "/Report_Production/" + "Sales Report Detail - Invoice USD";
+                    url = ReportURI.ReportUriDictionary["SalesDetailInvoiceUSD"];
+                    //url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice USD";
+                    url_offgrade = ReportURI.ReportUriDictionary["SalesOffGradeInvoiceUSD"];
                 }
             }
             else if (Curr == "IDR")
             {
                 if (Group.Equals("Cust")) 
                 {
-                    url = "/Report_Production/" + "Sales Report Detail - Customer IDR";
-                    url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer IDR";
+                    //url = "/Report_Production/" + "Sales Report Detail - Customer IDR";
+                    url = ReportURI.ReportUriDictionary["SalesDetailCustomerIDR"];
+                    //url_offgrade = "/Report_Production/" + "Sales Report Detail Offgrade - Customer IDR";
+                    url_offgrade = ReportURI.ReportUriDictionary["SalesOffGradeCustomerIDR"];
                 }
                 else if (Group.Equals("InvID"))
                 {
-                    url = "/Report_Production/" + "Sales Report Detail - Invoice IDR";
-                    url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice IDR";
+                    //url = "/Report_Production/" + "Sales Report Detail - Invoice IDR";
+                    url = ReportURI.ReportUriDictionary["SalesDetailInvoiceIDR"];
+                    //url_offgrade = "/Report_Production/" + "Sales Report Detail OffGrade - Invoice IDR";
+                    url_offgrade = ReportURI.ReportUriDictionary["SalesOffGradeInvoiceIDR"];
                 }
             }
             Dictionary<string, object> param2 = new Dictionary<string, object>() {

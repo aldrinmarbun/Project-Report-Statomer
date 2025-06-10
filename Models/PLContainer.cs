@@ -757,12 +757,108 @@ namespace Report.Models
 		public DateTime? exchangeDate { get; set; }
 		
     }
-	
-	
-	// A de-normalized
-	// Only FK to raw Table
-	// Dont update on changes 
-	public class P_CustInvoice {
+
+    [Table("tbOutwardBank")]
+    public class OutwardBank
+    {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [StringLength(128)]
+        public string OutwardTransferID { get; set; }
+
+        public DateTime? PostingDate { get; set; }
+
+        [StringLength(256)]
+        public string? Payee { get; set; }
+
+        [StringLength(256)]
+        public string? PayeeBankAccountID { get; set; }
+
+        [StringLength(256)]
+        public string? PayerBankAccountNumber { get; set; }
+        public DateTime? LastChangeDateTime {  get; set; }
+        public DateTime? PrintDate {  get; set; }
+    }
+
+    [Table("tbOutwardBankItem")]
+    public class OutwardBankItem
+    {
+        [Key]
+        [Column(TypeName = "int")]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        public int ID { get; set; }
+
+        [MaxLength(128)]
+        public string? ObjectID { get; set; }
+
+        [MaxLength(64)]
+        public string OutwardTransferID { get; set; }
+
+        [MaxLength(64)]
+        public string? CostCenterNumber { get; set; }
+
+        [MaxLength(64)]
+        public string? GLAccountNumber { get; set; }
+
+        [MaxLength(128)]
+        public string? GLAccountDescription {  get; set; }
+
+        [MaxLength(64)]
+        public string? PRNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? PRDate { get; set; }
+
+        [MaxLength(64)]
+        public string? SCNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? SCDate { get; set; }
+
+        [MaxLength(64)]
+        public string? PONumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? PODate { get; set; }
+
+        [MaxLength(64)]
+        public string? RPONumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? RPODate { get; set; }
+
+        [MaxLength(64)]
+        public string? SINumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? SIDate { get; set; }
+
+        [MaxLength(64)]
+        public string? DocNumber { get; set; }
+
+        [Column(TypeName = "datetime2(7)")]
+        public DateTime? DocDate { get; set; }
+
+        [MaxLength(256)]
+        public string? DocType { get; set; }
+
+        [Column(TypeName = "decimal(18, 2)")]
+        public decimal? Amount { get; set; }
+
+        [MaxLength(256)]
+        public string? Description { get; set; }
+
+        [MaxLength(256)]
+        public string? JsonData { get; set; }
+    }
+
+    // A de-normalized
+    // Only FK to raw Table
+    // Dont update on changes 
+    public class P_CustInvoice {
 		
 		[Key]
 		[Column(TypeName = "int")]
@@ -855,10 +951,14 @@ namespace Report.Models
 		public DateTime? exchangeDate { get; set; }
 		
 		public DateTime? processDateTime { get; set; } // When the data ingested from raw table
-		
-		
-		
-	}
+
+        public DateTime? InvoicePrintDate { get; set; }
+        // This One is MetaData
+        public DateTime? SAPLastChangeDateTime { get; set; }    // Last update by sap
+        public DateTime? LocalLastChangeDateTime { get; set; }   // Last update by our system
+
+
+    }
 
     public class CustInvoiceItem
     {
@@ -1580,8 +1680,11 @@ namespace Report.Models
 		
 		[Column(TypeName = "varchar(150)")]
 		public string? BankAddr { get; set; }
-		
-		[Column(TypeName = "varchar(40)")]
+
+        [Column(TypeName = "varchar(1024)")]
+        public string? BankAddr2 { get; set; }
+
+        [Column(TypeName = "varchar(40)")]
 		public string? FgNotes { get; set; }
 		
 		[Column(TypeName = "varchar(30)")]
@@ -1626,8 +1729,10 @@ namespace Report.Models
 		
 		// Concurency Check and Tracking
 		public DateTime DateModified {get; private set;}
+        [Column(TypeName = "varchar(25)")]
+        public string? TermAlias { get; set; }
 
-	}
+    }
 	
 	public class TermDt {
 		
@@ -1877,7 +1982,8 @@ namespace Report.Models
         //                      }, more
         //                  ]
         //              }, more
-        //          ]
+        //          ],
+        //          "COARemark" : string
         //      }
         [Column(TypeName = "varchar(Max)")]
         public string jsonObject { get; set; }

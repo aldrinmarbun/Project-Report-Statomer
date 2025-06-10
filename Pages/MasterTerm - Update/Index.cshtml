@@ -5,11 +5,11 @@
     ViewData["Title"] = "Customer Master - Update Term";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+            alert("@TempData["WarningMessage"]");
         };
         window.onunload = function () {
             window.location.reload();
@@ -34,9 +34,49 @@
 </style>
 
 <h3>Term Update</h3>
-<p>
-    <label></label> @HttpContext.Session.GetString("_cntData")
-</p>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            let TermCodeSelect = document.getElementById('TermCode');
+
+            TermCodeSelect.addEventListener('change', async function () {
+
+                if (TermCodeSelect) {
+                    try {
+                        // Make an AJAX request to your backend endpoint
+                        const response = await fetch(`/MasterTerm - Update?handler=TermData&Code=${TermCodeSelect.value}`);
+
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+
+                        const responseJson = await response.json();
+
+                        console.log(responseJson);
+
+                        document.getElementById('TermName').value = responseJson.termName || '';
+                        document.getElementById('TypeRange').value = responseJson.typeRange || '';
+                        document.getElementById('XPeriod').value = responseJson.xPeriod || '';
+                        document.getElementById('XRange').value = responseJson.xRange || '';
+                        document.getElementById('Condition').value = responseJson.condition || '';
+                        document.getElementById('AddDay').value = responseJson.addDay || '';
+                        document.getElementById('TermAlias').value = responseJson.termAlias || '';
+                        document.getElementById('Percentage').value = responseJson.percentage || '';
+                        document.getElementById('PPn').value = responseJson.pPn || '';
+
+                    } catch (error) {
+                        console.error('Error fetching Term Code:', error);
+                        payNameInput.value = ''; // Clear input on error
+                    }
+                } else {
+                    // payNameInput.value = ''; // Clear input if no pay code is selected
+                    console.log("No Data?")
+                }
+            });
+        });
+    </script>
+}
 
 <form asp-page-handler="TermUpdate" method="post">
     <div class="mb-3">
@@ -75,6 +115,10 @@
         <label for="AddDay" class="form-label">Add Day</label>
         <input type="input" class="form-control" id="AddDay" name="AddDay" placeholder="ex : 0" required>
         <div id="integer-error3" style="color: red; display: none;">Please enter an integer data type</div>
+    </div>
+    <div class="mb-3">
+        <label for="Condition" class="form-label">Term Alias</label>
+        <input type="input" class="form-control" id="TermAlias" name="TermAlias" placeholder="ex : End Of Month" required>
     </div>
     <div class="mb-3">
         <label for="Percentage" class="form-label">Percentage</label>

@@ -7,6 +7,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Report.Data;
 using Report.Models;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.Data;
 using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
@@ -388,6 +389,7 @@ namespace TaxIdnProject.API
         }
 
         // POST api/<InspectionData>/GenerateNewCOAReport
+        // @Deprecated
         [HttpPost("GenerateNewCOAReport")]
         public async Task<ActionResult<string>> PostNewCOAReport([FromBody] string? b64Json)
         {
@@ -547,6 +549,7 @@ namespace TaxIdnProject.API
                     rawInput: jObj,
                     jsonInspectionData: finalResult,
                     coaDate: COADate,
+                    coaRemark: "",
                     packedIdentifiedStock: IdentfiedPacked,
                     packedMaterialInfo: materialPacked);
 
@@ -598,6 +601,7 @@ namespace TaxIdnProject.API
                 // This deconstruction of JObject
                 DateTime COADate;
                 JArray InspectionData;
+                string COARemark = "";
                 List<EtherealInspection> EthInspList = new List<EtherealInspection>();
 
 
@@ -613,6 +617,8 @@ namespace TaxIdnProject.API
                 {
                     // Try to parse the intpu @b64Str
                     jObj = JObject.Parse(Encoding.ASCII.GetString(Convert.FromBase64String(b64Str)));
+
+                    // If jObj have no 
                 }
                 catch
                 {
@@ -646,6 +652,8 @@ namespace TaxIdnProject.API
                 //COADate = jObj.GetValue<DateTime>("COADate");
                 InspectionData = (JArray)jObj.GetValue("InspectionData");
                 COADate = (DateTime)jObj.GetValue("COADate");
+                COARemark = jObj.GetValue("COARemark")?.ToString() ?? "";
+
 
                 foreach (JObject inspectionDataObject in InspectionData)
                 {
@@ -739,15 +747,17 @@ namespace TaxIdnProject.API
                 //Console.WriteLine(finalResult.ToString());
                 //COADate
 
-                CertificateOfAnalysisArchive a = GenerateCOA(
+                CertificateOfAnalysisArchive currentCOA = GenerateCOA(
                     isSingle: isSingle,
                     rawInput: jObj,
                     jsonInspectionData: finalResult,
                     coaDate: COADate,
+                    // Add coaRemark: COARemark,
+                    coaRemark: COARemark,
                     packedIdentifiedStock: IdentfiedPacked,
                     packedMaterialInfo: materialPacked);
 
-                if (a == null)
+                if (currentCOA == null)
                 {
                     // Not Supposed to happen
                     return BadRequest();
@@ -755,12 +765,12 @@ namespace TaxIdnProject.API
                 else
                 {
                     if (!_context.COAArchieveContext
-                            .Any(ca => ca.COAnum.Equals(a.COAnum)))
+                            .Any(ca => ca.COAnum.Equals(currentCOA.COAnum)))
                     {
-                        _context.COAArchieveContext.Add(a);
+                        _context.COAArchieveContext.Add(currentCOA);
                         _context.SaveChanges();
-                        string safeCoa = B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(a.COAnum)));
-                        return Created($"~/PreviewCOA/{safeCoa}", a.COAnum);
+                        string safeCoa = B64Manipulation.EncodeB64BaseToB64URL(System.Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(currentCOA.COAnum)));
+                        return Created($"~/PreviewCOA/{safeCoa}", currentCOA.COAnum);
                     }
 
                 }
@@ -788,6 +798,7 @@ namespace TaxIdnProject.API
             string packedMaterialInfo,
             string packedIdentifiedStock,
             JObject rawInput,
+            string coaRemark,
             JArray jsonInspectionData,
             DateTime coaDate)
         {
@@ -801,7 +812,8 @@ namespace TaxIdnProject.API
             /// jsonInspectionData      : input for  SP contains JArray in 
             ///                           [{num, analysis, instpection, etc}] a Array that can be easly 
             ///                           have converted to string using ToString()
-            /// coaDate                 : COA Date, input date_ for backdateing COA                          
+            /// coaDate                 : COA Date, input date_ for backdateing COA       
+            /// coaRemark               : Remark for COA                   
 
 
             // For SSRS Paramter
@@ -848,7 +860,7 @@ namespace TaxIdnProject.API
                 reportParameter["COADate"] = coaDate;
                 reportParameter["COANum"] = coaNum;
                 reportParameter["jsonInput"] = jsonInspectionData.ToString();
-
+                reportParameter["COARemark"] = coaRemark;
 
                 int numberOfCOANumber = isSingle ? 1 : 2;
                 byte[] pdfBytes = this.GenerateCOAPDF(numberOfCOANumber, reportParameter);
@@ -912,8 +924,11 @@ namespace TaxIdnProject.API
         {
             // Hardcoded Harus ada format baru
             // Dan SP baru
-            string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V5";
-            string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V6";
+            //string url_Single = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_SingleID_V5";
+            //string url_Double = "/Reports_Testing/UNDER CONSTRUCTION/" + "Report_CertificateOfAnalysis_TwoID_V6";
+
+            string url_Single = ReportURI.ReportUriDictionary["COASingle"];
+            string url_Double = ReportURI.ReportUriDictionary["COADouble"];
 
             string currUrl = coaAmount == 1 ? url_Single : url_Double;
 

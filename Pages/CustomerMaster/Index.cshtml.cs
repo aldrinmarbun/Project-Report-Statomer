@@ -54,6 +54,8 @@ namespace Report.Pages.CustomerMaster
         public IList<CustMaster> CustMasters { get;set; } = default!;
         public IList<P_Customer> P_Customers { get; set; } = default!;
 
+        public List<PayType> payTypeData { get; set; } = null;
+
         public async Task OnGetAsync()
         {
             this.p_custdetailAPI_byCompCode = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/P_CustomerAPI/`";
@@ -62,7 +64,12 @@ namespace Report.Pages.CustomerMaster
                 CustMasters = await _context.CustMaster.ToListAsync();
             }
 
-            P_Customers = (_context.P_CustomerContext != null) ? await _context.P_CustomerContext.Where<P_Customer>(p =>  !p.CompanyCode.StartsWith("COM-NAR-")).ToListAsync() : null;
+            P_Customers = (_context.P_CustomerContext != null) ? await _context.P_CustomerContext.Where<P_Customer>(p => !p.CompanyCode.StartsWith("COM-NAR-")).ToListAsync() : null;
+            payTypeData = _context.PayTypeContext
+                                  .ToList<PayType>()
+                                  .Where<PayType>(pt => (pt.CurrCode?.Length ?? 0) > 0)
+                                  .ToList<PayType>();
+
         }
 
         //public async Task OnGetAsync()
@@ -124,33 +131,12 @@ namespace Report.Pages.CustomerMaster
 
             if (action == "UpdateData")
             {
-                string cntData = byDSync.UpdateCustomerMasters();
+                string cntData = byDSync.UpdateCustomerMasters(true);
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }
 
             return LocalRedirect("/CustomerMaster");
         }
-
-        public void OnPostEditCust(string? compCode) { 
-            
-            
-        
-        }
-
-        //public IActionResult OnGetCSV()
-        //{
-        //    ByDSync byDSync = new ByDSync(_context);
-
-        //    MemoryStream stream = new MemoryStream();
-
-        //    byDSync.generateCSV(stream, tanggalDariString, tanggalSampaiString, kodeCustomerString);
-        //    stream.Position = 0;
-
-        //    return File(stream, "application/octet-stream", "EFakturOut.csv");
-        //    stream.Close();
-        //    stream.Dispose();
-        //    //PLContainer.Clear();
-        //}
 
     }
 }

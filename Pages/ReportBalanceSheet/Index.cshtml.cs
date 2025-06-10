@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Build.Framework;
 using OfficeOpenXml.Table.PivotTable;
 using Report.Data;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.ReportBalanceSheet
@@ -159,9 +160,12 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             }
         }
 
+
+        // Balance Sheet Detail INTERVAL
         public byte[] GetExcDetail_Interval(int Month, int Year, int? Endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Interval";
+            string url = ReportURI.ReportUriDictionary["BalanceSheetDetailInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -175,9 +179,11 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             return pdfBytes;
         }
 
+        // Balance Sheet Summary INTERVAL
         public byte[] GetExcSummary_Interval(int Month, int Year, int? Endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Interval";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Interval";
+            string url = ReportURI.ReportUriDictionary["BalanceSheetSummaryInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -191,9 +197,11 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
             return pdfBytes;
         }
 
+        // Balance Sheet Detail Monthly
         public byte[] GetExcDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Monthly";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Detail_Monthly";
+            string url = ReportURI.ReportUriDictionary["BalanceSheetDetailMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -205,10 +213,12 @@ namespace TaxIdnProject.Pages.ReportBalanceSheet
 
             return pdfBytes;
         }
-
+    
+        // Balance Sheet Summary Monthly
         public byte[] GetExcSummary(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Monthly";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceSheet_Summary_Monthly";
+            string url = ReportURI.ReportUriDictionary["BalanceSheetSummaryMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

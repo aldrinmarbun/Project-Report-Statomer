@@ -1,0 +1,214 @@
+﻿@page "/Finance/ReportFinance"
+@model TaxIdnProject.Pages.FinanceModule.ReportFinance.IndexModel
+@{
+    ViewData["Title"] = "Report Finance";
+}
+<head>
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link rel="stylesheet" href="~/css/FinanceModule/ReportFinance/FinanceReportStyle.css"/>
+
+    @* DateRange Picker 
+    <script src="~/lib/easepick/datetime/dist/index.umd.js"></script>
+    <script src="~/lib/easepick/core/dist/index.umd.js"></script>
+    <script src="~/lib/easepick/base-plugin/dist/index.umd.js"></script>
+    <script src="~/lib/easepick/range-plugin/dist/index.umd.js"></script>
+
+    *@
+</head>
+
+@{
+
+    // Prod
+    // string defStart = DateTime.Now.ToString("yyyy-MM-dd");
+    // string defEnd = DateTime.Now.ToString("yyyy-MM-dd");
+
+    // Test
+    string defStart = "2025-01-01";
+    string defEnd = "2025-01-07";
+}
+
+<div class="reportContainer">
+    <div style="margin-bottom:2%;">
+        <h1 >Report Finance <span id="letterTypeHeader" class="descHeader hidden"> Delivery Note</span> </h1>
+        <div id="paddingHeader" class="descHeader"><br></div>
+        <div id="descriptionHeader" class="descHeader hidden"><span id="formatedDateHeader">dsfghjhkl<span></div>
+    </div>
+    <div style="display:flex; flex-direction:row;">
+        <div style="width:70%;">
+            <form class="inline-form">
+                <div>
+                    <span>Tipe Surat</span> <br>
+                    <select id="letterType" name="letterType">
+                        <option value="invoice">Invoice</option>
+                        <option value="deliverynote" selected>Delivery Note</option>
+                    </select>
+                </div>
+                <div>
+                    <span>Tanggal Mulai</span> <br>
+                    @* <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
+                    <input type="date" id="dateStart" value="2025-01-01">
+                </div>
+                <div>
+                    <span>Tanggal Sampai</span> <br>
+                    @* <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
+                    <input type="date" id="dateEnd" value="2025-01-07" min="2025-01-01">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitFormFinanceReport" value=" Go " class="inline-btn-sp">
+                </div>
+            </form>
+
+        </div>
+        <div class="inline-form right" style="width:30%;">
+            <div>
+                <br>
+                <button class="inline-btn-sp" id="saveBtn">Save</button>
+            </div> 
+        </div>
+    </div>
+    <div style="display:flex; flex-direction:row;">
+        <div style="width:70%;">
+            <form class="inline-form">
+                <div>
+                    <span>Invoice No.</span> <br>
+                    <input type="text" id="invoiceNoFilter" value="" placeholder=" Invoice No. ex: 4341">
+                </div>
+                <div>
+                    <span>Customer Name</span> <br>
+                    <input type="text" id="custNameFilter" value="" placeholder=" Customer Name ex: Matahari">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitFilter" value=" Filter " class="inline-btn-sp">
+                </div>
+                <div>
+                    <br>
+                    <input type="button" id="submitClearFilter" value=" Clear Filter " class="inline-btn-sp">
+                </div>
+            </form>        
+        </div>
+    </div>
+
+    <div class="div-table" >
+
+        @*DeliveryNote Table*@
+        <table class="data-table hidden" id="deliveryNoteTable">
+            <thead>
+                <tr>
+                    <th>Delivery <br>Note No.</th>
+                    <th>Invoice No.</th>
+                    <th>Customer Name</th>
+                    <th>Delivery Date</th>
+                    <th>Transporter</th>
+                    <th>Receive Date</th>
+                    <th>Delivery Date Until<br>Reveive Date</th>
+                    <th>Remark</th>
+                    <th class="hidden-column">
+                        isUpdated
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="deliveryNoteTableBody">
+            </tbody>
+        </table>
+
+        @* Invoice Table *@
+        @* data originated from P_CustInvoice *@
+        <table class="data-table hidden" id="invoiceTable">
+            <thead>
+                <tr>
+                    <th>Invoice<br>No.</th>
+                    <th>Customer Name</th>
+                    <th>Invoice Date</th>
+                    <th>Invoice Print <br>Date</th>                         
+                    @* 
+                        INV_PRINTDate
+                        When is the Invoice Printed, from our internal system  
+
+                    *@
+                    <th>Term</th>                                
+                    @*  [UPDATEABLE P_CUSTINVOICE]
+                        Will correlate to the Invoice Term, Term hd or DT   
+                        [on Update by Marketing]  Try get the updated value from P_CustInvoice
+                                P_CustInvoice need to have #LastChangeDateTime to detect when is the row changed 
+                                by either user or our system (fgPrint, printDate)
+                                it will be separate to LastChangeDatetime SAP    
+                    *@
+                    <th>Due Date</th>                                   
+                    @* 
+                        [UPDATEABLE P_CUSTINVOICE] 
+                        When the Invoice is Due, calculated the same as updataeable value in P_CustInvoice
+                    *@
+                    <th>Curr</th>
+                    <th class="hidden-column">Rate</th> 
+                    @*Exchange Rate*@
+                    <th>Amount Invoice</th> @* Amount payable in the Invoice*@ 
+                    <th>Receipt PO Date</th>
+                    @*
+                        Reff            : Receipt PO Date
+                    *@
+                    <th>FP Print Date</th> 
+                    @*
+                        ReffName        : FP_PrintDate
+                        Type            : [INPUT]
+                        Desc            : EFaktur Pajak Print Date ?? I dunno, user will input it
+                    *@
+                    <th>Sent Email/WA<br>Date</th> 
+                    @*
+                        ReffName        : DG_ContactSentDate
+                        Type            : [INPUT]
+                        Desc            : When is the Invoice sent digitally throught email or whatsapp
+                    *@
+                    <th>Confirm Sent Date<br>Email/wa</th> 
+                    @*
+                        ReffName        : DG_Confirm_ContactSentDate
+                        Type            : [INPUT]
+                        Desc            : When is the Invoice is acknowledged by customer digitally throught email or whatsapp
+                    *@
+                    <th>Sent Date</th> 
+                    @*
+                        ReffName        : PHSY_CUSTSENTDate
+                        Type            : [INPUT]
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th>Inv Print Untl <br>Sent Date</th> 
+                    @*
+                        ReffName        : CALC_Interval_INVPrint
+                        Type            : [CALC]  ==> PHSY_CUSTSENTDate - INV_PRINTDate
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th>FP Date Untl <br>Sent Date</th> 
+                    @*
+                        ReffName        : CALC_Interval_FPPrint
+                        Type            : [CALC] ==> FP_PrintDate - INV_PRINTDate
+                        Desc            : When is the Physical Invoice sent to the customer
+                    *@
+                    <th style="min-width: 100px;">Remark</th>
+                    <th class="hidden-column">
+                        isUpdated
+                    </th>
+                </tr>
+            </thead>
+            <tbody id="invoiceTableBody">
+
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+
+<script>
+    const uGetDeliveryNoteReport = @Model.GetDeliveryNoteURL;
+    const uPatchDeliveryNote = @Model.PatchDeliveryNoteURL;
+
+    const uGetInvoiceReport = @Model.GetInvoiceURL;
+    const uPatchInvoice = @Model.PatchInvoiceURL;
+    
+</script>
+
+@section Scripts {
+    <script src="~/js/FinanceModule/ReportFinance/FinanceReportScript.js"></script>
+}

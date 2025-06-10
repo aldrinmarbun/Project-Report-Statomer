@@ -20,7 +20,7 @@ namespace Report.Pages.UpdateBank
         DateOnly tanggalDari1;
         DateOnly tanggalSampai1;
         string kodeCustomer1;
-        
+
         DateOnly tanggalDari2;
         DateOnly tanggalSampai2;
         string kodeCustomer2;
@@ -34,7 +34,7 @@ namespace Report.Pages.UpdateBank
         DateTime? tanggalDariString;
         DateTime? tanggalSampaiString;
         string? kodeCustomerString;
-        
+
 
         string? FilterGLAcc;
 
@@ -51,7 +51,7 @@ namespace Report.Pages.UpdateBank
             _context = context;
         }
 
-        public IList<Report.Models.PayType> PayType{ get;set; } = default!;
+        public IList<Report.Models.PayType> PayType { get; set; } = default!;
 
         public async Task OnGetAsync()
         {
@@ -61,18 +61,41 @@ namespace Report.Pages.UpdateBank
             }
         }
 
-        public ActionResult OnPostBankUpdate(string PayCode, string PayName, string CurrCode, string Bank, string NoRek, string NamaRek, string BankBranch, string BankAddr, string FgNotes)
+        public JsonResult OnGetGetPayName(string payCode)
+        {
+            if (string.IsNullOrEmpty(payCode))
+            {
+                return new JsonResult(new { payName = "" }); // Return empty if no payCode
+            }
+
+            // Fetch the PayName from your database based on the payCode
+            // Replace 'PayTypeModel' and 'PayTypes' with your actual model/DbSet names
+            PayType payType =  _context.PayTypeContext.FirstOrDefault(a => a.PayCode == payCode);
+
+            if (payType != null)
+            {
+                return new JsonResult(payType);
+            }
+            else
+            {
+                return new JsonResult(new { payName = "" }); // Not found
+            }
+        }
+
+        public ActionResult OnPostBankUpdate(string PayCode, string PayName, string CurrCode, string Bank, string NoRek, string NamaRek, string BankBranch, string BankAddr, string BankAddr2, string FgNotes)
         {
             DataProcessing test = new DataProcessing();
             if (FgNotes == null)
             {
                 FgNotes = "";
             }
-            string bank = test.UpdateBank(_context,PayCode,PayName,CurrCode,Bank,NoRek,NamaRek,BankBranch,BankAddr,FgNotes);
+            string bank = test.UpdateBank(_context, PayCode, PayName, CurrCode, Bank, NoRek, NamaRek, BankBranch, BankAddr, BankAddr2, FgNotes);
             HttpContext.Session.SetString(SessionNotif, bank);
 
             return LocalRedirect("/CustomerMasterInput");
         }
+
+
 
     }
 }

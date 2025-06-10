@@ -67,7 +67,7 @@ namespace Report.Pages.ReportDeliveryNote
             if (_context.DeliveryNote != null)
             {
                 //DeliveryNote = await _context.DeliveryNote.ToListAsync();
-                if (FromDate != null && ToDate != null)
+                if (FromDate != null && ToDate != null && (namaCustomer == "" || namaCustomer == null) )
                 {
                     DeliveryNote = await _context.DeliveryNote
                         .Where(a => a.SP_StartDateTime >= FromDate && a.SP_StartDateTime < ToDate.Value.AddDays(1))

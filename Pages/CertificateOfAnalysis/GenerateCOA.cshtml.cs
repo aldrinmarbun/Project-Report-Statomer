@@ -20,6 +20,7 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
         public string getMatSpecAPI { get; set; }
 
         public string displayCOAURL { get; set; }
+        public string postGenerateCOAPDF { get; set; }
 
 
         // LIST
@@ -44,16 +45,17 @@ namespace TaxIdnProject.Pages.CertificateOfAnalysis
             this.getMatSpecAPI = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/InspectionData/GetMaterialGroupSpesification/`";
             this.displayCOAURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/CertificateOfAnalysis/DisplayCOA`";
           
+            this.postGenerateCOAPDF = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/inspectiondata/v2/GenerateNewCOAReport`";
 
             // Implement check  for active Inspection Master
-            foreach (tbInspectionMaster inspectionMaster in 
+            foreach (tbInspectionMaster inspectionMaster in
                     _context.InspectionMasterContext
-                             .Where(imc =>imc.fgActive.ToUpper().Equals("y".ToUpper()))
+                             .Where(imc => imc.fgActive.ToUpper().Equals("y".ToUpper()))
                              .AsEnumerable<tbInspectionMaster>()
                              .DistinctBy(a => a.FindingName).ToList())
             {
                 findingCodeName.Add(
-                    (inspectionMaster.FindingCode ?? "-", 
+                    (inspectionMaster.FindingCode ?? "-",
                      inspectionMaster.FindingName,
                      inspectionMaster.FindingUOM ?? "-")
                 );

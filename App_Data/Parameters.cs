@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Presentation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -75,7 +76,7 @@ namespace Report.Miscs
             //uriAPI["SupplierInvoiceItem"] = customWorkcenterURI + "khsupplierinvoice/ItemCollection?$format=json&$expand=ItemTaxCalculation";
             uriAPI["SupplierInvoiceItem"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?$format=json&$expand=ExternalReference,SellerParty,SellerParty/SellerPartyName,SellerParty/SellerPartyAddress,Item";
             uriAPI["SupplierMaster"] = customWorkcenterURI + "khsupplier/SupplierCollection?$format=json&$expand=TaxNumber";
-            uriAPI["CustomerMaster"] = customWorkcenterURI + "khcustomer/CustomerCollection?$format=json&$expand=TaxNumber";
+            uriAPI["CustomerMaster"] = customWorkcenterURI + "khcustomer/CustomerCollection?$format=json";
             uriAPI["CustomerInvoice"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json&$expand=BuyerParty,BuyerParty/BuyerPartyName,BuyerParty/BuyerPartyFormattedAddress,CustomerInvoiceTextContent,Item";
             uriAPI["CustomerInvoiceNew"] = customWorkcenterURI + "khcustomerinvoice/CustomerInvoiceCollection?$format=json";
             //uriAPI["PostNoFakturOut"] = customWorkcenterURI + "khcustomerinvoice/TextCollectionCollection";   
@@ -89,8 +90,25 @@ namespace Report.Miscs
             uriAPI["Inspection"] = customWorkcenterURI + "khinspection/MaterialInspectionCollection?$format=json";
             uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
             uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
+            uriAPI["OutwardBank"] = customWorkcenterURI + "khtestchild/PaymentOrderCollection?$format=json";
+            uriAPI["OutwardBankExpand"] = "&$expand=Item,AccountingDocument,BusinessPartner,BusinessPartner/Common,BankDetails,HouseBankAccount,AccountingDocument/AccountingDocumentItem,AccountingDocument/AccountingDocumentItem/OverheadCostLedgerAccountItem,AccountingDocument/AccountingDocumentItem/CashLedgerAccountItem"
+                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' and PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3'"
+                                          + "&$top=100&$skip={0}";
+            uriAPI["GoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$select=ID,Date&$filter=ID eq {0}";
+            uriAPI["NewSupplierInvoice"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?" +
+                "$format=json&$expand=PurchaseOrderReference,ConfirmedInboundDeliveryReference,ExternalReference,GoodsAndServiceAcknowledgementReference&" +
+                "$filter=TypeCode eq '004' and LifeCycleStatusCode eq '12' and ID eq '{0}'&" +
+                "$select=TransactionDate,PurchaseOrderReference/ID,GoodsAndServiceAcknowledgementReference/ID,ConfirmedInboundDeliveryReference/ID,InvoiceDescription";
 
-
+            uriAPI["NewPurchaseOrder"] = customWorkcenterURI + "khpurchaseorder/PurchaseOrderCollection?$format=json&$expand=PR_Reference,Document_Reference" +
+                                        "&$filter=ID eq '{0}'" +
+                                        "&$select=ID,OrderedDateTime,Document_Reference/ID,Document_Reference/TypeCode,Document_Reference/TypeCodeText";
+            uriAPI["NewPurchaseRequest"] = customWorkcenterURI + "khpurchaserequest/PurchaseRequestCollection?$format=json&$filter=ID eq '{0}'" +
+                                        "&$expand=Item&$select=ID,Item/Description,Item/CreationDateTime";
+            uriAPI["NewCostCenterMaster"] = customWorkcenterURI + "khtester/CostCentreCollection?$format=json";
+            uriAPI["NewGoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$filter=ID eq '{0}'&$select=ID,TransactionDate";
+            uriAPI["NewConfirmedInboundDeliv"] = customWorkcenterURI + "khconfirmeddelivnote/ConfirmedInboundDeliveryCollection?$format=json" +
+                                        "&$filter=ID eq '{0}'&$expand=Date&$select=ID,Date";
 
             // Static Strictly for Single Purpose
             // Accepting only few parameter
@@ -188,6 +206,23 @@ namespace Report.Miscs
                             + "TaxReportingUnitParty,TextContent,Item/ItemPriceAndTaxCalculation/ItemTaxDetail"
                             + "&$filter=Date ge datetime'{1}' and Date le datetime'{2}' and ProcessingTypeCode eq 'CI'&$top=100&$skip={0}";
 
+            // URI for Receipt No.
+            // "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
+            uriAPI["FinanceReportReceiptURL"] = customWorkcenterURI 
+                            + "khtestchild/ItemCollection?$format=json" 
+                            + "&$filter=OriginalDocumentDate ge datetime'{0}' "
+                            + "and OriginalDocumentDate le datetime'{1}' "
+                            + "and TypeCode eq '28' "
+                            + "and PaymentOrder/PropertyMovementDirectionCode eq '2'"
+                            + "&$expand=PaymentOrder"
+                            + "&$select=ID,TypeCode,TypeCodeText,BankFeeAmount,"
+                            + "currencyCode,currencyCodeText,NetAmount,OriginalDocumentDate,"
+                            + "PaymentOrder/ID,PaymentOrder/PaymentOrderDescription,"
+                            + "PaymentOrder/PropertyMovementDirectionCode,"
+                            + "PaymentOrder/PropertyMovementDirectionCodeText,"
+                            + "PaymentOrder/AccountingTransactionDate"
+                            + "&$top=100"
+                            + "&$skip={2}";
 
             tableName = new Dictionary<string, string>();
 

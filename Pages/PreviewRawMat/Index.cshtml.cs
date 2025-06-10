@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Report.Data;
 using System.Collections;
+using TaxIdnProject.App_Data;
 using TaxIdnProject.SSRS;
 
 namespace TaxIdnProject.Pages.PreviewRawMat
@@ -29,7 +30,7 @@ namespace TaxIdnProject.Pages.PreviewRawMat
 
             if ((month != null && month != 0) && (year != null && year != 0) && (monthEnd != null && monthEnd != 0))
             {
-                log = test.checkRawMaterialReportData_SAPReport_Interval(month, year, monthEnd, yearEnd);
+                log = test.checkRawMaterialReportData_SAPReport_Interval(month, monthEnd, year, yearEnd);
                 if(log == "success")
                 {
                     this.Base64Str = Convert.ToBase64String(this.GetPDF_Interval(month, year, monthEnd, yearEnd));
@@ -49,9 +50,11 @@ namespace TaxIdnProject.Pages.PreviewRawMat
         }
 
 
+        // Balance Of RawMat Interval
         public byte[] GetPDF_Interval(int Month, int Year, int MonthEnd, int YearEnd)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Interval_V2";
+            string url = ReportURI.ReportUriDictionary["BalanceOfRawMatInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -66,9 +69,11 @@ namespace TaxIdnProject.Pages.PreviewRawMat
             return pdfBytes;
         }
 
+        // Balance Of RawMat Monthly
         public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly_V2";
+            // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "BalanceOfRawMat_Monthly_V2";
+            string url = ReportURI.ReportUriDictionary["BalanceOfRawMatMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

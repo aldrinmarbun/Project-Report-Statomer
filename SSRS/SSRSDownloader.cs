@@ -99,8 +99,17 @@ namespace TaxIdnProject.SSRS
 
             for (int i = 0; i < parameters.Count; i++) {
                 reportParam[i] = new StatomerReportExecutionService.ParameterValue();
-                reportParam[i].Name = keyList[i];
-                reportParam[i].Value = parameters[keyList[i]].ToString();
+                if (parameters[keyList[i]] == null)
+                {
+                    reportParam[i].Name = keyList[i];
+                    reportParam[i].Value = null;
+                }
+                else {
+                    reportParam[i].Name = keyList[i];
+                    reportParam[i].Value = parameters[keyList[i]].ToString();
+                }
+
+
             }
 
             //reportParam[0] = new StatomerReportExecutionService.ParameterValue();
