@@ -339,7 +339,7 @@
 
     // Generate COA 
     // Redirect
-    const generateCOA = () => {
+    const generateCOA = async () => {
 
         //console.log("SaveBtn is Clicked");
         
@@ -427,7 +427,7 @@
         let compApi = apiPostCOAPDF;
         // console.log(`APIURL:${compApi}`);
         let result = undefined;
-        fetch(compApi, {
+        await fetch(compApi, {
             method: "POST",
             headers:{
                 "Content-Type": "application/json",
@@ -443,12 +443,14 @@
         }).then(data => { result = data; })
         .catch(err => { console.log(`error : ${err}`) });
 
+        console.log(result);
         if (result !== undefined) {
             // console.log(`Result : ${result}`);
             // console.log(result);
             let COANumberB64 = encodeB64BaseToB64URL(btoa(result));
             let compURL = urlDisplayCOA.concat(COANumberB64);
-            //console.log(compURL);
+            console.log(compURL);
+
             window.open(compURL, '_blank');
 
         } else {

@@ -421,7 +421,7 @@
                 let compApi = apiPostCOAPDF;
                 // console.log(`APIURL:${compApi}`);
                 let result = undefined;
-                fetch(compApi, {
+                await fetch(compApi, {
                      method: "POST",
                     headers:{
                         "Content-Type": "application/json",
