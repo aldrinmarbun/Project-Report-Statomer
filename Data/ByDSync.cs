@@ -5940,16 +5940,23 @@ namespace Report.Data
                                 JToken ItemText = item.Value<JToken>("ItemText");
                                 if (ItemText.Count() != 0)
                                 {
-                                    var itemData7 = new Dictionary<string, object>
+                                    foreach (var dataText in ItemText)
                                     {
-                                        { "Type", "Text" },
-                                        { "ObjectID", ItemText.FirstOrDefault().Value<string>("ObjectID") ?? " " },
-                                        { "ParentObjectID", ItemText.FirstOrDefault().Value<string>("ParentObjectID") ?? " " },
-                                        { "Text", ItemText.FirstOrDefault().Value<string>("Text") ?? " " },
-                                        { "CreatedOn", ItemText.FirstOrDefault().Value<string>("CreatedOn") ?? "1/1/0001" },
-                                        { "UpdatedOn", ItemText.FirstOrDefault().Value<string>("UpdatedOn") ?? "1/1/0001" }
-                                    };
-                                    itemsData.Add(itemData7);
+                                        string TypeCode_data = dataText.Value<string>("TypeCode") ?? " ";
+                                        if (TypeCode_data == "10024")
+                                        {
+                                            var itemData7 = new Dictionary<string, object>
+                                            {
+                                            { "Type", "Text" },
+                                            { "ObjectID", dataText.Value<string>("ObjectID") ?? " " },
+                                            { "ParentObjectID", dataText.Value<string>("ParentObjectID") ?? " " },
+                                            { "Text", dataText.Value<string>("Text") ?? " " },
+                                            { "CreatedOn", dataText.Value<string>("CreatedOn") ?? "1/1/0001" },
+                                            { "UpdatedOn", dataText.Value<string>("UpdatedOn") ?? "1/1/0001" }
+                                            };
+                                            itemsData.Add(itemData7);
+                                        }
+                                    }
                                 }
 
                                 JToken Material = item.Value<JToken>("ItemMaterial");
