@@ -93,9 +93,9 @@ namespace TaxIdnProject.Data
                     }
 
                     // DEBUG
-                    TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
-                    string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
-                    DebugInvoice(debugAvgParseTime, isDebug);
+                    //TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    //string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    //DebugInvoice(debugAvgParseTime, isDebug);
                    
 
                 }

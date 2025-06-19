@@ -256,7 +256,7 @@
                 Remark
             </td>
             <td class="def_col">
-                <Input id="coaRemarkInput" type="text"></Input>
+                <Input id="coaRemarkInput" type="text" colspan="2"></Input>
             </td>
         </tr>
 
@@ -427,7 +427,7 @@
         let compApi = apiPostCOAPDF;
         // console.log(`APIURL:${compApi}`);
         let result = undefined;
-        await fetch(compApi, {
+        fetch(compApi, {
             method: "POST",
             headers:{
                 "Content-Type": "application/json",
@@ -867,16 +867,15 @@
             resetFinding("__2__");
         }
 
-            // Try sanitize the uset input
-            // Only allow a-z A-Z 0-9 _.- 
-        const fSanitizeUserInput = (vUserInput) => {
-            return vUserInput.replace(/['"`<>]/g, '');
-        }
-
-
 
         // messageDiv.textContent = 'Input field lost focus!';
         // messageDiv.style.color = 'red';
     });
+
+    // Try sanitize the uset input
+    // Only allow a-z A-Z 0-9 _.-
+    const fSanitizeUserInput = (vUserInput) => {
+        return vUserInput.replace(/['"`<>]/g, '');
+    }
 
 </script>

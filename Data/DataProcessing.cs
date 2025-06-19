@@ -43,7 +43,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;" ;
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -377,6 +377,26 @@ namespace Report.Data {
             _context.SaveChanges();
 
             return "tbPayType has been updated";
+
+        }
+
+        public string UpdateInspectionMaster(ReportContext context, string findingCode, string findingName, string findingUOM, string findingSpec, string findingMethod, string materialGroup, string Activate)
+        {
+            ReportContext _context = context;
+
+            tbInspectionMaster existingInspectionData = _context.InspectionMasterContext.First(p => p.FindingCode == findingCode);
+
+			existingInspectionData.FindingName = findingName;
+			existingInspectionData.FindingUOM = findingUOM;
+			existingInspectionData.FindingSpecification = findingSpec;
+			existingInspectionData.FindingMethod = findingMethod;
+			existingInspectionData.MaterialGroup = materialGroup;
+			existingInspectionData.fgActive = Activate;
+
+            _context.InspectionMasterContext.Update(existingInspectionData);
+            _context.SaveChanges();
+
+            return "tbInspectionMaster has been updated";
 
         }
 
