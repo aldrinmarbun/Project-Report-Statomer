@@ -246,7 +246,7 @@ namespace TaxIdnProject.API.v2
                                     .Where<F_CustInvoice>(fdn => fdn.InvoiceDate >= startDateTime
                                                                && fdn.InvoiceDate < endDateTime)
                                     .ToList()
-                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator.ToUpper(), "true".ToUpper())
+                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator, "true".ToUpper())
                                                                && string.Equals(fdn.ReleaseStatus, "Released"))
                                     .ToList();
 
@@ -287,7 +287,7 @@ namespace TaxIdnProject.API.v2
                                     .Where<F_CustInvoice>(fdn => fdn.InvoiceDate >= startDateTime
                                                                && fdn.InvoiceDate < endDateTime)
                                     .ToList()
-                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator.ToUpper(), "true".ToUpper())
+                                    .Where<F_CustInvoice>(fdn => !string.Equals(fdn.CancellationIndicator, "true".ToUpper())
                                                                && string.Equals(fdn.ReleaseStatus, "Released"))
                                     .ToList()
                                     .Select<F_CustInvoice, string>(f => f.InvoiceNumber)
