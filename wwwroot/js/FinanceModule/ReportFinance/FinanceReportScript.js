@@ -202,6 +202,7 @@ submitFormElm.on('click', async function (event) {
 
         //console.log("in Invoice");
         let oFetchResult = await fGetInvoiceDate(uGetInvoiceReport, vDateStart, vDateEnd);
+        oFetchResult.data = oFetchResult.data ?? []; 
         if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
             fPopulateInvoiceTableBody(nInvoiceTableBody, oFetchResult.data);
             // Show last
@@ -229,6 +230,7 @@ submitFormElm.on('click', async function (event) {
         //console.log("inDelive Note");
         let oFetchResult = await fGetDeliveryNoteDate(uGetDeliveryNoteReport, vDateStart, vDateEnd);
         //console.log(oFetchResult);
+        oFetchResult.data = oFetchResult.data ?? [];
         if (oFetchResult.status == 200 && oFetchResult.data.length > 0) {
             fPopulateDeliveryNoteTableBody(ntBodyDeliveryNote, oFetchResult.data);
             fshowElement(nDeliveyNoteTable);
