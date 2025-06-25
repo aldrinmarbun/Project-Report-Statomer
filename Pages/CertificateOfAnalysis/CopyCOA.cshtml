@@ -260,7 +260,8 @@
                         Remark
                     </td>
                     <td class="def_col">
-                        <Input id="coaRemarkInput" type="text" value="@Model.COARemark"></Input>
+                        @* <Input id="coaRemarkInput" type="text" value="@Model.COARemark"></Input> *@
+                        <textarea id="coaRemarkInput" colspan="3"></textarea>
                     </td>
                 </tr>
                 <tr class="rowform">
@@ -312,6 +313,8 @@
             // disableSaveBtn();
             // resetFinding("1234567");
             setSpesification();
+
+            document.getElementById('coaRemarkInput').value = "@Model.COARemark";
             };
 
             let currDate = "@DateTime.Now.ToString("yyyy-MM-dd")";
