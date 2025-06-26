@@ -5,6 +5,7 @@ using System.Collections;
 using TaxIdnProject.SSRS;
 using System;
 using System.Globalization;
+using TaxIdnProject.App_Data;
 
 namespace TaxIdnProject.Pages.PreviewAdminExpenses
 {
@@ -96,7 +97,8 @@ namespace TaxIdnProject.Pages.PreviewAdminExpenses
 
         public byte[] GetPDF(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            //string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly";
+            string url = ReportURI.ReportUriDictionary["AdministrationSummaryMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -110,7 +112,8 @@ namespace TaxIdnProject.Pages.PreviewAdminExpenses
         }
         public byte[] GetPDF_Interval(int Month, int Year, int Endmonth)    
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+           // string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Interval";
+           string url = ReportURI.ReportUriDictionary["AdministrationSummaryInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -125,7 +128,8 @@ namespace TaxIdnProject.Pages.PreviewAdminExpenses
         }
         public byte[] GetPDFDetail(int Month, int Year)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            //string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailMonthly"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param
@@ -139,7 +143,8 @@ namespace TaxIdnProject.Pages.PreviewAdminExpenses
         }
         public byte[] GetPDFDetail_Interval(int Month, int Year, int Endmonth)
         {
-            string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            //string url = "/Reports_Testing/UNDER CONSTRUCTION/" + "AdministrationExpenses_Monthly_Detail_Interval";
+            string url = ReportURI.ReportUriDictionary["AdministrationDetailInterval"];
             Dictionary<string, object> param = new Dictionary<string, object>();
 
             // Test param

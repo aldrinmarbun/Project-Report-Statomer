@@ -5327,7 +5327,7 @@ namespace Report.Data
                         "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
                         "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
                         "&$filter=ArrivalPeriod/StartDateTime ge datetimeoffset'{2}' and ArrivalPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
-                        top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"));
+                        top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'23':'59':'59Z"));
                     string uriTarget = param.uriAPI["DeliveryNote"] + filter;
 
                     var responseTask = client.GetAsync(uriTarget);
