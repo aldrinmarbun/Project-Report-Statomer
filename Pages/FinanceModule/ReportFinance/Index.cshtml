@@ -46,13 +46,13 @@
                 </div>
                 <div>
                     <span>Tanggal Mulai</span> <br>
-                    @* <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
-                    <input type="date" id="dateStart" value="2025-01-01">
+                    <input type="date" id="dateStart" value="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")">
+                    @* <input type="date" id="dateStart" value="2025-01-01"> *@
                 </div>
                 <div>
                     <span>Tanggal Sampai</span> <br>
-                    @* <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")"> *@
-                    <input type="date" id="dateEnd" value="2025-01-07" min="2025-01-01">
+                    <input type="date" id="dateEnd" value="@DateTime.Now.ToString("yyyy-MM-dd")" min="@DateTime.Now.AddDays(-7).ToString("yyyy-MM-dd")">
+                    @* <input type="date" id="dateEnd" value="2025-01-07" min="2025-01-01"> *@
                 </div>
                 <div>
                     <br>
@@ -71,6 +71,10 @@
     <div style="display:flex; flex-direction:row;">
         <div style="width:70%;">
             <form class="inline-form">
+                <div id="deliveryNoteFilter">
+                    <span>Delivery No.</span> <br>
+                    <input type="text" id="deliveryNoFilter" value="" placeholder=" Delivery No. ex: 1234">
+                </div>
                 <div>
                     <span>Invoice No.</span> <br>
                     <input type="text" id="invoiceNoFilter" value="" placeholder=" Invoice No. ex: 4341">

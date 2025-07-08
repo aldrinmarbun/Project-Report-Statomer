@@ -193,6 +193,7 @@ submitFormElm.on('click', async function (event) {
         fSetHeaderValue('@ Invoice', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
         fshowElement(nDescriptionLetterType);
+        fHideElement($('#deliveryNoteFilter'));
         fHideElement($("#paddingHeader"));
 
         currTableMetadata.letterType = "invoice";
@@ -221,6 +222,7 @@ submitFormElm.on('click', async function (event) {
         fSetHeaderValue('@ Delivery Note', vDateStart,vDateEnd);
         fshowElement(nDescriptionHeader);
         fshowElement(nDescriptionLetterType);
+        fshowElement($('#deliveryNoteFilter'));
         fHideElement($("#paddingHeader"));
         
         currTableMetadata.letterType = "deliverynote";
@@ -740,17 +742,20 @@ const fGetUpdatedInvoice = (nTableBody) => {
 */ 
 
 $("#submitFilter").on('click', function(event) {
+    let vDeliveryNo = fSanitizeUserInput($('#deliveryNoFilter').val());
     let vInvoiceNo = fSanitizeUserInput($('#invoiceNoFilter').val());
     let vCustName  = fSanitizeUserInput($('#custNameFilter').val()); 
+
     
     currFilterMetaData.invoiceNo = vInvoiceNo;
     currFilterMetaData.custName = vCustName;
     //console.log(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
-    fFilterTable(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+    fFilterTable(currTableMetadata.letterType, vDeliveryNo.toUpperCase(), vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
 });
 
 $("#submitClearFilter").on('click', function(event){
 
+    $('#deliveryNoFilter').val("");
     $('#invoiceNoFilter').val("");
     $('#custNameFilter').val("");
 
@@ -780,7 +785,7 @@ $('#custNameFilter').on('change', function(event) {
     }
 });  
 
-const fFilterTable = (vTableName, vInvoiceNoFilter, vCustomerNameFilter) => {
+const fFilterTable = (vTableName, vDeliveryNoteFilter, vInvoiceNoFilter, vCustomerNameFilter) => {
     if (vTableName === "invoice" || vTableName === "deliverynote") {
         let vTableBody = vTableName === "invoice" ? $('#invoiceTableBody') : $('#deliveryNoteTableBody');
         let vColTranslattion = {
@@ -797,9 +802,15 @@ const fFilterTable = (vTableName, vInvoiceNoFilter, vCustomerNameFilter) => {
             let vCurrCustName = $(tr).find(`td.${vColTranslattion.CustomerName}`).text().toUpperCase();
             
             
+            
             let isValidRow = true ;
             isValidRow &= (vCustomerNameFilter == "") ? true : vCurrCustName.includes(vCustomerNameFilter);
             isValidRow &= (vInvoiceNoFilter == "") ? true : vCurrInvoice.includes(vInvoiceNoFilter);
+
+            if (vTableName  === "deliverynote") {
+                let vCurrDeliveyNo = $(tr).find(`td.deliveryNoteNum`).text().toUpperCase();
+                isValidRow &= (vDeliveryNoteFilter == "") ? true : vCurrDeliveyNo.includes(vDeliveryNoteFilter);
+            }
 
             if (!isValidRow) {
                 //console.log(vCurrCustName, vCurrInvoice)    ;
