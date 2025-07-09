@@ -293,27 +293,27 @@ namespace TaxIdnProject.Data
                 JArray AccountingDocumentItem = AccountingDocument.Value<JArray>("AccountingDocumentItem");
                 foreach (JToken data in AccountingDocumentItem)
                 {
-                    
+
+                    NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                    NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
+                    NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
+                    NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
+                    NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
+                    NewBankItem.Description = data.Value<string>("Note") ?? "";
+                    NewBankItem.DocType = "GL Account";
+
                     string SubledgerAccountTypeCode = data.Value<string>("SubledgerAccountTypeCode");
                     //Get Only Cost Center Sub Ledger
                     if (SubledgerAccountTypeCode.Equals("09"))
                     {
-                        NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
-                        NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
-                        NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
-                        NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
-                        NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
-                        NewBankItem.Description = data.Value<string>("Note") ?? "";
-                        NewBankItem.DocType = "GL Account";
-
                         JToken OverHeadCostItem = data.Value<JToken>("OverheadCostLedgerAccountItem") ?? default;
                         string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
                         NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
-
-                        listItem.Add(NewBankItem);
-
-                        NewBankItem = new OutwardBankItem();
                     }
+
+                    listItem.Add(NewBankItem);
+
+                    NewBankItem = new OutwardBankItem();
                 }
                 
             }
