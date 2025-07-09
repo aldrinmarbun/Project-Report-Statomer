@@ -23,10 +23,18 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
 
         public ReportContext _GetContext { get { return _context; } }
 
+        public string PostExportRequestURL { get; set; }
+
         public IndexModel(ReportContext context, FinanceLockService fs)
         {
             _context = context;
             _fs = fs;
+        }
+
+        public void OnGet()
+        { 
+
+             this.PostExportRequestURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/exportmassoutwardbank/`";
         }
 
         public ActionResult OnPostSyncData(DateTime startDate, DateTime endDate)

@@ -13,7 +13,7 @@ if (document.getElementById("selectAllCheckBox")) {
 }
 
 if (document.getElementById("outwardBankTableBody")) {
-  // Delegation 
+  // Delegation
   document
     .getElementById("outwardBankTableBody")
     .addEventListener("change", function (e) {
@@ -23,20 +23,45 @@ if (document.getElementById("outwardBankTableBody")) {
           tbody.querySelectorAll(".printCheckbox:checked").length > 0);
 
         if (anyChecked) {
-            document.getElementById('printSelectedBtn').disabled = false;
+          document.getElementById("printSelectedBtn").disabled = false;
         } else {
-            document.getElementById('printSelectedBtn').disabled = false;
+          document.getElementById("printSelectedBtn").disabled = false;
         }
       }
     });
-    // Event Click Print Selected
-    document.getElementById('printSelectedBtn').addEventListener('click', function(event) {
-        let tbody = document.getElementById("modalOutwardBankTableBody");
-        let selectedId = Array.from(tbody.querySelectorAll('.printCheckbox:checked')).map((checkBox)=>{
-            return checkBox.closest('tr').querySelector('.rowclean.OutwardTransferID_V').textContent.trim();
-        });
-        console.log(`Selected ID ${selectedId.join(',')}`);
-    });    
+  // Event Click Print Selected
+  document
+    .getElementById("printSelectedBtn")
+    .addEventListener("click", async function (event) {
+      let tbody = document.getElementById("modalOutwardBankTableBody");
+      let selectedId = Array.from(
+        tbody.querySelectorAll(".printCheckbox:checked")
+      ).map((checkBox) => {
+        return checkBox
+          .closest("tr")
+          .querySelector(".rowclean.OutwardTransferID_V")
+          .textContent.trim();
+      });
+
+      let vParam = selectedId;
+
+      if (vParam.length >= 1) {
+        let oFetchResult = await fPostUpdateInvoiceReceipt(
+          uPostExportMassReport,
+          vParam
+        );
+
+        // console.log(typeof(oFetchResult.status));
+        if (oFetchResult.status == 200) {
+          fDownloadBlob(oFetchResult);
+          alert("File Downloaded !");
+        } else {
+          // console.log(oFetchResult);
+          alert(`Export Failed :  ${oFetchResult.error}`);
+        }
+      }
+      console.log(`Selected ID ${selectedId.join(",")}`);
+    });
 }
 
 class OutwardBankItem {
@@ -109,4 +134,61 @@ const fPatchData = (uPatchUrl, vUpdatedData) => {
   } catch (error) {
     alert(`Error occured : ${error}`);
   }
+};
+
+const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) => {
+  let uPostUpdateInvoiceReceipt = uPostInvoiceUpdateReceipt;
+  let fetchResult = new Object();
+  fetchResult.status = 0;
+  fetchResult.statusText = null;
+  fetchResult.filename = "report.pdf"; // Default Filename
+  fetchResult.data = null; // Blob data
+  fetchResult.error = "default error";
+
+  try {
+    let response = await fetch(uPostUpdateInvoiceReceipt, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(vParam),
+    });
+
+    fetchResult.status = response.status;
+    fetchResult.statusText = response.statusText;
+
+    if (response.ok) {
+      fetchResult.filename = response.headers.get("X-Report-FileName");
+      try {
+        fetchResult.data = await response.blob();
+      } catch (err) {
+        console.error(`error : ${err}`);
+      }
+    } else if (response.status == 400) {
+      try {
+        let vTemp = await response.json();
+        fetchResult.error = vTemp.err;
+      } catch (err) {
+        fetchResult.error = err;
+      }
+    }
+  } catch (error) {
+    console.error(`error : ${error}`);
+  }
+  return fetchResult;
+};
+
+const fDownloadBlob = (vFetchResult) => {
+  console.log("in download blov");
+  let tempUrl = URL.createObjectURL(vFetchResult.data);
+  let $anchorElm = $("<a>", {
+    href: tempUrl,
+    download: vFetchResult.filename,
+  });
+
+  $("body").append($anchorElm);
+  $($anchorElm)[0].click();
+  $($anchorElm).remove();
+
+  URL.revokeObjectURL(tempUrl);
 };
