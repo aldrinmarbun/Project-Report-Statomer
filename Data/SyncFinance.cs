@@ -89,7 +89,6 @@ namespace TaxIdnProject.Data
 
                     foreach (JObject outwardBankEntry in resultsArray)
                     {
-
                         (OutwardBank, List<OutwardBankItem>) newData = OutwardBankParse(context, outwardBankEntry);
                         parsedBankData.Add(newData);
                     }
@@ -184,7 +183,7 @@ namespace TaxIdnProject.Data
                     {
                         //Get Outward Bank ID Reference
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
-                        NewBankItem.ObjectID = BankData.Value<string?>("ObjectID") ?? default;
+                        NewBankItem.ObjectID = data.Value<string?>("ObjectID") ?? default;
                         NewBankItem.DocType = "Supplier Invoice";
 
                         //Get Supplier Invoice ID
@@ -195,7 +194,7 @@ namespace TaxIdnProject.Data
 
                         NewBankItem.SIDate = SIextract.Item1;
                         //Check if PO ref is not empty
-                        if (!SIextract.Item2.Equals("Empty"))
+                        if (!SIextract.Item2.Equals("Empty") && !SIextract.Item2.Equals("0"))
                         {
                             NewBankItem.PONumber = SIextract.Item2 ?? "";
                             NewBankItem.RPONumber = SIextract.Item3 + ";" + SIextract.Item4 ?? "";
@@ -265,11 +264,18 @@ namespace TaxIdnProject.Data
                             NewBankItem.Description = SIextract.Item3;
                         }
 
+                        //Add Json data for Journal Entry ID and for Reference Type
+                        JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
+                        string? JournalEntryID = AccountingDocument.Value<string?>("ID") ?? "";
+                        NewBankItem.JsonData = new JObject { { "JournalEntryID", JournalEntryID }, {"ReferenceType", "Item" } }.ToString(Newtonsoft.Json.Formatting.None);
+
                         listItem.Add(NewBankItem);
                     }
+                    //For
                     else if(TypeCode.Equals("798") == true)
                     {
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.ObjectID = data.Value<string?>("ObjectID") ?? default;
 
                         //Get Doc Number
                         NewBankItem.DocNumber = data.Value<string?>("ID2") ?? default;
@@ -278,6 +284,11 @@ namespace TaxIdnProject.Data
                         NewBankItem.Description = data.Value<string?>("ID") ?? default;
                         NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
                         NewBankItem.DocType = "Payable";
+
+                        //Add Json data for Journal Entry ID and for Reference Type
+                        JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
+                        string? JournalEntryID = AccountingDocument.Value<string?>("ID") ?? "";
+                        NewBankItem.JsonData = new JObject { { "JournalEntryID", JournalEntryID }, { "ReferenceType", "Item" } }.ToString(Newtonsoft.Json.Formatting.None);
 
                         listItem.Add(NewBankItem);
                     }
@@ -310,6 +321,11 @@ namespace TaxIdnProject.Data
                         string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
                         NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
                     }
+
+                    //Add Json data for Journal Entry ID and for Reference Type
+                    JToken AccountingDocument_Jt = BankData.Value<JToken>("AccountingDocument");
+                    string? JournalEntryID = AccountingDocument_Jt.Value<string?>("ID") ?? "";
+                    NewBankItem.JsonData = new JObject { { "JournalEntryID", JournalEntryID }, { "ReferenceType", "GLAccount" } }.ToString(Newtonsoft.Json.Formatting.None);
 
                     listItem.Add(NewBankItem);
 
@@ -632,10 +648,32 @@ namespace TaxIdnProject.Data
 
             foreach ((OutwardBank outwardBank, List<OutwardBankItem> outwardBankItems) data in BankData)
             {
-                bool isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID));
-                bool isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
-                                                    && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                string? IncomingJson = data.outwardBankItems[0].JsonData;
+                JObject? JsonDataIncoming = JObject.Parse(IncomingJson) ?? new JObject();
+                string? JournalEntry_Incoming = JsonDataIncoming.Value<string?>("JournalEntryID");
+                string? ReferenceType_Incoming = JsonDataIncoming.Value<string?>("ReferenceType");
 
+                bool? CurrentJsonItemExist = context.OutwardBankItemContext.Any<OutwardBankItem>(t => t.JsonData == data.outwardBankItems[0].JsonData);
+                bool isUpdate;
+                bool isUpToDate;
+                if (CurrentJsonItemExist == true)//For Check if data on db already have json
+                {
+                    string? JsonDataFromDB = context.OutwardBankItemContext.FirstOrDefault(a => a.OutwardTransferID == data.outwardBank.OutwardTransferID)?.JsonData ?? null;
+                    JObject JOb_DB = JObject.Parse(JsonDataFromDB);
+                    string? JournalEntryID_DB = JOb_DB.Value<string?>("JournalEntryID") ?? "";
+                    string? ReferenceType_DB = JOb_DB.Value<string?>("ReferenceType") ?? "";
+                    isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
+                    isUpdate = isUpdate && (JournalEntryID_DB == JournalEntry_Incoming) && (ReferenceType_DB == ReferenceType_Incoming);
+                    isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
+                                                        && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                }
+                else// If not
+                {
+                    isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
+                    isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
+                                                        && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                }
+                
                 //Update Data
                 if (isUpdate && !isUpToDate)
                 {
@@ -652,8 +690,6 @@ namespace TaxIdnProject.Data
                         //                                             && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
                         OutwardBankItem existingItemEntry = context.OutwardBankItemContext
                                 .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID && ci.ObjectID == ItemEntry.ObjectID);
-                        //ItemEntry.OutwardTransferID = existingEntry.OutwardTransferID;
-                        //ItemEntry.ID = existingEntry.ID;
 
                         context.OutwardBankItemContext.Update(existingItemEntry);
 
@@ -662,7 +698,7 @@ namespace TaxIdnProject.Data
                     }
                     updateCounter++;
                 }
-                else if(isUpdate && isUpdate)
+                else if(isUpdate && isUpToDate)
                 {
 
                 }
