@@ -3,12 +3,26 @@ if (document.getElementById("selectAllCheckBox")) {
     .getElementById("selectAllCheckBox")
     .addEventListener("change", function () {
       const label = document.getElementById("checkBoxSelectAllLabel");
-
+      let tbody = document.getElementById("outwardBankTableBody");
       if (this.checked) {
         label.setAttribute("title", "Deselect All");
+        tbody.querySelectorAll(".printCheckbox").forEach((checkbox) => {
+          checkbox.checked = true;
+        });
       } else {
         label.setAttribute("title", "Select All");
+        tbody.querySelectorAll(".printCheckbox").forEach((checkbox) => {
+          checkbox.checked = false;
+        });
       }
+
+        let anyChecked = tbody.querySelectorAll(".printCheckbox:checked").length > 0;
+
+        if (anyChecked) {
+          document.getElementById("printSelectedBtn").disabled = false;
+        } else {
+          document.getElementById("printSelectedBtn").disabled = true;
+        }
     });
 }
 
@@ -18,14 +32,14 @@ if (document.getElementById("outwardBankTableBody")) {
     .getElementById("outwardBankTableBody")
     .addEventListener("change", function (e) {
       if (e.target.classList.contains("printCheckbox")) {
-        let tbody = document.getElementById("modalOutwardBankTableBody");
-        let anyChecked = (anyChecked =
-          tbody.querySelectorAll(".printCheckbox:checked").length > 0);
+        console.log("a checkbox event is fired");
+        let tbody = document.getElementById("outwardBankTableBody");
+        let anyChecked = tbody.querySelectorAll(".printCheckbox:checked").length > 0;
 
         if (anyChecked) {
           document.getElementById("printSelectedBtn").disabled = false;
         } else {
-          document.getElementById("printSelectedBtn").disabled = false;
+          document.getElementById("printSelectedBtn").disabled = true;
         }
       }
     });
@@ -33,7 +47,7 @@ if (document.getElementById("outwardBankTableBody")) {
   document
     .getElementById("printSelectedBtn")
     .addEventListener("click", async function (event) {
-      let tbody = document.getElementById("modalOutwardBankTableBody");
+      let tbody = document.getElementById("outwardBankTableBody");
       let selectedId = Array.from(
         tbody.querySelectorAll(".printCheckbox:checked")
       ).map((checkBox) => {
@@ -167,7 +181,7 @@ const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) => {
     } else if (response.status == 400) {
       try {
         let vTemp = await response.json();
-        fetchResult.error = vTemp.err;
+        fetchResult.error = vTemp.message;
       } catch (err) {
         fetchResult.error = err;
       }

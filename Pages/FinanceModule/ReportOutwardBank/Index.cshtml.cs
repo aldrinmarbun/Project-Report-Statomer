@@ -46,6 +46,7 @@ namespace TaxIdnProject.Pages.ReportOutwardBank
         //For Data Viewing
         public void OnPostViewData(DateTime startDate2, DateTime endDate2, string? Payee)
         {
+            this.PostExportRequestURL = $"`{this.HttpContext.Request.Scheme}://{this.HttpContext.Request.Host}/api/v2/finance/exportmassoutwardbank/`";
             if (Payee == null)
             {
                 Payee = "";
