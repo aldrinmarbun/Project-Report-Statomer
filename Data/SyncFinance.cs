@@ -188,7 +188,7 @@ namespace TaxIdnProject.Data
 
                         //Get Supplier Invoice ID
                         NewBankItem.SINumber = data.Value<string>("ID2") ?? "";
-                        NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
+                        NewBankItem.Amount = (data.Value<decimal?>("NetAmount") ?? default) * -1;
 
                         (DateTime?, string?, string?, string?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
 
@@ -279,10 +279,19 @@ namespace TaxIdnProject.Data
 
                         //Get Doc Number
                         NewBankItem.DocNumber = data.Value<string?>("ID2") ?? default;
+                        string DocumentNumber1 = NewBankItem.DocNumber.Substring(0,1);
                         NewBankItem.DocDate = data.Value<DateTime?>("OriginalDocumentDate") ?? DateTime.MinValue;
                         //Get Doc Description
                         NewBankItem.Description = data.Value<string?>("ID") ?? default;
-                        NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
+                        if(DocumentNumber1 == "4")
+                        {
+                            NewBankItem.Amount = (data.Value<decimal?>("NetAmount") ?? default) * -1;
+                        }
+                        else
+                        {
+                            NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
+                        }
+                        
                         NewBankItem.DocType = "Payable";
 
                         //Add Json data for Journal Entry ID and for Reference Type
