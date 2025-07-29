@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using Report.Data;
 using Report.Models;
+using TaxIdnProject.InternalService;
 using Microsoft.AspNetCore.Session;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 
@@ -44,10 +45,12 @@ namespace Report.Pages.ReportDeliveryNote
         private const string SessionNotif = "_cntData";
 
         private readonly ReportContext _context;
+        private readonly UniversalLockSevice _uls;
 
-        public IndexModel(ReportContext context)
+        public IndexModel(ReportContext context, UniversalLockSevice uls)
         {
             _context = context;
+            _uls = uls;
         }
 
         public IList<DeliveryNote> DeliveryNote{ get;set; } = default!;
@@ -112,6 +115,12 @@ namespace Report.Pages.ReportDeliveryNote
             return RedirectToPage();
         }
 
+        public JsonResult OnGetDeliveryNoteItem(string id)
+        {
+            var item = _context.P_DeliveryNoteItemContext.Where(x => x.DeliveryNoteID == id).ToList();
+            return new JsonResult(item);
+        }
+
         public ActionResult OnPostData(DateTime FromDate,DateTime ToDate, string namaCustomer)
         {
             ByDSync byDSync = new ByDSync(_context);
@@ -147,7 +156,7 @@ namespace Report.Pages.ReportDeliveryNote
                 if (HttpContext.Session.GetString(SessionKdeCustomer) != null)
                 { kodeCustomerString = HttpContext.Session.GetString(SessionKdeCustomer); }
 
-                string cntData = byDSync.UpdateDeliveryNote(tanggalDari2, tanggalSampai2);
+                string cntData = byDSync.UpdateDeliveryNote(tanggalDari2, tanggalSampai2,_uls);
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }

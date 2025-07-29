@@ -91,8 +91,11 @@ namespace Report.Miscs
             uriAPI["ProfitnLoss"] = customWorkcenterURI + "khprofitandlost/AccountingDocumentCollection?$format=json";
             uriAPI["ProfitnLossItem"] = customWorkcenterURI + "khprofitandlost/ItemCollection?$format=json";
             uriAPI["OutwardBank"] = customWorkcenterURI + "khtestchild/PaymentOrderCollection?$format=json";
+            //uriAPI["OutwardBankExpand"] = "&$expand=Item,AccountingDocument,BusinessPartner,BusinessPartner/Common,BankDetails,HouseBankAccount,AccountingDocument/AccountingDocumentItem,AccountingDocument/AccountingDocumentItem/OverheadCostLedgerAccountItem,AccountingDocument/AccountingDocumentItem/CashLedgerAccountItem"
+            //                              + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' and PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3' and TypeCode eq '82'"
+            //                              + "&$top=100&$skip={0}";
             uriAPI["OutwardBankExpand"] = "&$expand=Item,AccountingDocument,BusinessPartner,BusinessPartner/Common,BankDetails,HouseBankAccount,AccountingDocument/AccountingDocumentItem,AccountingDocument/AccountingDocumentItem/OverheadCostLedgerAccountItem,AccountingDocument/AccountingDocumentItem/CashLedgerAccountItem"
-                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' and PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and PaymentExecutionStatusCode eq '6' and LifeCycleStatusCode eq '3'"
+                                          + "&$filter=AccountingTransactionDate ge datetime'{1}' and AccountingTransactionDate le datetime'{2}' and PropertyMovementDirectionCode eq '1' and PaymentProcedureCode eq '1' and TypeCode eq '82'"
                                           + "&$top=100&$skip={0}";
             uriAPI["GoodsAndService"] = customWorkcenterURI + "khgoodsandservice/GoodsAndServiceAcknowledgementCollection?$format=json&$select=ID,Date&$filter=ID eq {0}";
             uriAPI["NewSupplierInvoice"] = customWorkcenterURI + "khsupplierinvoice/SupplierInvoiceCollection?" +

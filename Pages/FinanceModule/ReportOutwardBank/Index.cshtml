@@ -255,7 +255,7 @@
             </tr>
             <tr>
                 <td>
-                    <label for="selectedPayee">Customer Name <strong>(Optional)</strong></label>
+                    <label for="selectedPayee">Supplier Name <strong>(Optional)</strong></label>
                 </td>
                 <td>
                     <input type="search" class="form-control" id="payee" name="payee" placeholder="Customer Name" />
@@ -272,40 +272,64 @@
 
 @if (Model.OutwardBankContainer != null)
 {
-    <table class="table table-striped">
-        <thead>
-            <tr>
-                <th scope="col">Outward Transfer ID</th>
-                <th scope="col">Posting Date</th>
-                <th scope="col">Customer Name</th>
-                <th scope="col">Bank Name</th>
-                <th scope="col">Bank Number</th>
-                <th scope="col">Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var data in Model.OutwardBankContainer)
-            {
-                string Payee = data.Payee;
-                string[] CustomerName = Payee.Split(" - ");
-                Payee = CustomerName[1];
+    <div  style="padding-top: 8px;">
+        <button id="printSelectedBtn" disabled>Print Selected</button>
 
+        <table class="table table-striped">
+            <thead>
                 <tr>
-                    <td class="rowclean">@data.OutwardTransferID</td>
-                    <td class="rowclean">@data.PostingDate?.ToString("dd/MMM/yyyy")</td>
-                    <td class="rowclean">@Payee</td>
-                    <td class="rowclean">@data.PayeeBankAccountID</td>
-                    <td class="rowclean">@data.PayerBankAccountNumber</td>
-                    <td class="rowclean">
-                        <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#OutwardDetail" onclick="populateModalEdit('@data.OutwardTransferID')">
-                            View
-                        </button>
-                    </td>
+                    <th>
+                        <label id="checkBoxSelectAllLabel" title="Select All">
+                            <input type="checkbox" id="selectAllCheckBox" />
+                        </label>
+                    </th>
+                    <th scope="col">Outward Transfer ID</th>
+                    <th scope="col">Posting Date</th>
+                    <th scope="col">Customer Name</th>
+                    <th scope="col">Bank Name</th>
+                    <th scope="col">Bank Number</th>
+                    <th scope="col">Action</th>
                 </tr>
-            }
-        </tbody>
-    </table>
+            </thead>
+            <tbody id="outwardBankTableBody">
+                @foreach (var data in Model.OutwardBankContainer)
+                {
+                    string Payee;
+                    if (data.Payee != null && data.Payee != "")
+                    {
+                        Payee = data.Payee;
+                        string[] CustomerName = Payee.Split(" - ");
+                        Payee = CustomerName[1];
+                    }
+                    else
+                    {
+                        Payee = "";
+                    }
+
+                    <tr>
+                        <td style="text-align: center;"><input class="printCheckbox" type="checkbox"></td>
+                        <td class="rowclean OutwardTransferID_V">@data.OutwardTransferID</td>
+                        <td class="rowclean">@data.PostingDate?.ToString("dd/MMM/yyyy")</td>
+                        <td class="rowclean">@Payee</td>
+                        <td class="rowclean">@data.PayeeBankAccountID</td>
+                        <td class="rowclean">@data.PayerBankAccountNumber</td>
+                        <td class="rowclean">
+                            <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#OutwardDetail"
+                                onclick="populateModalEdit('@data.OutwardTransferID')">
+                                View
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
 }
+
+
+<script>
+    const uPostExportMassReport = @Model.PostExportRequestURL;
+</script>
 
 @section Scripts {
     <script src="~/js/FinanceModule/ReportFinance/OutwardBankScript.js"></script>

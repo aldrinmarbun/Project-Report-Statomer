@@ -5294,7 +5294,7 @@ namespace Report.Data
             return "200";
 
         }
-        public string UpdateDeliveryNote(DateOnly tanggalDariString, DateOnly tanggalSampaiString)
+        public string UpdateDeliveryNote(DateOnly tanggalDariString, DateOnly tanggalSampaiString, UniversalLockSevice lockSevice)
         {
             int incNumber = 0;
             //int n = 0;
@@ -5318,501 +5318,506 @@ namespace Report.Data
 
                 List<CustInvoice> db = new List<CustInvoice>();
                 //List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
-
-                while (moreRecords)
+                lock (lockSevice)
                 {
-                    string filter = String.Format("&$expand=LogisticPackage,GoodsTagAssignment,ProductRecipientParty,FreightForwarderParty,ShipToLocation,VendorParty,ShippingPeriod,ArrivalPeriod,ShipFromLocation," +
-                        "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,ShipToLocation/STL_PostalAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
-                        "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
-                        "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
-                        "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
-                        "&$filter=ArrivalPeriod/StartDateTime ge datetimeoffset'{2}' and ArrivalPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
-                        top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'23':'59':'59Z"));
-                    string uriTarget = param.uriAPI["DeliveryNote"] + filter;
-
-                    var responseTask = client.GetAsync(uriTarget);
-                    responseTask.Wait();
-
-                    var result = responseTask.Result;
-
-                    if (!result.IsSuccessStatusCode)
+                    while (moreRecords)
                     {
-                        throw new Exception("Failed to fetch data from OData service.");
-                    }
+                        string filter = String.Format("&$expand=LogisticPackage,GoodsTagAssignment,ProductRecipientParty,FreightForwarderParty,ShipToLocation,VendorParty,ShippingPeriod,ArrivalPeriod,ShipFromLocation," +
+                            "Item,BuyerParty,ProductRecipientParty/PRPDisplayName,FreightForwarderParty/FFPDisplayName,ShipToLocation/STLFormattedAddress,ShipToLocation/STL_PostalAddress,VendorParty/VPDisplayName,ShipFromLocation/SFLDisplayName," +
+                            "BuyerParty/BuyerPartyPostalAddress,BuyerParty/BuyerPartyFormattedAddress,Item/ItemDeliveryQuantity,Item/ItemBusinessTransactionDocumentReference,Item/ItemSellerParty,Item/ItemBuyerParty," +
+                            "Item/ItemLogisticsRequestResponsibleParty,Item/ItemMaterial,Item/ItemText,Item/ItemSellerParty/ItemSellerPartyName,Item/ItemBuyerParty/ItemBuyerPartyName," +
+                            "Item/ItemLogisticsRequestResponsibleParty/ItemLogisticRequestDisplayName,Item/ItemMaterial/ItemMaterialDeliveryQuantity,TextNote" +
+                            "&$filter=ArrivalPeriod/StartDateTime ge datetimeoffset'{2}' and ArrivalPeriod/StartDateTime le datetimeoffset'{3}'&$top={0}&$skip={1}",
+                            top, skip, tanggalDariString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'HH':'mm':'ssZ"), tanggalSampaiString.ToDateTime(TimeOnly.MinValue).ToString("yyyy'-'MM'-'dd'T'23':'59':'59Z"));
+                        string uriTarget = param.uriAPI["DeliveryNote"] + filter;
 
-                    var message = result.Content.ReadAsStringAsync();
-                    message.Wait();
+                        var responseTask = client.GetAsync(uriTarget);
+                        responseTask.Wait();
 
-                    string jsonRaw = message.Result;
-                    JObject jsonResponse = JObject.Parse(jsonRaw);
-                    JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
+                        var result = responseTask.Result;
 
-                    if (jsonEnumerableData.Count == 0)
-                    {
-                        moreRecords = false;
-                        continue;
-                    }
+                        if (!result.IsSuccessStatusCode)
+                        {
+                            throw new Exception("Failed to fetch data from OData service.");
+                        }
 
-                    foreach (JObject data in jsonEnumerableData)
-                    {
-                        // Text
-                        List<string?> itemTextArrayForce = new List<string?>();
+                        var message = result.Content.ReadAsStringAsync();
+                        message.Wait();
 
+                        string jsonRaw = message.Result;
+                        JObject jsonResponse = JObject.Parse(jsonRaw);
+                        JArray jsonEnumerableData = (JArray)jsonResponse["d"]["results"];
 
-                        DeliveryNote deliverynote = new DeliveryNote();
-                        List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
-                        List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
-                        string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
-                        string? NoteID = data.Value<JToken>("ID")?.ToString();
-                        string? DataOriginTypeCode = data.Value<JToken>("DataOriginTypeCode")?.ToString();
-                        string? DataOriginTypeCodeText = data.Value<JToken>("DataOriginTypeCodeText")?.ToString();
-                        string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
-                        string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText")?.ToString();
-                        string? CancellationStatusCode = data.Value<JToken>("CancellationStatusCode")?.ToString();
-                        string? CancellationStatusCodeText = data.Value<JToken>("CancellationStatusCodeText")?.ToString();
-                        string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
-                        string? ConsistencyStatusCodeText = data.Value<JToken>("ConsistencyStatusCodeText")?.ToString();
-                        string? DeliveryProcessingStatusCode = data.Value<JToken>("DeliveryProcessingStatusCode")?.ToString();
-                        string? DeliveryProcessingStatusCodeText = data.Value<JToken>("DeliveryProcessingStatusCodeText")?.ToString();
-                        string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
-                        string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
-                        if (ReleaseStatusCodeText == "Not Released")
+                        if (jsonEnumerableData.Count == 0)
+                        {
+                            moreRecords = false;
                             continue;
-                        DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
-                        DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
-                        //Get Day,Month,Year
-                        int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
-                        int? LastModifiedMonth = data.Value<DateTime?>("LastChangeDateTime")?.Month;
-                        int? LastModifiedYear = data.Value<DateTime?>("LastChangeDateTime")?.Year;
+                        }
 
-                        string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
-                        string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
-                        string? TextExistsIndicator = data.Value<JToken>("TextExistsIndicator")?.ToString();
-                        string? UUID = data.Value<JToken>("UUID")?.ToString();
-                        string? BusinessTransactionDocumentRelationshipRoleCode = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCode")?.ToString();
-                        string? BusinessTransactionDocumentRelationshipRoleCodeText = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCodeText")?.ToString();
-                        string? ID5 = data.Value<JToken>("ID5")?.ToString();
-                        string? TypeCode2 = data.Value<JToken>("TypeCode2")?.ToString();
-                        string? TypeCode2Text = data.Value<JToken>("TypeCode2Text")?.ToString();
-                        string? ID6 = data.Value<JToken>("ID6")?.ToString();
-                        string? ClassificationCode = data.Value<JToken>("ClassificationCode")?.ToString();
-                        string? ClassificationCodeText = data.Value<JToken>("ClassificationCodeText")?.ToString();
-                        string? TransferLocationName = data.Value<JToken>("TransferLocationName")?.ToString();
-                        string? PickupIndicator = data.Value<JToken>("PickupIndicator")?.ToString();
-                        string? ID7 = data.Value<JToken>("ID7")?.ToString();
-                        string? InternalID = data.Value<JToken>("InternalID")?.ToString();
-                        string? CategoryCode = data.Value<JToken>("CategoryCode")?.ToString();
-                        string? CategoryCodeText = data.Value<JToken>("CategoryCodeText")?.ToString();
-                        string? ActsAsOrganisationalCentreIndicator = data.Value<JToken>("ActsAsOrganisationalCentreIndicator")?.ToString();
-                        string? CreatedFromOrganisationalCentreIndicator = data.Value<JToken>("CreatedFromOrganisationalCentreIndicator")?.ToString();
-                        string? LifeCycleStatusCode = data.Value<JToken>("LifeCycleStatusCode")?.ToString();
-                        string? LifeCycleStatusCodeText = data.Value<JToken?>("LifeCycleStatusCodeText")?.ToString();
-                        DateTime? LastChangeDateTime1 = data.Value<DateTime?>("LastChangeDateTime1");
-                        DateTime? CreationDateTime1 = data.Value<DateTime?>("CreationDateTime1");
-                        string? BusinessPartnerName = data.Value<JToken>("BusinessPartnerName")?.ToString();
-                        string? ContactAllowedCode = data.Value<JToken>("ContactAllowedCode")?.ToString();
-                        string? ContactAllowedCodeText = data.Value<JToken>("ContactAllowedCodeText")?.ToString();
-                        string? BusinessPartnerFormattedName = data.Value<JToken>("BusinessPartnerFormattedName")?.ToString();
-                        string? SortingFormattedName = data.Value<JToken>("SortingFormattedName")?.ToString();
-                        string? BirthName = data.Value<JToken>("BirthName")?.ToString();
-                        string? FamilyName = data.Value<JToken>("FamilyName")?.ToString();
-                        string? FormOfAddressCode = data.Value<JToken>("FormOfAddressCode")?.ToString();
-                        string? FormOfAddressCodeText = data.Value<JToken>("FormOfAddressCodeText")?.ToString();
-                        string? NickName = data.Value<JToken>("NickName")?.ToString();
-                        string? MiddleName = data.Value<JToken>("MiddleName")?.ToString();
-                        string? GivenName = data.Value<JToken>("GivenName")?.ToString();
-                        string? GenderCode = data.Value<JToken>("GenderCode")?.ToString();
-                        string? GenderCodeText = data.Value<JToken>("GenderCodeText")?.ToString();
-                        DateTime? BirthDate = data.Value<DateTime?>("BirthDate");
-                        string? MaritalStatusCode = data.Value<JToken>("MaritalStatusCode")?.ToString();
-                        string? MaritalStatusCodeText = data.Value<JToken>("MaritalStatusCodeText")?.ToString();
-                        string? CompanyLegalFormCode = data.Value<JToken>("CompanyLegalFormCode")?.ToString();
-                        string? CompanyLegalFormCodeText = data.Value<JToken>("CompanyLegalFormCodeText")?.ToString();
-                        string? SecondLineName = data.Value<JToken>("SecondLineName")?.ToString();
-                        string? FirstLineName = data.Value<JToken>("FirstLineName")?.ToString();
-                        string? ID8 = data.Value<JToken>("ID8")?.ToString();
-                        string? WebURI = data.Value<JToken>("WebURI")?.ToString();
-
-                        //ProductRecipientParty = PRP
-                        JToken PRP = data.Value<JToken>("ProductRecipientParty");
-                        string? PRP_ObjectID = "";
-                        string? PRP_ParentObjectID = "";
-                        string? PRP_MainIndicator = "";
-                        string? PRP_RoleCategoryCode = "";
-                        string? PRP_RoleCategoryCodeText = "";
-                        string? PRP_PartyID = "";
-                        string? PRP_Name = "";
-                        string? PRP_languageCode = "";
-                        string? PRP_languageCodeText = "";
-                        string? PRP_UUID = "";
-                        //ProductRecipientParty = PRPname
-                        string? PRPName_ObjectID = "";
-                        string? PRPName_FormattedName = "";
-                        string? PRPName_languageCode = "";
-                        string? PRPName_languageCodeText = "";
-                        if (PRP.Count() > 1)
+                        foreach (JObject data in jsonEnumerableData)
                         {
-                            PRP_ObjectID = PRP.Value<JToken>("ObjectID")?.ToString();
-                            PRP_ParentObjectID = PRP.Value<JToken>("ParentObjectID")?.ToString();
-                            PRP_MainIndicator = PRP.Value<JToken>("MainIndicator")?.ToString();
-                            PRP_RoleCategoryCode = PRP.Value<JToken>("RoleCategoryCode")?.ToString();
-                            PRP_RoleCategoryCodeText = PRP.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                            PRP_PartyID = PRP.Value<JToken>("PartyID")?.ToString();
-
-                            // PR
-                            PRP_Name = PRP.Value<JToken>("Name")?.ToString();
-                            JArray prpDisplayNameArray = PRP.Value<JArray>("PRPDisplayName");
-                            if (prpDisplayNameArray.Count() > 0) {
-                                foreach (JToken prpDisplayName in prpDisplayNameArray) {
-                                    PRP_Name = prpDisplayName.Value<string>("FormattedName");
-                                }
-
-                            }
+                            // Text
+                            List<string?> itemTextArrayForce = new List<string?>();
 
 
-                            PRP_languageCode = PRP.Value<JToken>("languageCode")?.ToString();
-                            PRP_languageCodeText = PRP.Value<JToken>("languageCodeText")?.ToString();
-                            PRP_UUID = PRP.Value<JToken>("UUID")?.ToString();
+                            DeliveryNote deliverynote = new DeliveryNote();
+                            List<Dictionary<string, object>>[] itemArray = new List<Dictionary<string, object>>[50000];
+                            List<Dictionary<string, object>> materialDataArray = new List<Dictionary<string, object>>();
+                            string? ObjectID = data.Value<JToken>("ObjectID")?.ToString();
+                            string? NoteID = data.Value<JToken>("ID")?.ToString();
+                            string? DataOriginTypeCode = data.Value<JToken>("DataOriginTypeCode")?.ToString();
+                            string? DataOriginTypeCodeText = data.Value<JToken>("DataOriginTypeCodeText")?.ToString();
+                            string? ProcessingTypeCode = data.Value<JToken>("ProcessingTypeCode")?.ToString();
+                            string? ProcessingTypeCodeText = data.Value<JToken>("ProcessingTypeCodeText")?.ToString();
+                            string? CancellationStatusCode = data.Value<JToken>("CancellationStatusCode")?.ToString();
+                            string? CancellationStatusCodeText = data.Value<JToken>("CancellationStatusCodeText")?.ToString();
+                            string? ConsistencyStatusCode = data.Value<JToken>("ConsistencyStatusCode")?.ToString();
+                            string? ConsistencyStatusCodeText = data.Value<JToken>("ConsistencyStatusCodeText")?.ToString();
+                            string? DeliveryProcessingStatusCode = data.Value<JToken>("DeliveryProcessingStatusCode")?.ToString();
+                            string? DeliveryProcessingStatusCodeText = data.Value<JToken>("DeliveryProcessingStatusCodeText")?.ToString();
+                            string? ReleaseStatusCode = data.Value<JToken>("ReleaseStatusCode")?.ToString();
+                            string? ReleaseStatusCodeText = data.Value<JToken>("ReleaseStatusCodeText")?.ToString();
+                            if (ReleaseStatusCodeText == "Not Released")
+                                continue;
+                            DateTime? CreationDateTime = data.Value<DateTime?>("CreationDateTime");
+                            DateTime? ChangeDate = data.Value<DateTime?>("LastChangeDateTime");
+                            //Get Day,Month,Year
+                            int? LastModifiedDate = data.Value<DateTime?>("LastChangeDateTime")?.Day;
+                            int? LastModifiedMonth = data.Value<DateTime?>("LastChangeDateTime")?.Month;
+                            int? LastModifiedYear = data.Value<DateTime?>("LastChangeDateTime")?.Year;
+
+                            string? TypeCode = data.Value<JToken>("TypeCode")?.ToString();
+                            string? TypeCodeText = data.Value<JToken>("TypeCodeText")?.ToString();
+                            string? TextExistsIndicator = data.Value<JToken>("TextExistsIndicator")?.ToString();
+                            string? UUID = data.Value<JToken>("UUID")?.ToString();
+                            string? BusinessTransactionDocumentRelationshipRoleCode = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCode")?.ToString();
+                            string? BusinessTransactionDocumentRelationshipRoleCodeText = data.Value<JToken>("BusinessTransactionDocumentRelationshipRoleCodeText")?.ToString();
+                            string? ID5 = data.Value<JToken>("ID5")?.ToString();
+                            string? TypeCode2 = data.Value<JToken>("TypeCode2")?.ToString();
+                            string? TypeCode2Text = data.Value<JToken>("TypeCode2Text")?.ToString();
+                            string? ID6 = data.Value<JToken>("ID6")?.ToString();
+                            string? ClassificationCode = data.Value<JToken>("ClassificationCode")?.ToString();
+                            string? ClassificationCodeText = data.Value<JToken>("ClassificationCodeText")?.ToString();
+                            string? TransferLocationName = data.Value<JToken>("TransferLocationName")?.ToString();
+                            string? PickupIndicator = data.Value<JToken>("PickupIndicator")?.ToString();
+                            string? ID7 = data.Value<JToken>("ID7")?.ToString();
+                            string? InternalID = data.Value<JToken>("InternalID")?.ToString();
+                            string? CategoryCode = data.Value<JToken>("CategoryCode")?.ToString();
+                            string? CategoryCodeText = data.Value<JToken>("CategoryCodeText")?.ToString();
+                            string? ActsAsOrganisationalCentreIndicator = data.Value<JToken>("ActsAsOrganisationalCentreIndicator")?.ToString();
+                            string? CreatedFromOrganisationalCentreIndicator = data.Value<JToken>("CreatedFromOrganisationalCentreIndicator")?.ToString();
+                            string? LifeCycleStatusCode = data.Value<JToken>("LifeCycleStatusCode")?.ToString();
+                            string? LifeCycleStatusCodeText = data.Value<JToken?>("LifeCycleStatusCodeText")?.ToString();
+                            DateTime? LastChangeDateTime1 = data.Value<DateTime?>("LastChangeDateTime1");
+                            DateTime? CreationDateTime1 = data.Value<DateTime?>("CreationDateTime1");
+                            string? BusinessPartnerName = data.Value<JToken>("BusinessPartnerName")?.ToString();
+                            string? ContactAllowedCode = data.Value<JToken>("ContactAllowedCode")?.ToString();
+                            string? ContactAllowedCodeText = data.Value<JToken>("ContactAllowedCodeText")?.ToString();
+                            string? BusinessPartnerFormattedName = data.Value<JToken>("BusinessPartnerFormattedName")?.ToString();
+                            string? SortingFormattedName = data.Value<JToken>("SortingFormattedName")?.ToString();
+                            string? BirthName = data.Value<JToken>("BirthName")?.ToString();
+                            string? FamilyName = data.Value<JToken>("FamilyName")?.ToString();
+                            string? FormOfAddressCode = data.Value<JToken>("FormOfAddressCode")?.ToString();
+                            string? FormOfAddressCodeText = data.Value<JToken>("FormOfAddressCodeText")?.ToString();
+                            string? NickName = data.Value<JToken>("NickName")?.ToString();
+                            string? MiddleName = data.Value<JToken>("MiddleName")?.ToString();
+                            string? GivenName = data.Value<JToken>("GivenName")?.ToString();
+                            string? GenderCode = data.Value<JToken>("GenderCode")?.ToString();
+                            string? GenderCodeText = data.Value<JToken>("GenderCodeText")?.ToString();
+                            DateTime? BirthDate = data.Value<DateTime?>("BirthDate");
+                            string? MaritalStatusCode = data.Value<JToken>("MaritalStatusCode")?.ToString();
+                            string? MaritalStatusCodeText = data.Value<JToken>("MaritalStatusCodeText")?.ToString();
+                            string? CompanyLegalFormCode = data.Value<JToken>("CompanyLegalFormCode")?.ToString();
+                            string? CompanyLegalFormCodeText = data.Value<JToken>("CompanyLegalFormCodeText")?.ToString();
+                            string? SecondLineName = data.Value<JToken>("SecondLineName")?.ToString();
+                            string? FirstLineName = data.Value<JToken>("FirstLineName")?.ToString();
+                            string? ID8 = data.Value<JToken>("ID8")?.ToString();
+                            string? WebURI = data.Value<JToken>("WebURI")?.ToString();
+
+                            //ProductRecipientParty = PRP
+                            JToken PRP = data.Value<JToken>("ProductRecipientParty");
+                            string? PRP_ObjectID = "";
+                            string? PRP_ParentObjectID = "";
+                            string? PRP_MainIndicator = "";
+                            string? PRP_RoleCategoryCode = "";
+                            string? PRP_RoleCategoryCodeText = "";
+                            string? PRP_PartyID = "";
+                            string? PRP_Name = "";
+                            string? PRP_languageCode = "";
+                            string? PRP_languageCodeText = "";
+                            string? PRP_UUID = "";
                             //ProductRecipientParty = PRPname
-                            JToken PRPName = PRP.Value<JToken>("PRPDisplayName");
-                            PRPName_ObjectID = PRPName.First().Value<JToken>("ObjectID")?.ToString();
-                            PRPName_FormattedName = PRPName.First().Value<JToken>("FormattedName")?.ToString();
-                            PRPName_languageCode = PRPName.First().Value<JToken>("languageCode")?.ToString();
-                            PRPName_languageCodeText = PRPName.First().Value<JToken>("languageCodeText")?.ToString();
-                        }
-
-
-                        //FreightForwarderParty = FFP
-                        JToken FFP = data.Value<JToken>("FreightForwarderParty");
-                        string? FFP_ObjectID = "";
-                        string? FFP_ParentObjectID = "";
-                        string? FFP_MainIndicator = "";
-                        string? FFP_Name = "";
-                        string? FFP_languageCode = "";
-                        string? FFP_languageCodeText = "";
-                        string? FFP_PartyID = "";
-                        string? FFP_RoleCategoryCode = "";
-                        string? FFP_RoleCategoryCodeText = "";
-                        string? FFP_UUID = "";
-                        //FFPName
-                        string? FFPName_ObjectID = "";
-                        string? FFPName_FormattedName = "";
-                        string? FFPName_languageCode = "";
-                        string? FFPName_languageCodeText = "";
-                        if (FFP.Count() > 1)
-                        {
-                            FFP_ObjectID = FFP.Value<JToken>("ObjectID")?.ToString();
-                            FFP_ParentObjectID = FFP.Value<JToken>("ParentObjectID")?.ToString();
-                            FFP_MainIndicator = FFP.Value<JToken>("MainIndicator")?.ToString();
-                            FFP_Name = FFP.Value<JToken>("Name")?.ToString();
-                            FFP_languageCode = FFP.Value<JToken>("languageCode")?.ToString();
-                            FFP_languageCodeText = FFP.Value<JToken>("languageCodeText")?.ToString();
-                            FFP_PartyID = FFP.Value<JToken>("PartyID")?.ToString();
-                            FFP_RoleCategoryCode = FFP.Value<JToken>("RoleCategoryCode")?.ToString();
-                            FFP_RoleCategoryCodeText = FFP.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                            FFP_UUID = FFP.Value<JToken>("UUID")?.ToString();
-                            //FFPName
-                            JToken FFPName = FFP.Value<JToken>("FFPDisplayName");
-                            FFPName_ObjectID = FFPName.First().Value<JToken>("ObjectID")?.ToString();
-                            FFPName_FormattedName = FFPName.First().Value<JToken>("FormattedName")?.ToString();
-                            FFPName_languageCode = FFPName.First().Value<JToken>("languageCode")?.ToString();
-                            FFPName_languageCodeText = FFPName.First().Value<JToken>("languageCodeText")?.ToString();
-                        }
-
-                        //STL = Ship To Location
-                        JToken STL = data.Value<JToken>("ShipToLocation");
-                        string? STL_ObjectID = "";
-                        string? STL_ParentObjectID = "";
-                        string? STL_PartyID = "";
-                        string? STL_LocationID = "";
-                        string? STL_RoleCategoryCode = "";
-                        string? STL_RoleCategoryCodeText = "";
-                        string? STL_UUID = "";
-                        //STLAddress
-                        string? STLAddress_ObjectID = "";
-                        string? STLAddress_FormattedPostalAddressDescription = "";
-                        //STLPostalAddress
-                        string? STLPA_ObjectID = "";
-                        string? STLPA_AStreetSuffixName = "";
-                        string? STLPA_CityName = "";
-                        string? STLPA_CountryCode = "";
-                        string? STLPA_CountryCodeText = "";
-                        string? STLPA_StreetPrefixName = "";
-                        string? STLPA_StreetSuffixName = "";
-                        string? STLPA_StreetName = "";
-                        string? STLPA_StreetPostalCode = "";
-                        if (STL.Count() > 1)
-                        {
-                            STL_ObjectID = STL.Value<JToken>("ObjectID")?.ToString();
-                            STL_ParentObjectID = STL.Value<JToken>("ParentObjectID")?.ToString();
-                            STL_PartyID = STL.Value<JToken>("PartyID")?.ToString();
-                            STL_LocationID = STL.Value<JToken>("LocationID")?.ToString();
-                            STL_RoleCategoryCode = STL.Value<JToken>("RoleCategoryCode")?.ToString();
-                            STL_RoleCategoryCodeText = STL.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                            STL_UUID = STL.Value<JToken>("UUID")?.ToString();
-                            //STLAddress
-                            JToken STLAddress = STL.Value<JToken>("STLFormattedAddress");
-                            STLAddress_ObjectID = STLAddress.First().Value<JToken>("ObjectID")?.ToString();
-                            STLAddress_FormattedPostalAddressDescription = STLAddress.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
-                            //STLPostalAddress
-                            JToken STLPA = STL.Value<JToken>("STL_PostalAddress");
-                            STLPA_ObjectID = STLPA.FirstOrDefault().Value<string>("ObjectID") ?? " ";
-                            STLPA_AStreetSuffixName = STLPA.FirstOrDefault().Value<string>("AdditionalStreetSuffixName") ?? " ";
-                            STLPA_CityName = STLPA.FirstOrDefault().Value<string>("CityName") ?? " ";
-                            STLPA_CountryCode = STLPA.FirstOrDefault().Value<string>("CountryCode") ?? " ";
-                            STLPA_CountryCodeText = STLPA.FirstOrDefault().Value<string>("CountryCodeText") ?? " ";
-                            STLPA_StreetPrefixName = STLPA.FirstOrDefault().Value<string>("StreetPrefixName") ?? " ";
-                            STLPA_StreetSuffixName = STLPA.FirstOrDefault().Value<string>("StreetSuffixName") ?? " ";
-                            STLPA_StreetName = STLPA.FirstOrDefault().Value<string>("StreetName") ?? " ";
-                            STLPA_StreetPostalCode = STLPA.FirstOrDefault().Value<string>("StreetPostalCode") ?? " ";
-                        }
-
-                        //VP = Vendor Party
-                        JToken VP = data.Value<JToken>("VendorParty");
-                        string? VP_ObjectID = "";
-                        string? VP_ParentObjectID = "";
-                        string? VP_MainIndicator = "";
-                        string? VP_LanguageCode = "";
-                        string? VP_LanguageCodeText = "";
-                        string? VP_RoleCategoryCode = "";
-                        string? VP_RoleCategoryCodeText = "";
-                        string? VP_PartyID = "";
-                        string? VP_UUID = "";
-                        //VPDisplayName
-                        string? VPName_ObjectID = "";
-                        string? VPName_FormattedName = "";
-                        string? VPName_languageCode = "";
-                        string? VPName_languageCodeText = "";
-                        if (VP.Count() > 1)
-                        {
-                            VP_ObjectID = VP.Value<JToken>("ObjectID")?.ToString();
-                            VP_ParentObjectID = VP.Value<JToken>("ParentObjectID")?.ToString();
-                            VP_MainIndicator = VP.Value<JToken>("MainIndicator")?.ToString();
-                            VP_LanguageCode = VP.Value<JToken>("languageCode")?.ToString();
-                            VP_LanguageCodeText = VP.Value<JToken>("languageCodeText")?.ToString();
-                            VP_RoleCategoryCode = VP.Value<JToken>("RoleCategoryCode")?.ToString();
-                            VP_RoleCategoryCodeText = VP.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                            VP_PartyID = VP.Value<JToken>("PartyID")?.ToString();
-                            VP_UUID = VP.Value<JToken>("UUID")?.ToString();
-                            //VPDisplayName
-                            JToken VPName = VP.Value<JToken>("VPDisplayName");
-                            VPName_ObjectID = VPName.First().Value<JToken>("ObjectID")?.ToString();
-                            VPName_FormattedName = VPName.First().Value<JToken>("FormattedName")?.ToString();
-                            VPName_languageCode = VPName.First().Value<JToken>("languageCode")?.ToString();
-                            VPName_languageCodeText = VPName.First().Value<JToken>("languageCodeText")?.ToString();
-                        }
-
-                        //SP = ShippingPeriod
-                        JToken SP = data.Value<JToken>("ShippingPeriod");
-                        string? SP_ObjectID = "";
-                        string? SP_ParentObjectID = "";
-                        string? SP_timeZoneCode = "";
-                        string? SP_timeZoneCodeText = "";
-                        DateTime? SP_StartDateTime = DateTime.MinValue;
-                        DateTime? SP_EndDateTime = DateTime.MinValue;
-                        string? SP_timeZoneCode1 = "";
-                        string? SP_timeZoneCode1Text = "";
-                        if (SP.Count() > 1)
-                        {
-                            SP_ObjectID = SP.Value<JToken>("ObjectID")?.ToString();
-                            SP_ParentObjectID = SP.Value<JToken>("ParentObjectID")?.ToString();
-                            SP_timeZoneCode = SP.Value<JToken>("timeZoneCode")?.ToString();
-                            SP_timeZoneCodeText = SP.Value<JToken>("timeZoneCodeText")?.ToString();
-                            SP_StartDateTime = SP.Value<DateTime?>("StartDateTime");
-                            SP_EndDateTime = SP.Value<DateTime?>("EndDateTime");
-                            SP_timeZoneCode1 = SP.Value<JToken>("timeZoneCode1").ToString();
-                            SP_timeZoneCode1Text = SP.Value<JToken>("timeZoneCode1Text").ToString();
-                        }
-
-                        //AP = ArrivalPeriod
-                        JToken AP = data.Value<JToken>("ArrivalPeriod");
-                        string? AP_ObjectID = "";
-                        string? AP_ParentObjectID = "";
-                        string? AP_timeZoneCode = "";
-                        string? AP_timeZoneCodeText = "";
-                        DateTime? AP_StartDateTime = DateTime.MinValue;
-                        string? AP_timeZoneCode2 = "";
-                        string? AP_timeZoneCode2Text = "";
-                        DateTime? AP_EndDateTime = DateTime.MinValue;
-                        if (AP.Count() > 1)
-                        {
-                            AP_ObjectID = AP.Value<JToken>("ObjectID").ToString();
-                            AP_ParentObjectID = AP.Value<JToken>("ParentObjectID").ToString();
-                            AP_timeZoneCode = AP.Value<JToken>("timeZoneCode").ToString();
-                            AP_timeZoneCodeText = AP.Value<JToken>("timeZoneCodeText").ToString();
-                            AP_StartDateTime = AP.Value<DateTime?>("StartDateTime");
-                            AP_timeZoneCode2 = AP.Value<JToken>("timeZoneCode2").ToString();
-                            AP_timeZoneCode2Text = AP.Value<JToken>("timeZoneCode2Text").ToString();
-                            AP_EndDateTime = AP.Value<DateTime?>("EndDateTime");
-                        }
-
-                        //SFL = ShipFromLocation
-                        JToken SFL = data.Value<JToken>("ShipFromLocation");
-                        string? SFL_ObjectID = "";
-                        string? SFL_ParentObjectID = "";
-                        string? SFL_PartyID = "";
-                        string? SFL_LocationID = "";
-                        string? SFL_RoleCategoryCode = "";
-                        string? SFL_RoleCategoryCodeText = "";
-                        string? SFL_UUID = "";
-                        string? SFLName_ObjectID = "";
-                        string? SFLName_FormattedName = "";
-                        string? SFLName_languageCode = "";
-                        string? SFLName_languageCodeText = "";
-                        if (SFL.Count() > 1)
-                        {
-                            SFL_ObjectID = SFL.Value<JToken>("ObjectID")?.ToString();
-                            SFL_ParentObjectID = SFL.Value<JToken>("ParentObjectID")?.ToString();
-                            SFL_PartyID = SFL.Value<JToken>("PartyID")?.ToString();
-                            SFL_LocationID = SFL.Value<JToken>("LocationID")?.ToString();
-                            SFL_RoleCategoryCode = SFL.Value<JToken>("RoleCategoryCode")?.ToString();
-                            SFL_RoleCategoryCodeText = SFL.Value<JToken>("RoleCategoryCodeText")?.ToString();
-                            SFL_UUID = SFL.Value<JToken>("UUID")?.ToString();
-                            JToken SFLName = SFL.Value<JToken>("SFLDisplayName");
-                            SFLName_ObjectID = SFLName.First().Value<JToken>("ObjectID")?.ToString();
-                            SFLName_FormattedName = SFLName.First().Value<JToken>("FormattedName")?.ToString();
-                            SFLName_languageCode = SFLName.First().Value<JToken>("languageCode")?.ToString();
-                            SFLName_languageCodeText = SFLName.First().Value<JToken>("languageCodeText")?.ToString();
-                        }
-
-                        //BP = Buyer Party
-                        JToken BP = data.Value<JToken>("BuyerParty");
-                        string? BP_ObjectID = "";
-                        string? BP_ParentObjectID = "";
-                        string? BP_Name = "";
-                        string? BP_UUID = "";
-                        //BPPostal
-                        string? BPPostal_ObjectID = "";
-                        string? BPPostal_AdditionalCityName = "";
-                        string? BPPostal_AdditionalStreetSuffixName = "";
-                        string? BPPostal_AdditionalStreetPrefixName = "";
-                        string? BPPostal_AddressRepresentationCode = "";
-                        string? BPPostal_AddressRepresentationCodeText = "";
-                        string? BPPostal_BuildingID = "";
-                        string? BPPostal_CareOfName = "";
-                        string? BPPostal_CityName = "";
-                        string? BPPostal_CompanyPostalCode = "";
-                        string? BPPostal_CountryCode = "";
-                        string? BPPostal_CountryCodeText = "";
-                        string? BPPostal_DistrictName = "";
-                        string? BPPostal_CountyName = "";
-                        string? BPPostal_FloorID = "";
-                        string? BPPostal_HouseID = "";
-                        string? BPPostal_StreetName = "";
-                        string? BPPostal_StreetPostalCode = "";
-                        string? BPPostal_StreetPrefixName = "";
-                        string? BPPostal_StreetSuffixName = "";
-                        string? BPPostal_RegionCode = "";
-                        string? BPPostal_RegionCodeText = "";
-                        //BPFormatted
-                        string? BPFormatted_ObjectID = "";
-                        string? BPFormatted_Address = "";
-                        if (BP.Count() > 1)
-                        {
-                            BP_ObjectID = BP.Value<JToken>("ObjectID")?.ToString();
-                            BP_ParentObjectID = BP.Value<JToken>("ParentObjectID")?.ToString();
-                            BP_Name = BP.Value<JToken>("Name")?.ToString();
-                            BP_UUID = BP.Value<JToken>("UUID")?.ToString();
-                            //BPPostal
-                            JToken BPPostal = BP.Value<JToken>("BuyerPartyPostalAddress");
-                            BPPostal_ObjectID = BPPostal.First().Value<JToken>("ObjectID")?.ToString();
-                            BPPostal_AdditionalCityName = BPPostal.First().Value<JToken>("AdditionalCityName")?.ToString();
-                            BPPostal_AdditionalStreetSuffixName = BPPostal.First().Value<JToken>("AdditionalStreetSuffixName")?.ToString();
-                            BPPostal_AdditionalStreetPrefixName = BPPostal.First().Value<JToken>("AdditionalStreetPrefixName")?.ToString();
-                            BPPostal_AddressRepresentationCode = BPPostal.First().Value<JToken>("AddressRepresentationCode")?.ToString();
-                            BPPostal_AddressRepresentationCodeText = BPPostal.First().Value<JToken>("AddressRepresentationCodeText")?.ToString();
-                            BPPostal_BuildingID = BPPostal.First().Value<JToken>("BuildingID")?.ToString();
-                            BPPostal_CareOfName = BPPostal.First().Value<JToken>("CareOfName")?.ToString();
-                            BPPostal_CityName = BPPostal.First().Value<JToken>("CityName")?.ToString();
-                            BPPostal_CompanyPostalCode = BPPostal.First().Value<JToken>("CompanyPostalCode")?.ToString();
-                            BPPostal_CountryCode = BPPostal.First().Value<JToken>("CountryCode")?.ToString();
-                            BPPostal_CountryCodeText = BPPostal.First().Value<JToken>("CountryCodeText")?.ToString();
-                            BPPostal_DistrictName = BPPostal.First().Value<JToken>("DistrictName")?.ToString();
-                            BPPostal_CountyName = BPPostal.First().Value<JToken>("CountyName")?.ToString();
-                            BPPostal_FloorID = BPPostal.First().Value<JToken>("FloorID")?.ToString();
-                            BPPostal_HouseID = BPPostal.First().Value<JToken>("HouseID")?.ToString();
-                            BPPostal_StreetName = BPPostal.First().Value<JToken>("StreetName")?.ToString();
-                            BPPostal_StreetPostalCode = BPPostal.First().Value<JToken>("StreetPostalCode")?.ToString();
-                            BPPostal_StreetPrefixName = BPPostal.First().Value<JToken>("StreetPrefixName")?.ToString();
-                            BPPostal_StreetSuffixName = BPPostal.First().Value<JToken>("StreetSuffixName")?.ToString();
-                            BPPostal_RegionCode = BPPostal.First().Value<JToken>("RegionCode")?.ToString();
-                            BPPostal_RegionCodeText = BPPostal.First().Value<JToken>("RegionCodeText")?.ToString();
-                            //BPFormatted
-                            JToken BPFormatted = BP.Value<JToken>("BuyerPartyFormattedAddress");
-                            BPFormatted_ObjectID = BPFormatted.First().Value<JToken>("ObjectID")?.ToString();
-                            BPFormatted_Address = BPFormatted.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
-                        }
-
-                        //TN = Text Note
-                        JToken TN = data.Value<JToken>("TextNote");
-                        //For additional external comment
-                        string? Text_AEC = "";
-                        string? Text_CI = "";
-                        string? TypeCode_Note = "";
-                        if (TN.Count() >= 1)
-                        {
-                            foreach (var note in TN)
+                            string? PRPName_ObjectID = "";
+                            string? PRPName_FormattedName = "";
+                            string? PRPName_languageCode = "";
+                            string? PRPName_languageCodeText = "";
+                            if (PRP.Count() > 1)
                             {
-                                TypeCode_Note = note.Value<string>("TypeCode")?.ToString() ?? "";
-                                if (TypeCode_Note == "10001")
+                                PRP_ObjectID = PRP.Value<JToken>("ObjectID")?.ToString();
+                                PRP_ParentObjectID = PRP.Value<JToken>("ParentObjectID")?.ToString();
+                                PRP_MainIndicator = PRP.Value<JToken>("MainIndicator")?.ToString();
+                                PRP_RoleCategoryCode = PRP.Value<JToken>("RoleCategoryCode")?.ToString();
+                                PRP_RoleCategoryCodeText = PRP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                                PRP_PartyID = PRP.Value<JToken>("PartyID")?.ToString();
+
+                                // PR
+                                PRP_Name = PRP.Value<JToken>("Name")?.ToString();
+                                JArray prpDisplayNameArray = PRP.Value<JArray>("PRPDisplayName");
+                                if (prpDisplayNameArray.Count() > 0)
                                 {
-                                    Text_AEC = note.Value<string>("Text")?.ToString() ?? "";
+                                    foreach (JToken prpDisplayName in prpDisplayNameArray)
+                                    {
+                                        PRP_Name = prpDisplayName.Value<string>("FormattedName");
+                                    }
+
                                 }
-                                if (TypeCode_Note == "10024")
+
+
+                                PRP_languageCode = PRP.Value<JToken>("languageCode")?.ToString();
+                                PRP_languageCodeText = PRP.Value<JToken>("languageCodeText")?.ToString();
+                                PRP_UUID = PRP.Value<JToken>("UUID")?.ToString();
+                                //ProductRecipientParty = PRPname
+                                JToken PRPName = PRP.Value<JToken>("PRPDisplayName");
+                                PRPName_ObjectID = PRPName.First().Value<JToken>("ObjectID")?.ToString();
+                                PRPName_FormattedName = PRPName.First().Value<JToken>("FormattedName")?.ToString();
+                                PRPName_languageCode = PRPName.First().Value<JToken>("languageCode")?.ToString();
+                                PRPName_languageCodeText = PRPName.First().Value<JToken>("languageCodeText")?.ToString();
+                            }
+
+
+                            //FreightForwarderParty = FFP
+                            JToken FFP = data.Value<JToken>("FreightForwarderParty");
+                            string? FFP_ObjectID = "";
+                            string? FFP_ParentObjectID = "";
+                            string? FFP_MainIndicator = "";
+                            string? FFP_Name = "";
+                            string? FFP_languageCode = "";
+                            string? FFP_languageCodeText = "";
+                            string? FFP_PartyID = "";
+                            string? FFP_RoleCategoryCode = "";
+                            string? FFP_RoleCategoryCodeText = "";
+                            string? FFP_UUID = "";
+                            //FFPName
+                            string? FFPName_ObjectID = "";
+                            string? FFPName_FormattedName = "";
+                            string? FFPName_languageCode = "";
+                            string? FFPName_languageCodeText = "";
+                            if (FFP.Count() > 1)
+                            {
+                                FFP_ObjectID = FFP.Value<JToken>("ObjectID")?.ToString();
+                                FFP_ParentObjectID = FFP.Value<JToken>("ParentObjectID")?.ToString();
+                                FFP_MainIndicator = FFP.Value<JToken>("MainIndicator")?.ToString();
+                                FFP_Name = FFP.Value<JToken>("Name")?.ToString();
+                                FFP_languageCode = FFP.Value<JToken>("languageCode")?.ToString();
+                                FFP_languageCodeText = FFP.Value<JToken>("languageCodeText")?.ToString();
+                                FFP_PartyID = FFP.Value<JToken>("PartyID")?.ToString();
+                                FFP_RoleCategoryCode = FFP.Value<JToken>("RoleCategoryCode")?.ToString();
+                                FFP_RoleCategoryCodeText = FFP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                                FFP_UUID = FFP.Value<JToken>("UUID")?.ToString();
+                                //FFPName
+                                JToken FFPName = FFP.Value<JToken>("FFPDisplayName");
+                                FFPName_ObjectID = FFPName.First().Value<JToken>("ObjectID")?.ToString();
+                                FFPName_FormattedName = FFPName.First().Value<JToken>("FormattedName")?.ToString();
+                                FFPName_languageCode = FFPName.First().Value<JToken>("languageCode")?.ToString();
+                                FFPName_languageCodeText = FFPName.First().Value<JToken>("languageCodeText")?.ToString();
+                            }
+
+                            //STL = Ship To Location
+                            JToken STL = data.Value<JToken>("ShipToLocation");
+                            string? STL_ObjectID = "";
+                            string? STL_ParentObjectID = "";
+                            string? STL_PartyID = "";
+                            string? STL_LocationID = "";
+                            string? STL_RoleCategoryCode = "";
+                            string? STL_RoleCategoryCodeText = "";
+                            string? STL_UUID = "";
+                            //STLAddress
+                            string? STLAddress_ObjectID = "";
+                            string? STLAddress_FormattedPostalAddressDescription = "";
+                            //STLPostalAddress
+                            string? STLPA_ObjectID = "";
+                            string? STLPA_AStreetSuffixName = "";
+                            string? STLPA_CityName = "";
+                            string? STLPA_CountryCode = "";
+                            string? STLPA_CountryCodeText = "";
+                            string? STLPA_StreetPrefixName = "";
+                            string? STLPA_StreetSuffixName = "";
+                            string? STLPA_StreetName = "";
+                            string? STLPA_StreetPostalCode = "";
+                            if (STL.Count() > 1)
+                            {
+                                STL_ObjectID = STL.Value<JToken>("ObjectID")?.ToString();
+                                STL_ParentObjectID = STL.Value<JToken>("ParentObjectID")?.ToString();
+                                STL_PartyID = STL.Value<JToken>("PartyID")?.ToString();
+                                STL_LocationID = STL.Value<JToken>("LocationID")?.ToString();
+                                STL_RoleCategoryCode = STL.Value<JToken>("RoleCategoryCode")?.ToString();
+                                STL_RoleCategoryCodeText = STL.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                                STL_UUID = STL.Value<JToken>("UUID")?.ToString();
+                                //STLAddress
+                                JToken STLAddress = STL.Value<JToken>("STLFormattedAddress");
+                                STLAddress_ObjectID = STLAddress.First().Value<JToken>("ObjectID")?.ToString();
+                                STLAddress_FormattedPostalAddressDescription = STLAddress.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+                                //STLPostalAddress
+                                JToken STLPA = STL.Value<JToken>("STL_PostalAddress");
+                                STLPA_ObjectID = STLPA.FirstOrDefault().Value<string>("ObjectID") ?? " ";
+                                STLPA_AStreetSuffixName = STLPA.FirstOrDefault().Value<string>("AdditionalStreetSuffixName") ?? " ";
+                                STLPA_CityName = STLPA.FirstOrDefault().Value<string>("CityName") ?? " ";
+                                STLPA_CountryCode = STLPA.FirstOrDefault().Value<string>("CountryCode") ?? " ";
+                                STLPA_CountryCodeText = STLPA.FirstOrDefault().Value<string>("CountryCodeText") ?? " ";
+                                STLPA_StreetPrefixName = STLPA.FirstOrDefault().Value<string>("StreetPrefixName") ?? " ";
+                                STLPA_StreetSuffixName = STLPA.FirstOrDefault().Value<string>("StreetSuffixName") ?? " ";
+                                STLPA_StreetName = STLPA.FirstOrDefault().Value<string>("StreetName") ?? " ";
+                                STLPA_StreetPostalCode = STLPA.FirstOrDefault().Value<string>("StreetPostalCode") ?? " ";
+                            }
+
+                            //VP = Vendor Party
+                            JToken VP = data.Value<JToken>("VendorParty");
+                            string? VP_ObjectID = "";
+                            string? VP_ParentObjectID = "";
+                            string? VP_MainIndicator = "";
+                            string? VP_LanguageCode = "";
+                            string? VP_LanguageCodeText = "";
+                            string? VP_RoleCategoryCode = "";
+                            string? VP_RoleCategoryCodeText = "";
+                            string? VP_PartyID = "";
+                            string? VP_UUID = "";
+                            //VPDisplayName
+                            string? VPName_ObjectID = "";
+                            string? VPName_FormattedName = "";
+                            string? VPName_languageCode = "";
+                            string? VPName_languageCodeText = "";
+                            if (VP.Count() > 1)
+                            {
+                                VP_ObjectID = VP.Value<JToken>("ObjectID")?.ToString();
+                                VP_ParentObjectID = VP.Value<JToken>("ParentObjectID")?.ToString();
+                                VP_MainIndicator = VP.Value<JToken>("MainIndicator")?.ToString();
+                                VP_LanguageCode = VP.Value<JToken>("languageCode")?.ToString();
+                                VP_LanguageCodeText = VP.Value<JToken>("languageCodeText")?.ToString();
+                                VP_RoleCategoryCode = VP.Value<JToken>("RoleCategoryCode")?.ToString();
+                                VP_RoleCategoryCodeText = VP.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                                VP_PartyID = VP.Value<JToken>("PartyID")?.ToString();
+                                VP_UUID = VP.Value<JToken>("UUID")?.ToString();
+                                //VPDisplayName
+                                JToken VPName = VP.Value<JToken>("VPDisplayName");
+                                VPName_ObjectID = VPName.First().Value<JToken>("ObjectID")?.ToString();
+                                VPName_FormattedName = VPName.First().Value<JToken>("FormattedName")?.ToString();
+                                VPName_languageCode = VPName.First().Value<JToken>("languageCode")?.ToString();
+                                VPName_languageCodeText = VPName.First().Value<JToken>("languageCodeText")?.ToString();
+                            }
+
+                            //SP = ShippingPeriod
+                            JToken SP = data.Value<JToken>("ShippingPeriod");
+                            string? SP_ObjectID = "";
+                            string? SP_ParentObjectID = "";
+                            string? SP_timeZoneCode = "";
+                            string? SP_timeZoneCodeText = "";
+                            DateTime? SP_StartDateTime = DateTime.MinValue;
+                            DateTime? SP_EndDateTime = DateTime.MinValue;
+                            string? SP_timeZoneCode1 = "";
+                            string? SP_timeZoneCode1Text = "";
+                            if (SP.Count() > 1)
+                            {
+                                SP_ObjectID = SP.Value<JToken>("ObjectID")?.ToString();
+                                SP_ParentObjectID = SP.Value<JToken>("ParentObjectID")?.ToString();
+                                SP_timeZoneCode = SP.Value<JToken>("timeZoneCode")?.ToString();
+                                SP_timeZoneCodeText = SP.Value<JToken>("timeZoneCodeText")?.ToString();
+                                SP_StartDateTime = SP.Value<DateTime?>("StartDateTime");
+                                SP_EndDateTime = SP.Value<DateTime?>("EndDateTime");
+                                SP_timeZoneCode1 = SP.Value<JToken>("timeZoneCode1").ToString();
+                                SP_timeZoneCode1Text = SP.Value<JToken>("timeZoneCode1Text").ToString();
+                            }
+
+                            //AP = ArrivalPeriod
+                            JToken AP = data.Value<JToken>("ArrivalPeriod");
+                            string? AP_ObjectID = "";
+                            string? AP_ParentObjectID = "";
+                            string? AP_timeZoneCode = "";
+                            string? AP_timeZoneCodeText = "";
+                            DateTime? AP_StartDateTime = DateTime.MinValue;
+                            string? AP_timeZoneCode2 = "";
+                            string? AP_timeZoneCode2Text = "";
+                            DateTime? AP_EndDateTime = DateTime.MinValue;
+                            if (AP.Count() > 1)
+                            {
+                                AP_ObjectID = AP.Value<JToken>("ObjectID").ToString();
+                                AP_ParentObjectID = AP.Value<JToken>("ParentObjectID").ToString();
+                                AP_timeZoneCode = AP.Value<JToken>("timeZoneCode").ToString();
+                                AP_timeZoneCodeText = AP.Value<JToken>("timeZoneCodeText").ToString();
+                                AP_StartDateTime = AP.Value<DateTime?>("StartDateTime");
+                                AP_timeZoneCode2 = AP.Value<JToken>("timeZoneCode2").ToString();
+                                AP_timeZoneCode2Text = AP.Value<JToken>("timeZoneCode2Text").ToString();
+                                AP_EndDateTime = AP.Value<DateTime?>("EndDateTime");
+                            }
+
+                            //SFL = ShipFromLocation
+                            JToken SFL = data.Value<JToken>("ShipFromLocation");
+                            string? SFL_ObjectID = "";
+                            string? SFL_ParentObjectID = "";
+                            string? SFL_PartyID = "";
+                            string? SFL_LocationID = "";
+                            string? SFL_RoleCategoryCode = "";
+                            string? SFL_RoleCategoryCodeText = "";
+                            string? SFL_UUID = "";
+                            string? SFLName_ObjectID = "";
+                            string? SFLName_FormattedName = "";
+                            string? SFLName_languageCode = "";
+                            string? SFLName_languageCodeText = "";
+                            if (SFL.Count() > 1)
+                            {
+                                SFL_ObjectID = SFL.Value<JToken>("ObjectID")?.ToString();
+                                SFL_ParentObjectID = SFL.Value<JToken>("ParentObjectID")?.ToString();
+                                SFL_PartyID = SFL.Value<JToken>("PartyID")?.ToString();
+                                SFL_LocationID = SFL.Value<JToken>("LocationID")?.ToString();
+                                SFL_RoleCategoryCode = SFL.Value<JToken>("RoleCategoryCode")?.ToString();
+                                SFL_RoleCategoryCodeText = SFL.Value<JToken>("RoleCategoryCodeText")?.ToString();
+                                SFL_UUID = SFL.Value<JToken>("UUID")?.ToString();
+                                JToken SFLName = SFL.Value<JToken>("SFLDisplayName");
+                                SFLName_ObjectID = SFLName.First().Value<JToken>("ObjectID")?.ToString();
+                                SFLName_FormattedName = SFLName.First().Value<JToken>("FormattedName")?.ToString();
+                                SFLName_languageCode = SFLName.First().Value<JToken>("languageCode")?.ToString();
+                                SFLName_languageCodeText = SFLName.First().Value<JToken>("languageCodeText")?.ToString();
+                            }
+
+                            //BP = Buyer Party
+                            JToken BP = data.Value<JToken>("BuyerParty");
+                            string? BP_ObjectID = "";
+                            string? BP_ParentObjectID = "";
+                            string? BP_Name = "";
+                            string? BP_UUID = "";
+                            //BPPostal
+                            string? BPPostal_ObjectID = "";
+                            string? BPPostal_AdditionalCityName = "";
+                            string? BPPostal_AdditionalStreetSuffixName = "";
+                            string? BPPostal_AdditionalStreetPrefixName = "";
+                            string? BPPostal_AddressRepresentationCode = "";
+                            string? BPPostal_AddressRepresentationCodeText = "";
+                            string? BPPostal_BuildingID = "";
+                            string? BPPostal_CareOfName = "";
+                            string? BPPostal_CityName = "";
+                            string? BPPostal_CompanyPostalCode = "";
+                            string? BPPostal_CountryCode = "";
+                            string? BPPostal_CountryCodeText = "";
+                            string? BPPostal_DistrictName = "";
+                            string? BPPostal_CountyName = "";
+                            string? BPPostal_FloorID = "";
+                            string? BPPostal_HouseID = "";
+                            string? BPPostal_StreetName = "";
+                            string? BPPostal_StreetPostalCode = "";
+                            string? BPPostal_StreetPrefixName = "";
+                            string? BPPostal_StreetSuffixName = "";
+                            string? BPPostal_RegionCode = "";
+                            string? BPPostal_RegionCodeText = "";
+                            //BPFormatted
+                            string? BPFormatted_ObjectID = "";
+                            string? BPFormatted_Address = "";
+                            if (BP.Count() > 1)
+                            {
+                                BP_ObjectID = BP.Value<JToken>("ObjectID")?.ToString();
+                                BP_ParentObjectID = BP.Value<JToken>("ParentObjectID")?.ToString();
+                                BP_Name = BP.Value<JToken>("Name")?.ToString();
+                                BP_UUID = BP.Value<JToken>("UUID")?.ToString();
+                                //BPPostal
+                                JToken BPPostal = BP.Value<JToken>("BuyerPartyPostalAddress");
+                                BPPostal_ObjectID = BPPostal.First().Value<JToken>("ObjectID")?.ToString();
+                                BPPostal_AdditionalCityName = BPPostal.First().Value<JToken>("AdditionalCityName")?.ToString();
+                                BPPostal_AdditionalStreetSuffixName = BPPostal.First().Value<JToken>("AdditionalStreetSuffixName")?.ToString();
+                                BPPostal_AdditionalStreetPrefixName = BPPostal.First().Value<JToken>("AdditionalStreetPrefixName")?.ToString();
+                                BPPostal_AddressRepresentationCode = BPPostal.First().Value<JToken>("AddressRepresentationCode")?.ToString();
+                                BPPostal_AddressRepresentationCodeText = BPPostal.First().Value<JToken>("AddressRepresentationCodeText")?.ToString();
+                                BPPostal_BuildingID = BPPostal.First().Value<JToken>("BuildingID")?.ToString();
+                                BPPostal_CareOfName = BPPostal.First().Value<JToken>("CareOfName")?.ToString();
+                                BPPostal_CityName = BPPostal.First().Value<JToken>("CityName")?.ToString();
+                                BPPostal_CompanyPostalCode = BPPostal.First().Value<JToken>("CompanyPostalCode")?.ToString();
+                                BPPostal_CountryCode = BPPostal.First().Value<JToken>("CountryCode")?.ToString();
+                                BPPostal_CountryCodeText = BPPostal.First().Value<JToken>("CountryCodeText")?.ToString();
+                                BPPostal_DistrictName = BPPostal.First().Value<JToken>("DistrictName")?.ToString();
+                                BPPostal_CountyName = BPPostal.First().Value<JToken>("CountyName")?.ToString();
+                                BPPostal_FloorID = BPPostal.First().Value<JToken>("FloorID")?.ToString();
+                                BPPostal_HouseID = BPPostal.First().Value<JToken>("HouseID")?.ToString();
+                                BPPostal_StreetName = BPPostal.First().Value<JToken>("StreetName")?.ToString();
+                                BPPostal_StreetPostalCode = BPPostal.First().Value<JToken>("StreetPostalCode")?.ToString();
+                                BPPostal_StreetPrefixName = BPPostal.First().Value<JToken>("StreetPrefixName")?.ToString();
+                                BPPostal_StreetSuffixName = BPPostal.First().Value<JToken>("StreetSuffixName")?.ToString();
+                                BPPostal_RegionCode = BPPostal.First().Value<JToken>("RegionCode")?.ToString();
+                                BPPostal_RegionCodeText = BPPostal.First().Value<JToken>("RegionCodeText")?.ToString();
+                                //BPFormatted
+                                JToken BPFormatted = BP.Value<JToken>("BuyerPartyFormattedAddress");
+                                BPFormatted_ObjectID = BPFormatted.First().Value<JToken>("ObjectID")?.ToString();
+                                BPFormatted_Address = BPFormatted.First().Value<JToken>("FormattedPostalAddressDescription")?.ToString();
+                            }
+
+                            //TN = Text Note
+                            JToken TN = data.Value<JToken>("TextNote");
+                            //For additional external comment
+                            string? Text_AEC = "";
+                            string? Text_CI = "";
+                            string? TypeCode_Note = "";
+                            if (TN.Count() >= 1)
+                            {
+                                foreach (var note in TN)
                                 {
-                                    Text_CI = note.Value<string>("Text")?.ToString() ?? "";
+                                    TypeCode_Note = note.Value<string>("TypeCode")?.ToString() ?? "";
+                                    if (TypeCode_Note == "10001")
+                                    {
+                                        Text_AEC = note.Value<string>("Text")?.ToString() ?? "";
+                                    }
+                                    if (TypeCode_Note == "10024")
+                                    {
+                                        Text_CI = note.Value<string>("Text")?.ToString() ?? "";
+                                    }
                                 }
                             }
-                        }
 
 
-                        //Item
-                        int n = 0;
-                        JToken Item = data.Value<JToken>("Item");
-                        string? Item_ObjectID = "";
-                        string? Item_ParentObjectID = "";
-                        string? Item_ID = "";
-                        string? Item_Indicator = "";
-                        string? Item_UnitCode = "";
-                        string? Item_UnitCodeText = "";
-                        string? Item_Quantity = "";
-                        string? Item_CancellationStatusCode = "";
-                        string? Item_CancellationStatusCodeText = "";
-                        string? Item_ConsistencyStatusCode = "";
-                        string? Item_ConsistencyStatusCodeText = "";
-                        string? Item_Identified_Stock_ID = "";
-                        DateTime? Item_ExpirationDateTime = DateTime.MinValue;
-                        string? ItemQuantity_ObjectID = "";
-                        string? itemQuantity_ParentObjectID = "";
-                        string? ItemQuantity_UnitCode = "";
-                        string? ItemQuantity_UnitCodeText = "";
-                        string? ItemQuantity_Quantity = "";
-                        if (Item.Count() > 0)
-                        {
-                            foreach (var item in Item)
+                            //Item
+                            int n = 0;
+                            JToken Item = data.Value<JToken>("Item");
+                            string? Item_ObjectID = "";
+                            string? Item_ParentObjectID = "";
+                            string? Item_ID = "";
+                            string? Item_Indicator = "";
+                            string? Item_UnitCode = "";
+                            string? Item_UnitCodeText = "";
+                            string? Item_Quantity = "";
+                            string? Item_CancellationStatusCode = "";
+                            string? Item_CancellationStatusCodeText = "";
+                            string? Item_ConsistencyStatusCode = "";
+                            string? Item_ConsistencyStatusCodeText = "";
+                            string? Item_Identified_Stock_ID = "";
+                            DateTime? Item_ExpirationDateTime = DateTime.MinValue;
+                            string? ItemQuantity_ObjectID = "";
+                            string? itemQuantity_ParentObjectID = "";
+                            string? ItemQuantity_UnitCode = "";
+                            string? ItemQuantity_UnitCodeText = "";
+                            string? ItemQuantity_Quantity = "";
+                            if (Item.Count() > 0)
                             {
+                                foreach (var item in Item)
+                                {
 
 
-                                // Get all the text regardless of type 
-                                string? iText = null;
-                                JArray itextCont = item.Value<JArray>("ItemText");
-                                for (int i = 0; i < itextCont.Count(); i++) {
-                                    JToken currText = itextCont[i];
-                                    iText = currText.Value<string?>("Text");
-                                }
+                                    // Get all the text regardless of type 
+                                    string? iText = null;
+                                    JArray itextCont = item.Value<JArray>("ItemText");
+                                    for (int i = 0; i < itextCont.Count(); i++)
+                                    {
+                                        JToken currText = itextCont[i];
+                                        iText = currText.Value<string?>("Text");
+                                    }
 
-                                // Add it to array
-                                if (iText != null) {
-                                    itemTextArrayForce.Add(iText);
-                                }
+                                    // Add it to array
+                                    if (iText != null)
+                                    {
+                                        itemTextArrayForce.Add(iText);
+                                    }
 
 
-                                List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
-                                List<Dictionary<string, object>> materialData = new List<Dictionary<string, object>>();
+                                    List<Dictionary<string, object>> itemsData = new List<Dictionary<string, object>>();
+                                    List<Dictionary<string, object>> materialData = new List<Dictionary<string, object>>();
 
-                                string? LineItemID = item.Value<JToken>("ID")?.ToString() ?? " ";
+                                    string? LineItemID = item.Value<JToken>("ID")?.ToString() ?? " ";
 
-                                var itemData = new Dictionary<string, object>
+                                    var itemData = new Dictionary<string, object>
                                 {
                                     { "Type", "General" },
                                     { "ObjectID_Item", item.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5831,12 +5836,12 @@ namespace Report.Data
                                     { "Item_Identified_Stock_ID", item.Value<JToken>("Identified_Stock_ID")?.ToString() ?? " " },
                                     { "Item_ExpirationDateTime", item.Value<DateTime?>("ExpirationDateTime") ?? DateTime.MinValue },
                                 };
-                                itemsData.Add(itemData);
+                                    itemsData.Add(itemData);
 
 
 
-                                JToken Quantity = item.Value<JToken>("ItemDeliveryQuantity");
-                                var itemData2 = new Dictionary<string, object>
+                                    JToken Quantity = item.Value<JToken>("ItemDeliveryQuantity");
+                                    var itemData2 = new Dictionary<string, object>
                                 {
                                     { "Type", "Quantity" },
                                     { "ObjectID", Quantity.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5845,26 +5850,26 @@ namespace Report.Data
                                     { "UnitCodeText", Quantity.Value<JToken>("UnitCodeText")?.ToString() ?? " " },
                                     { "Quantity", Quantity.Value<JToken>("Quantity")?.ToString() ?? " " }
                                 };
-                                itemsData.Add(itemData2);
+                                    itemsData.Add(itemData2);
 
-                                JToken Reference = item.Value<JToken>("ItemBusinessTransactionDocumentReference");
-                                foreach (var data3 in Reference)
-                                {
-                                    string? TypeCode_Reference = data3.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
-                                    string? PO_ID = "";
-                                    if (TypeCode_Reference != "Sales Order")
+                                    JToken Reference = item.Value<JToken>("ItemBusinessTransactionDocumentReference");
+                                    foreach (var data3 in Reference)
                                     {
-                                        continue;
-                                    }
-                                    foreach (var data4 in Reference)
-                                    {
-                                        string? TypeCode_ReferencePO = data4.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
-                                        if (TypeCode_ReferencePO == "Purchase Order")
+                                        string? TypeCode_Reference = data3.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                                        string? PO_ID = "";
+                                        if (TypeCode_Reference != "Sales Order")
                                         {
-                                            PO_ID = data4.Value<JToken>("ID")?.ToString() ?? "PO Not Found";
+                                            continue;
                                         }
-                                    }
-                                    var itemData3 = new Dictionary<string, object>
+                                        foreach (var data4 in Reference)
+                                        {
+                                            string? TypeCode_ReferencePO = data4.Value<JToken>("TypeCodeText")?.ToString() ?? " ";
+                                            if (TypeCode_ReferencePO == "Purchase Order")
+                                            {
+                                                PO_ID = data4.Value<JToken>("ID")?.ToString() ?? "PO Not Found";
+                                            }
+                                        }
+                                        var itemData3 = new Dictionary<string, object>
                                     {
                                         { "Type", "Reference" },
                                         { "ObjectID", data3.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5879,12 +5884,12 @@ namespace Report.Data
                                         { "TypeCode", data3.Value<JToken>("TypeCode")?.ToString() ?? " " },
                                         { "TypeCodeText", data3.Value<JToken>("TypeCodeText")?.ToString() ?? " " }
                                     };
-                                    itemsData.Add(itemData3);
-                                };
+                                        itemsData.Add(itemData3);
+                                    };
 
-                                JToken Seller = item.Value<JToken>("ItemSellerParty");
-                                JToken SellerName = Seller.Value<JToken>("ItemSellerPartyName");
-                                var itemData4 = new Dictionary<string, object>
+                                    JToken Seller = item.Value<JToken>("ItemSellerParty");
+                                    JToken SellerName = Seller.Value<JToken>("ItemSellerPartyName");
+                                    var itemData4 = new Dictionary<string, object>
                                 {
                                     { "Type", "Seller" },
                                     { "ObjectID", Seller.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5899,11 +5904,11 @@ namespace Report.Data
                                     { "Name_SecondLineName", SellerName.First().Value<JToken>("SecondLineName")?.ToString() ?? " " },
                                     { "Name_ThirdLineName", SellerName.First().Value<JToken>("ThirdLineName")?.ToString() ?? " " }
                                 };
-                                itemsData.Add(itemData4);
+                                    itemsData.Add(itemData4);
 
-                                JToken Buyer = item.Value<JToken>("ItemBuyerParty");
-                                JToken BuyerName = Buyer.Value<JToken>("ItemBuyerPartyName");
-                                var itemData5 = new Dictionary<string, object>
+                                    JToken Buyer = item.Value<JToken>("ItemBuyerParty");
+                                    JToken BuyerName = Buyer.Value<JToken>("ItemBuyerPartyName");
+                                    var itemData5 = new Dictionary<string, object>
                                 {
                                     { "Type", "Buyer" },
                                     { "ObjectID", Buyer.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5917,11 +5922,11 @@ namespace Report.Data
                                     { "languageCode",BuyerName.First().Value<JToken>("languageCode")?.ToString() ?? " " },
                                     { "languageCodeText",BuyerName.First().Value<JToken>("languageCodeText")?.ToString() ?? " " }
                                 };
-                                itemsData.Add(itemData5);
+                                    itemsData.Add(itemData5);
 
-                                JToken Responsible = item.Value<JToken>("ItemLogisticsRequestResponsibleParty");
-                                JToken RequestName = Responsible.Value<JToken>("ItemLogisticRequestDisplayName");
-                                var itemData6 = new Dictionary<string, object>
+                                    JToken Responsible = item.Value<JToken>("ItemLogisticsRequestResponsibleParty");
+                                    JToken RequestName = Responsible.Value<JToken>("ItemLogisticRequestDisplayName");
+                                    var itemData6 = new Dictionary<string, object>
                                 {
                                     { "Type", "Responsible" },
                                     { "ObjectID", Responsible.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5935,17 +5940,17 @@ namespace Report.Data
                                     { "languageCode_Name", RequestName.First().Value<JToken>("languageCode")?.ToString() ?? " " },
                                     { "languageCodeText_Name", RequestName.First().Value<JToken>("languageCodeText")?.ToString() ?? " " }
                                 };
-                                itemsData.Add(itemData6);
+                                    itemsData.Add(itemData6);
 
-                                JToken ItemText = item.Value<JToken>("ItemText");
-                                if (ItemText.Count() != 0)
-                                {
-                                    foreach (var dataText in ItemText)
+                                    JToken ItemText = item.Value<JToken>("ItemText");
+                                    if (ItemText.Count() != 0)
                                     {
-                                        string TypeCode_data = dataText.Value<string>("TypeCode") ?? " ";
-                                        if (TypeCode_data == "10024")
+                                        foreach (var dataText in ItemText)
                                         {
-                                            var itemData7 = new Dictionary<string, object>
+                                            string TypeCode_data = dataText.Value<string>("TypeCode") ?? " ";
+                                            if (TypeCode_data == "10024")
+                                            {
+                                                var itemData7 = new Dictionary<string, object>
                                             {
                                             { "Type", "Text" },
                                             { "ObjectID", dataText.Value<string>("ObjectID") ?? " " },
@@ -5954,18 +5959,18 @@ namespace Report.Data
                                             { "CreatedOn", dataText.Value<string>("CreatedOn") ?? "1/1/0001" },
                                             { "UpdatedOn", dataText.Value<string>("UpdatedOn") ?? "1/1/0001" }
                                             };
-                                            itemsData.Add(itemData7);
+                                                itemsData.Add(itemData7);
+                                            }
                                         }
                                     }
-                                }
 
-                                JToken Material = item.Value<JToken>("ItemMaterial");
+                                    JToken Material = item.Value<JToken>("ItemMaterial");
 
-                                // Buffer itemMaterial into materialData
-                                // materialDataArray -> will contain all materialData of each item in DeliveryNote
-                                foreach (var jsonMaterialInfo in Material)
-                                {
-                                    Dictionary<string, object> itemData7 = new Dictionary<string, object>
+                                    // Buffer itemMaterial into materialData
+                                    // materialDataArray -> will contain all materialData of each item in DeliveryNote
+                                    foreach (var jsonMaterialInfo in Material)
+                                    {
+                                        Dictionary<string, object> itemData7 = new Dictionary<string, object>
                                     {
                                         { "ItemID", NoteID },
                                         { "ObjectID", jsonMaterialInfo.Value<JToken>("ObjectID")?.ToString() ?? " " },
@@ -5985,242 +5990,714 @@ namespace Report.Data
                                     };
 
 
-                                    JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
-                                    itemData7.Add("MaterialQuantity_ObjectID", MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " ");
-                                    itemData7.Add("MaterialQuantity_ParentObjectID", MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " ");
-                                    itemData7.Add("MaterialQuantity_Quantity", (decimal?)MaterialQuantity.Value<JToken>("Quantity") ?? 0);
+                                        JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
+                                        itemData7.Add("MaterialQuantity_ObjectID", MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " ");
+                                        itemData7.Add("MaterialQuantity_ParentObjectID", MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " ");
+                                        itemData7.Add("MaterialQuantity_Quantity", (decimal?)MaterialQuantity.Value<JToken>("Quantity") ?? 0);
 
-                                    // not organized by item
-                                    // Contain All itemMaterial in DeliveryNote
-                                    materialDataArray.Add(itemData7);
+                                        // not organized by item
+                                        // Contain All itemMaterial in DeliveryNote
+                                        materialDataArray.Add(itemData7);
+                                    }
+
+                                    itemArray[n] = itemsData;
+                                    n++;
                                 }
-
-                                itemArray[n] = itemsData;
-                                n++;
                             }
-                        }
 
-                        var existingDelivNote = taxcontext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
-                        //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
+                            var existingDelivNote = taxcontext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
+                            //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
-                        int CurrentDay = CurrentDate.Day;
-                        int CurrentMonth = CurrentDate.Month;
-                        int CurrentYear = CurrentDate.Year;
+                            int CurrentDay = CurrentDate.Day;
+                            int CurrentMonth = CurrentDate.Month;
+                            int CurrentYear = CurrentDate.Year;
 
-                        var UpdateFlag = 0;
-                        var m = 0;
-                        if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
-                            UpdateFlag = 1;
+                            var UpdateFlag = 0;
+                            var m = 0;
+                            if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
+                                UpdateFlag = 1;
 
-                        if (existingDelivNote != null)
-                        {
-                            if (UpdateFlag == 1)
+                            if (existingDelivNote != null)
                             {
-                                existingDelivNote.Object_ID = ObjectID;
-                                existingDelivNote.NoteID = NoteID;
-                                existingDelivNote.DataOriginTypeCode = DataOriginTypeCode;
-                                existingDelivNote.DataOriginTypeCodeText = DataOriginTypeCodeText;
-                                existingDelivNote.ProcessingTypeCode = ProcessingTypeCode;
-                                existingDelivNote.ProcessingTypeCodeText = ProcessingTypeCodeText;
-                                existingDelivNote.CancellationStatusCode = CancellationStatusCode;
-                                existingDelivNote.CancellationStatusCodeText = CancellationStatusCodeText;
-                                existingDelivNote.ConsistencyStatusCode = ConsistencyStatusCode;
-                                existingDelivNote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
-                                existingDelivNote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
-                                existingDelivNote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
-                                existingDelivNote.ReleaseStatusCode = ReleaseStatusCode;
-                                existingDelivNote.ReleaseStatusCodeText = ReleaseStatusCodeText;
-                                existingDelivNote.CreationDateTime = CreationDateTime;
-                                existingDelivNote.LastChangeDateTime = ChangeDate;
-                                existingDelivNote.TypeCode = TypeCode;
-                                existingDelivNote.TypeCodeText = TypeCodeText;
-                                existingDelivNote.TextExistsIndicator = TextExistsIndicator;
-                                existingDelivNote.UUID = UUID;
-                                existingDelivNote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
-                                existingDelivNote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
-                                existingDelivNote.ID5 = ID5;
-                                existingDelivNote.TypeCode2 = TypeCode2;
-                                existingDelivNote.TypeCode2Text = TypeCode2Text;
-                                existingDelivNote.ID6 = ID6;
-                                existingDelivNote.ClassificationCode = ClassificationCode;
-                                existingDelivNote.ClassificationCodeText = ClassificationCodeText;
-                                existingDelivNote.TransferLocationName = TransferLocationName;
-                                existingDelivNote.PickupIndicator = PickupIndicator;
-                                existingDelivNote.ID7 = ID7;
-                                existingDelivNote.InternalID = InternalID;
-                                existingDelivNote.CategoryCode = CategoryCode;
-                                existingDelivNote.CategoryCodeText = CategoryCodeText;
-                                existingDelivNote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
-                                existingDelivNote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
-                                existingDelivNote.LifeCycleStatusCode = LifeCycleStatusCode;
-                                existingDelivNote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
-                                existingDelivNote.LastChangeDateTime1 = LastChangeDateTime1;
-                                existingDelivNote.CreationDateTime1 = CreationDateTime1;
-                                existingDelivNote.BusinessPartnerName = BusinessPartnerName;
-                                existingDelivNote.ContactAllowedCode = ContactAllowedCode;
-                                existingDelivNote.ContactAllowedCodeText = ContactAllowedCodeText;
-                                existingDelivNote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
-                                existingDelivNote.SortingFormattedName = SortingFormattedName;
-                                existingDelivNote.BirthName = BirthName;
-                                existingDelivNote.FamilyName = FamilyName;
-                                existingDelivNote.FormOfAddressCode = FormOfAddressCode;
-                                existingDelivNote.FormOfAddressCodeText = FormOfAddressCodeText;
-                                existingDelivNote.NickName = NickName;
-                                existingDelivNote.MiddleName = MiddleName;
-                                existingDelivNote.GivenName = GivenName;
-                                existingDelivNote.GenderCode = GenderCode;
-                                existingDelivNote.GenderCodeText = GenderCodeText;
-                                existingDelivNote.BirthDate = BirthDate;
-                                existingDelivNote.MaritalStatusCode = MaritalStatusCode;
-                                existingDelivNote.MaritalStatusCodeText = MaritalStatusCodeText;
-                                existingDelivNote.CompanyLegalFormCode = CompanyLegalFormCode;
-                                existingDelivNote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
-                                existingDelivNote.SecondLineName = SecondLineName;
-                                existingDelivNote.FirstLineName = FirstLineName;
-                                existingDelivNote.ID8 = ID8;
-                                existingDelivNote.WebURI = WebURI;
+                                if (UpdateFlag == 1)
+                                {
+                                    existingDelivNote.Object_ID = ObjectID;
+                                    existingDelivNote.NoteID = NoteID;
+                                    existingDelivNote.DataOriginTypeCode = DataOriginTypeCode;
+                                    existingDelivNote.DataOriginTypeCodeText = DataOriginTypeCodeText;
+                                    existingDelivNote.ProcessingTypeCode = ProcessingTypeCode;
+                                    existingDelivNote.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                                    existingDelivNote.CancellationStatusCode = CancellationStatusCode;
+                                    existingDelivNote.CancellationStatusCodeText = CancellationStatusCodeText;
+                                    existingDelivNote.ConsistencyStatusCode = ConsistencyStatusCode;
+                                    existingDelivNote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                                    existingDelivNote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
+                                    existingDelivNote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
+                                    existingDelivNote.ReleaseStatusCode = ReleaseStatusCode;
+                                    existingDelivNote.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                                    existingDelivNote.CreationDateTime = CreationDateTime;
+                                    existingDelivNote.LastChangeDateTime = ChangeDate;
+                                    existingDelivNote.TypeCode = TypeCode;
+                                    existingDelivNote.TypeCodeText = TypeCodeText;
+                                    existingDelivNote.TextExistsIndicator = TextExistsIndicator;
+                                    existingDelivNote.UUID = UUID;
+                                    existingDelivNote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
+                                    existingDelivNote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
+                                    existingDelivNote.ID5 = ID5;
+                                    existingDelivNote.TypeCode2 = TypeCode2;
+                                    existingDelivNote.TypeCode2Text = TypeCode2Text;
+                                    existingDelivNote.ID6 = ID6;
+                                    existingDelivNote.ClassificationCode = ClassificationCode;
+                                    existingDelivNote.ClassificationCodeText = ClassificationCodeText;
+                                    existingDelivNote.TransferLocationName = TransferLocationName;
+                                    existingDelivNote.PickupIndicator = PickupIndicator;
+                                    existingDelivNote.ID7 = ID7;
+                                    existingDelivNote.InternalID = InternalID;
+                                    existingDelivNote.CategoryCode = CategoryCode;
+                                    existingDelivNote.CategoryCodeText = CategoryCodeText;
+                                    existingDelivNote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
+                                    existingDelivNote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
+                                    existingDelivNote.LifeCycleStatusCode = LifeCycleStatusCode;
+                                    existingDelivNote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                                    existingDelivNote.LastChangeDateTime1 = LastChangeDateTime1;
+                                    existingDelivNote.CreationDateTime1 = CreationDateTime1;
+                                    existingDelivNote.BusinessPartnerName = BusinessPartnerName;
+                                    existingDelivNote.ContactAllowedCode = ContactAllowedCode;
+                                    existingDelivNote.ContactAllowedCodeText = ContactAllowedCodeText;
+                                    existingDelivNote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                                    existingDelivNote.SortingFormattedName = SortingFormattedName;
+                                    existingDelivNote.BirthName = BirthName;
+                                    existingDelivNote.FamilyName = FamilyName;
+                                    existingDelivNote.FormOfAddressCode = FormOfAddressCode;
+                                    existingDelivNote.FormOfAddressCodeText = FormOfAddressCodeText;
+                                    existingDelivNote.NickName = NickName;
+                                    existingDelivNote.MiddleName = MiddleName;
+                                    existingDelivNote.GivenName = GivenName;
+                                    existingDelivNote.GenderCode = GenderCode;
+                                    existingDelivNote.GenderCodeText = GenderCodeText;
+                                    existingDelivNote.BirthDate = BirthDate;
+                                    existingDelivNote.MaritalStatusCode = MaritalStatusCode;
+                                    existingDelivNote.MaritalStatusCodeText = MaritalStatusCodeText;
+                                    existingDelivNote.CompanyLegalFormCode = CompanyLegalFormCode;
+                                    existingDelivNote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                                    existingDelivNote.SecondLineName = SecondLineName;
+                                    existingDelivNote.FirstLineName = FirstLineName;
+                                    existingDelivNote.ID8 = ID8;
+                                    existingDelivNote.WebURI = WebURI;
+                                    if (PRPName_ObjectID != null || PRPName_ObjectID != "")
+                                    {
+                                        existingDelivNote.PRP_ObjectID = PRP_ObjectID;
+                                        existingDelivNote.PRP_ParentObjectID = PRP_ParentObjectID;
+                                        existingDelivNote.PRP_MainIndicator = PRP_MainIndicator;
+                                        existingDelivNote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
+                                        existingDelivNote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
+                                        existingDelivNote.PRP_PartyID = PRP_PartyID;
+                                        existingDelivNote.PRP_Name = PRP_Name;
+                                        existingDelivNote.PRP_LanguageCode = PRP_languageCode;
+                                        existingDelivNote.PRP_LanguageCodeText = PRP_languageCodeText;
+                                        existingDelivNote.PRP_UUID = PRP_UUID;
+                                        existingDelivNote.PRPName_ObjectID = PRPName_ObjectID;
+                                        existingDelivNote.PRPName_FormattedName = PRPName_FormattedName;
+                                        existingDelivNote.PRPName_LanguageCode = PRPName_languageCode;
+                                        existingDelivNote.PRPName_LanguageCodeText = PRPName_languageCodeText;
+                                    }
+                                    if (FFPName_ObjectID != null || FFPName_ObjectID != "")
+                                    {
+                                        existingDelivNote.FFP_ObjectID = FFP_ObjectID;
+                                        existingDelivNote.FFP_ParentObjectID = FFP_ParentObjectID;
+                                        existingDelivNote.FFP_MainIndicator = FFP_MainIndicator;
+                                        existingDelivNote.FFP_Name = FFP_Name;
+                                        existingDelivNote.FFP_LanguageCode = FFP_languageCode;
+                                        existingDelivNote.FFP_LanguageCodeText = FFP_languageCodeText;
+                                        existingDelivNote.FFP_PartyID = FFP_PartyID;
+                                        existingDelivNote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
+                                        existingDelivNote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
+                                        existingDelivNote.FFP_UUID = FFP_UUID;
+                                        existingDelivNote.FFPName_ObjectID = FFPName_ObjectID;
+                                        existingDelivNote.FFPName_FormattedName = FFPName_FormattedName;
+                                        existingDelivNote.FFPName_LanguageCode = FFPName_languageCode;
+                                        existingDelivNote.FFPName_LanguageCodeText = FFPName_languageCodeText;
+                                    }
+                                    if (STL_ObjectID != null || STL_ObjectID != "")
+                                    {
+                                        existingDelivNote.STL_ObjectID = STL_ObjectID;
+                                        existingDelivNote.STL_ParentObjectID = STL_ParentObjectID;
+                                        existingDelivNote.STL_PartyID = STL_PartyID;
+                                        existingDelivNote.STL_LocationID = STL_LocationID;
+                                        existingDelivNote.STL_RoleCategoryCode = STL_RoleCategoryCode;
+                                        existingDelivNote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
+                                        existingDelivNote.STL_UUID = STL_UUID;
+                                        existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
+                                        existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                        existingDelivNote.STLPA_ObjectID = STLPA_ObjectID;
+                                        existingDelivNote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
+                                        existingDelivNote.STLPA_CityName = STLPA_CityName;
+                                        existingDelivNote.STLPA_CountryCode = STLPA_CountryCode;
+                                        existingDelivNote.STLPA_CountryCodeText = STLPA_CountryCodeText;
+                                        existingDelivNote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
+                                        existingDelivNote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
+                                        existingDelivNote.STLPA_StreetName = STLPA_StreetName;
+                                        existingDelivNote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
+                                    }
+                                    if (VP_ObjectID != null | VP_ObjectID != "")
+                                    {
+                                        existingDelivNote.VP_ObjectID = VP_ObjectID;
+                                        existingDelivNote.VP_ParentObjectID = VP_ParentObjectID;
+                                        existingDelivNote.VP_MainIndicator = VP_MainIndicator;
+                                        existingDelivNote.VP_LanguageCode = VP_LanguageCode;
+                                        existingDelivNote.VP_LanguageCodeText = VP_LanguageCodeText;
+                                        existingDelivNote.VP_RoleCategoryCode = VP_RoleCategoryCode;
+                                        existingDelivNote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
+                                        existingDelivNote.VP_PartyID = VP_PartyID;
+                                        existingDelivNote.VP_UUID = VP_UUID;
+                                        existingDelivNote.VPName_ObjectID = VPName_ObjectID;
+                                        existingDelivNote.VPName_FormattedName = VPName_FormattedName;
+                                        existingDelivNote.VPName_LanguageCode = VPName_languageCode;
+                                        existingDelivNote.VPName_LanguageCodeText = VPName_languageCodeText;
+
+                                    }
+                                    if (SP_ObjectID != null || SP_ObjectID != "")
+                                    {
+                                        existingDelivNote.SP_ObjectID = SP_ObjectID;
+                                        existingDelivNote.SP_ParentObjectID = SP_ParentObjectID;
+                                        existingDelivNote.SP_TimeZoneCode = SP_timeZoneCode;
+                                        existingDelivNote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
+                                        existingDelivNote.SP_StartDateTime = SP_StartDateTime;
+                                        existingDelivNote.SP_EndDateTime = SP_EndDateTime;
+                                        existingDelivNote.SP_timeZoneCode1 = SP_timeZoneCode1;
+                                        existingDelivNote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
+                                    }
+                                    if (AP_ObjectID != null || AP_ObjectID != "")
+                                    {
+                                        existingDelivNote.AP_ObjectID = AP_ObjectID;
+                                        existingDelivNote.AP_ParentObjectID = AP_ParentObjectID;
+                                        existingDelivNote.AP_TimeZoneCode = AP_timeZoneCode;
+                                        existingDelivNote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
+                                        existingDelivNote.AP_StartDateTime = AP_StartDateTime;
+                                        existingDelivNote.AP_timeZoneCode2 = AP_timeZoneCode2;
+                                        existingDelivNote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
+                                    }
+                                    if (SFL_ObjectID != null || SFL_ObjectID != "")
+                                    {
+                                        existingDelivNote.SFL_ObjectID = SFL_ObjectID;
+                                        existingDelivNote.SFL_ParentObjectID = SFL_ParentObjectID;
+                                        existingDelivNote.SFL_PartyID = SFL_PartyID;
+                                        existingDelivNote.SFL_LocationID = SFL_LocationID;
+                                        existingDelivNote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
+                                        existingDelivNote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
+                                        existingDelivNote.SFLName_ObjectID = SFLName_ObjectID;
+                                        existingDelivNote.SFLName_FormattedName = SFLName_FormattedName;
+                                        existingDelivNote.SFLName_LanguageCode = SFLName_languageCode;
+                                        existingDelivNote.SFLName_LanguageCodeText = SFLName_languageCodeText;
+                                    }
+                                    if (BP_ObjectID != null || BP_ObjectID != "")
+                                    {
+                                        existingDelivNote.BP_ObjectID = BP_ObjectID;
+                                        existingDelivNote.BP_ParentObjectID = BP_ParentObjectID;
+                                        existingDelivNote.BP_Name = BP_Name;
+                                        existingDelivNote.BP_UUID = BP_UUID;
+                                        existingDelivNote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
+                                        existingDelivNote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
+                                        existingDelivNote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
+                                        existingDelivNote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
+                                        existingDelivNote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
+                                        existingDelivNote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
+                                        existingDelivNote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
+                                        existingDelivNote.BPPostalAddress_CareofName = BPPostal_CareOfName;
+                                        existingDelivNote.BPPostalAddress_CityName = BPPostal_CityName;
+                                        existingDelivNote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
+                                        existingDelivNote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
+                                        existingDelivNote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
+                                        existingDelivNote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
+                                        existingDelivNote.BPPostalAddress_CountyName = BPPostal_CountyName;
+                                        existingDelivNote.BPPostalAddress_FloorID = BPPostal_FloorID;
+                                        existingDelivNote.BPPostalAddress_HouseID = BPPostal_HouseID;
+                                        existingDelivNote.BPPostalAddress_StreetName = BPPostal_StreetName;
+                                        existingDelivNote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
+                                        existingDelivNote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
+                                        existingDelivNote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
+                                        existingDelivNote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
+                                        existingDelivNote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
+                                        existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
+                                        existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
+                                    }
+                                    existingDelivNote.TN_Text_AEC = Text_AEC;
+                                    existingDelivNote.TN_Text_CI = Text_CI;
+
+                                    foreach (var item in itemArray)
+                                    {
+
+                                        var GeneralItem = new Dictionary<string, object>();
+
+                                        bool stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "General")
+                                            {
+                                                GeneralItem = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        DeliveryNoteItem deliverynoteitem = taxcontext.DeliveryNoteItem.SingleOrDefault(c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
+                                        if (item == null)
+                                        {
+                                            break;
+                                        }
+                                        if (GeneralItem.Count() != 0)
+                                        {
+                                            deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
+                                            deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
+                                            deliverynoteitem.Item_UUID = GeneralItem["Item_UUID"].ToString();
+                                            deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
+                                            deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
+                                            deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
+                                            deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
+                                            deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
+                                            deliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
+                                            deliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
+                                            deliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
+                                            deliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
+                                            deliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
+                                            deliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
+                                            deliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
+                                        }
+
+                                        var Quantity = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Quantity")
+                                            {
+                                                Quantity = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Quantity.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
+                                            deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
+                                            deliverynoteitem.ItemQuantity_unitCode = Quantity["UnitCode"].ToString();
+                                            deliverynoteitem.ItemQuantity_unitCodeText = Quantity["UnitCode"].ToString();
+                                            deliverynoteitem.ItemQuantity_Quantity = Quantity["Quantity"].ToString();
+                                        }
+
+                                        var Reference = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Reference")
+                                            {
+                                                Reference = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Reference.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
+                                            deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
+                                            deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+                                            deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
+                                            deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
+                                            deliverynoteitem.ItemReference_PoID = Reference["PO_ID"].ToString();
+                                            deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
+                                            deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
+                                            deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
+                                            deliverynoteitem.ItemReference_TypeCode = Reference["TypeCode"].ToString();
+                                            deliverynoteitem.ItemReference_TypeCodeText = Reference["TypeCodeText"].ToString();
+                                        }
+
+                                        var Seller = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Seller")
+                                            {
+                                                Seller = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Seller.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
+                                            deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
+                                            deliverynoteitem.ItemSP_PartyID = Seller["PartyID"].ToString();
+                                            deliverynoteitem.ItemSP_PartyTypeCode = Seller["PartyTypeCode"].ToString();
+                                            deliverynoteitem.ItemSP_PartyTypeCodeText = Seller["PartyTypeCodeText"].ToString();
+                                            deliverynoteitem.ItemSP_UUID = Seller["UUID"].ToString();
+                                            deliverynoteitem.ItemSPName_ObjectID = Seller["Name_ObjectID"].ToString();
+                                            deliverynoteitem.ItemSPName_FirstLineName = Seller["Name_FirstLineName"].ToString();
+                                            deliverynoteitem.ItemSPName_FourthLineName = Seller["Name_FourthLineName"].ToString();
+                                            deliverynoteitem.ItemSPName_SecondLineName = Seller["Name_SecondLineName"].ToString();
+                                            deliverynoteitem.ItemSPName_ThirdLineName = Seller["Name_ThirdLineName"].ToString();
+                                        }
+
+                                        var Buyer = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Buyer")
+                                            {
+                                                Buyer = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Buyer.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
+                                            deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
+                                            deliverynoteitem.ItemBP_PartyID = Buyer["PartyID"].ToString();
+                                            deliverynoteitem.ItemBP_PartyTypeCode = Buyer["PartyTypeCode"].ToString();
+                                            deliverynoteitem.ItemBP_PartyTypeCodeText = Buyer["PartyTypeCodeText"].ToString();
+                                            deliverynoteitem.ItemBP_UUID = Buyer["UUID"].ToString();
+                                            deliverynoteitem.ItemBPName_ObjectID = Buyer["ObjectID_Name"].ToString();
+                                            deliverynoteitem.ItemBPName_FormattedName = Buyer["FormattedName_Name"].ToString();
+                                            deliverynoteitem.ItemBPName_LanguageCode = Buyer["languageCode"].ToString();
+                                            deliverynoteitem.ItemBPName_LanguageCodeText = Buyer["languageCodeText"].ToString();
+                                        }
+
+                                        var Responsible = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Responsible")
+                                            {
+                                                Responsible = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Responsible.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
+                                            deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
+                                            deliverynoteitem.ItemRP_PartyID = Responsible["PartyID"].ToString();
+                                            deliverynoteitem.ItemRP_PartyTypeCode = Responsible["PartyTypeCode"].ToString();
+                                            deliverynoteitem.ItemRP_PartyTypeCodeText = Responsible["PartyTypeCodeText"].ToString();
+                                            deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
+                                            deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
+                                            deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
+                                        }
+
+                                        var Text = new Dictionary<string, object>();
+
+                                        stop = false;
+                                        for (int i = 0; i < item.Count() && !stop; i++)
+                                        {
+                                            if (item[i]["Type"] == "Text")
+                                            {
+                                                Text = item[i];
+                                                stop = true;
+                                            }
+                                        }
+
+                                        if (Text.Count() != 0)
+                                        {
+                                            deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
+                                            deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
+                                            deliverynoteitem.ItemText_Text = Text["Text"].ToString();
+                                            // deliverynoteitem.ItemText_Text = (string) Text["Text"];
+
+
+
+                                        }
+                                        else
+                                        {
+                                            // InCase of NULL
+                                            if (deliverynoteitem.ItemText_Text == null
+                                             || deliverynoteitem.ItemText_Text == " "
+                                             || deliverynoteitem.ItemText_Text == "")
+                                            {
+                                                if (itemTextArrayForce.Count >= 1)
+                                                {
+                                                    deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
+                                                }
+                                                else
+                                                {
+                                                    // Failure to get Data -> fallback call so
+                                                    string SaleOrderID = deliverynoteitem.ItemReference_ID;
+
+
+                                                    // now call other function to get ItemText -> Customer Information
+                                                    string? container = this.getItemText_FromSalesOrder(SaleOrderID);
+
+                                                    if (container != null)
+                                                    {
+                                                        deliverynoteitem.ItemText_Text = container;
+                                                    }
+                                                }
+                                            }
+
+                                        }
+
+                                        // DeliveryNoteMaterialDetail
+                                        foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
+                                        {
+                                            // itemMaterialDetail contain data necesarry to 
+                                            // construct DeliveryNoteMaterialDetail object
+                                            if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
+                                            {
+                                                DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.MaterialQuantity_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                                materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
+                                                materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
+                                                materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
+                                                materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
+                                                materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
+                                                materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
+                                                materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
+                                                materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
+                                                materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
+
+                                                // Need to be casted into DateTime?
+                                                // from object type
+                                                materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
+                                                materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
+                                                materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
+
+                                                materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
+                                                materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
+                                                materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
+                                                materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
+
+                                                // Using DbContext from ByDSync class
+                                                // to add new DeliveryNoteMaterialDetail
+                                                // into localDb
+                                                this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+                                                Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
+                                                processTask2.Wait();
+                                            }
+                                        }
+                                        taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
+
+                                    }
+
+                                    taxcontext.DeliveryNote.Update(deliverynote);
+                                    Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
+                                    processTask.Wait();
+                                    incNumber++;
+                                }
+                            }
+                            else
+                            {
+                                deliverynote.Object_ID = ObjectID;
+                                deliverynote.NoteID = NoteID;
+                                deliverynote.DataOriginTypeCode = DataOriginTypeCode;
+                                deliverynote.DataOriginTypeCodeText = DataOriginTypeCodeText;
+                                deliverynote.ProcessingTypeCode = ProcessingTypeCode;
+                                deliverynote.ProcessingTypeCodeText = ProcessingTypeCodeText;
+                                deliverynote.CancellationStatusCode = CancellationStatusCode;
+                                deliverynote.CancellationStatusCodeText = CancellationStatusCodeText;
+                                deliverynote.ConsistencyStatusCode = ConsistencyStatusCode;
+                                deliverynote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
+                                deliverynote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
+                                deliverynote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
+                                deliverynote.ReleaseStatusCode = ReleaseStatusCode;
+                                deliverynote.ReleaseStatusCodeText = ReleaseStatusCodeText;
+                                deliverynote.CreationDateTime = CreationDateTime;
+                                deliverynote.LastChangeDateTime = ChangeDate;
+                                deliverynote.TypeCode = TypeCode;
+                                deliverynote.TypeCodeText = TypeCodeText;
+                                deliverynote.TextExistsIndicator = TextExistsIndicator;
+                                deliverynote.UUID = UUID;
+                                deliverynote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
+                                deliverynote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
+                                deliverynote.ID5 = ID5;
+                                deliverynote.TypeCode2 = TypeCode2;
+                                deliverynote.TypeCode2Text = TypeCode2Text;
+                                deliverynote.ID6 = ID6;
+                                deliverynote.ClassificationCode = ClassificationCode;
+                                deliverynote.ClassificationCodeText = ClassificationCodeText;
+                                deliverynote.TransferLocationName = TransferLocationName;
+                                deliverynote.PickupIndicator = PickupIndicator;
+                                deliverynote.ID7 = ID7;
+                                deliverynote.InternalID = InternalID;
+                                deliverynote.CategoryCode = CategoryCode;
+                                deliverynote.CategoryCodeText = CategoryCodeText;
+                                deliverynote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
+                                deliverynote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
+                                deliverynote.LifeCycleStatusCode = LifeCycleStatusCode;
+                                deliverynote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
+                                deliverynote.LastChangeDateTime1 = LastChangeDateTime1;
+                                deliverynote.CreationDateTime1 = CreationDateTime1;
+                                deliverynote.BusinessPartnerName = BusinessPartnerName;
+                                deliverynote.ContactAllowedCode = ContactAllowedCode;
+                                deliverynote.ContactAllowedCodeText = ContactAllowedCodeText;
+                                deliverynote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
+                                deliverynote.SortingFormattedName = SortingFormattedName;
+                                deliverynote.BirthName = BirthName;
+                                deliverynote.FamilyName = FamilyName;
+                                deliverynote.FormOfAddressCode = FormOfAddressCode;
+                                deliverynote.FormOfAddressCodeText = FormOfAddressCodeText;
+                                deliverynote.NickName = NickName;
+                                deliverynote.MiddleName = MiddleName;
+                                deliverynote.GivenName = GivenName;
+                                deliverynote.GenderCode = GenderCode;
+                                deliverynote.GenderCodeText = GenderCodeText;
+                                deliverynote.BirthDate = BirthDate;
+                                deliverynote.MaritalStatusCode = MaritalStatusCode;
+                                deliverynote.MaritalStatusCodeText = MaritalStatusCodeText;
+                                deliverynote.CompanyLegalFormCode = CompanyLegalFormCode;
+                                deliverynote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
+                                deliverynote.SecondLineName = SecondLineName;
+                                deliverynote.FirstLineName = FirstLineName;
+                                deliverynote.ID8 = ID8;
+                                deliverynote.WebURI = WebURI;
                                 if (PRPName_ObjectID != null || PRPName_ObjectID != "")
                                 {
-                                    existingDelivNote.PRP_ObjectID = PRP_ObjectID;
-                                    existingDelivNote.PRP_ParentObjectID = PRP_ParentObjectID;
-                                    existingDelivNote.PRP_MainIndicator = PRP_MainIndicator;
-                                    existingDelivNote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
-                                    existingDelivNote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
-                                    existingDelivNote.PRP_PartyID = PRP_PartyID;
-                                    existingDelivNote.PRP_Name = PRP_Name;
-                                    existingDelivNote.PRP_LanguageCode = PRP_languageCode;
-                                    existingDelivNote.PRP_LanguageCodeText = PRP_languageCodeText;
-                                    existingDelivNote.PRP_UUID = PRP_UUID;
-                                    existingDelivNote.PRPName_ObjectID = PRPName_ObjectID;
-                                    existingDelivNote.PRPName_FormattedName = PRPName_FormattedName;
-                                    existingDelivNote.PRPName_LanguageCode = PRPName_languageCode;
-                                    existingDelivNote.PRPName_LanguageCodeText = PRPName_languageCodeText;
+                                    deliverynote.PRP_ObjectID = PRP_ObjectID;
+                                    deliverynote.PRP_ParentObjectID = PRP_ParentObjectID;
+                                    deliverynote.PRP_MainIndicator = PRP_MainIndicator;
+                                    deliverynote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
+                                    deliverynote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
+                                    deliverynote.PRP_PartyID = PRP_PartyID;
+                                    deliverynote.PRP_Name = PRP_Name;
+                                    deliverynote.PRP_LanguageCode = PRP_languageCode;
+                                    deliverynote.PRP_LanguageCodeText = PRP_languageCodeText;
+                                    deliverynote.PRP_UUID = PRP_UUID;
+                                    deliverynote.PRPName_ObjectID = PRPName_ObjectID;
+                                    deliverynote.PRPName_FormattedName = PRPName_FormattedName;
+                                    deliverynote.PRPName_LanguageCode = PRPName_languageCode;
+                                    deliverynote.PRPName_LanguageCodeText = PRPName_languageCodeText;
                                 }
                                 if (FFPName_ObjectID != null || FFPName_ObjectID != "")
                                 {
-                                    existingDelivNote.FFP_ObjectID = FFP_ObjectID;
-                                    existingDelivNote.FFP_ParentObjectID = FFP_ParentObjectID;
-                                    existingDelivNote.FFP_MainIndicator = FFP_MainIndicator;
-                                    existingDelivNote.FFP_Name = FFP_Name;
-                                    existingDelivNote.FFP_LanguageCode = FFP_languageCode;
-                                    existingDelivNote.FFP_LanguageCodeText = FFP_languageCodeText;
-                                    existingDelivNote.FFP_PartyID = FFP_PartyID;
-                                    existingDelivNote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
-                                    existingDelivNote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
-                                    existingDelivNote.FFP_UUID = FFP_UUID;
-                                    existingDelivNote.FFPName_ObjectID = FFPName_ObjectID;
-                                    existingDelivNote.FFPName_FormattedName = FFPName_FormattedName;
-                                    existingDelivNote.FFPName_LanguageCode = FFPName_languageCode;
-                                    existingDelivNote.FFPName_LanguageCodeText = FFPName_languageCodeText;
+                                    deliverynote.FFP_ObjectID = FFP_ObjectID;
+                                    deliverynote.FFP_ParentObjectID = FFP_ParentObjectID;
+                                    deliverynote.FFP_MainIndicator = FFP_MainIndicator;
+                                    deliverynote.FFP_Name = FFP_Name;
+                                    deliverynote.FFP_LanguageCode = FFP_languageCode;
+                                    deliverynote.FFP_LanguageCodeText = FFP_languageCodeText;
+                                    deliverynote.FFP_PartyID = FFP_PartyID;
+                                    deliverynote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
+                                    deliverynote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
+                                    deliverynote.FFP_UUID = FFP_UUID;
+                                    deliverynote.FFPName_ObjectID = FFPName_ObjectID;
+                                    deliverynote.FFPName_FormattedName = FFPName_FormattedName;
+                                    deliverynote.FFPName_LanguageCode = FFPName_languageCode;
+                                    deliverynote.FFPName_LanguageCodeText = FFPName_languageCodeText;
                                 }
                                 if (STL_ObjectID != null || STL_ObjectID != "")
                                 {
-                                    existingDelivNote.STL_ObjectID = STL_ObjectID;
-                                    existingDelivNote.STL_ParentObjectID = STL_ParentObjectID;
-                                    existingDelivNote.STL_PartyID = STL_PartyID;
-                                    existingDelivNote.STL_LocationID = STL_LocationID;
-                                    existingDelivNote.STL_RoleCategoryCode = STL_RoleCategoryCode;
-                                    existingDelivNote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
-                                    existingDelivNote.STL_UUID = STL_UUID;
-                                    existingDelivNote.STLAddress_ObjectID = STLAddress_ObjectID;
-                                    existingDelivNote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
-                                    existingDelivNote.STLPA_ObjectID = STLPA_ObjectID;
-                                    existingDelivNote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
-                                    existingDelivNote.STLPA_CityName = STLPA_CityName;
-                                    existingDelivNote.STLPA_CountryCode = STLPA_CountryCode;
-                                    existingDelivNote.STLPA_CountryCodeText = STLPA_CountryCodeText;
-                                    existingDelivNote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
-                                    existingDelivNote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
-                                    existingDelivNote.STLPA_StreetName = STLPA_StreetName;
-                                    existingDelivNote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
+                                    deliverynote.STL_ObjectID = STL_ObjectID;
+                                    deliverynote.STL_ParentObjectID = STL_ParentObjectID;
+                                    deliverynote.STL_PartyID = STL_PartyID;
+                                    deliverynote.STL_LocationID = STL_LocationID;
+                                    deliverynote.STL_RoleCategoryCode = STL_RoleCategoryCode;
+                                    deliverynote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
+                                    deliverynote.STL_UUID = STL_UUID;
+                                    deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
+                                    deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
+                                    deliverynote.STLPA_ObjectID = STLPA_ObjectID;
+                                    deliverynote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
+                                    deliverynote.STLPA_CityName = STLPA_CityName;
+                                    deliverynote.STLPA_CountryCode = STLPA_CountryCode;
+                                    deliverynote.STLPA_CountryCodeText = STLPA_CountryCodeText;
+                                    deliverynote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
+                                    deliverynote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
+                                    deliverynote.STLPA_StreetName = STLPA_StreetName;
+                                    deliverynote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
                                 }
                                 if (VP_ObjectID != null | VP_ObjectID != "")
                                 {
-                                    existingDelivNote.VP_ObjectID = VP_ObjectID;
-                                    existingDelivNote.VP_ParentObjectID = VP_ParentObjectID;
-                                    existingDelivNote.VP_MainIndicator = VP_MainIndicator;
-                                    existingDelivNote.VP_LanguageCode = VP_LanguageCode;
-                                    existingDelivNote.VP_LanguageCodeText = VP_LanguageCodeText;
-                                    existingDelivNote.VP_RoleCategoryCode = VP_RoleCategoryCode;
-                                    existingDelivNote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
-                                    existingDelivNote.VP_PartyID = VP_PartyID;
-                                    existingDelivNote.VP_UUID = VP_UUID;
-                                    existingDelivNote.VPName_ObjectID = VPName_ObjectID;
-                                    existingDelivNote.VPName_FormattedName = VPName_FormattedName;
-                                    existingDelivNote.VPName_LanguageCode = VPName_languageCode;
-                                    existingDelivNote.VPName_LanguageCodeText = VPName_languageCodeText;
+                                    deliverynote.VP_ObjectID = VP_ObjectID;
+                                    deliverynote.VP_ParentObjectID = VP_ParentObjectID;
+                                    deliverynote.VP_MainIndicator = VP_MainIndicator;
+                                    deliverynote.VP_LanguageCode = VP_LanguageCode;
+                                    deliverynote.VP_LanguageCodeText = VP_LanguageCodeText;
+                                    deliverynote.VP_RoleCategoryCode = VP_RoleCategoryCode;
+                                    deliverynote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
+                                    deliverynote.VP_PartyID = VP_PartyID;
+                                    deliverynote.VP_UUID = VP_UUID;
+                                    deliverynote.VPName_ObjectID = VPName_ObjectID;
+                                    deliverynote.VPName_FormattedName = VPName_FormattedName;
+                                    deliverynote.VPName_LanguageCode = VPName_languageCode;
+                                    deliverynote.VPName_LanguageCodeText = VPName_languageCodeText;
 
                                 }
                                 if (SP_ObjectID != null || SP_ObjectID != "")
                                 {
-                                    existingDelivNote.SP_ObjectID = SP_ObjectID;
-                                    existingDelivNote.SP_ParentObjectID = SP_ParentObjectID;
-                                    existingDelivNote.SP_TimeZoneCode = SP_timeZoneCode;
-                                    existingDelivNote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
-                                    existingDelivNote.SP_StartDateTime = SP_StartDateTime;
-                                    existingDelivNote.SP_EndDateTime = SP_EndDateTime;
-                                    existingDelivNote.SP_timeZoneCode1 = SP_timeZoneCode1;
-                                    existingDelivNote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
+                                    deliverynote.SP_ObjectID = SP_ObjectID;
+                                    deliverynote.SP_ParentObjectID = SP_ParentObjectID;
+                                    deliverynote.SP_TimeZoneCode = SP_timeZoneCode;
+                                    deliverynote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
+                                    deliverynote.SP_StartDateTime = SP_StartDateTime;
+                                    deliverynote.SP_EndDateTime = SP_EndDateTime;
+                                    deliverynote.SP_timeZoneCode1 = SP_timeZoneCode1;
+                                    deliverynote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
                                 }
                                 if (AP_ObjectID != null || AP_ObjectID != "")
                                 {
-                                    existingDelivNote.AP_ObjectID = AP_ObjectID;
-                                    existingDelivNote.AP_ParentObjectID = AP_ParentObjectID;
-                                    existingDelivNote.AP_TimeZoneCode = AP_timeZoneCode;
-                                    existingDelivNote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
-                                    existingDelivNote.AP_StartDateTime = AP_StartDateTime;
-                                    existingDelivNote.AP_timeZoneCode2 = AP_timeZoneCode2;
-                                    existingDelivNote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
+                                    deliverynote.AP_ObjectID = AP_ObjectID;
+                                    deliverynote.AP_ParentObjectID = AP_ParentObjectID;
+                                    deliverynote.AP_TimeZoneCode = AP_timeZoneCode;
+                                    deliverynote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
+                                    deliverynote.AP_StartDateTime = AP_StartDateTime;
+                                    deliverynote.AP_timeZoneCode2 = AP_timeZoneCode2;
+                                    deliverynote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
                                 }
                                 if (SFL_ObjectID != null || SFL_ObjectID != "")
                                 {
-                                    existingDelivNote.SFL_ObjectID = SFL_ObjectID;
-                                    existingDelivNote.SFL_ParentObjectID = SFL_ParentObjectID;
-                                    existingDelivNote.SFL_PartyID = SFL_PartyID;
-                                    existingDelivNote.SFL_LocationID = SFL_LocationID;
-                                    existingDelivNote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
-                                    existingDelivNote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
-                                    existingDelivNote.SFLName_ObjectID = SFLName_ObjectID;
-                                    existingDelivNote.SFLName_FormattedName = SFLName_FormattedName;
-                                    existingDelivNote.SFLName_LanguageCode = SFLName_languageCode;
-                                    existingDelivNote.SFLName_LanguageCodeText = SFLName_languageCodeText;
+                                    deliverynote.SFL_ObjectID = SFL_ObjectID;
+                                    deliverynote.SFL_ParentObjectID = SFL_ParentObjectID;
+                                    deliverynote.SFL_PartyID = SFL_PartyID;
+                                    deliverynote.SFL_LocationID = SFL_LocationID;
+                                    deliverynote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
+                                    deliverynote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
+                                    deliverynote.SFLName_ObjectID = SFLName_ObjectID;
+                                    deliverynote.SFLName_FormattedName = SFLName_FormattedName;
+                                    deliverynote.SFLName_LanguageCode = SFLName_languageCode;
+                                    deliverynote.SFLName_LanguageCodeText = SFLName_languageCodeText;
                                 }
                                 if (BP_ObjectID != null || BP_ObjectID != "")
                                 {
-                                    existingDelivNote.BP_ObjectID = BP_ObjectID;
-                                    existingDelivNote.BP_ParentObjectID = BP_ParentObjectID;
-                                    existingDelivNote.BP_Name = BP_Name;
-                                    existingDelivNote.BP_UUID = BP_UUID;
-                                    existingDelivNote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
-                                    existingDelivNote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
-                                    existingDelivNote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
-                                    existingDelivNote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
-                                    existingDelivNote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
-                                    existingDelivNote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
-                                    existingDelivNote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
-                                    existingDelivNote.BPPostalAddress_CareofName = BPPostal_CareOfName;
-                                    existingDelivNote.BPPostalAddress_CityName = BPPostal_CityName;
-                                    existingDelivNote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
-                                    existingDelivNote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
-                                    existingDelivNote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
-                                    existingDelivNote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
-                                    existingDelivNote.BPPostalAddress_CountyName = BPPostal_CountyName;
-                                    existingDelivNote.BPPostalAddress_FloorID = BPPostal_FloorID;
-                                    existingDelivNote.BPPostalAddress_HouseID = BPPostal_HouseID;
-                                    existingDelivNote.BPPostalAddress_StreetName = BPPostal_StreetName;
-                                    existingDelivNote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
-                                    existingDelivNote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
-                                    existingDelivNote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
-                                    existingDelivNote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
-                                    existingDelivNote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
-                                    existingDelivNote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
-                                    existingDelivNote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
+                                    deliverynote.BP_ObjectID = BP_ObjectID;
+                                    deliverynote.BP_ParentObjectID = BP_ParentObjectID;
+                                    deliverynote.BP_Name = BP_Name;
+                                    deliverynote.BP_UUID = BP_UUID;
+                                    deliverynote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
+                                    deliverynote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
+                                    deliverynote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
+                                    deliverynote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
+                                    deliverynote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
+                                    deliverynote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
+                                    deliverynote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
+                                    deliverynote.BPPostalAddress_CareofName = BPPostal_CareOfName;
+                                    deliverynote.BPPostalAddress_CityName = BPPostal_CityName;
+                                    deliverynote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
+                                    deliverynote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
+                                    deliverynote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
+                                    deliverynote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
+                                    deliverynote.BPPostalAddress_CountyName = BPPostal_CountyName;
+                                    deliverynote.BPPostalAddress_FloorID = BPPostal_FloorID;
+                                    deliverynote.BPPostalAddress_HouseID = BPPostal_HouseID;
+                                    deliverynote.BPPostalAddress_StreetName = BPPostal_StreetName;
+                                    deliverynote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
+                                    deliverynote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
+                                    deliverynote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
+                                    deliverynote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
+                                    deliverynote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
+                                    deliverynote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
+                                    deliverynote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
                                 }
-                                existingDelivNote.TN_Text_AEC = Text_AEC;
-                                existingDelivNote.TN_Text_CI = Text_CI;
+                                deliverynote.TN_Text_AEC = Text_AEC;
+                                deliverynote.TN_Text_CI = Text_CI;
 
                                 foreach (var item in itemArray)
                                 {
+                                    DeliveryNoteItem deliverynoteitem = new DeliveryNoteItem();
+                                    if (item == null)
+                                    {
+                                        break;
+                                    }
 
                                     var GeneralItem = new Dictionary<string, object>();
 
@@ -6232,12 +6709,6 @@ namespace Report.Data
                                             GeneralItem = item[i];
                                             stop = true;
                                         }
-                                    }
-
-                                    DeliveryNoteItem deliverynoteitem = taxcontext.DeliveryNoteItem.SingleOrDefault(c => c.Item_ObjectID == GeneralItem["ObjectID_Item"].ToString());
-                                    if (item == null)
-                                    {
-                                        break;
                                     }
                                     if (GeneralItem.Count() != 0)
                                     {
@@ -6429,7 +6900,10 @@ namespace Report.Data
                                                 {
                                                     deliverynoteitem.ItemText_Text = container;
                                                 }
+
                                             }
+
+
                                         }
 
                                     }
@@ -6441,7 +6915,7 @@ namespace Report.Data
                                         // construct DeliveryNoteMaterialDetail object
                                         if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
                                         {
-                                            DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.MaterialQuantity_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                            DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
                                             materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
                                             materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
                                             materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
@@ -6466,491 +6940,29 @@ namespace Report.Data
                                             // Using DbContext from ByDSync class
                                             // to add new DeliveryNoteMaterialDetail
                                             // into localDb
-                                            this.taxcontext.DeliveryNoteMaterialDetail.Update(materialDetail);
+                                            this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
                                             Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
                                             processTask2.Wait();
                                         }
                                     }
-                                    taxcontext.DeliveryNoteItem.Update(deliverynoteitem);
+                                    taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
 
                                 }
 
-                                taxcontext.DeliveryNote.Update(deliverynote);
+                                taxcontext.DeliveryNote.Add(deliverynote);
                                 Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
                                 processTask.Wait();
                                 incNumber++;
                             }
                         }
-                        else
-                        {
-                            deliverynote.Object_ID = ObjectID;
-                            deliverynote.NoteID = NoteID;
-                            deliverynote.DataOriginTypeCode = DataOriginTypeCode;
-                            deliverynote.DataOriginTypeCodeText = DataOriginTypeCodeText;
-                            deliverynote.ProcessingTypeCode = ProcessingTypeCode;
-                            deliverynote.ProcessingTypeCodeText = ProcessingTypeCodeText;
-                            deliverynote.CancellationStatusCode = CancellationStatusCode;
-                            deliverynote.CancellationStatusCodeText = CancellationStatusCodeText;
-                            deliverynote.ConsistencyStatusCode = ConsistencyStatusCode;
-                            deliverynote.ConsistencyStatusCodeText = ConsistencyStatusCodeText;
-                            deliverynote.DeliveryProcessingStatusCode = DeliveryProcessingStatusCode;
-                            deliverynote.DeliveryProcessingStatusCodeText = DeliveryProcessingStatusCodeText;
-                            deliverynote.ReleaseStatusCode = ReleaseStatusCode;
-                            deliverynote.ReleaseStatusCodeText = ReleaseStatusCodeText;
-                            deliverynote.CreationDateTime = CreationDateTime;
-                            deliverynote.LastChangeDateTime = ChangeDate;
-                            deliverynote.TypeCode = TypeCode;
-                            deliverynote.TypeCodeText = TypeCodeText;
-                            deliverynote.TextExistsIndicator = TextExistsIndicator;
-                            deliverynote.UUID = UUID;
-                            deliverynote.BusinessTransactionDocumentRelationshipRoleCode = BusinessTransactionDocumentRelationshipRoleCode;
-                            deliverynote.BusinessTransactionDocumentRelationshipRoleCodeText = BusinessTransactionDocumentRelationshipRoleCodeText;
-                            deliverynote.ID5 = ID5;
-                            deliverynote.TypeCode2 = TypeCode2;
-                            deliverynote.TypeCode2Text = TypeCode2Text;
-                            deliverynote.ID6 = ID6;
-                            deliverynote.ClassificationCode = ClassificationCode;
-                            deliverynote.ClassificationCodeText = ClassificationCodeText;
-                            deliverynote.TransferLocationName = TransferLocationName;
-                            deliverynote.PickupIndicator = PickupIndicator;
-                            deliverynote.ID7 = ID7;
-                            deliverynote.InternalID = InternalID;
-                            deliverynote.CategoryCode = CategoryCode;
-                            deliverynote.CategoryCodeText = CategoryCodeText;
-                            deliverynote.ActsAsOrganisationalCentreIndicator = ActsAsOrganisationalCentreIndicator;
-                            deliverynote.CreatedFromOrganisationalCentreIndicator = CreatedFromOrganisationalCentreIndicator;
-                            deliverynote.LifeCycleStatusCode = LifeCycleStatusCode;
-                            deliverynote.LifeCycleStatusCodeText = LifeCycleStatusCodeText;
-                            deliverynote.LastChangeDateTime1 = LastChangeDateTime1;
-                            deliverynote.CreationDateTime1 = CreationDateTime1;
-                            deliverynote.BusinessPartnerName = BusinessPartnerName;
-                            deliverynote.ContactAllowedCode = ContactAllowedCode;
-                            deliverynote.ContactAllowedCodeText = ContactAllowedCodeText;
-                            deliverynote.BusinessPartnerFormattedName = BusinessPartnerFormattedName;
-                            deliverynote.SortingFormattedName = SortingFormattedName;
-                            deliverynote.BirthName = BirthName;
-                            deliverynote.FamilyName = FamilyName;
-                            deliverynote.FormOfAddressCode = FormOfAddressCode;
-                            deliverynote.FormOfAddressCodeText = FormOfAddressCodeText;
-                            deliverynote.NickName = NickName;
-                            deliverynote.MiddleName = MiddleName;
-                            deliverynote.GivenName = GivenName;
-                            deliverynote.GenderCode = GenderCode;
-                            deliverynote.GenderCodeText = GenderCodeText;
-                            deliverynote.BirthDate = BirthDate;
-                            deliverynote.MaritalStatusCode = MaritalStatusCode;
-                            deliverynote.MaritalStatusCodeText = MaritalStatusCodeText;
-                            deliverynote.CompanyLegalFormCode = CompanyLegalFormCode;
-                            deliverynote.CompanyLegalFormCodeText = CompanyLegalFormCodeText;
-                            deliverynote.SecondLineName = SecondLineName;
-                            deliverynote.FirstLineName = FirstLineName;
-                            deliverynote.ID8 = ID8;
-                            deliverynote.WebURI = WebURI;
-                            if (PRPName_ObjectID != null || PRPName_ObjectID != "")
-                            {
-                                deliverynote.PRP_ObjectID = PRP_ObjectID;
-                                deliverynote.PRP_ParentObjectID = PRP_ParentObjectID;
-                                deliverynote.PRP_MainIndicator = PRP_MainIndicator;
-                                deliverynote.PRP_RoleCategoryCode = PRP_RoleCategoryCode;
-                                deliverynote.PRP_RoleCategoryCodeText = PRP_RoleCategoryCodeText;
-                                deliverynote.PRP_PartyID = PRP_PartyID;
-                                deliverynote.PRP_Name = PRP_Name;
-                                deliverynote.PRP_LanguageCode = PRP_languageCode;
-                                deliverynote.PRP_LanguageCodeText = PRP_languageCodeText;
-                                deliverynote.PRP_UUID = PRP_UUID;
-                                deliverynote.PRPName_ObjectID = PRPName_ObjectID;
-                                deliverynote.PRPName_FormattedName = PRPName_FormattedName;
-                                deliverynote.PRPName_LanguageCode = PRPName_languageCode;
-                                deliverynote.PRPName_LanguageCodeText = PRPName_languageCodeText;
-                            }
-                            if (FFPName_ObjectID != null || FFPName_ObjectID != "")
-                            {
-                                deliverynote.FFP_ObjectID = FFP_ObjectID;
-                                deliverynote.FFP_ParentObjectID = FFP_ParentObjectID;
-                                deliverynote.FFP_MainIndicator = FFP_MainIndicator;
-                                deliverynote.FFP_Name = FFP_Name;
-                                deliverynote.FFP_LanguageCode = FFP_languageCode;
-                                deliverynote.FFP_LanguageCodeText = FFP_languageCodeText;
-                                deliverynote.FFP_PartyID = FFP_PartyID;
-                                deliverynote.FFP_RoleCategoryCode = FFP_RoleCategoryCode;
-                                deliverynote.FFP_RoleCategoryCodeText = FFP_RoleCategoryCodeText;
-                                deliverynote.FFP_UUID = FFP_UUID;
-                                deliverynote.FFPName_ObjectID = FFPName_ObjectID;
-                                deliverynote.FFPName_FormattedName = FFPName_FormattedName;
-                                deliverynote.FFPName_LanguageCode = FFPName_languageCode;
-                                deliverynote.FFPName_LanguageCodeText = FFPName_languageCodeText;
-                            }
-                            if (STL_ObjectID != null || STL_ObjectID != "")
-                            {
-                                deliverynote.STL_ObjectID = STL_ObjectID;
-                                deliverynote.STL_ParentObjectID = STL_ParentObjectID;
-                                deliverynote.STL_PartyID = STL_PartyID;
-                                deliverynote.STL_LocationID = STL_LocationID;
-                                deliverynote.STL_RoleCategoryCode = STL_RoleCategoryCode;
-                                deliverynote.STL_RoleCategoryCodeText = STL_RoleCategoryCodeText;
-                                deliverynote.STL_UUID = STL_UUID;
-                                deliverynote.STLAddress_ObjectID = STLAddress_ObjectID;
-                                deliverynote.STLAddress_FormattedAddress = STLAddress_FormattedPostalAddressDescription;
-                                deliverynote.STLPA_ObjectID = STLPA_ObjectID;
-                                deliverynote.STLPA_AStreetSuffixName = STLPA_AStreetSuffixName;
-                                deliverynote.STLPA_CityName = STLPA_CityName;
-                                deliverynote.STLPA_CountryCode = STLPA_CountryCode;
-                                deliverynote.STLPA_CountryCodeText = STLPA_CountryCodeText;
-                                deliverynote.STLPA_StreetPrefixName = STLPA_StreetPrefixName;
-                                deliverynote.STLPA_StreetSuffixName = STLPA_StreetSuffixName;
-                                deliverynote.STLPA_StreetName = STLPA_StreetName;
-                                deliverynote.STLPA_StreetPostalCode = STLPA_StreetPostalCode;
-                            }
-                            if (VP_ObjectID != null | VP_ObjectID != "")
-                            {
-                                deliverynote.VP_ObjectID = VP_ObjectID;
-                                deliverynote.VP_ParentObjectID = VP_ParentObjectID;
-                                deliverynote.VP_MainIndicator = VP_MainIndicator;
-                                deliverynote.VP_LanguageCode = VP_LanguageCode;
-                                deliverynote.VP_LanguageCodeText = VP_LanguageCodeText;
-                                deliverynote.VP_RoleCategoryCode = VP_RoleCategoryCode;
-                                deliverynote.VP_RoleCategoryCodeText = VP_RoleCategoryCodeText;
-                                deliverynote.VP_PartyID = VP_PartyID;
-                                deliverynote.VP_UUID = VP_UUID;
-                                deliverynote.VPName_ObjectID = VPName_ObjectID;
-                                deliverynote.VPName_FormattedName = VPName_FormattedName;
-                                deliverynote.VPName_LanguageCode = VPName_languageCode;
-                                deliverynote.VPName_LanguageCodeText = VPName_languageCodeText;
-
-                            }
-                            if (SP_ObjectID != null || SP_ObjectID != "")
-                            {
-                                deliverynote.SP_ObjectID = SP_ObjectID;
-                                deliverynote.SP_ParentObjectID = SP_ParentObjectID;
-                                deliverynote.SP_TimeZoneCode = SP_timeZoneCode;
-                                deliverynote.SP_TimeZoneCodeText = SP_timeZoneCodeText;
-                                deliverynote.SP_StartDateTime = SP_StartDateTime;
-                                deliverynote.SP_EndDateTime = SP_EndDateTime;
-                                deliverynote.SP_timeZoneCode1 = SP_timeZoneCode1;
-                                deliverynote.SP_timeZoneCode1Text = SP_timeZoneCode1Text;
-                            }
-                            if (AP_ObjectID != null || AP_ObjectID != "")
-                            {
-                                deliverynote.AP_ObjectID = AP_ObjectID;
-                                deliverynote.AP_ParentObjectID = AP_ParentObjectID;
-                                deliverynote.AP_TimeZoneCode = AP_timeZoneCode;
-                                deliverynote.AP_TimeZoneCodeText = AP_timeZoneCodeText;
-                                deliverynote.AP_StartDateTime = AP_StartDateTime;
-                                deliverynote.AP_timeZoneCode2 = AP_timeZoneCode2;
-                                deliverynote.AP_timeZoneCode2Text = AP_timeZoneCode2Text;
-                            }
-                            if (SFL_ObjectID != null || SFL_ObjectID != "")
-                            {
-                                deliverynote.SFL_ObjectID = SFL_ObjectID;
-                                deliverynote.SFL_ParentObjectID = SFL_ParentObjectID;
-                                deliverynote.SFL_PartyID = SFL_PartyID;
-                                deliverynote.SFL_LocationID = SFL_LocationID;
-                                deliverynote.SFL_RoleCategoryCode = SFL_RoleCategoryCode;
-                                deliverynote.SFL_RoleCategoryCodeText = SFL_RoleCategoryCodeText;
-                                deliverynote.SFLName_ObjectID = SFLName_ObjectID;
-                                deliverynote.SFLName_FormattedName = SFLName_FormattedName;
-                                deliverynote.SFLName_LanguageCode = SFLName_languageCode;
-                                deliverynote.SFLName_LanguageCodeText = SFLName_languageCodeText;
-                            }
-                            if (BP_ObjectID != null || BP_ObjectID != "")
-                            {
-                                deliverynote.BP_ObjectID = BP_ObjectID;
-                                deliverynote.BP_ParentObjectID = BP_ParentObjectID;
-                                deliverynote.BP_Name = BP_Name;
-                                deliverynote.BP_UUID = BP_UUID;
-                                deliverynote.BPPostalAddress_ObjectID = BPPostal_ObjectID;
-                                deliverynote.BPPostalAddress_AdditionalCityName = BPPostal_AdditionalCityName;
-                                deliverynote.BPPostalAddress_AdditionalStreetSuffixName = BPPostal_AdditionalStreetSuffixName;
-                                deliverynote.BPPostalAddress_AdditionalStreetPrefixName = BPPostal_AdditionalStreetPrefixName;
-                                deliverynote.BPPostalAddress_AddressRepresentationCode = BPPostal_AddressRepresentationCode;
-                                deliverynote.BPPostalAddress_AddressRepresentationCodeText = BPPostal_AddressRepresentationCodeText;
-                                deliverynote.BPPostalAddress_BuildingID = BPPostal_BuildingID;
-                                deliverynote.BPPostalAddress_CareofName = BPPostal_CareOfName;
-                                deliverynote.BPPostalAddress_CityName = BPPostal_CityName;
-                                deliverynote.BPPostalAddress_CompanyPostalCode = BPPostal_CompanyPostalCode;
-                                deliverynote.BPPostalAddress_CountryCode = BPPostal_CountryCode;
-                                deliverynote.BPPostalAddress_CountryCodeText = BPPostal_CountryCodeText;
-                                deliverynote.BPPostalAddress_DistrictName = BPPostal_DistrictName;
-                                deliverynote.BPPostalAddress_CountyName = BPPostal_CountyName;
-                                deliverynote.BPPostalAddress_FloorID = BPPostal_FloorID;
-                                deliverynote.BPPostalAddress_HouseID = BPPostal_HouseID;
-                                deliverynote.BPPostalAddress_StreetName = BPPostal_StreetName;
-                                deliverynote.BPPOstalAddress_StreetPostalCode = BPPostal_StreetPostalCode;
-                                deliverynote.BPPostalAddress_StreetPrefixName = BPPostal_StreetPrefixName;
-                                deliverynote.BPPostalAddress_StreetSuffixName = BPPostal_StreetSuffixName;
-                                deliverynote.BPPostalAddress_RegionCode = BPPostal_RegionCode;
-                                deliverynote.BPPostalAddress_RegionCodeText = BPPostal_RegionCodeText;
-                                deliverynote.BPFormattedAddress_ObjectID = BPFormatted_ObjectID;
-                                deliverynote.BPFormattedAddress_FormattedPostalAddressDescription = BPFormatted_Address;
-                            }
-                            deliverynote.TN_Text_AEC = Text_AEC;
-                            deliverynote.TN_Text_CI = Text_CI;
-
-                            foreach (var item in itemArray)
-                            {
-                                DeliveryNoteItem deliverynoteitem = new DeliveryNoteItem();
-                                if (item == null)
-                                {
-                                    break;
-                                }
-
-                                var GeneralItem = new Dictionary<string, object>();
-
-                                bool stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "General")
-                                    {
-                                        GeneralItem = item[i];
-                                        stop = true;
-                                    }
-                                }
-                                if (GeneralItem.Count() != 0)
-                                {
-                                    deliverynoteitem.Item_ObjectID = GeneralItem["ObjectID_Item"].ToString();
-                                    deliverynoteitem.Item_ParentObjectID = GeneralItem["Item_ParentObjectID"].ToString();
-                                    deliverynoteitem.Item_UUID = GeneralItem["Item_UUID"].ToString();
-                                    deliverynoteitem.Item_NoteID = GeneralItem["Item_ID"].ToString();
-                                    deliverynoteitem.Item_LineItemID = GeneralItem["Item_LineItemID"].ToString();
-                                    deliverynoteitem.Item_Indicator = GeneralItem["Item_Indicator"].ToString();
-                                    deliverynoteitem.Item_UnitCode = GeneralItem["Item_UnitCode"].ToString();
-                                    deliverynoteitem.Item_UnitCodeText = GeneralItem["Item_UnitCodeText"].ToString();
-                                    deliverynoteitem.Item_Quantity = GeneralItem["Item_Quantity"].ToString();
-                                    deliverynoteitem.Item_CancellationStatusCode = GeneralItem["Item_CancellationStatusCode"].ToString();
-                                    deliverynoteitem.Item_CancellationStatusCodeText = GeneralItem["Item_CancellationStatusCodeText"].ToString();
-                                    deliverynoteitem.Item_ConsistencyStatusCode = GeneralItem["Item_ConsistencyStatusCode"].ToString();
-                                    deliverynoteitem.Item_ConsistencyStatusCodeText = GeneralItem["Item_ConsistencyStatusCodeText"].ToString();
-                                    deliverynoteitem.Item_IdentifiedStockID = GeneralItem["Item_Identified_Stock_ID"].ToString();
-                                    deliverynoteitem.Item_ExpirationDateTime = (DateTime?)(GeneralItem["Item_ExpirationDateTime"]);
-                                }
-
-                                var Quantity = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Quantity")
-                                    {
-                                        Quantity = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Quantity.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemQuantity_ObjectID = Quantity["ObjectID"].ToString();
-                                    deliverynoteitem.ItemQuantity_ParentObjectID = Quantity["ParentObjectID"].ToString();
-                                    deliverynoteitem.ItemQuantity_unitCode = Quantity["UnitCode"].ToString();
-                                    deliverynoteitem.ItemQuantity_unitCodeText = Quantity["UnitCode"].ToString();
-                                    deliverynoteitem.ItemQuantity_Quantity = Quantity["Quantity"].ToString();
-                                }
-
-                                var Reference = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Reference")
-                                    {
-                                        Reference = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Reference.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemReference_ObjectID = Reference["ObjectID"].ToString();
-                                    deliverynoteitem.ItemReference_ParentObjectID = Reference["ParentObjctID"].ToString();
-                                    deliverynoteitem.ItemReference_DocumentRelationshipRoleCode = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
-                                    deliverynoteitem.ItemReference_DocumentRelationshipRoleCodeText = Reference["BusinessTransactionDocumentRelationshipRoleCode"].ToString();
-                                    deliverynoteitem.ItemReference_ID = Reference["ID"].ToString();
-                                    deliverynoteitem.ItemReference_PoID = Reference["PO_ID"].ToString();
-                                    deliverynoteitem.ItemReference_ItemID = Reference["ItemID"].ToString();
-                                    deliverynoteitem.ItemReference_ItemTypeCode = Reference["ItemTypeCode"].ToString();
-                                    deliverynoteitem.ItemReference_ItemTypeCodeText = Reference["ItemTypeCodeText"].ToString();
-                                    deliverynoteitem.ItemReference_TypeCode = Reference["TypeCode"].ToString();
-                                    deliverynoteitem.ItemReference_TypeCodeText = Reference["TypeCodeText"].ToString();
-                                }
-
-                                var Seller = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Seller")
-                                    {
-                                        Seller = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Seller.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemSPName_ObjectID = Seller["ObjectID"].ToString();
-                                    deliverynoteitem.ItemSP_ParentObjectID = Seller["ParentObjectID"].ToString();
-                                    deliverynoteitem.ItemSP_PartyID = Seller["PartyID"].ToString();
-                                    deliverynoteitem.ItemSP_PartyTypeCode = Seller["PartyTypeCode"].ToString();
-                                    deliverynoteitem.ItemSP_PartyTypeCodeText = Seller["PartyTypeCodeText"].ToString();
-                                    deliverynoteitem.ItemSP_UUID = Seller["UUID"].ToString();
-                                    deliverynoteitem.ItemSPName_ObjectID = Seller["Name_ObjectID"].ToString();
-                                    deliverynoteitem.ItemSPName_FirstLineName = Seller["Name_FirstLineName"].ToString();
-                                    deliverynoteitem.ItemSPName_FourthLineName = Seller["Name_FourthLineName"].ToString();
-                                    deliverynoteitem.ItemSPName_SecondLineName = Seller["Name_SecondLineName"].ToString();
-                                    deliverynoteitem.ItemSPName_ThirdLineName = Seller["Name_ThirdLineName"].ToString();
-                                }
-
-                                var Buyer = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Buyer")
-                                    {
-                                        Buyer = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Buyer.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemBP_ObjectID = Buyer["ObjectID"].ToString();
-                                    deliverynoteitem.ItemBP_ParentObjectID = Buyer["ParentObjectID"].ToString();
-                                    deliverynoteitem.ItemBP_PartyID = Buyer["PartyID"].ToString();
-                                    deliverynoteitem.ItemBP_PartyTypeCode = Buyer["PartyTypeCode"].ToString();
-                                    deliverynoteitem.ItemBP_PartyTypeCodeText = Buyer["PartyTypeCodeText"].ToString();
-                                    deliverynoteitem.ItemBP_UUID = Buyer["UUID"].ToString();
-                                    deliverynoteitem.ItemBPName_ObjectID = Buyer["ObjectID_Name"].ToString();
-                                    deliverynoteitem.ItemBPName_FormattedName = Buyer["FormattedName_Name"].ToString();
-                                    deliverynoteitem.ItemBPName_LanguageCode = Buyer["languageCode"].ToString();
-                                    deliverynoteitem.ItemBPName_LanguageCodeText = Buyer["languageCodeText"].ToString();
-                                }
-
-                                var Responsible = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Responsible")
-                                    {
-                                        Responsible = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Responsible.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemRP_ObjectID = Responsible["ObjectID"].ToString();
-                                    deliverynoteitem.ItemRP_ParentObjectID = Responsible["ParentObjectID"].ToString();
-                                    deliverynoteitem.ItemRP_PartyID = Responsible["PartyID"].ToString();
-                                    deliverynoteitem.ItemRP_PartyTypeCode = Responsible["PartyTypeCode"].ToString();
-                                    deliverynoteitem.ItemRP_PartyTypeCodeText = Responsible["PartyTypeCodeText"].ToString();
-                                    deliverynoteitem.ItemRP_UUID = Responsible["UUID"].ToString();
-                                    deliverynoteitem.ItemRPName_ObjectID = Responsible["ObjectID_Name"].ToString();
-                                    deliverynoteitem.ItemRPName_FormattedName = Responsible["FormattedName_Name"].ToString();
-                                }
-
-                                var Text = new Dictionary<string, object>();
-
-                                stop = false;
-                                for (int i = 0; i < item.Count() && !stop; i++)
-                                {
-                                    if (item[i]["Type"] == "Text")
-                                    {
-                                        Text = item[i];
-                                        stop = true;
-                                    }
-                                }
-
-                                if (Text.Count() != 0)
-                                {
-                                    deliverynoteitem.ItemText_Object_ID = Text["ObjectID"].ToString();
-                                    deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
-                                    deliverynoteitem.ItemText_Text = Text["Text"].ToString();
-                                    // deliverynoteitem.ItemText_Text = (string) Text["Text"];
-
-
-
-                                } else {
-                                    // InCase of NULL
-                                    if (deliverynoteitem.ItemText_Text == null
-                                     || deliverynoteitem.ItemText_Text == " "
-                                     || deliverynoteitem.ItemText_Text == "")
-                                    {
-                                        if (itemTextArrayForce.Count >= 1) {
-                                            deliverynoteitem.ItemText_Text = itemTextArrayForce[0];
-                                        } else {
-                                            // Failure to get Data -> fallback call so
-                                            string SaleOrderID = deliverynoteitem.ItemReference_ID;
-
-
-                                            // now call other function to get ItemText -> Customer Information
-                                            string? container = this.getItemText_FromSalesOrder(SaleOrderID);
-
-                                            if (container != null) {
-                                                deliverynoteitem.ItemText_Text = container;
-                                            }
-
-                                        }
-
-
-                                    }
-
-                                }
-
-                                // DeliveryNoteMaterialDetail
-                                foreach (Dictionary<string, object> itemMaterialDetail in materialDataArray)
-                                {
-                                    // itemMaterialDetail contain data necesarry to 
-                                    // construct DeliveryNoteMaterialDetail object
-                                    if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
-                                    {
-                                        DeliveryNoteMaterialDetail materialDetail = new DeliveryNoteMaterialDetail();
-                                        materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
-                                        materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
-                                        materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
-                                        materialDetail.Material_IdentifiedStockID = itemMaterialDetail["ID"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCode = itemMaterialDetail["IdentifiedStockTypeCode"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCodeText = itemMaterialDetail["IdentifiedStockTypeCodeText"].ToString();
-                                        materialDetail.Material_ProductID = itemMaterialDetail["ProductID"].ToString();
-                                        materialDetail.Material_RequirementSpecificationID = itemMaterialDetail["RequirementSpecificationID"].ToString();
-                                        materialDetail.Material_Description = itemMaterialDetail["Description"].ToString();
-
-                                        // Need to be casted into DateTime?
-                                        // from object type
-                                        materialDetail.Material_ExpirationDateTime = (DateTime?)itemMaterialDetail["ExpirationDateTime"];
-                                        materialDetail.Material_IdentifiedStockTypeCode1 = itemMaterialDetail["IdentifiedStockTypeCode1"].ToString();
-                                        materialDetail.Material_IdentifiedStockTypeCode1Text = itemMaterialDetail["IdentifiedStockTypeCode1Text"].ToString();
-
-                                        materialDetail.Material_IdentifiedStockPartyID = itemMaterialDetail["IdentifiedStockPartyID"].ToString();
-                                        materialDetail.MaterialQuantity_ObjectID = itemMaterialDetail["MaterialQuantity_ObjectID"].ToString();
-                                        materialDetail.MaterialQuantity_ParentObjectID = itemMaterialDetail["MaterialQuantity_ParentObjectID"].ToString();
-                                        materialDetail.MaterialQuantity_Quantity = (decimal)itemMaterialDetail["MaterialQuantity_Quantity"];
-
-                                        // Using DbContext from ByDSync class
-                                        // to add new DeliveryNoteMaterialDetail
-                                        // into localDb
-                                        this.taxcontext.DeliveryNoteMaterialDetail.Add(materialDetail);
-                                        Task<int> processTask2 = DataProcessing.processDeliveryNoteItem(taxcontext, materialDetail, deliverynoteitem, ChangeDate);
-                                        processTask2.Wait();
-                                    }
-                                }
-                                taxcontext.DeliveryNoteItem.Add(deliverynoteitem);
-
-                            }
-
-                            taxcontext.DeliveryNote.Add(deliverynote);
-                            Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
-                            processTask.Wait();
-                            incNumber++;
-                        }
+                        skip += top;
                     }
-                    skip += top;
+                    taxcontext.SaveChanges();
                 }
-
-                taxcontext.SaveChanges();
 
                 cntData = incNumber != 0 ? $"{incNumber} note(s) updated." : "Data already in database";
             }
+
             return cntData;
         }
 

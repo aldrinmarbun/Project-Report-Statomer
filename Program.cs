@@ -57,7 +57,7 @@ app.UseRouting();
 
 
 // Configure the HTTP request pipeline.
-if (!app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment())
 {
     // app.UseExceptionHandler("/Error");
     /// BLOCK Prod Error

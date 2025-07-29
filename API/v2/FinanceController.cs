@@ -9,6 +9,7 @@ using TaxIdnProject.Data;
 using TaxIdnProject.InternalService;
 using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
+using PdfSharp.Pdf.IO;
 
 namespace TaxIdnProject.API.v2
 {
@@ -26,8 +27,9 @@ namespace TaxIdnProject.API.v2
 
         }
 
-        public class PatchInvoiceDTO { 
-        
+        public class PatchInvoiceDTO
+        {
+
             public string? InvoiceNumber { get; set; }
 
             public DateTime? ReceiptPODate { get; set; }
@@ -50,7 +52,7 @@ namespace TaxIdnProject.API.v2
 
         public class PostReportFinanceDTO
         {
-            
+
             public bool? IsSyncSap { get; set; }
 
             // Start Date 
@@ -59,29 +61,39 @@ namespace TaxIdnProject.API.v2
             public string? PaymentStatus { get; set; }
             public DateTime? PartialDate { get; set; }
 
-            public bool IsValid { get {
+            public bool IsValid
+            {
+                get
+                {
                     bool result = true;
                     result &= this.IsSyncSap.HasValue;
                     result &= this.StartDate.HasValue;
                     result &= this.EndDate.HasValue;
                     result &= !string.IsNullOrEmpty(this.PaymentStatus);
-                    if (string.Equals(this.PaymentStatus, "Partial")) {
+                    if (string.Equals(this.PaymentStatus, "Partial"))
+                    {
                         result &= this.PartialDate.HasValue;
                     }
                     return result;
-                } }
+                }
+            }
 
-            public bool IsDateValid { get {
+            public bool IsDateValid
+            {
+                get
+                {
                     bool result = true;
                     if (this.StartDate.HasValue && this.EndDate.HasValue)
                     {
                         result &= this.StartDate.Value <= this.EndDate.Value;
                     }
-                    else {
+                    else
+                    {
                         result = false;
                     }
-                    return result; 
-                } }
+                    return result;
+                }
+            }
 
         }
 
@@ -110,7 +122,8 @@ namespace TaxIdnProject.API.v2
         [HttpGet("deliverynotes")]
         public IActionResult GetDeliveryNotesByInterval(
                             [FromQuery] string startDate = "0000-01-01",
-                            [FromQuery] string endDate = "9999-12-31") {
+                            [FromQuery] string endDate = "9999-12-31")
+        {
 
             DateTime startDateTime = DateTime.MinValue;
             DateTime endDateTime = DateTime.MaxValue;
@@ -139,10 +152,10 @@ namespace TaxIdnProject.API.v2
 
 
             List<F_DeliveryNote> lFDeliveryNotes = this._context.F_DeliveryNoteContext
-                                    .Where<F_DeliveryNote>(fdn => fdn.DeliveryDate >= startDateTime  
+                                    .Where<F_DeliveryNote>(fdn => fdn.DeliveryDate >= startDateTime
                                                                && fdn.DeliveryDate < endDateTime)
                                     .ToList()
-                                    .Where<F_DeliveryNote>(fdn => string.Equals(fdn.CancellationStatusText, "Not Canceled") 
+                                    .Where<F_DeliveryNote>(fdn => string.Equals(fdn.CancellationStatusText, "Not Canceled")
                                                                && string.Equals(fdn.ReleaseStatusText, "Released"))
                                     .ToList();
 
@@ -154,7 +167,8 @@ namespace TaxIdnProject.API.v2
 
 
         [HttpPatch("deliverynotes")]
-        public IActionResult PatchDeliveryNotes([FromBody] List<PatchDeliveryNoteDTO> updateFDeliveryNotes) {
+        public IActionResult PatchDeliveryNotes([FromBody] List<PatchDeliveryNoteDTO> updateFDeliveryNotes)
+        {
 
 
             Console.WriteLine($"[{updateFDeliveryNotes[0].DeliveryNoteID}] {updateFDeliveryNotes[0].ReceivedDate.ToString()} - {updateFDeliveryNotes[0].Remark.ToString()}");
@@ -162,17 +176,19 @@ namespace TaxIdnProject.API.v2
 
             List<(int statusCode, string deliveryNoteID)> lUpdateResults = new List<(int statusCode, string deliveryNoteID)>();
 
-            lock (this._lockService) {
+            lock (this._lockService)
+            {
 
-                foreach (PatchDeliveryNoteDTO patchDeliveryNoteValue in updateFDeliveryNotes) {
-                    (int statusCode, string deliveryNoteID) vResult = 
-                        LocalSyncFinance.PatchUpdateFDeliveryNote(this._context, 
-                            (deliveryNoteID : patchDeliveryNoteValue.DeliveryNoteID, 
-                             receivedDate   : patchDeliveryNoteValue.ReceivedDate,
-                             remark         : patchDeliveryNoteValue.Remark));
+                foreach (PatchDeliveryNoteDTO patchDeliveryNoteValue in updateFDeliveryNotes)
+                {
+                    (int statusCode, string deliveryNoteID) vResult =
+                        LocalSyncFinance.PatchUpdateFDeliveryNote(this._context,
+                            (deliveryNoteID: patchDeliveryNoteValue.DeliveryNoteID,
+                             receivedDate: patchDeliveryNoteValue.ReceivedDate,
+                             remark: patchDeliveryNoteValue.Remark));
                     lUpdateResults.Add(vResult);
                 }
-            
+
             }
 
             //Console.WriteLine($"[{lUpdateResults[0].statusCode}] {lUpdateResults[0].deliveryNoteID}");
@@ -194,16 +210,17 @@ namespace TaxIdnProject.API.v2
             }
             else if (lStatusCodes.Count == 1)
             {
-                return StatusCode(lStatusCodes[0]);               
+                return StatusCode(lStatusCodes[0]);
             }
-            else {
-                return StatusCode(207, new { message = "Some value failed to be updated."});
+            else
+            {
+                return StatusCode(207, new { message = "Some value failed to be updated." });
             }
         }
 
 
         /// Invoiceess
-        
+
         /// <summary>
         ///  This one for invoice will return a GetFInvoiceViewDTO
         /// </summary>
@@ -293,7 +310,7 @@ namespace TaxIdnProject.API.v2
                                     .Select<F_CustInvoice, string>(f => f.InvoiceNumber)
                                     .ToList();
 
-            return Ok(lInvoicesID); 
+            return Ok(lInvoicesID);
         }
 
         [HttpPatch("invoices")]
@@ -346,16 +363,19 @@ namespace TaxIdnProject.API.v2
         }
 
         [HttpPost("exportfinancereport")]
-        public IActionResult PostFinanceReportExport([FromBody] PostReportFinanceDTO exportRequest) {
+        public IActionResult PostFinanceReportExport([FromBody] PostReportFinanceDTO exportRequest)
+        {
 
             // Safely add One day incase it overflow to year 10000
-            Func<DateTime, DateTime> FSafeAddOneDay = (vDate) => {
+            Func<DateTime, DateTime> FSafeAddOneDay = (vDate) =>
+            {
                 return (vDate < DateTime.MaxValue.Date)
                     ? vDate.AddDays(1).Date
                     : vDate.Date;
             };
 
-            Func<Task<byte[]>, byte[]> FWaitingTaskBytes = (vTask) => {
+            Func<Task<byte[]>, byte[]> FWaitingTaskBytes = (vTask) =>
+            {
                 vTask.Wait();
                 return vTask.Result;
             };
@@ -364,7 +384,7 @@ namespace TaxIdnProject.API.v2
             byte[] fileReuslt = new byte[] { 1, 2, 3, 4 };
             string fileName = "ErrorIfReturned";
             string fileExt = ".xlsx";
-            
+
 
             // In case error
             // Try-catch it for Exception
@@ -404,7 +424,8 @@ namespace TaxIdnProject.API.v2
 
                     // Check if sync needed to be done
                     // And check if its an Online Function
-                    if (exportRequest.IsSyncSap ?? false) {
+                    if (exportRequest.IsSyncSap ?? false)
+                    {
                         // Just run the sync since it requested by user
                         LocalSyncFinance.SyncInvoiceReceiptNumber(context: this._context,
                                 lockSevice: this._lockService,
@@ -427,11 +448,12 @@ namespace TaxIdnProject.API.v2
                     //byte[] reportBytes = new byte[0];
                     byte[] reportBytes = FWaitingTaskBytes(
                         SSRSDownloader.GenerateSSRSReportV2(
-                            reportPath: financeReportURL, 
-                            parameters: reportParam, 
+                            reportPath: financeReportURL,
+                            parameters: reportParam,
                             exportType: "EXCELOPENXML"));
 
-                    if (reportBytes.Length > 0) {
+                    if (reportBytes.Length > 0)
+                    {
                         fileName = $"Finance Report{starDate.ToString("MMM_dd_yyyy")} - {endDate.ToString("MMM_dd_yyyy")}";
                     }
 
@@ -449,13 +471,17 @@ namespace TaxIdnProject.API.v2
                     // for the date and obj in general 
                     // but for shorthand if any of the above false
                     // its a bad request
-                    return BadRequest(new { isRequestValid = exportRequest.IsValid ,
-                                            isDateValid = exportRequest.IsDateValid, 
-                                            obj = exportRequest });
+                    return BadRequest(new
+                    {
+                        isRequestValid = exportRequest.IsValid,
+                        isDateValid = exportRequest.IsDateValid,
+                        obj = exportRequest
+                    });
                 }
-                
+
             }
-            catch (Exception e) {
+            catch (Exception e)
+            {
                 return BadRequest(new { isRequestValid = false, isDateValid = exportRequest.IsDateValid, obj = exportRequest, err = e.Message });
             }
 
@@ -476,17 +502,18 @@ namespace TaxIdnProject.API.v2
 
                 foreach (PatchOutwardDTO item in updateOutwardItems)
                 {
-                        try {
-                            OutwardBankItem exist = _context.OutwardBankItemContext.SingleOrDefault(a => a.ID == item.ID && a.OutwardTransferID == item.OutwardBankID);
-                            exist.Description = item.Description;
-                            _context.Update(exist);
-                            _context.SaveChanges();
-                            lUpdateResults.Add((200, item.ID.ToString()));
-                        }
-                        catch (Exception e)
-                        {
-                            lUpdateResults.Add((400, item.ID.ToString()));
-                        }
+                    try
+                    {
+                        OutwardBankItem exist = _context.OutwardBankItemContext.SingleOrDefault(a => a.ID == item.ID && a.OutwardTransferID == item.OutwardBankID);
+                        exist.Description = item.Description;
+                        _context.Update(exist);
+                        _context.SaveChanges();
+                        lUpdateResults.Add((200, item.ID.ToString()));
+                    }
+                    catch (Exception e)
+                    {
+                        lUpdateResults.Add((400, item.ID.ToString()));
+                    }
                 }
             }
 
@@ -512,9 +539,88 @@ namespace TaxIdnProject.API.v2
                 return StatusCode(lStatusCodes[0]);
             }
             else
-            {
+            { 
                 return StatusCode(207, new { message = "Some value failed to be updated." });
             }
+        }
+
+        // Outward Bank
+        [HttpPost("exportmassoutwardbank")]
+        public IActionResult PostMassOutwardExport([FromBody] List<string> outwardList)
+        {
+
+            Func<string, byte[]> generateOutwardPDF = (outwardid) =>
+            {
+                string url = ReportURI.ReportUriDictionary["OutwardBank"];
+                Dictionary<string, object> param = new Dictionary<string, object>();
+
+                // Test param
+                param["OutwardTransferID"] = outwardid;
+                Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
+                pdfBytesTask.Wait();
+                byte[] pdfBytes = pdfBytesTask.Result;
+                if (pdfBytes == null || (pdfBytes == null ? true : pdfBytes.Length == 0))
+                {
+                    throw new Exception(message: $"Invalid Outward ID detected: {outwardid}");
+                }
+                return pdfBytes;
+            };
+            Func<List<byte[]>, byte[]> mergePdfs = (pdfList) =>
+            {
+
+                List<PdfSharp.Pdf.PdfDocument> lstDocuments = new List<PdfSharp.Pdf.PdfDocument>();
+                foreach (var pdf in pdfList)
+                {
+                    lstDocuments.Add(PdfReader.Open(new MemoryStream(pdf), PdfDocumentOpenMode.Import));
+                }
+
+                using (PdfSharp.Pdf.PdfDocument outPdf = new PdfSharp.Pdf.PdfDocument())
+                {
+                    for (int i = 1; i <= lstDocuments.Count; i++)
+                    {
+                        foreach (PdfSharp.Pdf.PdfPage page in lstDocuments[i - 1].Pages)
+                        {
+                            outPdf.AddPage(page);
+                        }
+                    }
+
+                    MemoryStream stream = new MemoryStream();
+                    outPdf.Save(stream, false);
+                    byte[] bytes = stream.ToArray();
+                    if (bytes == null || (bytes == null ? true : bytes.Length == 0))
+                    {
+                        throw new Exception(message: $"Failure in mergeing Pdf(s)");
+                    }
+                    return bytes;
+                }
+
+            };
+
+
+            try
+            {
+                List<byte[]> pdfsList = new List<byte[]>();
+                foreach (string outwardId in outwardList)
+                {
+                    pdfsList.Add(generateOutwardPDF(outwardId));
+                }
+
+                byte[] mergedPdf = mergePdfs(pdfsList);
+
+                string fileName = "BulkOutwardReport";
+                string fileExt = ".pdf";
+
+                this.Response.Headers.Add("X-Report-FileName", string.Format("{0}{1}", fileName, fileExt));
+                return File(mergedPdf,
+                            "application/pdf",
+                            string.Format("{0}{1}", fileName, fileExt)
+                );
+            }
+            catch (Exception e)
+            {
+                return BadRequest(new { message=e.Message, OutwardIds=outwardList.Count < 1 ? "No Id Received" : string.Join(',', outwardList)});
+            }
+
         }
     }
 }
