@@ -47,7 +47,7 @@ namespace Report.Data {
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
-        // SVR-SAP02\STMSERVER2022; for prod connection string
+        // SVR-SAP02\STMSERVER2022; for prod connection string Report.Data_V2
 
         public static async Task<int> processCustMaster(ReportContext context, bool overwriteAll = false) {
 			// Slim down - CustMaster
@@ -3577,6 +3577,7 @@ namespace Report.Data {
 				// Add
 				procDelivNote = new P_DeliveryNote();
 				procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
+				procDelivNote.CreationDateTime = rawDeliveryNote.CreationDateTime;
 
 				procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
                 procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
@@ -3614,8 +3615,9 @@ namespace Report.Data {
                     //
                     if (procDelivNote != null) { 
 						procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
+                        procDelivNote.CreationDateTime = rawDeliveryNote.CreationDateTime;
 
-						procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
+                        procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
 						procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
 						procDelivNote.BillToAddress_SecondLine = rawDeliveryNote.BPPostalAddress_StreetSuffixName;
 						procDelivNote.BillToAddress_ThirdLine = rawDeliveryNote.BPPostalAddress_CountryCodeText;

@@ -48,7 +48,7 @@
 </style>
 
 <script>
-    function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName) {
+    function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName,pengemudi) {
         document.getElementById('DeliveryNoteText').textContent = DeliveryNoteID;
         document.getElementById('DeliveryNoteValue').value = DeliveryNoteID;
         document.getElementById('BillToAddress').textContent = BTA;
@@ -59,6 +59,34 @@
         document.getElementById('ArrivalPeriod').textContent = AP;
         document.getElementById('BillToName').textContent = BPName;
         document.getElementById('ShipToName').textContent = STLName;
+        document.getElementById('Pengemudi').textContent = pengemudi;
+
+        fetch(`/ReportDeliveryNote?handler=DeliveryNoteItem&id=${DeliveryNoteID}`)
+            .then(response => response.json())
+            .then(data => {
+                const tableBody = document.getElementById('modalDelivNoteTableBody');
+                tableBody.innerHTML = ''; // Clear previous contents
+                console.log(data);
+                data.forEach((item) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                                <td class="DeliveryNoteID_V" style="text-align: center;">${item.deliveryNoteID}</td>
+                                <td style="text-align: center;">${item.description || ' '}</td>
+                                <td style="text-align: center;">${item.identifiedStockID || ' '}</td>
+                                <td style="text-align: center;">${item.quantitySak || ' '}</td>
+                                <td style="text-align: center;">${item.quantityKg || ' '}</td>
+                                <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.itemNote}"></td>
+                                <input class="ID_V" type="hidden" value="${item.id}">
+                    `;
+
+                    tableBody.appendChild(row);
+                });
+
+                $('#EditModal').modal('show'); // Show the modal
+            })
+            .catch(err => {
+                console.error("Error fetching outward bank items:", err);
+            });
     }
 </script>
 
@@ -131,7 +159,7 @@
 
 <form asp-page-handler="ViewData" method="get">
     <div class="modal fade" id="EditModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
+        <div class="modal-dialog modal-dialog-centered modal-xl">
             <div class="modal-content">
                 <div class="modal-header">
                     <h1 class="modal-title fs-5" id="exampleModalLabel">Detail Delivery Note</h1>
@@ -196,10 +224,34 @@
                             <td>:</td>
                             <td><span id="ArrivalPeriod" style="margin-left: 1rem;"></span></td>
                         </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Pengemudi</label></td>
+                            <td>:</td>
+                            <td><input id="Pengemudi" style="margin-left: 1rem; width: 20rem;"></input></td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="modal-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th style="text-align: center;">Delivery Note ID</th>
+                                <th style="text-align: center;">Description</th>
+                                <th style="text-align: center;">IdentificationStock ID</th>
+                                <th style="text-align: center;">Quantity Sak</th>
+                                <th style="text-align: center;">Quantity Kg</th>
+                                <th style="text-align: center;">Item Note</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalDelivNoteTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
                     </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-info" id="SaveDeliveryNote">Save changes</button>
                     <button type="button" class="btn btn-primary" onclick="redirectToNewTab()">Preview</button>
                 </div>
             </div>
@@ -291,7 +343,8 @@
                         '@(P_DelNote.ShippingPeriod?.ToString("dd-MM-yyyy") ?? "")',
                         '@(P_DelNote.ArrivalPeriod?.ToString("dd-MM-yyyy") ?? "")',
                         '@P_DelNote.BillToName',
-                        '@P_DelNote.ShipToName')">
+                        '@P_DelNote.ShipToName',
+                        '@P_DelNote.PengemudiName')">
                                Action
                             </button>
                         </td>
@@ -302,5 +355,9 @@
         </table>
     }
 </body>
+
+@section Scripts {
+    <script src="~/js/MarketingModule/DeliveryNoteScript.js"></script>
+}
 
 

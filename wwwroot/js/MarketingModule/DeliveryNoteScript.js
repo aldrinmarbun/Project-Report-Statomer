@@ -1,0 +1,84 @@
+class DeliveryNoteItem {
+    constructor(ID, DeliveryNoteID, Note) {
+        this.ID = ID;
+        this.DeliveryNoteID = DeliveryNoteID;
+        this.Description = Note;
+    }
+}
+
+class DeliveryNote {
+    constructor(DeliveryNoteID, Driver) {
+        this.DeliveryNoteID = DeliveryNoteID;
+        this.Driver = Driver;
+    }
+}
+
+//Listen for button ID = SaveDeliveryNote
+document
+    .getElementById("SaveDeliveryNote")
+    .addEventListener("click", (event) => {
+        saveOutwardItem(event);
+        savePengemudi(event);
+        console.log("Edit Save Pengemudi");
+    });
+
+//Update function for Outward -> from #modalDelivNoteTableBody
+function saveOutwardItem(event) {
+    let listItem = [];
+    $("#modalDelivNoteTableBody")
+        .find("tr")
+        .each(function (index, DN_ItemRow) {
+            let itemID = $(DN_ItemRow).find(".DeliveryNoteID_V").text().trim();
+            let itemDesc = $(DN_ItemRow)
+                .find("td.DescriptionCol")
+                .find("input")
+                .val();
+            let ID = $(DN_ItemRow).find(".ID_V").val();
+
+            let DN_Item = new DeliveryNoteItem(ID, itemID, itemDesc);
+            listItem.push(DN_Item);
+        });
+
+    //Temporary Solution -> needs to be maintain
+    //console.log("/api/v2/DeliveryNoteUpdate/");
+    fPatchData("/api/v2/deliverynote/DeliveryNoteUpdate/", listItem);
+}
+
+function savePengemudi(event) {
+    
+    let Driver = document.getElementById("Pengemudi").value;
+    let DeliveryNoteID = document.getElementById("DeliveryNoteValue").value;
+    let UpdateData = new DeliveryNote(DeliveryNoteID, Driver);
+    fPatchData("/api/v2/deliverynote/PengemudiUpdate/", UpdateData)
+}
+
+//General patch data function
+const fPatchData = (uPatchUrl, vUpdatedData) => {
+    try {
+        if (vUpdatedData.length == 0) {
+            alert(`No data need to be updated.`);
+        } else {
+            try {
+                fetch(uPatchUrl, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify(vUpdatedData),
+                }).then((response) => {
+                    if (response.status == 200) {
+                        alert("Data is updated");
+                    } else if (response.status == 207) {
+                        alert("Some data is NOT updated");
+                    } else {
+                        alert(`[${response.status}] Problem in updating data`);
+                    }
+                });
+            } catch (error) {
+                alert(`Error occured : ${error}`);
+            }
+        }
+    } catch (error) {
+        alert(`Error occured : ${error}`);
+    }
+};

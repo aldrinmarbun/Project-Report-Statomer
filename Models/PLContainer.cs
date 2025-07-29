@@ -505,7 +505,8 @@ namespace Report.Models
         [Required]
         [StringLength(8)]
         public string DeliverNoteID { get; set; } // Required with max length 8
-        
+        public DateTime? CreationDateTime {  get; set; }
+
         [Column(TypeName = "nvarchar(128)")]
         public string BillToName { get; set; } 
         public string? BillToAddress_FirstLine { get; set; } // NVARCHAR(MAX)
@@ -546,6 +547,8 @@ namespace Report.Models
 
         [Column(TypeName = "int")]
         public int? fgPrint { get; set; }
+
+        public string? PengemudiName {  get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
         public DateTime? CurrTime { get; set; } // Default GETDATE()

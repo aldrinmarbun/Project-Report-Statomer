@@ -5,11 +5,11 @@
     ViewData["Title"] = "Customer Master - Update Signature";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+            alert("@TempData["WarningMessage"]");
         }
         window.onunload = function () {
             window.location.reload();
@@ -42,9 +42,7 @@
     </script>
 } *@
 <h3>Signature Update</h3>
-<p>
-    <label>     </label> @HttpContext.Session.GetString("_cntData")
-</p>
+
 
 
 

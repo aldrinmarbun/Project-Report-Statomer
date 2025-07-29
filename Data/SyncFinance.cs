@@ -89,8 +89,17 @@ namespace TaxIdnProject.Data
 
                     foreach (JObject outwardBankEntry in resultsArray)
                     {
-                        (OutwardBank, List<OutwardBankItem>) newData = OutwardBankParse(context, outwardBankEntry);
-                        parsedBankData.Add(newData);
+                        string LifeCycleStatus = outwardBankEntry.Value<string?>("LifeCycleStatusCode") ?? "";
+                        string PaymentExecutionStatus = outwardBankEntry.Value<string?>("PaymentExecutionStatusCode") ?? "";
+                        if(LifeCycleStatus == "4" || PaymentExecutionStatus == "10" || PaymentExecutionStatus == "7")
+                        {
+                            continue;
+                        }
+                        else
+                        {
+                            (OutwardBank, List<OutwardBankItem>) newData = OutwardBankParse(context, outwardBankEntry);
+                            parsedBankData.Add(newData);
+                        }
                     }
 
                     //// DEBUG
