@@ -59,7 +59,7 @@
         document.getElementById('ArrivalPeriod').textContent = AP;
         document.getElementById('BillToName').textContent = BPName;
         document.getElementById('ShipToName').textContent = STLName;
-        document.getElementById('Pengemudi').textContent = pengemudi;
+        document.getElementById('Pengemudi').value = pengemudi;
 
         fetch(`/ReportDeliveryNote?handler=DeliveryNoteItem&id=${DeliveryNoteID}`)
             .then(response => response.json())
