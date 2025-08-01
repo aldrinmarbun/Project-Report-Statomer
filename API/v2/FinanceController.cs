@@ -120,7 +120,7 @@ namespace TaxIdnProject.API.v2
         }
 
         [HttpGet("deliverynotes")]
-        public IActionResult GetDeliveryNotesByInterval(
+        public async Task<IActionResult> GetDeliveryNotesByInterval(
                             [FromQuery] string startDate = "0000-01-01",
                             [FromQuery] string endDate = "9999-12-31")
         {
@@ -145,6 +145,11 @@ namespace TaxIdnProject.API.v2
             {
                 endDateTime = endDateTime.AddDays(1);
             }
+
+            // Random delay
+            // ⚠ Blocking delay - use only if you're OK with blocking the thread
+            int delay = Random.Shared.Next(1000, 2001); // 1000–2000 ms
+            await Task.Delay(delay);
 
             // Calling Sync
             //SyncDeliveryNotesToFinanceDeliveryNotes

@@ -49,25 +49,27 @@
 
 <script>
     function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName,pengemudi) {
-        document.getElementById('DeliveryNoteText').textContent = DeliveryNoteID;
-        document.getElementById('DeliveryNoteValue').value = DeliveryNoteID;
-        document.getElementById('BillToAddress').textContent = BTA;
-        document.getElementById('ShipToAddress').textContent = STA;
-        document.getElementById('PickUpOrderNo').textContent = SO;
-        document.getElementById('PurchaseOrderNo').textContent = PO;
-        document.getElementById('ShippingPeriod').textContent = SP;
-        document.getElementById('ArrivalPeriod').textContent = AP;
-        document.getElementById('BillToName').textContent = BPName;
-        document.getElementById('ShipToName').textContent = STLName;
-        document.getElementById('Pengemudi').value = pengemudi;
-
         fetch(`/ReportDeliveryNote?handler=DeliveryNoteItem&id=${DeliveryNoteID}`)
             .then(response => response.json())
             .then(data => {
                 const tableBody = document.getElementById('modalDelivNoteTableBody');
                 tableBody.innerHTML = ''; // Clear previous contents
-                console.log(data);
-                data.forEach((item) => {
+                let HeaderData = data.header[0];
+                HeaderData.shippingPeriod = new Intl.DateTimeFormat("en-ca", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(HeaderData.shippingPeriod))
+                HeaderData.arrivalPeriod = new Intl.DateTimeFormat("en-ca", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(HeaderData.arrivalPeriod))
+                let ItemData = data.item;
+                document.getElementById('DeliveryNoteText').textContent = HeaderData.deliverNoteID;
+                document.getElementById('DeliveryNoteValue').value = HeaderData.deliverNoteID;
+                document.getElementById('BillToAddress').textContent = HeaderData.billToAddress_FirstLine;
+                document.getElementById('ShipToAddress').textContent = HeaderData.shipToAddress_FirstLine;
+                document.getElementById('PickUpOrderNo').textContent = HeaderData.pickupOrderNo;
+                document.getElementById('PurchaseOrderNo').textContent = HeaderData.purchaseOrderNo;
+                document.getElementById('ShippingPeriod').textContent = HeaderData.shippingPeriod;
+                document.getElementById('ArrivalPeriod').textContent = HeaderData.arrivalPeriod;
+                document.getElementById('BillToName').textContent = HeaderData.billToName;
+                document.getElementById('ShipToName').textContent = HeaderData.shipToName;
+                document.getElementById('Pengemudi').value = HeaderData.pengemudiName;
+                ItemData.forEach((item) => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
                                 <td class="DeliveryNoteID_V" style="text-align: center;">${item.deliveryNoteID}</td>
@@ -75,7 +77,7 @@
                                 <td style="text-align: center;">${item.identifiedStockID || ' '}</td>
                                 <td style="text-align: center;">${item.quantitySak || ' '}</td>
                                 <td style="text-align: center;">${item.quantityKg || ' '}</td>
-                                <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.itemNote}"></td>
+                                <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.itemNote || ' '}"></td>
                                 <input class="ID_V" type="hidden" value="${item.id}">
                     `;
 

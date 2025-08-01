@@ -43,7 +43,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -252,17 +252,25 @@ namespace Report.Data {
         {
             ReportContext _context = context;
 
-			Signature newSig = new Signature();
+			bool isExist = _context.Signature.Any(a => a.Signature_Type.Contains(sigtype));
 
-			newSig.Name_Signature = sig;
-			newSig.Signature_Type = sigtype;
+			if (isExist == false)
+			{
+                Signature newSig = new Signature();
 
-            _context.Add<Signature>(newSig);
+                newSig.Name_Signature = sig;
+                newSig.Signature_Type = sigtype;
 
-            _context.SaveChanges();
+                _context.Add<Signature>(newSig);
 
-            return "Data has been added";
+                _context.SaveChanges();
 
+                return "Data has been added";
+            }
+			else
+			{
+				return "This type already exist";
+            }
         }
 
         public string InsertBank(ReportContext context, string paycode, string payname, string currcode, string bank, string norek, string namarek, string bankbranch, string bankaddr, string fgnotes)

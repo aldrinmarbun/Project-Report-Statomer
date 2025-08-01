@@ -117,8 +117,9 @@ namespace Report.Pages.ReportDeliveryNote
 
         public JsonResult OnGetDeliveryNoteItem(string id)
         {
+            var header = _context.P_DeliveryNoteContext.Where(a => a.DeliverNoteID == id).ToList();
             var item = _context.P_DeliveryNoteItemContext.Where(x => x.DeliveryNoteID == id).ToList();
-            return new JsonResult(item);
+            return new JsonResult(new { header,item });
         }
 
         public ActionResult OnPostData(DateTime FromDate,DateTime ToDate, string namaCustomer)

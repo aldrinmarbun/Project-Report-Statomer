@@ -444,7 +444,7 @@
             foreach (var CurrentInvoice in Model.P_CustInvoice)
             {
                 var RawInvoice = Model._GetContext.CustInvoice.SingleOrDefault(a => a.InvID == CurrentInvoice.InvoiceID);
-                var getSig = Model._GetContext.Signature.SingleOrDefault(a => a.Signature_Type == "Invoice") ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder",Signature_Type = "Null Place Holder" };
+                //var getSig = Model._GetContext.Signature.SingleOrDefault(a => a.Signature_Type == "Invoice") ?? new Models.Signature { id = 999, Name_Signature = "PlaceHolder",Signature_Type = "Null Place Holder" };
                 var remit = Model._GetContext.PayTypeContext.SingleOrDefault(a => a.PayCode == CurrentInvoice.Remit) ?? null;
                 var dateinvoice = CurrentInvoice.InvoiceDate;
                 var p_dateinvoice = dateinvoice.Value.ToString("MM-dd-yyyy");

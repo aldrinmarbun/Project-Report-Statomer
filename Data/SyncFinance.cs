@@ -180,7 +180,7 @@ namespace TaxIdnProject.Data
             NewBankData.PayerBankAccountNumber = HouseBankAccount.Value<string?>("BankAccountID") ?? default;
 
             JArray Item = BankData.Value<JArray>("Item");
-            //For Suuplier Invoice Reference
+            //For Suplier Invoice Reference
             if (Item.Count > 0)
             {
                 int i = 1;
@@ -197,7 +197,7 @@ namespace TaxIdnProject.Data
 
                         //Get Supplier Invoice ID
                         NewBankItem.SINumber = data.Value<string>("ID2") ?? "";
-                        NewBankItem.Amount = (data.Value<decimal?>("NetAmount") ?? default) * -1;
+                        NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
 
                         (DateTime?, string?, string?, string?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
 
@@ -292,16 +292,17 @@ namespace TaxIdnProject.Data
                         NewBankItem.DocDate = data.Value<DateTime?>("OriginalDocumentDate") ?? DateTime.MinValue;
                         //Get Doc Description
                         NewBankItem.Description = data.Value<string?>("ID") ?? default;
-                        if(DocumentNumber1 == "4")
+                        //Minus Only for Other Receivable
+                        if (DocumentNumber1 == "3")
                         {
                             NewBankItem.Amount = (data.Value<decimal?>("NetAmount") ?? default) * -1;
+                            NewBankItem.DocType = "Receivable";
                         }
                         else
                         {
                             NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
+                            NewBankItem.DocType = "Payable";
                         }
-                        
-                        NewBankItem.DocType = "Payable";
 
                         //Add Json data for Journal Entry ID and for Reference Type
                         JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
@@ -320,35 +321,48 @@ namespace TaxIdnProject.Data
             {
                 JToken AccountingDocument = BankData.Value<JToken>("AccountingDocument");
                 JArray AccountingDocumentItem = AccountingDocument.Value<JArray>("AccountingDocumentItem");
-                foreach (JToken data in AccountingDocumentItem)
+                if (AccountingDocumentItem != null)
                 {
-
-                    NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
-                    NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
-                    NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
-                    NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
-                    NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
-                    NewBankItem.Description = data.Value<string>("Note") ?? "";
-                    NewBankItem.DocType = "GL Account";
-
-                    string SubledgerAccountTypeCode = data.Value<string>("SubledgerAccountTypeCode");
-                    //Get Only Cost Center Sub Ledger
-                    if (SubledgerAccountTypeCode.Equals("09"))
+                    foreach (JToken data in AccountingDocumentItem)
                     {
-                        JToken OverHeadCostItem = data.Value<JToken>("OverheadCostLedgerAccountItem") ?? default;
-                        string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
-                        NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
+                        NewBankItem.GLAccountNumber = data.Value<string>("ChartOfAccountsItemCode") ?? "";
+                        NewBankItem.GLAccountDescription = data.Value<string>("ChartOfAccountsItemCodeText") ?? "";
+                        if(NewBankItem.GLAccountDescription.Contains("Bank") || NewBankItem.GLAccountDescription.Contains("Petty"))
+                        {
+                            continue;
+                        }
+                        NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
+                        
+                        NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
+                        NewBankItem.Description = data.Value<string>("Note") ?? "";
+                        NewBankItem.DocType = "GL Account";
+
+                        string SubledgerAccountTypeCode = data.Value<string>("SubledgerAccountTypeCode");
+                        //Get Only Cost Center Sub Ledger
+                        if (SubledgerAccountTypeCode.Equals("09"))
+                        {
+                            JToken OverHeadCostItem = data.Value<JToken>("OverheadCostLedgerAccountItem") ?? default;
+                            string? CostCenterUUID = OverHeadCostItem.Value<string>("CostCentreUUID") ?? "";
+                            NewBankItem.CostCenterNumber = getCostCenterID(CostCenterUUID, context);
+                        }
+
+                        //Add Json data for Journal Entry ID and for Reference Type
+                        JToken AccountingDocument_Jt = BankData.Value<JToken>("AccountingDocument");
+                        string? JournalEntryID = AccountingDocument_Jt.Value<string?>("ID") ?? "";
+                        NewBankItem.JsonData = new JObject { { "JournalEntryID", JournalEntryID }, { "ReferenceType", "GLAccount" } }.ToString(Newtonsoft.Json.Formatting.None);
+
+                        listItem.Add(NewBankItem);
+
+                        NewBankItem = new OutwardBankItem();
                     }
-
-                    //Add Json data for Journal Entry ID and for Reference Type
-                    JToken AccountingDocument_Jt = BankData.Value<JToken>("AccountingDocument");
-                    string? JournalEntryID = AccountingDocument_Jt.Value<string?>("ID") ?? "";
-                    NewBankItem.JsonData = new JObject { { "JournalEntryID", JournalEntryID }, { "ReferenceType", "GLAccount" } }.ToString(Newtonsoft.Json.Formatting.None);
-
-                    listItem.Add(NewBankItem);
-
-                    NewBankItem = new OutwardBankItem();
                 }
+                else //If Status = In Approval and Item Reference = GL Account
+                {
+                    NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                    NewBankItem.DocType = "GL Account";
+                }
+                
                 
             }
 
