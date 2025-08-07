@@ -741,19 +741,56 @@ const fGetUpdatedInvoice = (nTableBody) => {
     ======================================================
 */ 
 
+let previousFilter = {
+    DeliveryNo : null,
+    InvoiceNo : null,
+    CustName : null
+}
+
+
 $("#submitFilter").on('click', function(event) {
     let vDeliveryNo = fSanitizeUserInput($('#deliveryNoFilter').val());
     let vInvoiceNo = fSanitizeUserInput($('#invoiceNoFilter').val());
     let vCustName  = fSanitizeUserInput($('#custNameFilter').val()); 
 
     
-    currFilterMetaData.invoiceNo = vInvoiceNo;
-    currFilterMetaData.custName = vCustName;
-    //console.log(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
-    fFilterTable(currTableMetadata.letterType, vDeliveryNo.toUpperCase(), vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+    let currFilter = {
+        DeliveryNo : vDeliveryNo,
+        InvoiceNo : vInvoiceNo,
+        CustName : vCustName
+    }
+
+
+    if  (!fIsObjectEquals(currFilter, previousFilter)) {
+        currFilterMetaData.invoiceNo = vInvoiceNo;
+        currFilterMetaData.custName = vCustName;
+        currFilterMetaData.deliveryNo = vDeliveryNo;
+
+        previousFilter = currFilter;
+        //console.log(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+        fFilterTable(currTableMetadata.letterType, vDeliveryNo.toUpperCase(), vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
+
+    } else {
+        if (Object.keys(currFilter).every(k => currFilter[k] == null 
+                                            || currFilter[k] == '' 
+                                            || currFilter[k] == undefined)) {
+        
+        $("#submitClearFilter").click();                                            
+        }
+
+    }
+
 });
 
 $("#submitClearFilter").on('click', function(event){
+
+
+    previousFilter = {
+        DeliveryNo : null,
+        InvoiceNo : null,
+        CustName : null
+    }
+
 
     $('#deliveryNoFilter').val("");
     $('#invoiceNoFilter').val("");
@@ -761,7 +798,8 @@ $("#submitClearFilter").on('click', function(event){
 
     currFilterMetaData = {
         invoiceNo:  "",
-        custName:   ""
+        custName:   "",
+        deliveryNo: ""
     }
 
     fClearFilter();
@@ -834,6 +872,20 @@ const fClearFilter  = ()  =>  {
         General Helper function
     ======================================================
 */  
+
+const fIsObjectEquals = (obja, objb) => {
+
+    let aKeys = Object.keys(obja);
+    let bKeys = Object.keys(objb);
+
+    if (bKeys.length != aKeys.length) {
+        return false;
+    } else {
+        return keys1.every(k => obja[k] == objb[k]);
+        
+    }
+    
+} 
 
 // Try sanitize the uset input
 // Only allow a-z A-Z 0-9 _.- 
@@ -951,7 +1003,8 @@ const fResetPage = () => {
 
     currFilterMetaData = {
         invoiceNo:  "",
-        custName:   ""
+        custName:   "",
+        deliveryNo: ""
     }
     // Hide the table
     fHideElement(nInvoiceTable);
