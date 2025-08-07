@@ -29,6 +29,7 @@ namespace TaxIdnProject.API.v2
         {
             public string? DeliveryNoteID { get; set; }
             public string? Driver { get; set; }
+            public string? ContainerNo { get; set; }
         }
 
         // Set DB Context
@@ -94,21 +95,22 @@ namespace TaxIdnProject.API.v2
             }
         }
 
-        [HttpPatch("PengemudiUpdate")]
-        public IActionResult PatchDriver([FromBody] DeliveryNoteHeaderDTO DriverName)
+        [HttpPatch("HeaderUpdate")]
+        public IActionResult PatchDriver([FromBody] DeliveryNoteHeaderDTO HeaderData)
         {
             List<(int statusCode, string deliveryNoteID)> lUpdateResults = new List<(int statusCode, string deliveryNoteID)>();
             try
             {
-                P_DeliveryNote exist = _context.P_DeliveryNoteContext.SingleOrDefault(a => a.DeliverNoteID == DriverName.DeliveryNoteID);
-                exist.PengemudiName = DriverName.Driver;
+                P_DeliveryNote exist = _context.P_DeliveryNoteContext.SingleOrDefault(a => a.DeliverNoteID == HeaderData.DeliveryNoteID);
+                exist.PengemudiName = HeaderData.Driver;
+                exist.ContainerNo = HeaderData.ContainerNo;
                 _context.Update(exist);
                 _context.SaveChanges();
-                lUpdateResults.Add((200, DriverName.DeliveryNoteID.ToString() ?? "Not Found"));
+                lUpdateResults.Add((200, HeaderData.DeliveryNoteID.ToString() ?? "Not Found"));
             }
             catch (Exception e)
             {
-                lUpdateResults.Add((400, DriverName.DeliveryNoteID.ToString() ?? "Not Found"));
+                lUpdateResults.Add((400, HeaderData.DeliveryNoteID.ToString() ?? "Not Found"));
             }
             List<int> lStatusCodes = lUpdateResults.Select<(int statusCode, string deliveryNoteID), int>(s => s.statusCode)
                 .Distinct<int>()

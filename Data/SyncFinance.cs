@@ -136,6 +136,7 @@ namespace TaxIdnProject.Data
             
             NewBankData.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
             NewBankData.LastChangeDateTime = BankData.Value<DateTime?>("LastChangeDateTime") ?? default;
+            NewBankData.LifeCycleStatusText = BankData.Value<string?>("LifeCycleStatusCodeText") ?? default;
 
             //Get From Business Partner
             JObject BusinessPartner = BankData.Value<JObject>("BusinessPartner");
@@ -280,7 +281,7 @@ namespace TaxIdnProject.Data
 
                         listItem.Add(NewBankItem);
                     }
-                    //For
+                    //For Receivable and Payable Type
                     else if(TypeCode.Equals("798") == true)
                     {
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;

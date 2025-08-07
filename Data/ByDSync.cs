@@ -55,7 +55,7 @@ namespace Report.Data
             //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             if (!optionsBuilder.IsConfigured)
             {
-                optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
+                optionsBuilder.UseSqlServer("Data Source=SVR-SAP02\\STMSERVER2022;Initial Catalog=Report.Data;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer("Data Source=DESKTOP-TEST;Initial Catalog=Report.Production;Integrated Security=True;Multiple Active Result Sets=True;Trust Server Certificate=True");
                 //optionsBuilder.UseSqlServer(WebApplication.CreateBuilder().Configuration.GetConnectionString("ReportContext"));
             }
@@ -5990,7 +5990,7 @@ namespace Report.Data
                                     };
 
 
-                                        JToken MaterialQuantity = Material.First().Value<JToken>("ItemMaterialDeliveryQuantity");
+                                        JToken MaterialQuantity = jsonMaterialInfo.Value<JToken>("ItemMaterialDeliveryQuantity");
                                         itemData7.Add("MaterialQuantity_ObjectID", MaterialQuantity.Value<JToken>("ObjectID")?.ToString() ?? " ");
                                         itemData7.Add("MaterialQuantity_ParentObjectID", MaterialQuantity.Value<JToken>("ParentObjectID")?.ToString() ?? " ");
                                         itemData7.Add("MaterialQuantity_Quantity", (decimal?)MaterialQuantity.Value<JToken>("Quantity") ?? 0);
@@ -6226,6 +6226,10 @@ namespace Report.Data
 
                                     foreach (var item in itemArray)
                                     {
+                                        if (item == null)
+                                        {
+                                            break;
+                                        }
 
                                         var GeneralItem = new Dictionary<string, object>();
 
@@ -6446,7 +6450,7 @@ namespace Report.Data
                                             // construct DeliveryNoteMaterialDetail object
                                             if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
                                             {
-                                                DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.MaterialQuantity_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                                DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
                                                 materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
                                                 materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
                                                 materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
@@ -6480,8 +6484,8 @@ namespace Report.Data
 
                                     }
 
-                                    taxcontext.DeliveryNote.Update(deliverynote);
-                                    Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, deliverynote);
+                                    taxcontext.DeliveryNote.Update(existingDelivNote);
+                                    Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, existingDelivNote);
                                     processTask.Wait();
                                     incNumber++;
                                 }

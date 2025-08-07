@@ -5,11 +5,11 @@
     ViewData["Title"] = "Customer Master - Add Bank";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
-        window.onload = function() {
-            alert("@ViewData["WarningMessage"]");
+        window.onload = function () {
+            alert("@TempData["WarningMessage"]");
         }
         window.onunload = function () {
             window.location.reload();

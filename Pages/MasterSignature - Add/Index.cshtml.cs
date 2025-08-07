@@ -17,31 +17,8 @@ namespace Report.Pages.AddSignature
 {
     public class IndexModel : PageModel
     {
-        DateOnly tanggalDari1;
-        DateOnly tanggalSampai1;
-        string kodeCustomer1;
-        
-        DateOnly tanggalDari2;
-        DateOnly tanggalSampai2;
-        string kodeCustomer2;
-
-        DateOnly tanggalDari3;
-        DateOnly tanggalSampai3;
-        string kodeCustomer3;
-
-        string GLAccString;
-
-        DateTime? tanggalDariString;
-        DateTime? tanggalSampaiString;
-        string? kodeCustomerString;
-        
-
-        string? FilterGLAcc;
-
-        private const string SessionGLAcc = "_GLNumber";
-        private const string SessionTglDari = "_TglDari";
-        private const string SessionTglSampai = "_TglSampai";
-        private const string SessionKdeCustomer = "_KodeCustomer";
+        [TempData]
+        public string WarningMessage { get; set; }
         private const string SessionNotif = "_cntData";
 
         private readonly ReportContext _context;
@@ -68,15 +45,15 @@ namespace Report.Pages.AddSignature
             {
                 DataProcessing test = new DataProcessing();
                 string sig = test.addSignature(_context,Signature, SigType);
-                HttpContext.Session.SetString(SessionNotif, sig);
+                WarningMessage = sig;
             }
             else
             {
                 string cntData = "No data to add";
-                HttpContext.Session.SetString(SessionNotif, cntData);
+                WarningMessage = cntData;
             }
 
-            return LocalRedirect("/CustomerMasterInput");
+            return LocalRedirect("/MasterSignature - Add");
         }
 
         //public IActionResult OnGetCSV()

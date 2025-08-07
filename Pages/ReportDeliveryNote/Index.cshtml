@@ -58,6 +58,8 @@
                 HeaderData.shippingPeriod = new Intl.DateTimeFormat("en-ca", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(HeaderData.shippingPeriod))
                 HeaderData.arrivalPeriod = new Intl.DateTimeFormat("en-ca", { year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(HeaderData.arrivalPeriod))
                 let ItemData = data.item;
+                console.log(HeaderData);
+                console.log(ItemData);
                 document.getElementById('DeliveryNoteText').textContent = HeaderData.deliverNoteID;
                 document.getElementById('DeliveryNoteValue').value = HeaderData.deliverNoteID;
                 document.getElementById('BillToAddress').textContent = HeaderData.billToAddress_FirstLine;
@@ -69,6 +71,7 @@
                 document.getElementById('BillToName').textContent = HeaderData.billToName;
                 document.getElementById('ShipToName').textContent = HeaderData.shipToName;
                 document.getElementById('Pengemudi').value = HeaderData.pengemudiName;
+                document.getElementById('ContainerNo').value = HeaderData.containerNo;
                 ItemData.forEach((item) => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
@@ -231,6 +234,12 @@
                             <td class="label-modal"><label>Pengemudi</label></td>
                             <td>:</td>
                             <td><input id="Pengemudi" style="margin-left: 1rem; width: 20rem;"></input></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Container Number</label></td>
+                            <td>:</td>
+                            <td><input id="ContainerNo" style="margin-left: 1rem; width: 20rem;"></input></td>
                         </tr>
                     </table>
                 </div>

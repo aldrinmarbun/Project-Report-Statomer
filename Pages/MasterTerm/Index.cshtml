@@ -5,15 +5,15 @@
     ViewData["Title"] = "Customer Master - Add Term";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
-        };
+            alert("@TempData["WarningMessage"]");
+        }
         window.onunload = function () {
             window.location.reload();
-        };
+        }
     </script>
 }
 
@@ -34,9 +34,6 @@
 </style>
 
 <h3>Add Term</h3>
-<p>
-    <label></label> @HttpContext.Session.GetString("_cntData")
-</p>
 
 <form asp-page-handler="TermAdd" method="post">
     <div class="mb-3">

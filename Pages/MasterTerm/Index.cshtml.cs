@@ -17,31 +17,8 @@ namespace Report.Pages.Term
 {
     public class IndexModel : PageModel
     {
-        DateOnly tanggalDari1;
-        DateOnly tanggalSampai1;
-        string kodeCustomer1;
-        
-        DateOnly tanggalDari2;
-        DateOnly tanggalSampai2;
-        string kodeCustomer2;
-
-        DateOnly tanggalDari3;
-        DateOnly tanggalSampai3;
-        string kodeCustomer3;
-
-        string GLAccString;
-
-        DateTime? tanggalDariString;
-        DateTime? tanggalSampaiString;
-        string? kodeCustomerString;
-        
-
-        string? FilterGLAcc;
-
-        private const string SessionGLAcc = "_GLNumber";
-        private const string SessionTglDari = "_TglDari";
-        private const string SessionTglSampai = "_TglSampai";
-        private const string SessionKdeCustomer = "_KodeCustomer";
+        [TempData]
+        public string WarningMessage { get; set; }
         private const string SessionNotif = "_cntData";
 
         private readonly ReportContext _context;
@@ -71,25 +48,10 @@ namespace Report.Pages.Term
 
             DataProcessing test = new DataProcessing();
             string term = test.InsertTerm(_context,TermCode,TermName,TypeRange,XPeriod,XRange,Condition,AddDay,Percentage,PPn);
-            HttpContext.Session.SetString(SessionNotif, term);
+            WarningMessage = term;
 
-            return LocalRedirect("/CustomerMasterInput");
+            return LocalRedirect("/MasterTerm");
         }
-
-        //public IActionResult OnGetCSV()
-        //{
-        //    ByDSync byDSync = new ByDSync(_context);
-
-        //    MemoryStream stream = new MemoryStream();
-
-        //    byDSync.generateCSV(stream, tanggalDariString, tanggalSampaiString, kodeCustomerString);
-        //    stream.Position = 0;
-
-        //    return File(stream, "application/octet-stream", "EFakturOut.csv");
-        //    stream.Close();
-        //    stream.Dispose();
-        //    //PLContainer.Clear();
-        //}
 
     }
 }

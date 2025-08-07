@@ -7,9 +7,10 @@ class DeliveryNoteItem {
 }
 
 class DeliveryNote {
-    constructor(DeliveryNoteID, Driver) {
+    constructor(DeliveryNoteID, Driver, ContainerNo) {
         this.DeliveryNoteID = DeliveryNoteID;
         this.Driver = Driver;
+        this.ContainerNo = ContainerNo;
     }
 }
 
@@ -18,7 +19,7 @@ document
     .getElementById("SaveDeliveryNote")
     .addEventListener("click", (event) => {
         saveOutwardItem(event);
-        savePengemudi(event);
+        saveHeader(event);
         console.log("Edit Save Pengemudi");
     });
 
@@ -41,15 +42,17 @@ function saveOutwardItem(event) {
 
     //Temporary Solution -> needs to be maintain
     //console.log("/api/v2/DeliveryNoteUpdate/");
+    console.log(listItem);
     fPatchData("/api/v2/deliverynote/DeliveryNoteUpdate/", listItem);
 }
 
-function savePengemudi(event) {
+function saveHeader(event) {
     
     let Driver = document.getElementById("Pengemudi").value;
+    let ContainerNo = document.getElementById("ContainerNo").value;
     let DeliveryNoteID = document.getElementById("DeliveryNoteValue").value;
-    let UpdateData = new DeliveryNote(DeliveryNoteID, Driver);
-    fPatchData("/api/v2/deliverynote/PengemudiUpdate/", UpdateData)
+    let UpdateData = new DeliveryNote(DeliveryNoteID, Driver, ContainerNo);
+    fPatchData("/api/v2/deliverynote/HeaderUpdate/", UpdateData)
 }
 
 //General patch data function

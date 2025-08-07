@@ -19,31 +19,8 @@ namespace Report.Pages.Bank
 {
     public class IndexModel : PageModel
     {
-        DateOnly tanggalDari1;
-        DateOnly tanggalSampai1;
-        string kodeCustomer1;
-        
-        DateOnly tanggalDari2;
-        DateOnly tanggalSampai2;
-        string kodeCustomer2;
-
-        DateOnly tanggalDari3;
-        DateOnly tanggalSampai3;
-        string kodeCustomer3;
-
-        string GLAccString;
-
-        DateTime? tanggalDariString;
-        DateTime? tanggalSampaiString;
-        string? kodeCustomerString;
-        
-
-        string? FilterGLAcc;
-
-        private const string SessionGLAcc = "_GLNumber";
-        private const string SessionTglDari = "_TglDari";
-        private const string SessionTglSampai = "_TglSampai";
-        private const string SessionKdeCustomer = "_KodeCustomer";
+        [TempData]
+        public string WarningMessage { get; set; }
         private const string SessionNotif = "_cntData";
 
         private readonly ReportContext _context;
@@ -76,7 +53,7 @@ namespace Report.Pages.Bank
             try
             {
                 string bank = test.InsertBank(_context, PayCode, PayName, CurrCode, Bank, NoRek, NamaRek, BankBranch, BankAddr, FgNotes);
-                HttpContext.Session.SetString(SessionNotif, bank);
+                WarningMessage = bank;
 
             }
             catch (Exception e)
@@ -107,7 +84,7 @@ namespace Report.Pages.Bank
             }
             
 
-            return LocalRedirect("/CustomerMasterInput");
+            return LocalRedirect("/MasterBank");
         }
 
         //public IActionResult OnGetCSV()
