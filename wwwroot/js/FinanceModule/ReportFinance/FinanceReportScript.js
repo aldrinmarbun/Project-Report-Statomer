@@ -881,7 +881,7 @@ const fIsObjectEquals = (obja, objb) => {
     if (bKeys.length != aKeys.length) {
         return false;
     } else {
-        return keys1.every(k => obja[k] == objb[k]);
+        return aKeys.every(k => obja[k] == objb[k]);
         
     }
     
