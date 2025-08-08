@@ -241,9 +241,14 @@ namespace Report.Pages.ReportCustomerInvoice
                 //this.GetPDF();
 
 
-                ActionResult f = this.GetPDFV2(invID: invID);
+                ActionResult f = null;
                 // Update tally
-                byDSync.UpdateInvoicePrint(Request.Form["IDInvoiceEdit"]);
+                // byDSync.UpdateInvoicePrint(Request.Form["IDInvoiceEdit"]);
+                
+				if (DataProcessing.updateInvoiceMetadata(this._context, invID) == 200)
+                {
+                    f = this.GetPDFV2(invID: invID);
+                }
 
                 return f;
             }
