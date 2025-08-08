@@ -3742,7 +3742,7 @@ namespace Report.Data {
 
 			if (InvoiceData != null) {
 				InvoiceData.fgPrint = InvoiceData.fgPrint + 1;
-				if (!InvoiceData.InvoicePrintDate.HasValue) {
+				if (InvoiceData.InvoicePrintDate == null) {
                     InvoiceData.InvoicePrintDate = DateTime.Now.Date;
                 }				
 				context.P_InvoiceContext.Update(InvoiceData);
