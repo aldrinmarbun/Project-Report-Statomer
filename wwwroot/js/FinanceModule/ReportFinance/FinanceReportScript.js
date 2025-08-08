@@ -762,11 +762,13 @@ $("#submitFilter").on('click', function(event) {
 
 
     if  (!fIsObjectEquals(currFilter, previousFilter)) {
+        fClearFilter();
+
+        previousFilter = currFilter;
         currFilterMetaData.invoiceNo = vInvoiceNo;
         currFilterMetaData.custName = vCustName;
         currFilterMetaData.deliveryNo = vDeliveryNo;
-
-        previousFilter = currFilter;
+        
         //console.log(currTableMetadata.letterType, vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
         fFilterTable(currTableMetadata.letterType, vDeliveryNo.toUpperCase(), vInvoiceNo.toUpperCase(), vCustName.toUpperCase());
 
