@@ -43,7 +43,7 @@ namespace Report.Data {
 	// A singleton
 	public class DataProcessing {
 
-		public static string _connectionString = @"Data Source=localhost\SQLEXPRESS;"
+		public static string _connectionString = @"Data Source=SVR-SAP02\STMSERVER2022;"
                                                 + "Initial Catalog=Report.Data;Integrated Security=True;";
         // DESKTOP-Test\SQLEXPRESS;
         // localhost\SQLEXPRESS;
@@ -3585,7 +3585,9 @@ namespace Report.Data {
 				// Add
 				procDelivNote = new P_DeliveryNote();
 				procDelivNote.DeliverNoteID = rawDeliveryNote.NoteID;
-				procDelivNote.CreationDateTime = rawDeliveryNote.CreationDateTime;
+				DateTime? rawCreationDate = rawDeliveryNote.CreationDateTime;
+				procDelivNote.CreationDateTime = rawCreationDate.GetValueOrDefault().AddHours(7);
+
 
 				procDelivNote.BillToName = rawDeliveryNote.PRPName_FormattedName;
                 procDelivNote.BillToAddress_FirstLine = rawDeliveryNote.BPPostalAddress_StreetName;
@@ -3603,7 +3605,9 @@ namespace Report.Data {
                 procDelivNote.PurchaseOrderNo = rawDeliveryNoteItem.ItemReference_PoID;
 
 				procDelivNote.ShippingPeriod = rawDeliveryNote.SP_StartDateTime;
+				procDelivNote.ShippingPeriod = procDelivNote.ShippingPeriod.GetValueOrDefault().AddHours(7);
 				procDelivNote.ArrivalPeriod = rawDeliveryNote.AP_StartDateTime;
+				procDelivNote.ArrivalPeriod = procDelivNote.ArrivalPeriod.GetValueOrDefault().AddHours(7);
 
 				procDelivNote.Angkutan = rawDeliveryNote.FFPName_FormattedName;
 				procDelivNote.KendaraanNo = rawDeliveryNote.TN_Text_AEC;
@@ -3734,6 +3738,41 @@ namespace Report.Data {
             }
             return 200;
         }
+
+		public static string deleteDeliveryNote(ReportContext context, string DelNoteID)
+		{
+			string message;
+			try
+			{
+				var deleteDeliveryNote = context.DeliveryNote.FirstOrDefault(a => a.NoteID == DelNoteID) ?? null;
+				var deleteDeliveryNoteItem = context.DeliveryNoteItem.Where(a => a.Item_NoteID == DelNoteID).ToList() ?? null;
+				var deleteDeliveryNoteMaterial = context.DeliveryNoteMaterialDetail.Where(a => a.Material_NoteID == DelNoteID).ToList() ?? null;
+				var deleteP_deliverynote = context.P_DeliveryNoteContext.FirstOrDefault(a => a.DeliverNoteID == DelNoteID) ?? null;
+				var deleteP_deliverynoteitem = context.P_DeliveryNoteItemContext.Where(a => a.DeliveryNoteID == DelNoteID).ToList() ?? null;
+
+				if(deleteDeliveryNote == null || deleteDeliveryNoteItem == null || deleteDeliveryNoteMaterial == null || deleteP_deliverynote == null || deleteP_deliverynoteitem == null)
+				{
+                    throw new InvalidOperationException($"One or more related records for DeliveryNote {DelNoteID} could not be found.");
+                }
+
+				context.P_DeliveryNoteItemContext.RemoveRange(deleteP_deliverynoteitem);
+                context.P_DeliveryNoteContext.Remove(deleteP_deliverynote);
+                context.DeliveryNoteMaterialDetail.RemoveRange(deleteDeliveryNoteMaterial);
+                context.DeliveryNoteItem.RemoveRange(deleteDeliveryNoteItem);
+                context.DeliveryNote.Remove(deleteDeliveryNote);
+
+                context.SaveChanges();
+
+				message = "Successfully delete Delivery Note : " + DelNoteID;
+			}
+			catch(Exception ex)
+			{
+                Console.WriteLine($"Error deleting DeliveryNote {DelNoteID}: {ex.Message}");
+                message = "Error deleting Delivery Note : " + DelNoteID;
+                throw;
+            }
+			return message;
+		}
 
 		// Increment fgPrint &&
 		//	InvoicePrintDate if its null

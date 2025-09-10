@@ -6,9 +6,11 @@ using Report.Data;
 using Report.Miscs;
 using Report.Models;
 using System;
+using System.Linq;
 using System.Text;
 using System.Text.Json.Nodes;
 using TaxIdnProject.InternalService;
+using System.Text.Json;
 
 namespace TaxIdnProject.Data
 {
@@ -193,6 +195,10 @@ namespace TaxIdnProject.Data
                     {
                         //Get Outward Bank ID Reference
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        if (NewBankItem.OutwardTransferID.Equals("3401"))
+                        {
+                            string test5 = "3";
+                        }
                         NewBankItem.ObjectID = data.Value<string?>("ObjectID") ?? default;
                         NewBankItem.DocType = "Supplier Invoice";
 
@@ -200,22 +206,51 @@ namespace TaxIdnProject.Data
                         NewBankItem.SINumber = data.Value<string>("ID2") ?? "";
                         NewBankItem.Amount = data.Value<decimal?>("NetAmount") ?? default;
 
-                        (DateTime?, string?, string?, string?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
+                        (DateTime?, string?, List<string>?, List<string>?) SIextract = SupplierInvoiceExtract(context, data.Value<string>("ID2"));
 
                         NewBankItem.SIDate = SIextract.Item1;
                         //Check if PO ref is not empty
                         if (!SIextract.Item2.Equals("Empty") && !SIextract.Item2.Equals("0"))
                         {
                             NewBankItem.PONumber = SIextract.Item2 ?? "";
-                            NewBankItem.RPONumber = SIextract.Item3 + ";" + SIextract.Item4 ?? "";
+                            string? GnS_Reference = string.Join("", SIextract.Item3.Where(i => i != null || i != ""));
+                            string? GnS_DocType = string.Join("", SIextract.Item4.Where(i => i != null || i != ""));
+                            NewBankItem.RPONumber = GnS_Reference + ";" + GnS_DocType;
 
-                            if (SIextract.Item4.Equals("Goods and Service Acknowledgement"))
+                            //if (SIextract.Item4[i].Equals("Goods and Service Acknowledgement"))
+                            //{
+                            //    NewBankItem.RPODate = getGoodsAndServiceDate(SIextract.Item3, context);
+                            //} else if (SIextract.Item4[i].Equals("Inbound Delivery"))
+                            //{
+                            //    NewBankItem.RPODate = getInboundDeliveryDate(SIextract.Item3, context);
+                            //}
+
+                            List<string> allDates = new List<string>();
+
+                            for (int n = 0; n < SIextract.Item3.Count; n++)
                             {
-                                NewBankItem.RPODate = getGoodsAndServiceDate(SIextract.Item3, context);
-                            } else if(SIextract.Item4.Equals("Inbound Delivery"))
-                            {
-                                NewBankItem.RPODate = getInboundDeliveryDate(SIextract.Item3, context);
+                                string refNo = SIextract.Item3[n].TrimEnd(',');
+                                string docType = SIextract.Item4[n].TrimEnd(',');
+                                DateTime? rpoDate = null;
+
+                                if (docType.Equals("Goods and Service Acknowledgement"))
+                                {
+                                    rpoDate = getGoodsAndServiceDate(refNo, context);
+                                }
+                                else if (docType.Equals("Inbound Delivery"))
+                                {
+                                    rpoDate = getInboundDeliveryDate(refNo, context);
+                                }
+
+                                if (rpoDate.HasValue)
+                                {
+                                    // store as formatted string (e.g. yyyy-MM-dd)
+                                    allDates.Add(rpoDate.Value.ToString("yyyy-MM-dd"));
+                                }
                             }
+
+                            // join into one string for SSRS
+                            NewBankItem.RPODate = string.Join(",", allDates);
 
                             (DateTime?, string?, string?) POextract = PurchaseOrderExtract(context, NewBankItem.PONumber);
 
@@ -271,7 +306,7 @@ namespace TaxIdnProject.Data
                         else if(SIextract.Item4.Equals("Invoice Description"))
                         {
                             //If PO ID is empty
-                            NewBankItem.Description = SIextract.Item3;
+                            NewBankItem.Description = SIextract.Item3[0] ?? "";
                         }
 
                         //Add Json data for Journal Entry ID and for Reference Type
@@ -371,7 +406,7 @@ namespace TaxIdnProject.Data
 
         }
 
-        public static (DateTime? SupplierInvoiceDate, string? PORef, string? GnSRef, string? GnSDocType) SupplierInvoiceExtract(
+        public static (DateTime? SupplierInvoiceDate, string? PORef, List<string>? GnSRef, List<string>? GnSDocType) SupplierInvoiceExtract(
             ReportContext context,
             string SInum,
             int retry = 3
@@ -380,8 +415,8 @@ namespace TaxIdnProject.Data
             bool moreFetch = true;
             DateTime? SIdate = DateTime.MinValue;
             string? PO = "0";
-            string? GnS = "0";
-            string? DocType = "";
+            List<string>? GnS = new List<string>();
+            List<string>? DocType = new List<string>();
             // Get param
             // Create BasicAuth
             Parameters _param = new Parameters();
@@ -419,21 +454,36 @@ namespace TaxIdnProject.Data
                             JToken Inbound = data.Value<JToken>("ConfirmedInboundDeliveryReference");
                             if (Inbound.Count() > 0)
                             {
-                                GnS = Inbound.FirstOrDefault().Value<JToken>("ID").ToString() ?? " ";
-                                DocType = "Inbound Delivery";
+                                foreach(JObject test in Inbound)
+                                {
+                                    if(GnS.Count == 0)
+                                    {
+                                        GnS.Add(test.Value<JToken>("ID").ToString() + "," ?? "");
+                                        DocType.Add("Inbound Delivery,");
+                                    }
+                                    else
+                                    {
+                                        if(!GnS.Any<string>(i => i == (test.Value<JToken>("ID").ToString() + "," ?? ""))){
+                                            GnS.Add(test.Value<JToken>("ID").ToString() + "," ?? "");
+                                            DocType.Add("Inbound Delivery,");
+                                        }
+                                    }
+                                    
+                                }
+
                             }
                             else
                             {
                                 JToken GnSData = data.Value<JToken>("GoodsAndServiceAcknowledgementReference");
-                                GnS = GnSData.FirstOrDefault().Value<JToken>("ID")?.ToString() ?? " ";
-                                DocType = "Goods and Service Acknowledgement";
+                                GnS.Add(GnSData.FirstOrDefault().Value<JToken>("ID")?.ToString() ?? " ");
+                                DocType.Add("Goods and Service Acknowledgement"); 
                             }
                         }
                         else//Scenario if Purchase Order is empty
                         {
                             PO = "Empty";
-                            GnS = data.Value<string?>("InvoiceDescription") ?? null;
-                            DocType = "Invoice Description";
+                            GnS.Add(data.Value<string?>("InvoiceDescription") ?? null);
+                            DocType.Add("Invoice Description");
                         }
 
                         
@@ -681,31 +731,46 @@ namespace TaxIdnProject.Data
 
             foreach ((OutwardBank outwardBank, List<OutwardBankItem> outwardBankItems) data in BankData)
             {
-                string? IncomingJson = data.outwardBankItems[0].JsonData;
-                JObject? JsonDataIncoming = JObject.Parse(IncomingJson) ?? new JObject();
-                string? JournalEntry_Incoming = JsonDataIncoming.Value<string?>("JournalEntryID");
-                string? ReferenceType_Incoming = JsonDataIncoming.Value<string?>("ReferenceType");
+                bool isUpdate = false;
+                bool isUpToDate = false;
+                if (data.outwardBankItems.Count() == 0)
+                {
+                    var payload = new { JournalEntryID = "", ReferenceType = "" };
+                    string json = JsonSerializer.Serialize(payload);
+                    OutwardBankItem emptyItem = new OutwardBankItem();
+                    emptyItem.JsonData = json;
+                    emptyItem.ObjectID = data.outwardBank.OutwardTransferID + " - 01";
+                    emptyItem.OutwardTransferID = data.outwardBank.OutwardTransferID;
+                    data.outwardBankItems.Add(emptyItem);
+                }
+                else
+                {
+                    string? IncomingJson = data.outwardBankItems[0].JsonData ?? null;
+                    JObject? JsonDataIncoming = JObject.Parse(IncomingJson) ?? new JObject();
+                    string? JournalEntry_Incoming = JsonDataIncoming.Value<string?>("JournalEntryID") ?? null;
+                    string? ReferenceType_Incoming = JsonDataIncoming.Value<string?>("ReferenceType") ?? null;
 
-                bool? CurrentJsonItemExist = context.OutwardBankItemContext.Any<OutwardBankItem>(t => t.JsonData == data.outwardBankItems[0].JsonData);
-                bool isUpdate;
-                bool isUpToDate;
-                if (CurrentJsonItemExist == true)//For Check if data on db already have json
-                {
-                    string? JsonDataFromDB = context.OutwardBankItemContext.FirstOrDefault(a => a.OutwardTransferID == data.outwardBank.OutwardTransferID)?.JsonData ?? null;
-                    JObject JOb_DB = JObject.Parse(JsonDataFromDB);
-                    string? JournalEntryID_DB = JOb_DB.Value<string?>("JournalEntryID") ?? "";
-                    string? ReferenceType_DB = JOb_DB.Value<string?>("ReferenceType") ?? "";
-                    isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
-                    isUpdate = isUpdate && (JournalEntryID_DB == JournalEntry_Incoming) && (ReferenceType_DB == ReferenceType_Incoming);
-                    isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
-                                                        && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                    bool? CurrentJsonItemExist = context.OutwardBankItemContext.Any<OutwardBankItem>(t => t.JsonData == data.outwardBankItems[0].JsonData);
+                    
+                    if (CurrentJsonItemExist == true)//For Check if data on db already have json
+                    {
+                        string? JsonDataFromDB = context.OutwardBankItemContext.FirstOrDefault(a => a.OutwardTransferID == data.outwardBank.OutwardTransferID)?.JsonData ?? null;
+                        JObject JOb_DB = JObject.Parse(JsonDataFromDB);
+                        string? JournalEntryID_DB = JOb_DB.Value<string?>("JournalEntryID") ?? "";
+                        string? ReferenceType_DB = JOb_DB.Value<string?>("ReferenceType") ?? "";
+                        isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
+                        isUpdate = isUpdate && (JournalEntryID_DB == JournalEntry_Incoming) && (ReferenceType_DB == ReferenceType_Incoming);
+                        isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
+                                                            && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                    }
+                    else// If not
+                    {
+                        isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
+                        isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
+                                                            && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
+                    }
                 }
-                else// If not
-                {
-                    isUpdate = context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID) && ci.PostingDate == data.outwardBank.PostingDate);
-                    isUpToDate = isUpdate && context.OutwardBankContext.Any<OutwardBank>(ci => string.Equals(ci.OutwardTransferID, data.outwardBank.OutwardTransferID)
-                                                        && (ci.LastChangeDateTime == data.outwardBank.LastChangeDateTime));
-                }
+                
                 
                 //Update Data
                 if (isUpdate && !isUpToDate)

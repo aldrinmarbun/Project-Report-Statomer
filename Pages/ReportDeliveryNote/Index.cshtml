@@ -5,11 +5,11 @@
     ViewData["Title"] = "Delivery Note";
 }
 
-@if (ViewData["WarningMessage"] != null)
+@if (TempData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
-            alert("@ViewData["WarningMessage"]");
+            alert("@TempData["WarningMessage"]");
         }
         window.onunload = function () {
             window.location.reload();
@@ -72,6 +72,7 @@
                 document.getElementById('ShipToName').textContent = HeaderData.shipToName;
                 document.getElementById('Pengemudi').value = HeaderData.pengemudiName;
                 document.getElementById('ContainerNo').value = HeaderData.containerNo;
+                document.getElementById('SealNo').value = HeaderData.sealNo;
                 ItemData.forEach((item) => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
@@ -103,6 +104,12 @@
             const url = '/PreviewDeliveryNote/' + id;
             window.open(url, '_blank');
         }
+    }
+
+    function populateModalDelete(NoteID){
+        document.getElementById('DeliveryNoteID').value = document.getElementById('DeliveryNoteValue').value;
+        console.log(document.getElementById('DeliveryNoteValue').value);
+        $('#DeleteModal').modal('show');
     }
 </script>
 
@@ -241,6 +248,12 @@
                             <td>:</td>
                             <td><input id="ContainerNo" style="margin-left: 1rem; width: 20rem;"></input></td>
                         </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Seal Number</label></td>
+                            <td>:</td>
+                            <td><input id="SealNo" style="margin-left: 1rem; width: 20rem;"></input></td>
+                        </tr>
                     </table>
                 </div>
                 <div class="modal-body">
@@ -262,6 +275,7 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-danger" onclick="populateModalDelete()">Delete</button>
                     <button type="button" class="btn btn-info" id="SaveDeliveryNote">Save changes</button>
                     <button type="button" class="btn btn-primary" onclick="redirectToNewTab()">Preview</button>
                 </div>
@@ -292,6 +306,29 @@
                             <input id="namaCustomer" name="namaCustomer" type="text" value="" />
                         </div>
                     </table>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<form asp-page-handler="DeleteData" method="post">
+    <div class="modal fade" id="DeleteModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Deletion Confirmation</h1>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete</p>
+                    <input class="form-control" type="hidden" id="DeliveryNoteID" name="DeliveryNoteID" />
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>

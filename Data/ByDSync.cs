@@ -6008,17 +6008,19 @@ namespace Report.Data
                             var existingDelivNote = taxcontext.DeliveryNote.SingleOrDefault(c => c.Object_ID == ObjectID);
                             //var existingInvoiceItem = taxcontext.CustInvoiceItem.SingleOrDefault(c => c.Item_InvID == ID);
 
-                            int CurrentDay = CurrentDate.Day;
-                            int CurrentMonth = CurrentDate.Month;
-                            int CurrentYear = CurrentDate.Year;
-
-                            var UpdateFlag = 0;
+                            int UpdateFlag = 0;
                             var m = 0;
-                            if (LastModifiedDate == CurrentDay && LastModifiedMonth == CurrentMonth && LastModifiedYear == CurrentYear)
-                                UpdateFlag = 1;
 
                             if (existingDelivNote != null)
                             {
+                                int ExisingLastChangeDay = existingDelivNote.LastChangeDateTime.Value.Day;
+                                int ExisingLastChangeMonth = existingDelivNote.LastChangeDateTime.Value.Month;
+                                int ExisingLastChangeYear = existingDelivNote.LastChangeDateTime.Value.Year;
+
+                                if (LastModifiedDate != ExisingLastChangeDay || LastModifiedMonth != ExisingLastChangeMonth || LastModifiedYear != ExisingLastChangeYear)
+                                {
+                                    UpdateFlag = 1;
+                                }
                                 if (UpdateFlag == 1)
                                 {
                                     existingDelivNote.Object_ID = ObjectID;
@@ -6876,8 +6878,6 @@ namespace Report.Data
                                         deliverynoteitem.ItemText_ParentObjectID = Text["ParentObjectID"].ToString();
                                         deliverynoteitem.ItemText_Text = Text["Text"].ToString();
                                         // deliverynoteitem.ItemText_Text = (string) Text["Text"];
-
-
 
                                     }
                                     else

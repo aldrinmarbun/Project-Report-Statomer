@@ -17,6 +17,9 @@ namespace Report.Pages.ReportDeliveryNote
 {
     public class IndexModel : PageModel
     {
+        [TempData]
+        public string WarningMessage { get; set; }
+
         DateOnly tanggalDari1;
         DateOnly tanggalSampai1;
         string kodeCustomer1;
@@ -108,6 +111,12 @@ namespace Report.Pages.ReportDeliveryNote
         //        }
         //    }
         //}
+
+        public IActionResult OnPostDeleteData(string DeliveryNoteID)
+        {
+            WarningMessage = DataProcessing.deleteDeliveryNote(_context, DeliveryNoteID);
+            return LocalRedirect("/ReportDeliveryNote");
+        }
 
         public IActionResult OnPostClearSession()
         {

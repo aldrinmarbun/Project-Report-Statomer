@@ -829,11 +829,11 @@ namespace Report.Models
         [Column(TypeName = "datetime2(7)")]
         public DateTime? PODate { get; set; }
 
-        [MaxLength(64)]
+        [Column(TypeName = "nvarchar(MAX)")]
         public string? RPONumber { get; set; }
 
-        [Column(TypeName = "datetime2(7)")]
-        public DateTime? RPODate { get; set; }
+        [Column(TypeName = "nvarchar(MAX)")]
+        public string? RPODate { get; set; }
 
         [MaxLength(64)]
         public string? SINumber { get; set; }
