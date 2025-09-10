@@ -22,9 +22,9 @@
     <None Remove="Pages\PreviewSales\**" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- <ItemGroup>
     <Content Remove="wwwroot\js\marketingmodule\DeliveryNoteScript.js" />
-  </ItemGroup>
+  </ItemGroup> -->
 
   <ItemGroup>
     <PackageReference Include="ceTe.DynamicPDF.Converter.NET" Version="3.27.0" />
