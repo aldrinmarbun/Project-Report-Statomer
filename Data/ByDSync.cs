@@ -5955,7 +5955,7 @@ namespace Report.Data
                                             { "Type", "Text" },
                                             { "ObjectID", dataText.Value<string>("ObjectID") ?? " " },
                                             { "ParentObjectID", dataText.Value<string>("ParentObjectID") ?? " " },
-                                            { "Text", dataText.Value<string>("Text") ?? " " },
+                                            { "Text", dataText.Value<string>("Text") ?? " "},
                                             { "CreatedOn", dataText.Value<string>("CreatedOn") ?? "1/1/0001" },
                                             { "UpdatedOn", dataText.Value<string>("UpdatedOn") ?? "1/1/0001" }
                                             };
