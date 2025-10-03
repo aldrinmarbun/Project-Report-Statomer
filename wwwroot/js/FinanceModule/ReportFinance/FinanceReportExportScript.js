@@ -82,6 +82,43 @@ $("#exportFinRptBtn").on('click', async function(event) {
 });
 
 
+// Export Receipt Date
+$("#exportFinRptReceiptDateBtn").on('click', async function(event) {
+    fToggleButtonAvailability(event.target);
+    // nExportToast.show();
+
+    
+
+    let vSyncSAP = $('input[name="sapSyncInput"]:checked').val() == "yes" ? true : false;
+    let vDateStart = $('#dReportStart').val();
+    let vDateEnd = $('#dReportEnd').val();
+    let vPaymentStatus =  $('input[name="paymentStatus"]:checked').val();
+    let vPartialDate = vPaymentStatus == "Partial" ? $('#dReportPartial').val() : null;
+
+    // let oFetchInvoiceNumbers = await fGetInvoiceNumberDate(uGetInvoiceNumbers, vDateStart, vDateEnd);
+
+    let vParam = new PostReportFinanceDTO(vSyncSAP, vDateStart, vDateEnd, vPaymentStatus, vPartialDate);
+
+    let oFetchResult = await fPostUpdateInvoiceReceipt(uPostExportFinanceReportReceipt,vParam);
+
+    // console.log(typeof(oFetchResult.status));
+    if (oFetchResult.status == 200) {
+        fDownloadBlob(oFetchResult);
+        alert("File Downloaded !");
+    } else {
+        // console.log(oFetchResult);
+        alert(`Export Failed :  ${oFetchResult.error}`);
+    }
+
+    console.log(vParam);
+    
+
+    fToggleButtonAvailability(event.target);
+});
+
+
+
+
 /*
   ============================================================
   Quality of Life

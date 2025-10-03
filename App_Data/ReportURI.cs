@@ -8,6 +8,7 @@
             /*!!ENSURE EXIST!!*/
             // Finance Module
             { "FinancialReport", "/v2/FinanceModule/ReportFinance"},           // Finance Report from Finance Module
+            { "FinancialReportReceipt", "/v2/FinanceModule/ReportFinance_Receipt"},           // Finance Report from Finance Module
             { "OutwardBank", "/v2/FinanceModule/Outward Bank Transfer_ V1"},
 
             // Marketing Module
