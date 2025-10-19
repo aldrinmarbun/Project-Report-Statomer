@@ -32,7 +32,7 @@
         @*Have to be in middle*@
         <div style="display:flex; flex-direction:column;">
 
-            <div class="inline-form right">
+            <div class="inline-form">
                 <button id="exportFinRptBtn" 
                         type="button" 
                         class="btn btn-primary btn-sm">Export Report Invoice Date</button>
@@ -41,7 +41,8 @@
                         type="button" 
                         class="btn btn-primary btn-sm">Export Report Receipt Date</button>   
             </div>
-            <div id="syncSAPDom" style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
+            <div style="margin-right: 40%;">
+                <div id="syncSAPDom" style="display: flex; gap: 8px; width: 100%; padding-block:6px;">
                 <span style="flex: 0 0 30%;">Sync SAP</span>
                 <div style="flex: 1 0 auto; width: auto; ">
                     <label style="padding-right:5%;">
@@ -83,6 +84,7 @@
             <div id="partialDateDiv" class="row-form-export hidden-form">
                 <span style="flex: 0 0 30%;"> Tanggal Partial</span>
                 <input id="dReportPartial" type="date" style="flex: 1 0 auto; width: auto; padding-left:5%;" value="@defEnd">
+            </div>
             </div>
         </div>
     </div>
