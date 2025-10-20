@@ -6013,11 +6013,15 @@ namespace Report.Data
 
                             if (existingDelivNote != null)
                             {
-                                int ExisingLastChangeDay = existingDelivNote.LastChangeDateTime.Value.Day;
-                                int ExisingLastChangeMonth = existingDelivNote.LastChangeDateTime.Value.Month;
-                                int ExisingLastChangeYear = existingDelivNote.LastChangeDateTime.Value.Year;
+                                //int ExisingLastChangeDay = existingDelivNote.LastChangeDateTime.Value.Day;
+                                //int ExisingLastChangeMonth = existingDelivNote.LastChangeDateTime.Value.Month;
+                                //int ExisingLastChangeYear = existingDelivNote.LastChangeDateTime.Value.Year;
 
-                                if (LastModifiedDate != ExisingLastChangeDay || LastModifiedMonth != ExisingLastChangeMonth || LastModifiedYear != ExisingLastChangeYear)
+                                //if (LastModifiedDate != ExisingLastChangeDay || LastModifiedMonth != ExisingLastChangeMonth || LastModifiedYear != ExisingLastChangeYear)
+                                //{
+                                //    UpdateFlag = 1;
+                                //}
+                                if (ChangeDate != existingDelivNote.LastChangeDateTime)
                                 {
                                     UpdateFlag = 1;
                                 }
