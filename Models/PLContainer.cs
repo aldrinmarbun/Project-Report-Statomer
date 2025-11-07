@@ -802,6 +802,8 @@ namespace Report.Models
         [MaxLength(64)]
         public string OutwardTransferID { get; set; }
 
+        public DateTime? PostingDate { get; set; }
+
         [MaxLength(64)]
         public string? CostCenterNumber { get; set; }
 

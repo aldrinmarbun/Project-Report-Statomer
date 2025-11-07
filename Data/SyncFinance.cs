@@ -195,10 +195,7 @@ namespace TaxIdnProject.Data
                     {
                         //Get Outward Bank ID Reference
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
-                        if (NewBankItem.OutwardTransferID.Equals("3401"))
-                        {
-                            string test5 = "3";
-                        }
+                        NewBankItem.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
                         NewBankItem.ObjectID = data.Value<string?>("ObjectID") ?? default;
                         NewBankItem.DocType = "Supplier Invoice";
 
@@ -320,6 +317,7 @@ namespace TaxIdnProject.Data
                     else if(TypeCode.Equals("798") == true)
                     {
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
                         NewBankItem.ObjectID = data.Value<string?>("ObjectID") ?? default;
 
                         //Get Doc Number
@@ -368,6 +366,7 @@ namespace TaxIdnProject.Data
                             continue;
                         }
                         NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                        NewBankItem.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
                         NewBankItem.ObjectID = data.Value<string?>("FormattedID") ?? default;
                         
                         NewBankItem.Amount = data.Value<decimal>("BusinessTransactionCurrencyAmount");
@@ -396,6 +395,7 @@ namespace TaxIdnProject.Data
                 else //If Status = In Approval and Item Reference = GL Account
                 {
                     NewBankItem.OutwardTransferID = BankData.Value<string?>("ID") ?? default;
+                    NewBankItem.PostingDate = BankData.Value<DateTime?>("AccountingTransactionDate") ?? default;
                     NewBankItem.DocType = "GL Account";
                 }
                 
@@ -775,7 +775,7 @@ namespace TaxIdnProject.Data
                 //Update Data
                 if (isUpdate && !isUpToDate)
                 {
-                    OutwardBank existingEntry = context.OutwardBankContext.SingleOrDefault<OutwardBank>(ci => ci.OutwardTransferID == data.outwardBank.OutwardTransferID);
+                    OutwardBank existingEntry = context.OutwardBankContext.SingleOrDefault<OutwardBank>(ci => ci.OutwardTransferID == data.outwardBank.OutwardTransferID && ci.PostingDate == data.outwardBank.PostingDate);
                     data.outwardBank.OutwardTransferID = existingEntry.OutwardTransferID;
                     data.outwardBank.ID = existingEntry.ID;
                     //Update data for tbOutwardBank
@@ -787,21 +787,33 @@ namespace TaxIdnProject.Data
                         //        .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID
                         //                                             && (ci.SINumber == ItemEntry.SINumber || ci.GLAccountNumber == ItemEntry.GLAccountNumber));
                         OutwardBankItem existingItemEntry = context.OutwardBankItemContext
-                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID && ci.ObjectID == ItemEntry.ObjectID);
+                                .SingleOrDefault<OutwardBankItem>(ci => ci.OutwardTransferID == ItemEntry.OutwardTransferID && ci.ObjectID == ItemEntry.ObjectID && ci.PostingDate == ItemEntry.PostingDate);
 
-                        context.OutwardBankItemContext.Update(existingItemEntry);
+                        if (existingItemEntry == null)
+                        {
+                            context.OutwardBankItemContext.Add(ItemEntry);
+                        }
+                        else
+                        {
+                            context.OutwardBankItemContext.Update(existingItemEntry);
+                        }
 
                         //context.Entry<OutwardBankItem>(existingItemEntry).CurrentValues.SetValues(ItemEntry);
 
                     }
+                    List<OutwardBankItem> d = (context.OutwardBankItemContext.Where(ci => ci.OutwardTransferID == existingEntry.OutwardTransferID)).ToList().Where(ci =>
+                    {
+                        return !data.outwardBankItems.Any(g => g.OutwardTransferID == ci.OutwardTransferID && g.ObjectID == ci.ObjectID);
+
+                    }).ToList();
+                    if(d != null)
+                    {
+                        context.OutwardBankItemContext.RemoveRange(d);
+                    }
                     updateCounter++;
                 }
-                else if(isUpdate && isUpToDate)
-                {
-
-                }
                 //Add Data
-                else
+                else if(!isUpdate && !isUpToDate)
                 {
                     context.OutwardBankContext.Add(data.outwardBank);
                     foreach (OutwardBankItem invoiceItemEntry in data.outwardBankItems)

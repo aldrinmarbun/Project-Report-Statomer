@@ -6457,6 +6457,10 @@ namespace Report.Data
                                             if (deliverynoteitem.Item_UUID == itemMaterialDetail["ItemUUID"].ToString())
                                             {
                                                 DeliveryNoteMaterialDetail materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.Material_ObjectID == itemMaterialDetail["ObjectID"].ToString());
+                                                if(materialDetail == null)
+                                                {
+                                                    materialDetail = taxcontext.DeliveryNoteMaterialDetail.FirstOrDefault(a => a.Material_IdentifiedStockID == itemMaterialDetail["ID"].ToString());
+                                                }
                                                 materialDetail.Material_LineItemID = itemMaterialDetail["LineItemID"].ToString();
                                                 materialDetail.Material_NoteID = itemMaterialDetail["ItemID"].ToString();
                                                 materialDetail.Material_ObjectID = itemMaterialDetail["ObjectID"].ToString();
