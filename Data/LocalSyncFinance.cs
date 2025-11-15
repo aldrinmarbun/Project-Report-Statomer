@@ -230,32 +230,193 @@ namespace TaxIdnProject.Data
         }
 
 
-        
-        public static void SyncInvoiceReceiptNumber (
-            ReportContext context, 
-            FinanceLockService lockSevice, 
-            DateTime startDate, 
-            DateTime endDate, 
-            int retry=3, 
-            bool isDebug = false) {
-            
+
+        public static void SyncInvoiceReceiptNumberByPaymentInterval(
+            ReportContext context,
+            FinanceLockService lockSevice,
+            DateTime startDate,
+            DateTime endDate,
+            int retry = 3,
+            bool isDebug = false)
+        {
+
+            // Sync it from SAP to LOCAL F_CustInvoice 
+            // Get it from SAP
+            Dictionary<string, JObject> receiptDataFromSAP = GetInvoiceReceiptNumberByPaymentDateInterval(startDate, endDate, retry, isDebug);
+
+            List<string> invoiceIDs = receiptDataFromSAP.Keys.ToList<string>();
+
+
+            lock (lockSevice)
+            {
+                
+                
+
+                // 1. If receiptDataFromSAP is in F_Invoice Form
+                // 2. If Not -> C_Invoice -> P_Invoice -> F_Invoice
+                // 3. Than just Query as Normal
+
+
+                // !! UnOptimized
+                bool isFInvoiceComplete = (context.F_CustInvoiceContext.ToList<F_CustInvoice>())
+                                .Any<F_CustInvoice>(f => !invoiceIDs.Contains<string>(f.InvoiceNumber));
+
+
+                if (isFInvoiceComplete)
+                {
+                    List<F_CustInvoice> lFInvoices = context.F_CustInvoiceContext
+                        .Where<F_CustInvoice>(f => invoiceIDs.Contains<string>(f.InvoiceNumber))
+                        .ToList<F_CustInvoice>();
+
+                    int rowCount = UpdateInvoiceReceiptNumber(context, lFInvoices, receiptDataFromSAP);
+
+                }
+                else
+                {
+                    // Lets Assume its in P_Invoice 
+                    // Return string but ehhh
+                    _ = LockedSyncPInvoiceToFinanceInvoicesByInvoiceIDList(context: context, invoiceIDList: invoiceIDs);
+                    List<F_CustInvoice> lFInvoices = context.F_CustInvoiceContext
+                        .Where<F_CustInvoice>(f => invoiceIDs.Contains<string>(f.InvoiceNumber))
+                        .ToList<F_CustInvoice>();
+
+                    int rowCount = UpdateInvoiceReceiptNumber(context, lFInvoices, receiptDataFromSAP);
+                }
+
+
+
+                // List<F_CustInvoice> lFInvoices = context.F_CustInvoiceContext
+                //         .Where<F_CustInvoice>(f => f.InvoiceDate >= startDate && f.InvoiceDate <= endDate)
+                //         .ToList<F_CustInvoice>();
+
+                // int rowCount = UpdateInvoiceReceiptNumber(context, lFInvoices, receiptDataFromSAP);
+
+            }
+        }
+
+
+
+        public static void SyncInvoiceReceiptNumber(
+            ReportContext context,
+            FinanceLockService lockSevice,
+            DateTime startDate,
+            DateTime endDate,
+            int retry = 3,
+            bool isDebug = false)
+        {
+
             // Sync it from SAP to LOCAL F_CustInvoice 
             // Get it from SAP
             Dictionary<string, JObject> receiptDataFromSAP = GetInvoiceReceiptNumberByInterval(startDate, endDate, retry, isDebug);
 
-            lock (lockSevice) {
+            lock (lockSevice)
+            {
                 List<F_CustInvoice> lFInvoices = context.F_CustInvoiceContext
                         .Where<F_CustInvoice>(f => f.InvoiceDate >= startDate && f.InvoiceDate <= endDate)
                         .ToList<F_CustInvoice>();
 
                 int rowCount = UpdateInvoiceReceiptNumber(context, lFInvoices, receiptDataFromSAP);
-            
+
+            }
+        }
+
+
+        public static Dictionary<string, JObject> GetInvoiceReceiptNumberByPaymentDateInterval(
+            DateTime startDate,
+            DateTime endDate,
+            int retry = 3,
+            bool isDebug = false)
+        {
+            // Result Container
+            Dictionary<string, JObject> result = new Dictionary<string, JObject>();
+            Dictionary<string, List<JObject>> tempContainer = new Dictionary<string, List<JObject>>();
+
+            // Get param
+            // Create BasicAuth
+            Report.Miscs.Parameters _param = new Report.Miscs.Parameters();
+            string auth = Convert.ToBase64String(
+                                  Encoding.ASCII.GetBytes(
+                                  _param.securityWorkcenter["Username"] + ":" +
+                                  _param.securityWorkcenter["Password"]));
+
+            // API URL and Parameter
+            string urlGetInvoiceReceiptNumber = _param.uriAPI["FinanceReportReceiptByPaymentDateURL"];
+
+            string startDateFormated = startDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
+            string endDateFormated = endDate.ToString("yyyy'-'MM'-'dd'T'00':'00':'00");
+
+            // Using max possible
+            int skipAmount = 0;
+            int skipStep = 100;
+
+            // Loop Condition
+            bool moreFetch = true;
+
+            using (HttpClient _client = new HttpClient())
+            {
+                _client.DefaultRequestHeaders.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Basic", auth);
+                // Main Loop of this Function
+                while (moreFetch)
+                {
+                    string currentInvoiceReceiptURL = String.Format(urlGetInvoiceReceiptNumber, startDateFormated, endDateFormated, skipAmount);
+
+                    //string debugStringPos = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Current URL Invoice:"
+                    //                      + $"{currentInvoiceReceiptURL.Substring(currentInvoiceReceiptURL.IndexOf("&$top=100&$skip="))}";
+                    //SyncInvoice.DebugInvoice(debugStringPos, isDebug);
+
+                    JArray resultsArray = GenericSyncUtility.FetchSAPDataJArray(_client, currentInvoiceReceiptURL, retry);
+
+                    // Is that is the reaining data needed to be Fetched
+                    moreFetch = resultsArray.Count == 100;
+                    skipAmount += skipStep;
+
+                    // Metric
+                    DateTime _startParse = DateTime.Now;
+
+                    foreach (JObject invoiceReceiptEntry in resultsArray)
+                    {
+                        // is key exist ?
+
+                        (string InvoiceNumber, JObject ReceiptData) parseResult = ParseInvoiceReceiptEntry(invoiceReceiptEntry);
+                        if (tempContainer.ContainsKey(parseResult.InvoiceNumber))
+                        {
+                            tempContainer[parseResult.InvoiceNumber].Add(parseResult.ReceiptData);
+                        }
+                        else
+                        {
+                            tempContainer[parseResult.InvoiceNumber] = new List<JObject> { parseResult.ReceiptData };
+                        }
+                    }
+
+                    // DEBUG
+                    // TimeSpan _avgParseTime = (DateTime.Now - _startParse).Divide(resultsArray.Count);
+                    // string debugAvgParseTime = $"[{DateTime.Now.ToString("HH:mm:ss.fff")}] Average Parse Time : {_avgParseTime.ToString(@"d\.hh\:mm\.fff")}";
+                    // SyncInvoice.DebugInvoice(debugAvgParseTime, isDebug);
+
+
+                }
             }
 
 
-        }
+            // Done Fetching data
+            // Formating it to json that i wanted
+            // {isPaidInFull: false, _r : []}
+            // Make the _r here
 
-        public static Dictionary<string, JObject> GetInvoiceReceiptNumberByInterval (
+            foreach (KeyValuePair<string, List<JObject>> kvp in tempContainer)
+            {
+                if (!string.IsNullOrEmpty(kvp.Key))
+                {
+                    result[kvp.Key] = new JObject { { "_r", new JArray(kvp.Value) } };
+                }
+            }
+
+
+
+            return result;
+        }
+        
+        public static Dictionary<string, JObject> GetInvoiceReceiptNumberByInterval(
             DateTime startDate,
             DateTime endDate,
             int retry = 3,
@@ -316,7 +477,8 @@ namespace TaxIdnProject.Data
                         {
                             tempContainer[parseResult.InvoiceNumber].Add(parseResult.ReceiptData);
                         }
-                        else {
+                        else
+                        {
                             tempContainer[parseResult.InvoiceNumber] = new List<JObject> { parseResult.ReceiptData };
                         }
                     }
@@ -336,10 +498,12 @@ namespace TaxIdnProject.Data
             // {isPaidInFull: false, _r : []}
             // Make the _r here
 
-            foreach (KeyValuePair<string, List<JObject>> kvp in tempContainer) {
-                if (!string.IsNullOrEmpty(kvp.Key)) {
-                    result[kvp.Key] = new JObject { { "_r", new JArray(kvp.Value)} };
-                }   
+            foreach (KeyValuePair<string, List<JObject>> kvp in tempContainer)
+            {
+                if (!string.IsNullOrEmpty(kvp.Key))
+                {
+                    result[kvp.Key] = new JObject { { "_r", new JArray(kvp.Value) } };
+                }
             }
 
 
@@ -430,12 +594,13 @@ namespace TaxIdnProject.Data
         /// INVOICE
 
         public static string SyncPInvoiceToFinanceInvoices
-            (ReportContext context, FinanceLockService lockSevice, DateTime startDate, DateTime endDate) {
+            (ReportContext context, FinanceLockService lockSevice, DateTime startDate, DateTime endDate)
+        {
             string result = "";
 
             List<P_CustInvoice> lInvoices = new List<P_CustInvoice>();
             List<F_CustInvoice> lFInvoices = new List<F_CustInvoice>();
-            
+
             // FOR Alias 
             List<TermHd> lTerms = context.TermHdContext.ToList();
 
@@ -451,6 +616,31 @@ namespace TaxIdnProject.Data
                 lFInvoices = lInvoices.Select(inv => { return ParsePInvoice(inv, lTerms); }).ToList();
                 result = SyncFInvoiceToDatabase(context, lFInvoices);
             }
+
+            return result;
+        }
+        
+
+        // Dangerous Unlocked might only used in a Locked
+        public static string LockedSyncPInvoiceToFinanceInvoicesByInvoiceIDList
+            (ReportContext context, List<string> invoiceIDList) {
+            string result = "";
+
+            List<P_CustInvoice> lInvoices = new List<P_CustInvoice>();
+            List<F_CustInvoice> lFInvoices = new List<F_CustInvoice>();
+            
+            // FOR Alias 
+            List<TermHd> lTerms = context.TermHdContext.ToList();
+
+
+
+            lInvoices = context.P_InvoiceContext
+                    .Where<P_CustInvoice>(pci => invoiceIDList.Contains<string>(pci.InvoiceID ?? ""))
+                    .ToList();
+
+            lFInvoices = lInvoices.Select(inv => { return ParsePInvoice(inv, lTerms); }).ToList();
+            result = SyncFInvoiceToDatabase(context, lFInvoices);
+
 
             return result;
         }

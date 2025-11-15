@@ -559,8 +559,13 @@ namespace TaxIdnProject.API.v2
                     // And check if its an Online Function
                     if (exportRequest.IsSyncSap ?? false)
                     {
+                        // 1. Get Payment order from Expected Date in to a list
+                        // Make a 
+
+
+
                         // Just run the sync since it requested by user
-                        LocalSyncFinance.SyncInvoiceReceiptNumber(context: this._context,
+                        LocalSyncFinance.SyncInvoiceReceiptNumberByPaymentInterval(context: this._context,
                                 lockSevice: this._lockService,
                                 startDate: starDate,
                                 endDate: FSafeAddOneDay(endDate));

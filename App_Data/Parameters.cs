@@ -211,10 +211,28 @@ namespace Report.Miscs
 
             // URI for Receipt No.
             // "https://my434699.businessbydesign.cloud.sap/sap/byd/odata/cust/v1/";
-            uriAPI["FinanceReportReceiptURL"] = customWorkcenterURI 
-                            + "khtestchild/ItemCollection?$format=json" 
+            uriAPI["FinanceReportReceiptURL"] = customWorkcenterURI
+                            + "khtestchild/ItemCollection?$format=json"
                             + "&$filter=OriginalDocumentDate ge datetime'{0}' "
                             + "and OriginalDocumentDate le datetime'{1}' "
+                            + "and TypeCode eq '28' "
+                            + "and PaymentOrder/PropertyMovementDirectionCode eq '2'"
+                            + "&$expand=PaymentOrder"
+                            + "&$select=ID,TypeCode,TypeCodeText,BankFeeAmount,"
+                            + "currencyCode,currencyCodeText,NetAmount,OriginalDocumentDate,"
+                            + "PaymentOrder/ID,PaymentOrder/PaymentOrderDescription,"
+                            + "PaymentOrder/PropertyMovementDirectionCode,"
+                            + "PaymentOrder/PropertyMovementDirectionCodeText,"
+                            + "PaymentOrder/AccountingTransactionDate"
+                            + "&$top=100"
+                            + "&$skip={2}";
+                            
+
+            // URI for Receipt by Payment Order Date
+            uriAPI["FinanceReportReceiptByPaymentDateURL"] = customWorkcenterURI
+                            + "khtestchild/ItemCollection?$format=json"
+                            + "&$filter=PaymentOrder/AccountingTransactionDate ge datetime'{0}' "
+                            + "and PaymentOrder/AccountingTransactionDate le datetime'{1}' "
                             + "and TypeCode eq '28' "
                             + "and PaymentOrder/PropertyMovementDirectionCode eq '2'"
                             + "&$expand=PaymentOrder"
