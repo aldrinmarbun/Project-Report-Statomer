@@ -244,6 +244,7 @@ namespace TaxIdnProject.Data
             // Get it from SAP
             Dictionary<string, JObject> receiptDataFromSAP = GetInvoiceReceiptNumberByPaymentDateInterval(startDate, endDate, retry, isDebug);
 
+            // Data from SAP
             List<string> invoiceIDs = receiptDataFromSAP.Keys.ToList<string>();
 
 
@@ -257,9 +258,20 @@ namespace TaxIdnProject.Data
                 // 3. Than just Query as Normal
 
 
-                // !! UnOptimized
-                bool isFInvoiceComplete = (context.F_CustInvoiceContext.ToList<F_CustInvoice>())
-                                .Any<F_CustInvoice>(f => !invoiceIDs.Contains<string>(f.InvoiceNumber));
+                // !! UnOptimized && wrong
+                // bool isFInvoiceComplete = (context.F_CustInvoiceContext.ToList<F_CustInvoice>())
+                //                 .Any<F_CustInvoice>(f => !invoiceIDs.Contains<string>(f.InvoiceNumber));
+
+                // Invoice ID in DB
+                List<string> fInvoiceIds = context.F_CustInvoiceContext
+                                    .Where<F_CustInvoice>(f => !string.IsNullOrEmpty(f.InvoiceNumber))
+                                    .ToList<F_CustInvoice>()
+                                    .Select(f=> {return f.InvoiceNumber ?? "";})
+                                    .Where<string>(invID => invID != "")
+                                    .ToList<string>();
+                bool isFInvoiceComplete = invoiceIDs.All<string>(i => !fInvoiceIds.Contains(i));
+
+                                            
 
 
                 if (isFInvoiceComplete)
