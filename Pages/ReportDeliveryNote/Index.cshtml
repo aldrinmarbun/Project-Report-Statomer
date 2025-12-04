@@ -73,6 +73,7 @@
                 document.getElementById('Pengemudi').value = HeaderData.pengemudiName;
                 document.getElementById('ContainerNo').value = HeaderData.containerNo;
                 document.getElementById('SealNo').value = HeaderData.sealNo;
+                document.getElementById('KendaraanNo').value = HeaderData.kendaraanNo;
                 ItemData.forEach((item) => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
@@ -253,6 +254,12 @@
                             <td class="label-modal"><label>Seal Number</label></td>
                             <td>:</td>
                             <td><input id="SealNo" style="margin-left: 1rem; width: 20rem;"></input></td>
+                        </tr>
+                        <tr>
+                            <div class="form-group">
+                            <td class="label-modal"><label>Transport Number</label></td>
+                            <td>:</td>
+                            <td><input id="KendaraanNo" style="margin-left: 1rem; width: 20rem;"></input></td>
                         </tr>
                     </table>
                 </div>

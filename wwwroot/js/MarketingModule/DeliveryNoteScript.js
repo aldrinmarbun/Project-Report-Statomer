@@ -7,11 +7,12 @@ class DeliveryNoteItem {
 }
 
 class DeliveryNote {
-    constructor(DeliveryNoteID, Driver, ContainerNo, SealNo) {
+    constructor(DeliveryNoteID, Driver, ContainerNo, SealNo, KendaraanNo) {
         this.DeliveryNoteID = DeliveryNoteID;
         this.Driver = Driver;
         this.ContainerNo = ContainerNo;
         this.SealNo = SealNo;
+        this.KendaraanNo = KendaraanNo;
     }
 }
 
@@ -20,8 +21,9 @@ document
     .getElementById("SaveDeliveryNote")
     .addEventListener("click", (event) => {
         saveOutwardItem(event);
+        console.log("Edit Save Item");
         saveHeader(event);
-        console.log("Edit Save Pengemudi");
+        console.log("Edit Save Header");
     });
 
 //Update function for Outward -> from #modalDelivNoteTableBody
@@ -53,7 +55,9 @@ function saveHeader(event) {
     let ContainerNo = document.getElementById("ContainerNo").value;
     let DeliveryNoteID = document.getElementById("DeliveryNoteValue").value;
     let SealNo = document.getElementById("SealNo").value;
-    let UpdateData = new DeliveryNote(DeliveryNoteID, Driver, ContainerNo, SealNo);
+    let KendaraanNo = document.getElementById("KendaraanNo").value;
+    console.log(KendaraanNo);
+    let UpdateData = new DeliveryNote(DeliveryNoteID, Driver, ContainerNo, SealNo, KendaraanNo);
     fPatchData("/api/v2/deliverynote/HeaderUpdate/", UpdateData)
 }
 

@@ -5950,6 +5950,7 @@ namespace Report.Data
                                             string TypeCode_data = dataText.Value<string>("TypeCode") ?? " ";
                                             if (TypeCode_data == "10024")
                                             {
+                                                //string NoteText = dataText.Value<string>("Text").Replace("\n", Environment.NewLine);
                                                 var itemData7 = new Dictionary<string, object>
                                             {
                                             { "Type", "Text" },

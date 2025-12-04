@@ -3768,7 +3768,7 @@ namespace Report.Data
 			Report.Models.DeliveryNoteMaterialDetail rawMaterialInDB = _context.DeliveryNoteMaterialDetail.FirstOrDefault(a => (a.Material_NoteID == rawMaterial.Material_NoteID && a.Material_ObjectID == rawMaterial.Material_ObjectID) || (a.Material_NoteID == rawMaterial.Material_NoteID && a.Material_IdentifiedStockID == rawMaterial.Material_IdentifiedStockID)) ?? null;
 
 			// Processed Customer
-			P_DeliveryNoteItem procItem = _context.P_DeliveryNoteItemContext.FirstOrDefault(pc => (pc.DeliveryNoteID == rawMaterial.Material_NoteID) && (pc.LineItemID == rawMaterial.Material_LineItemID)) ?? null;
+			P_DeliveryNoteItem procItem = _context.P_DeliveryNoteItemContext.FirstOrDefault(pc => (pc.DeliveryNoteID == rawMaterial.Material_NoteID) && (pc.LineItemID == rawMaterial.Material_LineItemID) && (pc.IdentifiedStockID == rawMaterial.Material_IdentifiedStockID)) ?? null;
 
 
 			// rawItemInDB ==  null

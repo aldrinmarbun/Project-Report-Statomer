@@ -30,7 +30,8 @@ namespace TaxIdnProject.API.v2
             public string? DeliveryNoteID { get; set; }
             public string? Driver { get; set; }
             public string? ContainerNo { get; set; }
-            public string? SealNo {  get; set; }
+            public string? SealNo { get; set; }
+            public string? KendaraanNo { get; set; }
         }
 
         // Set DB Context
@@ -106,6 +107,7 @@ namespace TaxIdnProject.API.v2
                 exist.PengemudiName = HeaderData.Driver;
                 exist.ContainerNo = HeaderData.ContainerNo;
                 exist.SealNo = HeaderData.SealNo;
+                exist.KendaraanNo = HeaderData.KendaraanNo;
                 _context.Update(exist);
                 _context.SaveChanges();
                 lUpdateResults.Add((200, HeaderData.DeliveryNoteID.ToString() ?? "Not Found"));
