@@ -11,6 +11,10 @@
   ChangeLog SalesSummaryReport.js
   ============================================================
   
+  v1.0.1 (2025-12-08) [Mahfi]
+  - 🐛 fix: mis-spelled DTO name
+  - ✨ feat: Implement a loader icon
+
   v1.0.0 (2025-12-05) [Mahfi]
   - 🌱 Initial Implementation
 
@@ -24,8 +28,8 @@
 
 */
 class PostSyncInvoiceForSalesReportDTO {
-    constructor (StarDate, EndDate) {
-        this.StarDate = StarDate;
+    constructor (StartDate, EndDate) {
+        this.StartDate = StartDate;
         this.EndDate = EndDate;
     }
 }
@@ -56,39 +60,72 @@ document.addEventListener('DOMContentLoaded', () => {
     
 });
 
+
+// Enable and Disable submit button too
+// use try/catch/finally
 const submitReportForm = async () => {
-    // Get the date 
-    const FromDate = document.getElementById('FromDate').value;
-    const ToDate = document.getElementById('ToDate').value;
+    // Button
+    // Loader etc
 
-    // Check Date Validity
-    // If Invalid here alert and call return;
 
-    // Get is Sync SAP
-    const syncSAPSelectNode = document.getElementById("SyncSap");
-    const isSyncSap = syncSAPSelectNode.value == 'yes' ? true : false;
+    const btn = document.getElementById("previewButton");
+    // Disable button
+    btn.disabled = true;
 
-    // if Not Sync SAP 
-    if (!isSyncSap) {
-        // Just use Legacy Redirect
-        redirectToNewTab_LEGACY();
-    } 
 
-    // Else 
-    const pDTO = new PostSyncInvoiceForSalesReportDTO(FromDate, ToDate);
-    // Call the API postReSyncEndPoint
-    const res = await fPostReSyncInvoice(pDTO);
-    // On 200 call Legacy Redirect Still
-    if (res.statusCode == 200) {
-        alert("Invoice Data(s) is updated");
+    const btn_text = document.getElementById("previewButton_text");
+    const btn_loader = document.getElementById("previewButton_loading");
 
-        // Redirect after 2000 ms
-        setTimeout(() => {
-            redirectToNewTab_LEGACY();
-        }, 2000);
-    } else if (res.error != null ) {
-        alert(`[${res.statusCode}] error : ${res.error}`);
-        // No Redirect since it failed
+
+    // Add a class
+    btn_text.classList.add("hidden");
+    btn_loader.classList.remove("hidden");
+
+
+    try {
+      // Get the date 
+      const FromDate = document.getElementById('FromDate').value;
+      const ToDate = document.getElementById('ToDate').value;
+
+      // Check Date Validity
+      // If Invalid here alert and call return;
+
+      // Get is Sync SAP
+      const syncSAPSelectNode = document.getElementById("SyncSap");
+      const isSyncSap = syncSAPSelectNode.value == 'yes' ? true : false;
+
+      // if Not Sync SAP 
+      if (!isSyncSap) {
+          // Just use Legacy Redirect
+          redirectToNewTab_LEGACY();
+      } 
+
+      // Else 
+      const pDTO = new PostSyncInvoiceForSalesReportDTO(FromDate, ToDate);
+      // Call the API postReSyncEndPoint
+      const res = await fPostReSyncInvoice(pDTO);
+      // On 200 call Legacy Redirect Still
+      if (res.statusCode == 200) {
+          alert("Invoice Data(s) is updated");
+
+          // Redirect after 2000 ms
+          setTimeout(() => {
+              redirectToNewTab_LEGACY();
+          }, 2000);
+      } else if (res.error != null ) {
+          alert(`[${res.statusCode}] error : ${res.error}`);
+          // No Redirect since it failed
+      }
+
+    } catch {}
+    finally {
+      btn.disabled = false;
+
+    // Add a class
+    btn_loader.classList.add("hidden");
+    btn_text.classList.remove("hidden");
+
+
     }
     // Else 
 

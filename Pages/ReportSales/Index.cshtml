@@ -38,6 +38,24 @@
         flex: 1;
         padding: 5px;
     }
+
+    .hidden {
+        display: none;
+    }
+
+    .loader {
+    border: 4px solid #f3f3f3; /* Light grey */
+    border-top: 4px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 2s linear infinite;
+    }
+
+    @@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+    }
 </style>
 
 <script>
@@ -91,7 +109,10 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="submitReportForm()">Preview</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReportForm()" id="previewButton">
+                        <div id="previewButton_text" class="">Preview</div>
+                        <div id="previewButton_loading" class="loader hidden"></div>
+                    </button>
                 </div>
             </div>
         </div>

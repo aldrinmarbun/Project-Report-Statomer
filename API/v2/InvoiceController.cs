@@ -25,7 +25,7 @@ namespace TaxIdnProject.API.v2
     {
 
 
-        
+
         // Set DB Context
         private readonly ReportContext _context;
         private readonly UniversalLockSevice _uls;
@@ -41,6 +41,9 @@ namespace TaxIdnProject.API.v2
         public IActionResult PostSyncInvoiceForSalesReport([FromBody] PostSyncInvoiceForSalesReportDTO syncRequestObj)
         {
             
+
+            // Console.WriteLine($"Start Date : {syncRequestObj.StartDate }");
+            // Console.WriteLine($"End Date   : {syncRequestObj.EndDate }");
             // if the date is not valid we send this anonymous object back
             if (! syncRequestObj.IsDateValid)
             {
@@ -51,11 +54,24 @@ namespace TaxIdnProject.API.v2
             // This one for the fetching 
             // Dirty Implementation not Good not an option from user side
             // Implement in Js to call a long api 
-            string cntData = SyncInvoice.SynchronizeInvoicesInRange(_context, 
+
+            try
+            {
+                
+                string cntData = SyncInvoice.SynchronizeInvoicesInRange(_context, 
                 syncRequestObj.StartDate.GetValueOrDefault().Date, 
                 syncRequestObj.EndDate.GetValueOrDefault().Date, _uls);
 
-            return StatusCode(200, new {message= $"{cntData}"});
+                return StatusCode(200, new {message= $"{cntData}"});
+
+            } catch (Exception e)
+            {
+                return StatusCode(400, new {error = BloomException(e), message="Generic Error Catched"});
+            }
+
+
+
+            
             
             // I know 
             return StatusCode(999, new {error = "Dev Error, Disable on Prod since it inaccesible"});
@@ -90,6 +106,24 @@ namespace TaxIdnProject.API.v2
             }
 
         }
+
+        private Func<Exception, string> BloomException = (exc) =>
+                    {
+                        string retError = "";
+                        Exception cont = exc;
+
+                        while (cont.InnerException != null)
+                        {
+                            retError = $"{cont.InnerException.Message} => {retError}";
+                            cont = cont.InnerException;
+                        }
+
+                        // The exception have no inner
+                        retError = retError == "" ? cont.Message : $"{cont.Message} => {retError}";
+
+                        return retError;
+
+                    };
 
     }
 
