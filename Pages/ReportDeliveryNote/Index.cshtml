@@ -77,13 +77,15 @@
                 ItemData.forEach((item) => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
+                                <input class="ID_V" type="hidden" value="${item.id}">
                                 <td class="DeliveryNoteID_V" style="text-align: center;">${item.deliveryNoteID}</td>
                                 <td style="text-align: center;">${item.description || ' '}</td>
                                 <td style="text-align: center;">${item.identifiedStockID || ' '}</td>
                                 <td style="text-align: center;">${item.quantitySak || ' '}</td>
                                 <td style="text-align: center;">${item.quantityKg || ' '}</td>
-                                <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.itemNote || ' '}"></td>
-                                <input class="ID_V" type="hidden" value="${item.id}">
+                                <td class="DescriptionCol">
+                                    <textarea class="form-control" id="Description" Name="Description" placeholder="Your Description">${item.itemNote || ''}</textarea>
+                                </td>
                     `;
 
                     tableBody.appendChild(row);

@@ -5948,15 +5948,23 @@ namespace Report.Data
                                         foreach (var dataText in ItemText)
                                         {
                                             string TypeCode_data = dataText.Value<string>("TypeCode") ?? " ";
+                                            //dataText.Value<string>("Text") ?? " "
                                             if (TypeCode_data == "10024")
                                             {
-                                                //string NoteText = dataText.Value<string>("Text").Replace("\n", Environment.NewLine);
+                                                string NoteText = dataText.Value<string>("Text");
+                                                //bool checkLF = NoteText.Contains('\n'); // Line Feed (Paling umum)
+                                                //bool checkCR = NoteText.Contains('\r');
+                                                //if (checkLF || checkCR)
+                                                //{
+                                                //    bool status = true;
+                                                //}
+                                                //dataText.Value<string>("Text").Replace("\n", Environment.NewLine);
                                                 var itemData7 = new Dictionary<string, object>
                                             {
                                             { "Type", "Text" },
                                             { "ObjectID", dataText.Value<string>("ObjectID") ?? " " },
                                             { "ParentObjectID", dataText.Value<string>("ParentObjectID") ?? " " },
-                                            { "Text", dataText.Value<string>("Text") ?? " "},
+                                            { "Text", NoteText},
                                             { "CreatedOn", dataText.Value<string>("CreatedOn") ?? "1/1/0001" },
                                             { "UpdatedOn", dataText.Value<string>("UpdatedOn") ?? "1/1/0001" }
                                             };
@@ -6495,8 +6503,8 @@ namespace Report.Data
 
                                     }
 
-                                    taxcontext.DeliveryNote.Update(existingDelivNote);
                                     Task<int> processTask = DataProcessing.processDeliveryNote(taxcontext, existingDelivNote);
+                                    taxcontext.DeliveryNote.Update(existingDelivNote);
                                     processTask.Wait();
                                     incNumber++;
                                 }

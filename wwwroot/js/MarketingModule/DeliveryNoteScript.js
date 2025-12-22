@@ -35,7 +35,7 @@ function saveOutwardItem(event) {
             let itemID = $(DN_ItemRow).find(".DeliveryNoteID_V").text().trim();
             let itemDesc = $(DN_ItemRow)
                 .find("td.DescriptionCol")
-                .find("input")
+                .find("textarea")
                 .val();
             let ID = $(DN_ItemRow).find(".ID_V").val();
 

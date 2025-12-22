@@ -21,7 +21,6 @@ namespace TaxIdnProject.API.v2
         {
             public int ID { get; set; }
             public string? DeliveryNoteID { get; set; }
-
             public string? Description { get; set; }
         }
 
