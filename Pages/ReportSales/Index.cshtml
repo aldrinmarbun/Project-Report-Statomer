@@ -38,6 +38,24 @@
         flex: 1;
         padding: 5px;
     }
+
+    .hidden {
+        display: none;
+    }
+
+    .loader {
+    border: 4px solid #f3f3f3; /* Light grey */
+    border-top: 4px solid #3498db; /* Blue */
+    border-radius: 50%;
+    width: 24px;
+    height: 24px;
+    animation: spin 2s linear infinite;
+    }
+
+    @@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+    }
 </style>
 
 <script>
@@ -80,11 +98,21 @@
                                 <option value="IDR">IDR</option>
                             </select>
                         </div>
+                        <div style="margin: 15px;">
+                            <label>Sync Sap :  </label>
+                            <select class="custom-select" id="SyncSap" name="SyncSap" >
+                                <option value="yes">Yes</option>
+                                <option selected value="no">No</option>
+                            </select>
+                        </div>
                     </table>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
-                    <button type="button" class="btn btn-primary" onclick="redirectToNewTab()">Preview</button>
+                    <button type="button" class="btn btn-primary" onclick="submitReportForm()" id="previewButton">
+                        <div id="previewButton_text" class="">Preview</div>
+                        <div id="previewButton_loading" class="loader hidden"></div>
+                    </button>
                 </div>
             </div>
         </div>
@@ -98,3 +126,7 @@
 <body>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
 </body>
+
+@section Scripts {
+    <script src="~/js/MarketingModule/SalesSummaryReport.js"></script>
+}
