@@ -74,7 +74,7 @@
 </head>
 
 <script>
-    function populateModalEdit(OutwardTransferID) {
+    function populateModalEdit(OutwardTransferID, UID) {
         fetch(`/Finance/ReportOutwardBank?handler=OutwardBankItem&id=${OutwardTransferID}`)
             .then(response => response.json())
             .then(data => {
@@ -88,19 +88,19 @@
                     const row = document.createElement('tr');
                     console.log(item.OutwardTransferID, item.GLAccountDescription, item.Description);
                     let RPOnumber = item.rpoNumber == null || item.rpoNumber == undefined || item.rpoNumber == '' ? ' ' : item.rpoNumber.split(";")[0];
-                    console.log(RPOnumber); // Output: 22
+                    //console.log(RPOnumber); // Output: 22
                     row.innerHTML = `
-                            <td class="OutwardTransferID_V">${item.outwardTransferID}</td>
-                            <td style="text-align: center;">${item.docType || ' '}</td>
-                            <td style="text-align: center;">${item.glAccountNumber || ' '}</td>
-                            <td style="text-align: center;">${item.glAccountDescription || ' '}</td>
-                            <td style="text-align: center;">${item.siNumber || ' '}</td>
-                            <td style="text-align: center;">${item.poNumber || ' '}</td>
-                            <td style="text-align: center;">${RPOnumber || ' '}</td>
-                            <td style="text-align: center;">${item.scNumber || ' '};${item.prNumber || ' '}</td>
-                            <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.description}"></td>
-                            <input class="ID_V" type="hidden" value="${item.id}">
-                        `;
+                                    <td class="OutwardTransferID_V">${item.outwardTransferID}</td>
+                                    <td style="text-align: center;">${item.docType || ' '}</td>
+                                    <td style="text-align: center;">${item.glAccountNumber || ' '}</td>
+                                    <td style="text-align: center;">${item.glAccountDescription || ' '}</td>
+                                    <td style="text-align: center;">${item.siNumber || ' '}</td>
+                                    <td style="text-align: center;">${item.poNumber || ' '}</td>
+                                    <td style="text-align: center;">${RPOnumber || ' '}</td>
+                                    <td style="text-align: center;">${item.scNumber || ' '};${item.prNumber || ' '}</td>
+                                    <td class="DescriptionCol"><input type="text" class="form-control" id="Description" Name="Description" placeholder="Your Description" value="${item.description}"></td>
+                                    <input class="ID_V" type="hidden" value="${item.id}">
+                                `;
 
                     // console.log(row);
 
@@ -109,7 +109,9 @@
                 });
 
                 document.getElementById("PrintBank").value = OutwardTransferID;
+                document.getElementsByClassName("ID_U")[0].value = UID;
                 console.log("Outward Bank ID : ", document.getElementById("PrintBank").value);
+                console.log("ID_U Value is : ", document.getElementsByClassName("ID_U")[0].value);
 
                 $('#OutwardDetail').modal('show'); // Show the modal
             })
@@ -121,11 +123,11 @@
 
 <script>
     function redirectToNewTab(id) {
-
         console.log("passed ID : ", id);
+        const UID = document.getElementsByClassName("ID_U")[0].value;
 
         if (id && id !== "") {
-            const url = '/PreviewOutwardBank/' + id;
+            const url = '/PreviewOutwardBank/' + id + '/' + UID;
             console.log(url);
             window.open(url, '_blank');
         } else {
@@ -168,6 +170,7 @@
                 <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
                 <button type="button" class="btn btn-primary" id="SaveOutwardItem">Save changes</button>
                 <button type="button" class="btn btn-success" id="PrintBank" onclick="redirectToNewTab(this.value)">Preview</button>
+                <input class="ID_U" type="hidden">
             </div>
         </div>
     </div>
@@ -272,7 +275,7 @@
 
 @if (Model.OutwardBankContainer != null)
 {
-    <div  style="padding-top: 8px;">
+    <div style="padding-top: 8px;">
         <button id="printSelectedBtn" disabled>Print Selected</button>
 
         <table class="table table-striped">
@@ -317,7 +320,7 @@
                         <td class="rowClean" style="text-align:center;">@(@data.LifeCycleStatusText ?? "-")</td>
                         <td class="rowclean">
                             <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#OutwardDetail"
-                                onclick="populateModalEdit('@data.OutwardTransferID')">
+                                    onclick="populateModalEdit('@data.OutwardTransferID','@data.ID')">
                                 View
                             </button>
                         </td>
