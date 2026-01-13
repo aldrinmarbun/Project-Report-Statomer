@@ -125,10 +125,10 @@
 <script>
     function redirectToNewTab(id) {
         console.log("passed ID : ", id);
-        let UID = document.getElementsByClassName("ID_U")[0].value;
+        let PostinDate = document.getElementsByClassName("ID_U")[0].value;
 
         if (id && id !== "") {
-            const url = '/PreviewOutwardBank/' + id + '/' + UID;
+            const url = '/PreviewOutwardBank/' + id + '/' + PostinDate;
             console.log(url);
             window.open(url, '_blank');
         } else {

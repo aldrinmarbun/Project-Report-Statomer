@@ -41,7 +41,7 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
 
             // Test param
             param["OutwardTransferID"] = outwardID;
-            param["ID"] = PostingDate;
+            param["PostingDate"] = PostingDate;
             Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
             pdfBytesTask.Wait();
             byte[] pdfBytes = pdfBytesTask.Result;
