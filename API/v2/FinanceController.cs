@@ -97,6 +97,14 @@ namespace TaxIdnProject.API.v2
 
         }
 
+
+        public class PostMassPrintOutwardDTO
+        {
+            public string Id {get; set;}
+            public DateTime? PostingDate { get; set; }
+
+        }
+
         // Set DB Context
         private readonly ReportContext _context;
         private readonly FinanceLockService _lockService;
@@ -685,16 +693,17 @@ namespace TaxIdnProject.API.v2
 
         // Outward Bank
         [HttpPost("exportmassoutwardbank")]
-        public IActionResult PostMassOutwardExport([FromBody] List<string> outwardList)
+        public IActionResult PostMassOutwardExport([FromBody] List<PostMassPrintOutwardDTO> outwardList)
         {
 
-            Func<string, byte[]> generateOutwardPDF = (outwardid) =>
+            Func<string, int, byte[]> generateOutwardPDF = (outwardid, dbId) =>
             {
                 string url = ReportURI.ReportUriDictionary["OutwardBank"];
                 Dictionary<string, object> param = new Dictionary<string, object>();
 
                 // Test param
                 param["OutwardTransferID"] = outwardid;
+                param["ID"] = dbId;
                 Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
                 pdfBytesTask.Wait();
                 byte[] pdfBytes = pdfBytesTask.Result;
@@ -739,11 +748,39 @@ namespace TaxIdnProject.API.v2
             try
             {
                 List<byte[]> pdfsList = new List<byte[]>();
-                foreach (string outwardId in outwardList)
-                {
-                    pdfsList.Add(generateOutwardPDF(outwardId));
+                List<OutwardBank> requiredInfo = new List<OutwardBank>();
+
+
+                foreach (PostMassPrintOutwardDTO outwardId in outwardList)
+                {  
+
+                    // Skip if PostingDate is null
+                    if (! outwardId.PostingDate.HasValue)
+                    {
+                        continue;
+
+                    }
+                    DateTime postingDate = outwardId.PostingDate.HasValue ? outwardId.PostingDate.Value.Date : DateTime.MinValue;
+                    OutwardBank? ne = this._context.OutwardBankContext.FirstOrDefault<OutwardBank>(o => o.OutwardTransferID == outwardId.Id && o.PostingDate == postingDate);
+                    
+                    if (ne == null)
+                    {
+                        continue;
+                    } else
+                    {
+                        requiredInfo.Add(ne);
+                    }
+                    
+                    
                 }
 
+                foreach (OutwardBank j in requiredInfo)
+                {
+                    pdfsList.Add(generateOutwardPDF(j.OutwardTransferID, j.ID));
+                }
+
+
+                // pdfsList.Add(generateOutwardPDF(outwardId.Id, 10));
                 byte[] mergedPdf = mergePdfs(pdfsList);
 
                 string fileName = "BulkOutwardReport";
@@ -757,7 +794,9 @@ namespace TaxIdnProject.API.v2
             }
             catch (Exception e)
             {
-                return BadRequest(new { message=e.Message, OutwardIds=outwardList.Count < 1 ? "No Id Received" : string.Join(',', outwardList)});
+                string errorId = string.Join(',', outwardList.Select<PostMassPrintOutwardDTO,string>(x => x.Id));
+
+                return BadRequest(new { message=e.Message, OutwardIds=outwardList.Count < 1 ? "No Id Received" : errorId});
             }
 
         }

@@ -51,10 +51,17 @@ if (document.getElementById("outwardBankTableBody")) {
       let selectedId = Array.from(
         tbody.querySelectorAll(".printCheckbox:checked")
       ).map((checkBox) => {
-        return checkBox
+
+        const row = checkBox.closest('tr');
+        checkBox
           .closest("tr")
           .querySelector(".rowclean.OutwardTransferID_V")
           .textContent.trim();
+        return {
+          id: row.querySelector(".rowclean.OutwardTransferID_V").textContent.trim(),
+          postingDate: row.querySelector(".rowclean.OutwardPostindDate_V").textContent.trim(),
+
+        }
       });
 
       let vParam = selectedId;
