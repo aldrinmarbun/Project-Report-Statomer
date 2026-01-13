@@ -17,9 +17,9 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
         }
         public string Base64Str = "";
         public string Title = "";
-        public void OnGet(string id, int UID)
+        public void OnGet(string id, DateTime date)
         {
-            OutwardBank data = _context.OutwardBankContext.FirstOrDefault(a => a.OutwardTransferID == id && a.ID == UID) ?? null;
+            OutwardBank data = _context.OutwardBankContext.FirstOrDefault(a => a.OutwardTransferID == id && a.PostingDate == date) ?? null;
             if(data != null)
             {
                 data.PrintDate = DateTime.Now;
@@ -28,12 +28,12 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
             }
             if (id != null)
             {
-                this.Base64Str = Convert.ToBase64String(this.GetPDF(id, UID));
+                this.Base64Str = Convert.ToBase64String(this.GetPDF(id, date));
                 this.Title = "Outward Bank - " + id;
             }
         }
 
-        public byte[] GetPDF(string outwardID,int ID)
+        public byte[] GetPDF(string outwardID,DateTime PostingDate)
         {
             //string url = "/Reports_Testing/" + "Outward Bank Transfer_ V1";
             string url = ReportURI.ReportUriDictionary["OutwardBank"];
@@ -41,7 +41,7 @@ namespace TaxIdnProject.Pages.FinanceModule.PreviewOutwardBank
 
             // Test param
             param["OutwardTransferID"] = outwardID;
-            param["ID"] = ID;
+            param["ID"] = PostingDate;
             Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
             pdfBytesTask.Wait();
             byte[] pdfBytes = pdfBytesTask.Result;

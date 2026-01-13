@@ -74,7 +74,7 @@
 </head>
 
 <script>
-    function populateModalEdit(OutwardTransferID, UID) {
+    function populateModalEdit(OutwardTransferID, PostingDate) {
         fetch(`/Finance/ReportOutwardBank?handler=OutwardBankItem&id=${OutwardTransferID}`)
             .then(response => response.json())
             .then(data => {
@@ -109,9 +109,10 @@
                 });
 
                 document.getElementById("PrintBank").value = OutwardTransferID;
-                document.getElementsByClassName("ID_U")[0].value = UID;
+                PostingDate = PostingDate.replaceAll('/', '-');
+                document.getElementsByClassName("ID_U")[0].value = PostingDate;
                 console.log("Outward Bank ID : ", document.getElementById("PrintBank").value);
-                console.log("ID_U Value is : ", document.getElementsByClassName("ID_U")[0].value);
+                console.log("PostingDate Value is : ", document.getElementsByClassName("ID_U")[0].value);
 
                 $('#OutwardDetail').modal('show'); // Show the modal
             })
@@ -124,7 +125,7 @@
 <script>
     function redirectToNewTab(id) {
         console.log("passed ID : ", id);
-        const UID = document.getElementsByClassName("ID_U")[0].value;
+        let UID = document.getElementsByClassName("ID_U")[0].value;
 
         if (id && id !== "") {
             const url = '/PreviewOutwardBank/' + id + '/' + UID;
@@ -320,7 +321,7 @@
                         <td class="rowClean" style="text-align:center;">@(@data.LifeCycleStatusText ?? "-")</td>
                         <td class="rowclean">
                             <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#OutwardDetail"
-                                    onclick="populateModalEdit('@data.OutwardTransferID','@data.ID')">
+                                    onclick="populateModalEdit('@data.OutwardTransferID','@data.PostingDate')">
                                 View
                             </button>
                         </td>
