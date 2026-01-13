@@ -10,6 +10,7 @@ using TaxIdnProject.InternalService;
 using TaxIdnProject.Models;
 using TaxIdnProject.SSRS;
 using PdfSharp.Pdf.IO;
+using System.Globalization;
 
 namespace TaxIdnProject.API.v2
 {
@@ -101,7 +102,25 @@ namespace TaxIdnProject.API.v2
         public class PostMassPrintOutwardDTO
         {
             public string Id {get; set;}
-            public DateTime? PostingDate { get; set; }
+            public string PostingDateString { get; set; }
+
+            public DateTime? PostingDate
+            {
+                get
+                {
+                    DateTime dateValue;
+                    if (DateTime.TryParseExact(this.PostingDateString, "dd/MMM/yyyy",CultureInfo.InvariantCulture, DateTimeStyles.None, out dateValue))
+                    {
+                        return dateValue;
+                    }  
+                    else
+                    {
+                        return null;
+                    }
+
+                }
+                
+            }
 
         }
 
@@ -696,20 +715,21 @@ namespace TaxIdnProject.API.v2
         public IActionResult PostMassOutwardExport([FromBody] List<PostMassPrintOutwardDTO> outwardList)
         {
 
-            Func<string, int, byte[]> generateOutwardPDF = (outwardid, dbId) =>
+            Func<PostMassPrintOutwardDTO, byte[]> generateOutwardPDF = (outwardDTO) =>
             {
                 string url = ReportURI.ReportUriDictionary["OutwardBank"];
                 Dictionary<string, object> param = new Dictionary<string, object>();
 
                 // Test param
-                param["OutwardTransferID"] = outwardid;
-                param["ID"] = dbId;
+                param["OutwardTransferID"] = outwardDTO.Id;
+                param["PostingDate"] = outwardDTO.PostingDate;
                 Task<byte[]> pdfBytesTask = SSRSDownloader.GenerateSSRSReportV2(url, param);
                 pdfBytesTask.Wait();
                 byte[] pdfBytes = pdfBytesTask.Result;
                 if (pdfBytes == null || (pdfBytes == null ? true : pdfBytes.Length == 0))
                 {
-                    throw new Exception(message: $"Invalid Outward ID detected: {outwardid}");
+                    string year = outwardDTO.PostingDate.HasValue ? $"{outwardDTO.PostingDate.Value.Year}" : "UNKW";
+                    throw new Exception(message: $"Invalid Outward ID detected: {year}/{outwardDTO.Id}");
                 }
                 return pdfBytes;
             };
@@ -748,39 +768,42 @@ namespace TaxIdnProject.API.v2
             try
             {
                 List<byte[]> pdfsList = new List<byte[]>();
-                List<OutwardBank> requiredInfo = new List<OutwardBank>();
+                // List<OutwardBank> requiredInfo = new List<OutwardBank>();
 
 
-                foreach (PostMassPrintOutwardDTO outwardId in outwardList)
-                {  
+                // foreach (PostMassPrintOutwardDTO outwardId in outwardList)
+                // {  
 
-                    // Skip if PostingDate is null
-                    if (! outwardId.PostingDate.HasValue)
-                    {
-                        continue;
+                //     // Skip if PostingDate is null
+                //     if (! outwardId.PostingDate.HasValue)
+                //     {
+                //         continue;
 
-                    }
-                    DateTime postingDate = outwardId.PostingDate.HasValue ? outwardId.PostingDate.Value.Date : DateTime.MinValue;
-                    OutwardBank? ne = this._context.OutwardBankContext.FirstOrDefault<OutwardBank>(o => o.OutwardTransferID == outwardId.Id && o.PostingDate == postingDate);
+                //     }
+                //     DateTime postingDate = outwardId.PostingDate.HasValue ? outwardId.PostingDate.Value.Date : DateTime.MinValue;
+                //     OutwardBank? ne = this._context.OutwardBankContext.FirstOrDefault<OutwardBank>(o => o.OutwardTransferID == outwardId.Id && o.PostingDate == postingDate);
                     
-                    if (ne == null)
-                    {
-                        continue;
-                    } else
-                    {
-                        requiredInfo.Add(ne);
-                    }
+                //     if (ne == null)
+                //     {
+                //         continue;
+                //     } else
+                //     {
+                //         requiredInfo.Add(ne);
+                //     }
                     
                     
-                }
+                // }
 
-                foreach (OutwardBank j in requiredInfo)
+                foreach (PostMassPrintOutwardDTO outwardDTO in outwardList)
                 {
-                    pdfsList.Add(generateOutwardPDF(j.OutwardTransferID, j.ID));
+                    if (outwardDTO.PostingDate.HasValue)
+                    {
+                        pdfsList.Add(generateOutwardPDF(outwardDTO));
+                    }
+                    
                 }
 
 
-                // pdfsList.Add(generateOutwardPDF(outwardId.Id, 10));
                 byte[] mergedPdf = mergePdfs(pdfsList);
 
                 string fileName = "BulkOutwardReport";

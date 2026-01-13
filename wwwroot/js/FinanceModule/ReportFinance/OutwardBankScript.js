@@ -53,21 +53,17 @@ if (document.getElementById("outwardBankTableBody")) {
       ).map((checkBox) => {
 
         const row = checkBox.closest('tr');
-        checkBox
-          .closest("tr")
-          .querySelector(".rowclean.OutwardTransferID_V")
-          .textContent.trim();
-        return {
-          id: row.querySelector(".rowclean.OutwardTransferID_V").textContent.trim(),
-          postingDate: row.querySelector(".rowclean.OutwardPostindDate_V").textContent.trim(),
 
+        return {
+          Id: row.querySelector(".rowclean.OutwardTransferID_V").textContent.trim(),
+          PostingDateString: row.querySelector(".rowclean.OutwardPostindDate_V").textContent.trim(),
         }
       });
 
       let vParam = selectedId;
 
       if (vParam.length >= 1) {
-        let oFetchResult = await fPostUpdateInvoiceReceipt(
+        let oFetchResult = await fMassExportOutward(
           uPostExportMassReport,
           vParam
         );
@@ -157,8 +153,8 @@ const fPatchData = (uPatchUrl, vUpdatedData) => {
   }
 };
 
-const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) => {
-  let uPostUpdateInvoiceReceipt = uPostInvoiceUpdateReceipt;
+const fMassExportOutward = async (uPostUrl, vParam) => {
+  let uPostMassOutward = uPostUrl;
   let fetchResult = new Object();
   fetchResult.status = 0;
   fetchResult.statusText = null;
@@ -167,7 +163,7 @@ const fPostUpdateInvoiceReceipt = async (uPostInvoiceUpdateReceipt, vParam) => {
   fetchResult.error = "default error";
 
   try {
-    let response = await fetch(uPostUpdateInvoiceReceipt, {
+    let response = await fetch(uPostMassOutward, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
