@@ -74,7 +74,7 @@ if (document.getElementById("outwardBankTableBody")) {
           alert("File Downloaded !");
         } else {
           // console.log(oFetchResult);
-          alert(`Export Failed :  ${oFetchResult.error}`);
+          alert(`Export Failed :  ${oFetchResult.message}`);
         }
       }
       console.log(`Selected ID ${selectedId.join(",")}`);
