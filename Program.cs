@@ -17,13 +17,10 @@ using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// DEV
+// Configure Kestrel to listen on all interfaces
+// builder.WebHost.UseUrls("http://*:5000", "https://*:5001");
 
-
-// Add services to the container.
-builder.Services.AddRazorPages();
-
-
-builder.Services.AddControllers();
 
 // Configure DbContext and logging
 builder.Services.AddDbContext<ReportContext>(options =>
@@ -32,6 +29,8 @@ builder.Services.AddDbContext<ReportContext>(options =>
 
 
 // Auth
+
+
 builder.Services.AddDbContext<AuthDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("AuthContext"))
@@ -44,13 +43,22 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<IdentityRole>()
 .AddEntityFrameworkStores<AuthDbContext>();
 
-// SAMPE SINI
+// END AUTH
+
+
 string _conn = builder.Configuration.GetConnectionString("ReportContext") ?? throw new InvalidOperationException("Connection string 'ReportContext' not found.");
 
 builder.Logging.ClearProviders();
 
 // Configure logging
 builder.Logging.AddConsole();
+
+// Add services to the container.
+builder.Services.AddRazorPages();
+
+
+builder.Services.AddControllers();
+
 
 // ini mungkin error
 builder.Services.AddSingleton<COANumberService>(sp => { return new COANumberService(_conn); });
@@ -202,3 +210,6 @@ app.MapControllers();
 
 
 app.Run();
+
+
+

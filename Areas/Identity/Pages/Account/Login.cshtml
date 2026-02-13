@@ -1,0 +1,84 @@
+﻿@page
+@model LoginModel
+
+@{
+    ViewData["Title"] = "Log in";
+}
+
+<div class="flex min-h-screen w-full items-center justify-center px-4"
+     style="background: url('/Image/login-bg.jpg') center/cover no-repeat;">
+
+    <div class="w-full max-w-md rounded-2xl border border-white/10 bg-black/40 p-8 shadow-2xl backdrop-blur-md">
+        <h2 class="mb-6 text-center text-3xl font-light text-white">
+            Login
+        </h2>
+
+        <form method="post" class="space-y-6">
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-red-400 text-sm"></div>
+
+            <div>
+                <label asp-for="Input.Email"
+                       class="block text-sm font-medium text-zinc-400"></label>
+
+                <input asp-for="Input.Email"
+                       class="mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-800 p-3 text-white placeholder-zinc-500
+                              focus:border-white focus:outline-none focus:ring-1 focus:ring-white"
+                       autocomplete="username"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.Email"
+                      class="text-red-400 text-sm"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Password"
+                       class="block text-sm font-medium text-zinc-400"></label>
+
+                <input asp-for="Input.Password"
+                       class="mt-1 block w-full rounded-md border border-zinc-700 bg-zinc-800 p-3 text-white placeholder-zinc-500
+                              focus:border-white focus:outline-none focus:ring-1 focus:ring-white"
+                       autocomplete="current-password"
+                       aria-required="true" />
+
+                <span asp-validation-for="Input.Password"
+                      class="text-red-400 text-sm"></span>
+            </div>
+
+            <div class="flex items-center">
+                <input asp-for="Input.RememberMe"
+                       class="mr-2 h-4 w-4 rounded border-zinc-600 bg-zinc-800 text-white" />
+                <label asp-for="Input.RememberMe"
+                       class="text-sm text-zinc-400"></label>
+            </div>
+
+            <button type="submit"
+                    class="w-full rounded-md bg-white py-3 font-semibold text-black
+                           transition-opacity hover:opacity-90 active:scale-[0.98]">
+                Sign In
+            </button>
+
+            <div class="text-center text-sm text-zinc-500 space-y-2">
+                <p>
+                    <a asp-page="./ForgotPassword"
+                       class="hover:underline text-white">
+                        Forgot your password?
+                    </a>
+                </p>
+                <p>
+                    Don’t have an account?
+                    <a asp-page="./Register"
+                       asp-route-returnUrl="@Model.ReturnUrl"
+                       class="text-white hover:underline">
+                        Register
+                    </a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
