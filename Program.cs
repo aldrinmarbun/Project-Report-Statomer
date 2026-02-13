@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Report.Data;
+using Auth.Data;
 using Microsoft.Extensions.Logging;
 using System.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics;
@@ -10,8 +11,13 @@ using TaxIdnProject.Models;
 using TaxIdnProject.Data;
 using TaxIdnProject.API;
 using TaxIdnProject.InternalService;
+using Microsoft.AspNetCore.Identity;
+
+
 
 var builder = WebApplication.CreateBuilder(args);
+
+
 
 // Add services to the container.
 builder.Services.AddRazorPages();
@@ -24,6 +30,21 @@ builder.Services.AddDbContext<ReportContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("ReportContext") ?? throw new InvalidOperationException("Connection string 'ReportContext' not found."))
 );
 
+
+// Auth
+builder.Services.AddDbContext<AuthDbContext>(options =>
+    options.UseSqlServer(
+        builder.Configuration.GetConnectionString("AuthContext"))
+);
+
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddRoles<IdentityRole>()
+.AddEntityFrameworkStores<AuthDbContext>();
+
+// SAMPE SINI
 string _conn = builder.Configuration.GetConnectionString("ReportContext") ?? throw new InvalidOperationException("Connection string 'ReportContext' not found.");
 
 builder.Logging.ClearProviders();
@@ -151,12 +172,12 @@ else
 
 
 // Database initialization
-using (var scope = app.Services.CreateScope())
-{
-    var context = scope.ServiceProvider.GetRequiredService<ReportContext>();
-    context.Database.EnsureCreated();
-    // DbInitializer.Initialize(context);
-}
+// using (var scope = app.Services.CreateScope())
+// {
+//     var context = scope.ServiceProvider.GetRequiredService<ReportContext>();
+//     context.Database.EnsureCreated();
+//     // DbInitializer.Initialize(context);
+// }
 
 //app.Use(async (context, next) =>
 //{
@@ -172,6 +193,8 @@ using (var scope = app.Services.CreateScope())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 //app.UseRouting();
+
+app.UseAuthentication();   // 🔑 REQUIRED
 app.UseAuthorization();
 app.UseSession();
 app.MapRazorPages();
