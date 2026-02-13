@@ -186,8 +186,12 @@ function redirectToNewTab_LEGACY() {
     const FromDate = document.getElementById('FromDate').value
     const ToDate = document.getElementById('ToDate').value
     const Curr = document.getElementById('Curr').value
-
-    if (FromDate && FromDate !== "") {
+    let Group = document.getElementsByClassName("ID_U")[0].value
+    
+    if (Group != null || Group != "") {
+        const url = '/PreviewSalesDetail/' + Group + '/' + Curr + '/' + FromDate + '/' + ToDate;
+        window.open(url, '_blank');
+    } else if (FromDate && FromDate !== "") {
         const url = '/PreviewSalesNew/' + Curr + '/' + FromDate + '/' + ToDate;
         window.open(url, '_blank');
     }
