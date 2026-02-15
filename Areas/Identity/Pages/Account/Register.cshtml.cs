@@ -21,8 +21,8 @@ using Microsoft.Extensions.Logging;
 
 namespace TaxIdnProject.Areas.Identity.Pages.Account
 {
-    [AllowAnonymous]
-    //[Authorize(Roles = "Admin")]
+    //[AllowAnonymous] // Will need to be confirmed manually by admin, so only admin can access this page 
+    [Authorize(Roles = "Admin")]    // If its admin roles so assume admin already managing the new user (TRUSTED)
     public class RegisterModel : PageModel
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
@@ -99,6 +99,8 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             [Display(Name = "Confirm password")]
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
+
+
         }
 
 
@@ -112,13 +114,13 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             // }
 
             ReturnUrl = returnUrl;
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
                 var user = CreateUser();
@@ -138,6 +140,11 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
                     
                     // ✅ Assign default role
                     await _userManager.AddToRoleAsync(user, "User");
+
+                    // ✅ Add the role selected by dropdown here
+                    // Consideration Admin Role cant be created by other admin,
+                    // Only made by manually in database
+
                     
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
 

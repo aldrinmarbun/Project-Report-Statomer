@@ -98,7 +98,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             ReturnUrl = returnUrl;
         }
@@ -130,25 +130,33 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
                     _logger.LogInformation("User logged in.");
 
 
-                    var user2 = await _userManager.FindByEmailAsync(Input.Email);
+                    // [1]. Dashboard for Each Role
+                    // Redirect based on role
+                    // var user2 = await _userManager.FindByEmailAsync(Input.Email);
 
-                    if (await _userManager.IsInRoleAsync(user2, "Admin"))
-                    {
-                        return LocalRedirect("~/Dashboard/Admin"); // Admin dashboard
-                    }
-                    else if (await _userManager.IsInRoleAsync(user2, "User"))
-                    {
-                        return LocalRedirect("~/Dashboard/User"); // User dashboard
-                    }
-                    else
-                    {
-                        return LocalRedirect("~/"); // fallback
-                    }
+                    // if (await _userManager.IsInRoleAsync(user2, "Admin"))
+                    // {
+                    //     return LocalRedirect("~/Dashboard/Admin"); // Admin dashboard
+                    // }
+                    // else if (await _userManager.IsInRoleAsync(user2, "User"))
+                    // {
+                    //     return LocalRedirect("~/Dashboard/User"); // User dashboard
+                    // }
+                    // else
+                    // {
+                    //     return LocalRedirect("~/"); // fallback
+                    // }
+
+                    // [2]. All in one Dashboard
+                    return LocalRedirect("~/"); // fallback
+
+
                 }
-                if (result.RequiresTwoFactor)
-                {
-                    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
-                }
+                // if (result.RequiresTwoFactor)
+                // {
+                //     return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                // }
+
                 if (result.IsLockedOut)
                 {
                     _logger.LogWarning("User account locked out.");
