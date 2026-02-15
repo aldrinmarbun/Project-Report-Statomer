@@ -53,6 +53,54 @@
     .nav-link {
         margin-left: 15px;
     }
+
+    #logoutLi {
+        display: flex;             /* make li a flex container */
+        align-items: center;       /* vertical center */
+        border-radius: 8px;
+        overflow: hidden;           /* clip background on hover */
+    }
+
+    #logoutLi form#logoutForm {
+        display: flex;             /* make form a flex container */
+        align-items: center;       /* vertically center button */
+        width: 100%;               /* fill li horizontally */
+        margin: 0;                 /* remove extra spacing */
+        padding: 0;
+    }
+
+    #logoutLi .btn-link {
+        display: flex;             /* make button contents inline-flex */
+        align-items: center;       /* vertically center icon + text */
+        width: 100%;               /* fill li */
+        padding: .5rem 1rem;       /* match nav-link spacing */
+        background: transparent;
+        border: none;
+        color: white;
+        text-decoration: none;
+    }
+
+    #logoutLi .btn-link i {
+        color: inherit;
+    }
+
+    #logoutLi .btn-link .nav-item {
+        margin-left: 15px;         /* space between icon and text */
+    }
+
+    /* Hover */
+    #logoutLi:hover {
+        background-color: #ddd;
+    }
+
+    #logoutLi:hover .btn-link {
+        color: black;
+    }
+
+
+
+
+
 </style>
 <body>
     <div class="sidebar">
@@ -77,22 +125,6 @@
                     <span class="nav-item">Home</span>
                 </a>
             </li>
-            @*             <li>
-            <div class="dropdown">
-            <div class="drop-span">
-            <i class="bx bxs-food-menu"></i>
-            <span class="nav-item dropbtn">Reports</span>
-            <div class="dropdown-content">
-            <a class="dropdown-item" asp-area="" asp-page="/ReportJournal/Index"> Report Journal </a>
-            <a class="dropdown-item" asp-area="" asp-page="/ReportSales/Index"> Report Sales </a>
-            <a class="dropdown-item" asp-area="" asp-page="/ReportSalesDetail/Index"> Report Sales Details </a>
-            <a class="dropdown-item" asp-area="" asp-page="/ReportCustomerInvoice/Index"> Report Customer Invoice </a>
-            <a class="dropdown-item" asp-area="" asp-page="/ReportDeliveryNote/Index"> Report Delivery Note </a>
-            <a class="dropdown-item" asp-area="" asp-page="/ReportBalanceRawMat/Index"> Report Balance of Raw Material </a>
-            </div>
-            </div>
-            </div>
-            </li> *@
 
             @if (isAdmin || userRoles.Contains("Marketing"))
             {
@@ -168,10 +200,16 @@
             </li>
             }
 
-            <li>
-                <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="d-inline">
-                    @* <input type="hidden" name="returnUrl" value="/" /> *@
+            @* All users can see the logout button, but only if they are logged in *@
+            <li id="logoutLi">
 
+                <form
+                    id="logoutForm" 
+                    method="post" 
+                    asp-area="Identity" 
+                    asp-page="/Account/Logout" 
+                    class="d-inline"
+                >
                     <button type="submit" class="btn btn-link nav-link" style="padding:0; border:none; background:none;">
                         <i class="bx bxs-log-out"></i>
                         <span class="nav-item">Logout</span>
