@@ -70,6 +70,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             [EmailAddress]
             public string Email { get; set; }
 
+
             /// <summary>
             ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
             ///     directly from your code. This API may change or be removed in future releases.
@@ -88,6 +89,13 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
         public async Task OnGetAsync(string returnUrl = null)
         {
+
+            // if (User.Identity.IsAuthenticated) {
+            //     // Redirect logged-in users away from Register page
+            //     Response.Redirect("/"); // ✅ manually redirect
+            //     return; // exit method
+            // }
+
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
@@ -107,7 +115,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
 
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
 
             if (ModelState.IsValid)
             {
@@ -124,7 +132,11 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true
-                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+                
+                // Take username from email for login from user
+                var result = await _signInManager.PasswordSignInAsync(user.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+
+
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
@@ -148,7 +160,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
                     // }
 
                     // [2]. All in one Dashboard
-                    return LocalRedirect("~/"); // fallback
+                    return LocalRedirect("/"); // fallback
 
 
                 }

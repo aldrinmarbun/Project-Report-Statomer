@@ -73,20 +73,22 @@ builder.Services.AddSession(options =>
 {
     options.IdleTimeout = TimeSpan.FromSeconds(300);
 
-    // Cookies Last for 8 Hours 
-    options.ExpireTimeSpan = TimeSpan.FromHours(8);
-    // Reset the session timeout if the user is active
-    options.SlidingExpiration = true;
+
 
 
     options.Cookie.HttpOnly = true;
     options.Cookie.IsEssential = true;
 
-    // Optional: set login path
-    options.LoginPath = "/Identity/Account/Login";
+ 
 });
 
+//    // Optional: set login path
+//     options.LoginPath = "/Identity/Account/Login";
 
+//     // Cookies Last for 8 Hours 
+//     options.ExpireTimeSpan = TimeSpan.FromHours(8);
+//     // Reset the session timeout if the user is active
+//     options.SlidingExpiration = true;
 var app = builder.Build();
 
 // Ensure routing and other middlewares are set up before error handling

@@ -1,4 +1,23 @@
-﻿<!DOCTYPE html>
+﻿@using Microsoft.AspNetCore.Identity
+@using TaxIdnProject.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ApplicationUser? user = await UserManager.GetUserAsync(User);
+    string username = user != null ? user.UserName : "ERROR: User Not Found";
+
+
+    IList<string> userRoles = user != null ? await UserManager.GetRolesAsync(user) : new List<string>();
+    bool isAdmin = userRoles.Contains("Admin");
+    
+}
+
+
+
+
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -48,7 +67,7 @@
             <img src="~/Image/logo-STM.png" alt="me" class="user-img">
             <div>
                 <p class="bold">Statomer</p>
-                <p>Admin</p>
+                <p>@username</p>
             </div>
         </div>
         <ul class="ham-menu" style="padding-left: 0rem;">
@@ -74,22 +93,43 @@
             </div>
             </div>
             </li> *@
+
+            @if (isAdmin || userRoles.Contains("Marketing"))
+            {
             <li>
                 <a asp-area="" asp-page="/MarketingMenu/Index">
                     <i class="bi bi-basket2-fill"></i>
                     <span class="nav-item">Marketing</span>
                 </a>
             </li>
+            }
+
+            @if (isAdmin || userRoles.Contains("Accounting"))
+            {
             <li>
                 <a asp-area="" asp-page="/AccountingMenu/Index">
                     <i class="bi bi-calculator-fill"></i>
                     <span class="nav-item">Accounting</span>
                 </a>
             </li>
+            }
+
+            @if (isAdmin || userRoles.Contains("Finance"))
+            {
             <li>
                 <a asp-area="" asp-page="/FinanceModule/Index">
                     <i class="bi bi-cash-stack"></i>
                     <span class="nav-item">Finance</span>
+                </a>
+            </li>
+            }
+
+            
+            @if (isAdmin) {
+            <li>
+                <a asp-area="" asp-page="/AdminMenu/Index">
+                    <i class="bi bi-shield-lock-fill"></i>
+                    <span class="nav-item">Admin</span>
                 </a>
             </li>
             <li>
@@ -113,6 +153,12 @@
                 </a>
                 <span class="tooltip">Product Master</span>
             </li>
+
+            }
+            
+
+        
+            @if (isAdmin || userRoles.Contains("QA")){
             <li>
                 <a asp-area="" asp-page="/COAMenu/Index">
                     <i class="bx bx-location-plus"></i>
@@ -120,13 +166,20 @@
                 </a>
                 <span class="tooltip">Shipping</span>
             </li>
+            }
+
             <li>
-                <a href="#">
-                    <i class="bx bxs-log-out"></i>
-                    <span class="nav-item">Logout</span>
-                </a>
+                <form method="post" asp-area="Identity" asp-page="/Account/Logout" class="d-inline">
+                    @* <input type="hidden" name="returnUrl" value="/" /> *@
+
+                    <button type="submit" class="btn btn-link nav-link" style="padding:0; border:none; background:none;">
+                        <i class="bx bxs-log-out"></i>
+                        <span class="nav-item">Logout</span>
+                    </button>
+                </form>
                 <span class="tooltip">Logout</span>
             </li>
+
         </ul>
     </div>
 

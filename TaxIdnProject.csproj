@@ -16,6 +16,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+  
     <Compile Remove="Pages\PreviewSales\**" />
     <Content Remove="Pages\PreviewSales\**" />
     <EmbeddedResource Remove="Pages\PreviewSales\**" />
@@ -61,6 +62,11 @@
 
   <ItemGroup>
     <None Include="wwwroot\js\marketingmodule\DeliveryNoteScript.js" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Watch Include="Areas\**\*.cshtml" />
+    <Watch Include="Areas\**\*.cs" />
   </ItemGroup>
 
 </Project>
