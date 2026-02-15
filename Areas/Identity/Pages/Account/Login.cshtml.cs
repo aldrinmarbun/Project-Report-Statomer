@@ -159,7 +159,14 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
                     //     return LocalRedirect("~/"); // fallback
                     // }
 
-                    // [2]. All in one Dashboard
+                    // [2]. returnUrl from query string
+                    if (returnUrl != null)
+                    {
+                        return LocalRedirect(returnUrl);
+                    }
+
+
+                    // [3]. default redirect to homepage
                     return LocalRedirect("/"); // fallback
 
 
