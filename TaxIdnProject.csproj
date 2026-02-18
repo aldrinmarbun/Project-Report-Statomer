@@ -17,9 +17,15 @@
 
   <ItemGroup>
   
+    <Compile Remove="Pages\NewFolder\**" />
+  
     <Compile Remove="Pages\PreviewSales\**" />
+  
+    <Content Remove="Pages\NewFolder\**" />
     <Content Remove="Pages\PreviewSales\**" />
+    <EmbeddedResource Remove="Pages\NewFolder\**" />
     <EmbeddedResource Remove="Pages\PreviewSales\**" />
+    <None Remove="Pages\NewFolder\**" />
     <None Remove="Pages\PreviewSales\**" />
   </ItemGroup>
 
@@ -35,7 +41,7 @@
     <PackageReference Include="EPPlus" Version="7.4.2" />
     <PackageReference Include="ExcelDataReader" Version="3.6.0" />
     <PackageReference Include="LazZiya.TagHelpers" Version="6.0.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.23" PrivateAssets="all"/>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="6.0.23" PrivateAssets="all" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="6.0.23" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.23" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="6.0.0" />
@@ -56,7 +62,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Pages\NewFolder\" />
     <Folder Include="wwwroot\js\MarketingModule\" />
   </ItemGroup>
 
