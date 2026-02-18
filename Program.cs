@@ -53,11 +53,27 @@ builder.Logging.ClearProviders();
 // Configure logging
 builder.Logging.AddConsole();
 
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("AdminOnly", policy => policy.RequireRole("Admin"));
+    options.AddPolicy("AccountingOnly", policy => policy.RequireRole("Accounting", "Admin"));
+    options.AddPolicy("MarketingOnly", policy => policy.RequireRole("Marketing", "Admin"));
+    options.AddPolicy("FinanceOnly", policy => policy.RequireRole("Finance", "Admin"));
+    options.AddPolicy("QAOnly", policy => policy.RequireRole("QA", "Admin"));
+
+});
+
+
 // Add services to the container.
 builder.Services.AddRazorPages(
     options =>
     {
         options.Conventions.AuthorizeFolder("/");
+
+
+        // Per Folder Role FILTER 
+        options.Conventions.AuthorizeFolder("/AdminModule/", policy: "AdminOnly");
+        options.Conventions.AuthorizeFolder("/MarketingModule/", policy: "MarketingOnly");
     }
 
 
