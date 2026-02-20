@@ -115,7 +115,7 @@ namespace Report.Pages.ReportDeliveryNote
         public IActionResult OnPostDeleteData(string DeliveryNoteID)
         {
             WarningMessage = DataProcessing.deleteDeliveryNote(_context, DeliveryNoteID);
-            return LocalRedirect("/ReportDeliveryNote");
+            return LocalRedirect("/MarketingModule/ReportDeliveryNote");
         }
 
         public IActionResult OnPostClearSession()
@@ -170,7 +170,7 @@ namespace Report.Pages.ReportDeliveryNote
 
                 HttpContext.Session.SetString(SessionNotif, cntData);
             }
-            return LocalRedirect("/ReportDeliveryNote");
+            return LocalRedirect("/MarketingModule/ReportDeliveryNote");
         }
     }
 

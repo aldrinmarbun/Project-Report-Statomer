@@ -27,7 +27,7 @@
 
 <head>
     <div>
-        <a asp-area="" asp-page="/MarketingMenu/Index">
+        <a asp-area="" asp-page="/MarketingModule/MarketingMenu/Index">
             <i class="bi bi-arrow-left"></i>
             Back
         </a>
@@ -83,7 +83,7 @@
         const id = document.getElementById('IDInvoiceEdit').value;
 
         if (id && id !== "") {
-            const url = '/PreviewInvoiceB/' + id;
+            const url = '/MarketingModule/PreviewInvoiceB/' + id;
             window.open(url, '_blank');
         }
     }
