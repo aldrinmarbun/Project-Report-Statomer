@@ -16,6 +16,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Logging;
 
@@ -30,21 +31,28 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
         private readonly IUserStore<ApplicationUser> _userStore;
         private readonly IUserEmailStore<ApplicationUser> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
-        private readonly IEmailSender _emailSender;
+        // private readonly IEmailSender _emailSender;
+
+        private readonly RoleManager<IdentityRole> _roleManager; // Add RoleManager
+
+        public List<SelectListItem> RoleList { get; set; } = new();
 
         public RegisterModel(
             UserManager<ApplicationUser> userManager,
             IUserStore<ApplicationUser> userStore,
             SignInManager<ApplicationUser> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            // IEmailSender emailSender
+            RoleManager<IdentityRole> roleManager
+            )
         {
             _userManager = userManager;
             _userStore = userStore;
             _emailStore = GetEmailStore();
             _signInManager = signInManager;
             _logger = logger;
-            _emailSender = emailSender;
+            // _emailSender = emailSender;
+            _roleManager = roleManager; 
         }
 
         /// <summary>
@@ -106,13 +114,26 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
             public string ConfirmPassword { get; set; }
 
+            [Required]
+            [Display(Name = "Role")]
+            public string SelectedRole { get; set; } = "User"; // Default role is User
+
+
+
 
         }
 
 
         public async Task OnGetAsync(string returnUrl = null)
         {
-
+            this.RoleList = _roleManager.Roles
+                .Where(r => r.Name != "Admin")
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Name!,
+                    Text = r.Name!,
+                    Selected = r.Name == "User"
+                }).ToList();
             // if (User.Identity.IsAuthenticated) {
             //     // Redirect logged-in users away from Register page
             //     Response.Redirect("/Index"); // ✅ manually redirect
@@ -148,38 +169,51 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
                     var userId = await _userManager.GetUserIdAsync(user);
                     
-                    // ✅ Assign default role
-                    await _userManager.AddToRoleAsync(user, "User");
+                    
+
 
                     // ✅ Add the role selected by dropdown here
                     // Consideration Admin Role cant be created by other admin,
                     // Only made by manually in database
+                    string selectedRole = Input.SelectedRole ?? "User"; // Default to User if null
+                    if (selectedRole != "User") // Avoid adding User role twice
+                    {
+                        // Might fail so make sure the role exist before add to user
+                        if (!await _roleManager.RoleExistsAsync(selectedRole)) {
+                            ModelState.AddModelError(string.Empty, $"The role '{selectedRole}' does not exist.");
+                            return Page();
+                        }
+                        await _userManager.AddToRoleAsync(user, selectedRole);
+                    } 
+
+                    // ✅ Assign default role
+                    await _userManager.AddToRoleAsync(user, "User");
+
 
                     
-                    var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+                    // var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
 
 
 
-                    code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
-                    var callbackUrl = Url.Page(
-                        "/Account/ConfirmEmail",
-                        pageHandler: null,
-                        values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
-                        protocol: Request.Scheme);
+                    // code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+                    // var callbackUrl = Url.Page(
+                    //     "/Account/ConfirmEmail",
+                    //     pageHandler: null,
+                    //     values: new { area = "Identity", userId = userId, code = code, returnUrl = returnUrl },
+                    //     protocol: Request.Scheme);
 
-                    await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
-                        $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
+                    // await _emailSender.SendEmailAsync(Input.Email, "Confirm your email",
+                    //     $"Please confirm your account by <a href='{HtmlEncoder.Default.Encode(callbackUrl)}'>clicking here</a>.");
 
-                    if (_userManager.Options.SignIn.RequireConfirmedAccount)
-                    {
-                        return RedirectToPage("RegisterConfirmation", new { email = Input.Email, returnUrl = returnUrl });
-                    }
-                    else
-                    {
-                        // await _signInManager.SignInAsync(user, isPersistent: false);
-                        return RedirectToPage("/Account/Login", new { area = "Identity" });
-                        // return LocalRedirect(returnUrl);
-                    }
+
+
+                    // Since this register page is only for admin, so we assume the new user is already managed by admin (TRUSTED)
+                    // await _signInManager.SignInAsync(user, isPersistent: false);
+
+                    return LocalRedirect("/"); // ✅ redirect to home page after registration
+                    // return RedirectToPage("/Account/Login", new { area = "Identity" });
+                    // return LocalRedirect(returnUrl);
+
                 }
                 foreach (var error in result.Errors)
                 {
