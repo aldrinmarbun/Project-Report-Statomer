@@ -1,0 +1,53 @@
+@page
+@model TaxIdnProject.Pages.Admin.Index.IndexModel
+@{
+    ViewData["Title"] = "Admin Menu";
+    Layout  = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+
+<div class="text-start">
+    <br />
+    <h2 class="display-7">@ViewData["Title"]</h2>
+
+
+    <div class="d-flex">
+        <div>
+            <ul style="margin-top: 1rem" class="justify-content-start">
+                <li>
+                    <p class="nav-link active">User Management</p>
+                    <ul class="ml-3">
+                        <li>
+                            <a asp-area="Identity" asp-page="/Account/Register" class="nav-link active">Register New User</a>
+                        </li>
+                        @* <li>
+                            <a asp-area="" asp-page="/AdminModule/UserManagement/ManageUserRoles" class="nav-link active">Manage User Roles</a>
+                        </li> *@
+                        <li>
+                            <a asp-area="" asp-page="/AdminModule/UserManagement/ManageUsers/Index" class="nav-link active">Manage Users</a>
+                        </li>
+                    </ul>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportProfitandLoss/Index" class="nav-link active">Report Profit and Loss</a>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportBalanceSheet/Index" class="nav-link active">Report Balance Sheet</a>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportRawMaterial/Index" class="nav-link active">Report Raw Material</a>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportFinishedGoods/Index" class="nav-link active">Report Finished Goods</a>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportAdminExpenses/Index" class="nav-link active">Report Admin Expenses</a>
+                </li>
+                <li>
+                    <a asp-area="" asp-page="/ReportProductionCost/Index" class="nav-link active">Report Production Cost</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

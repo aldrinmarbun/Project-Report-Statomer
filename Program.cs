@@ -12,6 +12,7 @@ using TaxIdnProject.Data;
 using TaxIdnProject.API;
 using TaxIdnProject.InternalService;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authorization;
 
 
 
@@ -80,7 +81,17 @@ builder.Services.AddRazorPages(
 );
 
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(
+    options =>
+    {
+        // Require authentication for all controllers
+        AuthorizationPolicy policy = new AuthorizationPolicyBuilder()
+            .RequireAuthenticatedUser()
+            .Build();
+
+        options.Filters.Add(new Microsoft.AspNetCore.Mvc.Authorization.AuthorizeFilter(policy));
+    }
+);
 
 
 // ini mungkin error

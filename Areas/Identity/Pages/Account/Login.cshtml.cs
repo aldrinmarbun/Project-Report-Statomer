@@ -17,6 +17,8 @@ using Microsoft.Extensions.Logging;
 
 namespace TaxIdnProject.Areas.Identity.Pages.Account
 {
+
+    [AllowAnonymous]
     public class LoginModel : PageModel
     {
         private readonly SignInManager<ApplicationUser> _signInManager;
