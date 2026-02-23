@@ -14,6 +14,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using DocumentFormat.OpenXml.ExtendedProperties;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.EntityFrameworkCore;
 
 namespace TaxIdnProject.API
 {
@@ -38,21 +39,40 @@ namespace TaxIdnProject.API
             this._signInManager = signInManager;
         }
 
-        [HttpGet("get-available-role")]
-        public async Task<IActionResult> GetAvailableRole()
+        [HttpGet("get-available-roles")]
+        public async Task<IActionResult> GetAvailableRoles()
         {
-            List<string> messages = _roleManager.Roles
-                    .Select(r => r.Name)
+            List<UserRoleDto> messages = _roleManager.Roles
+                    .Where(role => role.Name != "Admin" && role.Name != "User") // Exclude Admin role from the list
+                    .Select(role => new UserRoleDto
+                    {
+                        RoleId = role.Id,
+                        RoleName = role.Name
+                    })
                     .ToList();
             // List of bestowable roles
             return Ok(messages);
         }
 
-        [HttpPost("get-current-user-role")]
+        [HttpPost("get-current-user-roles")]
         public async Task<IActionResult> GetUserRoles(UserRoleRequest request)
         {
+            ApplicationUser user = await _userManager.FindByIdAsync(request.UserId);
+
+            if (user == null)
+            {
+                return NotFound("User not found");
+            }
+                
+
+            List<UserRoleDto> Roles = (await _userManager.GetRolesAsync(user)).Select(roleName => new UserRoleDto
+                    {
+                        RoleId = _roleManager.Roles.FirstOrDefault(r => r.Name == roleName)?.Id ?? "",
+                        RoleName = roleName
+                    }).ToList();
+
             // List of bestowable roles
-            return Ok("help me god");
+            return Ok(Roles);
         }
 
         [HttpPost("get-all-user-data")]
@@ -80,6 +100,57 @@ namespace TaxIdnProject.API
 
             // List of bestowable roles
             return Ok(response);
+        }
+
+
+        // POST DATA CHANGE
+        [HttpPost("update-user-roles")]
+        public async Task<IActionResult> UpdateUserRoles(UserRoleUpdateRequest request)
+        {
+
+            HashSet<string> protectedRoles = new HashSet<string> { "Admin", "User" };
+            ApplicationUser user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound("User not found");
+            }
+
+            // Get the current roles of the user
+            List<string> currentRoles = (await _userManager.GetRolesAsync(user)).ToList();
+
+            // Get all roles in the system (optional optimization)
+            List<IdentityRole> allRoles = await _roleManager.Roles.ToListAsync();
+
+            // Convert request.RoleIds to role names
+            List<string> requestedRoleNames = new List<string>();
+
+
+            foreach (string roleId in request.RoleIds)
+            {
+                IdentityRole? role = await _roleManager.FindByIdAsync(roleId);
+                if (role != null)
+                    requestedRoleNames.Add(role.Name);
+            }
+
+            // 1️⃣ Add missing roles
+            foreach (string roleName in requestedRoleNames)
+            {
+                if (!currentRoles.Contains(roleName))
+                {
+                    await _userManager.AddToRoleAsync(user, roleName);
+                }
+            }
+
+            // 2️⃣ Remove roles that are not in the request
+            foreach (string roleName in currentRoles)
+            {
+                if (!requestedRoleNames.Contains(roleName) && !protectedRoles.Contains(roleName)) // Prevent removing Admin role
+                {
+                    await _userManager.RemoveFromRoleAsync(user, roleName);
+                }
+            }
+
+            return Ok( new { message = $"User roles for {user.UserName} is updated successfully"});
         }
 
 
@@ -138,6 +209,15 @@ namespace TaxIdnProject.API
         {
             public string Email { get; set; } = null!;
             public string Password { get; set; } = null!;
+        }
+
+        public class UserRoleUpdateRequest
+        {
+            public string UserId { get; set; } = null!;
+
+            // If not alredy present added to user, 
+            // if present alread but not in list removed from user, if present and in list no change
+            public List<string> RoleIds { get; set; } = new List<string>();
         }
 
 
