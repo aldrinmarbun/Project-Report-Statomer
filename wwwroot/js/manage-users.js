@@ -4,26 +4,84 @@
 let user_data = null; // Contain all user data, including their roles and other info. Loaded at the start of the page.
 
 
-document.addEventListener("DOMContentLoaded", function () {
-    loadUsers();
-    
-    // user_data = callApi(postAllUserData, 'POST');
+document.addEventListener("DOMContentLoaded", async function () {
+
+    // # Do it once
+    user_data = await callApi(postAllUserData, 'POST');
+    loadUsersManageUserRoles(user_data);
+
+
+    // Select all tabs
+    document.querySelectorAll('#topMenu a[data-toggle="tab"]').forEach(tab => {
+        tab.addEventListener('click', async function () {
+
+            // Find the tab pane this tab points to
+            const targetPaneId = tab.getAttribute('href'); // e.g. "#manage-user-roles"
+            const pane = document.querySelector(targetPaneId);
+            if (!pane) return;
+
+            // Find a form inside this tab pane
+            const form = pane.querySelector('form');
+            if (form) {
+                form.reset(); // reset all input/select values
+
+                // Optional: reset any multi-selects manually
+                const selects = form.querySelectorAll('select');
+                selects.forEach(sel => {
+                    sel.innerHTML = '<option value="" disabled selected>Select an option</option>';
+                });
+            }
+
+            console.log(`Form in ${targetPaneId} reset.`);
+
+
+            // Fetch fresh user data for this tab
+            let userData = [];
+            try {
+                userData = await callApi(postAllUserData, 'POST');
+            } catch (error) {
+                console.error("Failed to fetch users:", error);
+                if (pane) pane.innerHTML += '<p class="text-danger">Failed to load users.</p>';
+                return;
+            }
+
+            // Call loadUsers function for this tab
+            switch (targetPaneId) {
+                case "#manage-user-roles":
+                    loadUsersManageUserRoles(userData); // pass pane if needed
+                    break;
+
+                case "#reset-user-password":
+                    loadResetUserPassword(userData);
+                    break;
+
+                case "#delete-user":
+                    loadDeleteUserAccount(userData);
+                    break;
+            }
+        });
+    });
+});
+
+
+document.querySelectorAll('#topMenu a[data-toggle="tab"]').forEach(tab => {
+    tab.addEventListener('click', function (e) {
+        console.log("Tab opened:", e.target.id);
+    });
 });
 
 
 // Manage User Roles
-
 // Reload roles every time user changes
 document.getElementById('userDropdown').addEventListener('change', function() {
     const selectedUser = this.value;
     loadRolesForUser(selectedUser);
 });
 
-async function loadUsers() {
+async function loadUsersManageUserRoles(userData) {
     try {
         // Fetch users from your API
-        const users = await  callApi(postAllUserData, 'POST');;
-
+        const users = userData ;// await callApi(postAllUserData, 'POST');
         const dropdown = document.getElementById('userDropdown');
 
         users.forEach(user => {
@@ -119,9 +177,169 @@ document.getElementById('manage-users-form').addEventListener('submit', async fu
         alert("Error updating roles. See console for details.");
     }
 
+    resetUserData();
 });
 
 
+// Reset User Password Section
+
+async function loadResetUserPassword(userData) {
+    try {
+        // Fetch users from your API
+        const users = userData ;// await callApi(postAllUserData, 'POST');
+        const dropdown = document.getElementById('userDropdown-reset-password');
+
+        users.forEach(user => {
+            const option = document.createElement('option');
+            option.value = user.userId; // use UserName as the value
+            option.textContent = `${user.userName} (${user.email})`; // display username and email
+            dropdown.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+    }
+}
+
+document.getElementById('reset-password-form').addEventListener('submit', async function(e) {
+    e.preventDefault(); // prevent full page reload
+
+    // Get selected user
+    const userDropdown = document.getElementById('userDropdown-reset-password');
+    const selectedUser = userDropdown.value;
+
+    // Get newPassword and confirmPassword
+    const newPassword = document.getElementById('newPasswordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+
+    // ✅ Client-side validation
+    if (!selectedUser) {
+        alert("Please select a user.");
+        return;
+    }
+
+    if (!newPassword || !confirmPassword) {
+        alert("Please enter both new password and confirm password.");
+        return;
+    }
+
+    if (newPassword !== confirmPassword) {
+        alert("Passwords do not match. Please re-enter.");
+        return; // stop submission
+    }
+
+    // Identity password rules
+    const hasUppercase = /[A-Z]/.test(newPassword);
+    const hasLowercase = /[a-z]/.test(newPassword);
+    const hasNonAlpha = /[^a-zA-Z0-9]/.test(newPassword);
+
+    if (!hasUppercase) {
+        alert("Password must have at least one uppercase letter.");
+        return;
+    }
+    if (!hasLowercase) {
+        alert("Password must have at least one lowercase letter.");
+        return;
+    }
+    if (!hasNonAlpha) {
+        alert("Password must have at least one non-alphanumeric character (e.g., !@#$%).");
+        return;
+    }
+
+    let payload = {
+        UserId: selectedUser,
+        NewPassword: newPassword,
+        ConfirmPassword: confirmPassword
+    };
+
+    try {
+        // Replace with your actual API endpoint
+        const response = await fetch(postResetUserPassword, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+        const result = await response.json();
+        console.log("API Response:", result);
+        alert("Password reset sucess updated successfully!");
+
+        // ✅ Clear form after submit
+        this.reset(); // resets user dropdown
+        // rolesDropdown.innerHTML = '<option value="" disabled selected>Select roles</option>'; // clears roles
+
+    } catch (error) {
+        console.error("Failed to update password:", error);
+        alert("Error updating roles. See console for details.");
+    }
+
+    resetUserData();
+
+});
+
+// Delete User Account Section
+async function loadDeleteUserAccount(userData) {
+    try {
+        // Fetch users from your API
+        const users = userData ;// await callApi(postAllUserData, 'POST');
+        const dropdown = document.getElementById('userDropdown-delete-user');  
+
+        users.forEach(user => {
+            const option = document.createElement('option');
+            option.value = user.userId; // use UserName as the value
+            option.textContent = `${user.userName} (${user.email})`; // display username and email
+            dropdown.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error("Failed to load users:", error);
+    }
+}
+
+document.getElementById('delete-user-form').addEventListener('submit', async function(e) {
+    e.preventDefault(); // prevent full page reload
+
+
+    // Get selected user
+    const userDropdown = document.getElementById('userDropdown-delete-user');
+    const selectedUser = userDropdown.value;
+
+
+    const adminPassword = document.getElementById('adminPasswordInput').value;
+
+
+    let payload = {
+        UserId: selectedUser,
+        AdminPassword: adminPassword
+    };
+
+    try {
+        // Replace with your actual API endpoint
+        const response = await fetch(postDeleteUser, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
+
+        const result = await response.json();
+        console.log("API Response:", result);
+        alert("User have been deleted");
+
+        // ✅ Clear form after submit
+        this.reset(); // resets user dropdown
+        // rolesDropdown.innerHTML = '<option value="" disabled selected>Select roles</option>'; // clears roles
+
+    } catch (error) {
+        console.error("Failed to update password:", error);
+        alert("Error Deleting User. See console for details.");
+    }
+    
+    resetUserData();
+});
 
 
 // UTILS
@@ -152,4 +370,17 @@ async function callApi(url, method, body = null) {
     } catch (error) {
         console.error("API Error:", error);
     }
+}
+
+
+// Wasteful to call API every time user switch tab, 
+// but this is the easiest way to ensure data is always up to date without complex state management. 
+// If performance becomes an issue, 
+// we can optimize later by caching data or only fetching necessary info for each tab.
+async function resetUserData()  {
+    // Reload user data and refresh all tabs
+    user_data = await callApi(postAllUserData, 'POST');
+    loadUsersManageUserRoles(user_data);
+    loadResetUserPassword(user_data);
+    loadDeleteUserAccount(user_data);
 }

@@ -17,7 +17,8 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
 namespace TaxIdnProject.API
-{
+{   
+    [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
     public class Admin : ControllerBase
@@ -112,7 +113,7 @@ namespace TaxIdnProject.API
             ApplicationUser user = await _userManager.FindByIdAsync(request.UserId);
             if (user == null)
             {
-                return NotFound("User not found");
+                return NotFound(new { message = "User not found" });
             }
 
             // Get the current roles of the user
@@ -151,6 +152,65 @@ namespace TaxIdnProject.API
             }
 
             return Ok( new { message = $"User roles for {user.UserName} is updated successfully"});
+        }
+
+        [HttpPost("reset-user-password")]
+        public async Task<IActionResult> ResetUserPassword(UserPasswordResetRequest request)
+        {
+            ApplicationUser user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)         {
+                return NotFound(new { message = "User not found" });
+            }
+
+            if (request.NewPassword != request.ConfirmPassword)
+            {
+                return BadRequest(new { message = "New password and confirm password do not match" });
+            }
+
+            string resetToken = await _userManager.GeneratePasswordResetTokenAsync(user);
+            IdentityResult result = await _userManager.ResetPasswordAsync(user, resetToken, request.NewPassword);
+
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new { message = "Password reset failed", errors = result.Errors });
+            }
+
+            return Ok(new { message = $"Password for user with ID {request.UserId} is reset successfully" });
+        }
+
+
+        [HttpPost("delete-user")]
+        public async Task<IActionResult> DeleteUser(UserDeletionRequest request)
+        {
+            ApplicationUser user = await _userManager.FindByIdAsync(request.UserId);
+            if (user == null)
+            {
+                return NotFound(new { message = "User not found" });
+            }
+
+            // Verify admin password
+            ApplicationUser adminUser = await _userManager.GetUserAsync(User);
+            if (adminUser == null || !await _userManager.CheckPasswordAsync(adminUser, request.AdminPassword))
+            {
+                return Unauthorized(new { message = "Invalid admin password" });
+            }
+
+            // ❗ Prevent deleting yourself
+            if (user.Id == adminUser.Id)
+            {
+                return BadRequest(new { message = "You cannot delete your own account." });
+            }
+
+
+            IdentityResult result = await _userManager.DeleteAsync(user);
+
+            if (!result.Succeeded)
+            {
+                return BadRequest(new { message = "User deletion failed", errors = result.Errors });
+            }
+
+            return Ok(new { message = $"User with ID {request.UserId} is deleted successfully" });
         }
 
 
@@ -218,6 +278,21 @@ namespace TaxIdnProject.API
             // If not alredy present added to user, 
             // if present alread but not in list removed from user, if present and in list no change
             public List<string> RoleIds { get; set; } = new List<string>();
+        }
+
+
+        public class UserPasswordResetRequest
+        {
+            public string UserId { get; set; } = null!;
+            public string NewPassword { get; set; } = null!;
+            public string ConfirmPassword { get; set; } = null!;
+        }
+
+
+        public class UserDeletionRequest
+        {
+            public string UserId { get; set; } = null!;
+            public string AdminPassword { get; set; } = null!;    
         }
 
 

@@ -58,17 +58,39 @@
                     <option value="" disabled selected>Select roles</option>
                 </select>
             </div>
-            <button type="submit" class="btn btn-primary mb-3" id="fetch-users-btn">Change User Role</button>
+            <button type="submit" class="btn btn-primary mb-3" id="change-user-roles-btn">Change User Role</button>
         </form>
       </div>
     </div>
     <div class="tab-pane fade" id="reset-user-password" role="tabpanel">
       <h4>Users Content</h4>
-      <p>User data will appear here...</p>
+        <form id="reset-password-form" x-method="post">
+            <div class="form-group">
+                <label>Username</label>
+                <select class="form-control" id="userDropdown-reset-password" name="userName">
+                    <option value="" disabled selected>Select a user</option>
+                </select>
+                <label>New Password</label>
+                <input type="password" class="form-control mt-2" id="newPasswordInput" name="newPassword" placeholder="Enter new password">
+                <label>Confirm New Password</label>
+                <input type="password" class="form-control mt-2" id="confirmPasswordInput" name="confirmPassword" placeholder="Renter new password">
+            </div>
+            <button type="submit" class="btn btn-primary mb-3" id="reset-user-password">Reset Password</button>
+        </form>
     </div>
     <div class="tab-pane fade" id="delete-user" role="tabpanel">
-      <h4>Settings Content</h4>
-      <p>Settings panel content...</p>
+      <h4>Delete User Account</h4>
+        <form id="delete-user-form" x-method="post">
+            <div class="form-group">
+                <label>Username</label>
+                <select class="form-control" id="userDropdown-delete-user" name="userName">
+                    <option value="" disabled selected>Select a user</option>
+                </select>
+                <label>Admin Password</label>
+                <input type="password" class="form-control mt-2" id="adminPasswordInput" name="adminPassword" placeholder="Enter Admin Password">
+            </div>
+            <button type="submit" class="btn btn-primary mb-3" id="reset-user-password">Delete User</button>
+        </form>
     </div>
   </div>
 
@@ -89,6 +111,8 @@
 
 
         const postUpdateUserRoles = '@Url.Content("~/api/Admin/update-user-roles")';
+        const postResetUserPassword = '@Url.Content("~/api/Admin/reset-user-password")';
+        const postDeleteUser = '@Url.Content("~/api/Admin/delete-user")';
 
 
 
