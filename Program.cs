@@ -75,6 +75,16 @@ builder.Services.AddRazorPages(
         // Per Folder Role FILTER 
         options.Conventions.AuthorizeFolder("/AdminModule/", policy: "AdminOnly");
         options.Conventions.AuthorizeFolder("/MarketingModule/", policy: "MarketingOnly");
+
+        // QC
+        options.Conventions.AuthorizeFolder("/COAMenu/", policy: "QAOnly");
+        options.Conventions.AuthorizeFolder("/CertificateOfAnalysis/", policy: "QAOnly");
+
+        // Accounting 
+        options.Conventions.AuthorizeFolder("/AccountingModule/", policy: "AccountingOnly");
+
+        // Finance 
+        options.Conventions.AuthorizeFolder("/FinanceModule/", policy: "FinanceOnly");
     }
 
 
