@@ -1,0 +1,46 @@
+﻿@page
+@model TaxIdnProject.Pages.CertificateOfAnalysis.MenuModel
+@{
+    ViewData["Title"] = "COA Menu";
+}
+
+<h1>Certificate Of Analysis Menu</h1>
+
+@if (ViewData["WarningMessage"] != null)
+{
+    <script type="text/javascript">
+        window.onload = function () {
+            alert("@ViewData["WarningMessage"]");
+        }
+        window.onunload = function () {
+            window.location.reload();
+        }
+    </script>
+}
+
+<link rel="stylesheet" href="~/style.css" asp-append-version="true" />
+
+<style>
+    .spt {
+        margin-right: 150px;
+    }
+</style>
+
+
+
+<div class="d-flex">
+    <div>
+        <b class="spt">Form List</b>
+        <ul style="margin-top: 1rem">
+            <li>
+                <a asp-area="" asp-page="/CertificateOfAnalysis/ViewInspection" class="nav-link active">Inspection Get and Read Data</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/CertificateOfAnalysis/GenerateCOA" class="nav-link active">Generate COA Report</a>
+            </li>
+            <li>
+                <a asp-area="" asp-page="/CertificateOfAnalysis/ViewCOA" class="nav-link active">Read COA Data</a>
+            </li>
+        </ul>
+    </div>
+</div>
