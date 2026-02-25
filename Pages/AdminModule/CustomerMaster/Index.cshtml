@@ -4,12 +4,13 @@
 
 @{
     ViewData["Title"] = "Customer Master";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
 }
 
 <h1>Customer Master</h1>
 
 
-@if (ViewData["WarningMessage"] != null)
+@* @if (ViewData["WarningMessage"] != null)
 {
     <script type="text/javascript">
         window.onload = function () {
@@ -20,8 +21,7 @@
             window.location.reload();
         }
     </script>
-}
-
+} *@
 <style>
     .accordion-header .d-flex {
         width: 100%;
@@ -37,6 +37,7 @@
         text-align: center;
     }
 </style>
+
 
 @* @if (Model.ActionResultMessageText == string.Empty)
 {
@@ -56,7 +57,7 @@
 </form>
 
 <p>
-    <label>     </label> @HttpContext.Session.GetString("_cntData")
+    <label>   @HttpContext.Session.GetString("_cntData")   </label>
 </p>
 
 @* <h2>K65 Group</h2>
@@ -186,14 +187,14 @@
         </div>
     </div>
 </div>
-</div>
 
 
-<script>
-    const uGetPCustDetail = @Model.p_custdetailAPI_byCompCode;
 
-</script>
+
 
 @section Scripts {
+    <script>
+        const uGetPCustDetail = @Model.p_custdetailAPI_byCompCode;
+    </script>
     <script src="~/js/MasterData/CustMasterScript.js"></script>
 }

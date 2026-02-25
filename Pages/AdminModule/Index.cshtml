@@ -21,31 +21,25 @@
                         <li>
                             <a asp-area="Identity" asp-page="/Account/Register" class="nav-link active">Register New User</a>
                         </li>
-                        @* <li>
-                            <a asp-area="" asp-page="/AdminModule/UserManagement/ManageUserRoles" class="nav-link active">Manage User Roles</a>
-                        </li> *@
                         <li>
                             <a asp-area="" asp-page="/AdminModule/UserManagement/ManageUsers/Index" class="nav-link active">Manage Users</a>
                         </li>
                     </ul>
                 </li>
-                @* <li>
-                    <a asp-area="" asp-page="/ReportProfitandLoss/Index" class="nav-link active">Report Profit and Loss</a>
-                </li>
                 <li>
-                    <a asp-area="" asp-page="/ReportBalanceSheet/Index" class="nav-link active">Report Balance Sheet</a>
-                </li>
-                <li>
-                    <a asp-area="" asp-page="/ReportRawMaterial/Index" class="nav-link active">Report Raw Material</a>
-                </li>
-                <li>
-                    <a asp-area="" asp-page="/ReportFinishedGoods/Index" class="nav-link active">Report Finished Goods</a>
-                </li>
-                <li>
-                    <a asp-area="" asp-page="/ReportAdminExpenses/Index" class="nav-link active">Report Admin Expenses</a>
-                </li>
-                <li>
-                    <a asp-area="" asp-page="/ReportProductionCost/Index" class="nav-link active">Report Production Cost</a> *@
+                    <p class="nav-link active">Master Data Management</p>
+                    <ul class="ml-3">
+                        <li>
+                            <a asp-area="" asp-page="/AdminModule/CustomerMasterInput/Index" class="nav-link active">Master Data Input</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-page="/AdminModule/CustomerMaster/Index" class="nav-link active">Customer Master</a>
+                        </li>
+                        <li>
+                            <a asp-area="" asp-page="/AdminModule/ProductMasterMenu/Index" class="nav-link active">Product Master</a>
+                        </li>
+                    </ul>
+
                 </li>
             </ul>
         </div>

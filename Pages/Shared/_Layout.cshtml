@@ -22,7 +22,8 @@
     <title>@ViewData["Title"]</title>
     <link rel="stylesheet" href="~/lib/bootstrap-4.6.2/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="style.css">
+    @* <link rel="stylesheet" href="style.css"> *@
+    <link rel="stylesheet" href="~/style.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/lib/boxicons/bootstrap-icons/font/bootstrap-icons.min.css">
     
     <link href="~/lib/boxicons/boxicons/css/boxicons.min.css" rel="stylesheet">
@@ -153,7 +154,7 @@
                     <span class="nav-item">Admin</span>
                 </a>
             </li>
-            <li>
+            @* <li>
                 <a asp-area="" asp-page="/CustomerMaster/Index">
                     <i class="bx bx-body"></i>
                     <span class="nav-item">Customer Master</span>
@@ -166,14 +167,14 @@
                     <span class="nav-item">Data Master Input</span>
                 </a>
                 <span class="tooltip">Data Master Input</span>
-            </li>
-            <li>
+            </li> *@
+            @* <li>
                 <a asp-area="" asp-page="/ProductMasterMenu/Index">
                     <i class="bi bi-box-seam-fill"></i>
                     <span class="nav-item">Product Master</span>
                 </a>
                 <span class="tooltip">Product Master</span>
-            </li>
+            </li> *@
 
             }
             
