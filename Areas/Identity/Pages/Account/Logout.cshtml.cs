@@ -49,7 +49,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
 
             // return LocalRedirect("~/");
-            return RedirectToPage("~/");
+            return LocalRedirect("/");
         }
 
     }
