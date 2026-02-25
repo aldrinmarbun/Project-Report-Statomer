@@ -33,6 +33,11 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             _logger = logger;
         }
 
+        public async void OnGet()
+        {
+        }
+
+
 
         public async Task<IActionResult> OnPost(string returnUrl = null)
         {
@@ -43,14 +48,8 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             _logger.LogInformation($"User logged out.");
 
 
-            if (returnUrl != null)
-            {
-                return LocalRedirect("~/");
-            }
-            else
-            {
-                return RedirectToPage('/');
-            }
+            // return LocalRedirect("~/");
+            return RedirectToPage("~/");
         }
 
     }
