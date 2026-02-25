@@ -46,12 +46,12 @@
                       class="text-red-400 text-sm"></span>
             </div>
 
-            <div class="flex items-center">
+            @* <div class="flex items-center">
                 <input asp-for="Input.RememberMe"
                        class="mr-2 h-4 w-4 rounded border-zinc-600 bg-zinc-800 text-white" />
                 <label asp-for="Input.RememberMe"
                        class="text-sm text-zinc-400"></label>
-            </div>
+            </div> *@
 
             <button type="submit"
                     class="w-full rounded-md bg-white py-3 font-semibold text-black
@@ -61,19 +61,20 @@
 
             <div class="text-center text-sm text-zinc-500 space-y-2">
                 <p>
-                    <a asp-page="./ForgotPassword"
+                    <a 
                        class="hover:underline text-white">
-                        Forgot your password?
+                        Please Contact Admin if you forgot your password.
                     </a>
+                    
                 </p>
-                <p>
+                @* <p>
                     Don’t have an account?
                     <a asp-page="./Register"
                        asp-route-returnUrl="@Model.ReturnUrl"
                        class="text-white hover:underline">
                         Register
                     </a>
-                </p>
+                </p> *@
             </div>
         </form>
     </div>
