@@ -50,7 +50,7 @@
 
 <script>
     function populateModalEdit(DeliveryNoteID,BTA,STA,SO,PO,SP,AP,BPName,STLName,pengemudi) {
-        fetch(`/ReportDeliveryNote?handler=DeliveryNoteItem&id=${DeliveryNoteID}`)
+        fetch(`/MarketingModule/ReportDeliveryNote?handler=DeliveryNoteItem&id=${DeliveryNoteID}`)
             .then(response => response.json())
             .then(data => {
                 const tableBody = document.getElementById('modalDelivNoteTableBody');
