@@ -84,6 +84,10 @@ async function loadUsersManageUserRoles(userData) {
         const users = userData ;// await callApi(postAllUserData, 'POST');
         const dropdown = document.getElementById('userDropdown');
 
+        // Reset dropdown options incase there is user changes on db
+        dropdown.options.length = 0;
+        dropdown.add(new Option("Select a user", ""));
+
         users.forEach(user => {
             const option = document.createElement('option');
             option.value = user.userId; // use UserName as the value
@@ -189,6 +193,10 @@ async function loadResetUserPassword(userData) {
         const users = userData ;// await callApi(postAllUserData, 'POST');
         const dropdown = document.getElementById('userDropdown-reset-password');
 
+        // Reset dropdown options incase there is user changes on db
+        dropdown.options.length = 0;
+        dropdown.add(new Option("Select a user", ""));
+
         users.forEach(user => {
             const option = document.createElement('option');
             option.value = user.userId; // use UserName as the value
@@ -286,6 +294,10 @@ async function loadDeleteUserAccount(userData) {
         const users = userData ;// await callApi(postAllUserData, 'POST');
         const dropdown = document.getElementById('userDropdown-delete-user');  
 
+        // Reset dropdown options incase there is user changes on db
+        dropdown.options.length = 0;
+        dropdown.add(new Option("Select a user", ""));
+
         users.forEach(user => {
             const option = document.createElement('option');
             option.value = user.userId; // use UserName as the value
@@ -379,7 +391,14 @@ async function callApi(url, method, body = null) {
 // we can optimize later by caching data or only fetching necessary info for each tab.
 async function resetUserData()  {
     // Reload user data and refresh all tabs
+
+
+    console.log("Resetting user data and refreshing tabs...");
+    console.log("Old user data:", user_data);
+    user_data = null; // clear old data first
     user_data = await callApi(postAllUserData, 'POST');
+
+    console.log("New user data:", user_data);
     loadUsersManageUserRoles(user_data);
     loadResetUserPassword(user_data);
     loadDeleteUserAccount(user_data);
