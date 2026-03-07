@@ -147,10 +147,55 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
         {
             returnUrl ??= Url.Content("~/");
+
+            // Do it first, can make it as attributes but not sure how to make it work with async method, so do it manually here
+            // Validation to check if username or email already exist before create user
+            List<string> errors = new List<string>();
+            string InputUsername = Input.Username;
+            string InputEmail = Input.Email;
+
+            bool isFieldEmpty = String.IsNullOrEmpty(InputUsername) || String.IsNullOrEmpty(InputEmail);
+
+            // Check if username or email already exist
+
+            if (isFieldEmpty)
+            {
+                errors.Add("Username and Email are required.");
+            }
+            else
+            {
+                if (await _userManager.FindByNameAsync(InputUsername) != null)
+                {
+                    errors.Add("Username already exists.");
+
+                }
+
+                if (await _userManager.FindByEmailAsync(InputEmail) != null)
+                {
+                    errors.Add("Email already exists.");
+                }
+
+
+            }
+
+
+
+            // Error Exist, return to page with error message
+            if (errors.Count > 0)
+            {
+                foreach (var error in errors)
+                {
+                    ModelState.AddModelError(string.Empty, error);
+                }
+                return Page();
+            }
+
+
+
             // ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
             if (ModelState.IsValid)
             {
-                var user = CreateUser();
+                ApplicationUser user = CreateUser();
 
 
                 // ✅ Set IsApproved to true
@@ -159,9 +204,10 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
 
 
+
                 await _userStore.SetUserNameAsync(user, Input.Username, CancellationToken.None);
                 await _emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
-                var result = await _userManager.CreateAsync(user, Input.Password);
+                IdentityResult result = await _userManager.CreateAsync(user, Input.Password);
 
                 if (result.Succeeded)
                 {
