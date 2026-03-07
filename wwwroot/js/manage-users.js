@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", async function () {
                 });
             }
 
-            console.log(`Form in ${targetPaneId} reset.`);
+            // console.log(`Form in ${targetPaneId} reset.`);
 
 
             // Fetch fresh user data for this tab
@@ -66,6 +66,9 @@ document.addEventListener("DOMContentLoaded", async function () {
 
 document.querySelectorAll('#topMenu a[data-toggle="tab"]').forEach(tab => {
     tab.addEventListener('click', function (e) {
+
+        // This is just for debugging, can remove later
+        // but you know
         console.log("Tab opened:", e.target.id);
     });
 });
@@ -149,8 +152,8 @@ document.getElementById('manage-users-form').addEventListener('submit', async fu
     const selectedRoles = Array.from(rolesDropdown.selectedOptions).map(o => o.value);
 
 
-    console.log("Selected UserId:", selectedUser);
-    console.log("Selected RolesID:", selectedRoles);
+    // console.log("Selected UserId:", selectedUser);
+    // console.log("Selected RolesID:", selectedRoles);
 
 
     let payload = {
@@ -169,7 +172,7 @@ document.getElementById('manage-users-form').addEventListener('submit', async fu
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
         const result = await response.json();
-        console.log("API Response:", result);
+        // console.log("API Response:", result);
         alert("Roles updated successfully!");
 
         // ✅ Clear form after submit
@@ -271,7 +274,7 @@ document.getElementById('reset-password-form').addEventListener('submit', async 
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
         const result = await response.json();
-        console.log("API Response:", result);
+        // console.log("API Response:", result);
         alert("Password reset sucess updated successfully!");
 
         // ✅ Clear form after submit
@@ -338,7 +341,7 @@ document.getElementById('delete-user-form').addEventListener('submit', async fun
         if (!response.ok) throw new Error(`HTTP error! Status: ${response.status}`);
 
         const result = await response.json();
-        console.log("API Response:", result);
+        // console.log("API Response:", result);
         alert("User have been deleted");
 
         // ✅ Clear form after submit
@@ -375,7 +378,7 @@ async function callApi(url, method, body = null) {
         }
 
         const data = await response.json();
-        console.log("Response:", data);
+        // console.log("Response:", data);
 
         return data;
 
@@ -393,12 +396,12 @@ async function resetUserData()  {
     // Reload user data and refresh all tabs
 
 
-    console.log("Resetting user data and refreshing tabs...");
-    console.log("Old user data:", user_data);
+    // console.log("Resetting user data and refreshing tabs...");
+    // console.log("Old user data:", user_data);
     user_data = null; // clear old data first
     user_data = await callApi(postAllUserData, 'POST');
 
-    console.log("New user data:", user_data);
+    // console.log("New user data:", user_data);
     loadUsersManageUserRoles(user_data);
     loadResetUserPassword(user_data);
     loadDeleteUserAccount(user_data);
