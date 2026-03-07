@@ -52,7 +52,16 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             // _emailSender = emailSender;
-            _roleManager = roleManager; 
+            _roleManager = roleManager;
+
+            this.RoleList = _roleManager.Roles
+                .Where(r => r.Name != "Admin")
+                .Select(r => new SelectListItem
+                {
+                    Value = r.Name!,
+                    Text = r.Name!,
+                    Selected = r.Name == "User"
+                }).ToList(); 
         }
 
         /// <summary>
@@ -126,14 +135,7 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
 
         public async Task OnGetAsync(string returnUrl = null)
         {
-            this.RoleList = _roleManager.Roles
-                .Where(r => r.Name != "Admin")
-                .Select(r => new SelectListItem
-                {
-                    Value = r.Name!,
-                    Text = r.Name!,
-                    Selected = r.Name == "User"
-                }).ToList();
+
             // if (User.Identity.IsAuthenticated) {
             //     // Redirect logged-in users away from Register page
             //     Response.Redirect("/Index"); // ✅ manually redirect
