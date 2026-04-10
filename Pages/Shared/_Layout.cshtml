@@ -190,6 +190,16 @@
             </li>
             }
 
+            @if (!isAdmin && (userRoles.Contains("QA") || userRoles.Contains("Marketing") || userRoles.Contains("Finance") || userRoles.Contains("Accounting")))
+            {
+                <li>
+                    <a asp-area="" asp-page="/UserModule/ResetPassword">
+                        <i class="bi bi-shield-lock-fill"></i>
+                        <span class="nav-item">ResetPassword</span>
+                    </a>
+                </li>
+            }
+
             @* All users can see the logout button, but only if they are logged in *@
             <li id="logoutLi">
 

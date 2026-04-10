@@ -17,15 +17,9 @@
 
   <ItemGroup>
   
-    <Compile Remove="Pages\NewFolder\**" />
-  
     <Compile Remove="Pages\PreviewSales\**" />
-  
-    <Content Remove="Pages\NewFolder\**" />
     <Content Remove="Pages\PreviewSales\**" />
-    <EmbeddedResource Remove="Pages\NewFolder\**" />
     <EmbeddedResource Remove="Pages\PreviewSales\**" />
-    <None Remove="Pages\NewFolder\**" />
     <None Remove="Pages\PreviewSales\**" />
   </ItemGroup>
 

@@ -124,11 +124,17 @@ namespace TaxIdnProject.Areas.Identity.Pages.Account
                 // CUSTOM VALIDATION FOR USER 
                 ApplicationUser user = await _userManager.FindByEmailAsync(Input.Email);
 
-                if (user != null) {
-                    if (!user.IsApproved) {
+                if (user != null)
+                {
+                    if (!user.IsApproved)
+                    {
                         ModelState.AddModelError(string.Empty, "Your account has not been approved by an administrator.");
                         return Page();
                     }
+                }
+                else if (user == null) {
+                    ModelState.AddModelError(string.Empty, "Your account cannot be found in the databse. ");
+                    return Page();
                 }
 
 
