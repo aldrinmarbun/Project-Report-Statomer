@@ -154,7 +154,6 @@ namespace TaxIdnProject.API
             return Ok( new { message = $"User roles for {user.UserName} is updated successfully"});
         }
 
-        [Authorize]
         [HttpPost("reset-user-password")]
         public async Task<IActionResult> ResetUserPassword(UserPasswordResetRequest request)
         {
