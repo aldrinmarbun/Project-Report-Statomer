@@ -15,6 +15,12 @@ namespace TaxIdnProject.Pages.UserModule
         [BindProperty]
         public string IDUser { get; set; }
 
+        [BindProperty]
+        public string NewPassword { get; set; }
+
+        [BindProperty]
+        public string ConfirmPassword { get; set; }
+
         public ResetPasswordModel(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager, ILogger<ResetPasswordModel> logger)
         {
             _signInManager = signInManager;
