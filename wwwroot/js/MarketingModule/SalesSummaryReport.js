@@ -95,27 +95,29 @@ const submitReportForm = async () => {
       const isSyncSap = syncSAPSelectNode.value == 'yes' ? true : false;
 
       // if Not Sync SAP 
-      if (!isSyncSap) {
-          // Just use Legacy Redirect
-          redirectToNewTab_LEGACY();
-      } 
+        if (!isSyncSap) {
+            // Just use Legacy Redirect
+            redirectToNewTab_LEGACY();
+        }
 
-      // Else 
-      const pDTO = new PostSyncInvoiceForSalesReportDTO(FromDate, ToDate);
-      // Call the API postReSyncEndPoint
-      const res = await fPostReSyncInvoice(pDTO);
-      // On 200 call Legacy Redirect Still
-      if (res.statusCode == 200) {
-          alert("Invoice Data(s) is updated");
+        // Else 
+        else {
+            const pDTO = new PostSyncInvoiceForSalesReportDTO(FromDate, ToDate);
+            // Call the API postReSyncEndPoint
+            const res = await fPostReSyncInvoice(pDTO);
+            // On 200 call Legacy Redirect Still
+            if (res.statusCode == 200) {
+                alert("Invoice Data(s) is updated");
 
-          // Redirect after 2000 ms
-          setTimeout(() => {
-              redirectToNewTab_LEGACY();
-          }, 2000);
-      } else if (res.error != null ) {
-          alert(`[${res.statusCode}] error : ${res.error}`);
-          // No Redirect since it failed
-      }
+                // Redirect after 2000 ms
+                setTimeout(() => {
+                    redirectToNewTab_LEGACY();
+                }, 2000);
+            } else if (res.error != null) {
+                alert(`[${res.statusCode}] error : ${res.error}`);
+                // No Redirect since it failed
+            }
+        }
 
     } catch {}
     finally {
@@ -186,7 +188,7 @@ function redirectToNewTab_LEGACY() {
     const Curr = document.getElementById('Curr').value
 
     if (FromDate && FromDate !== "") {
-        const url = '/PreviewSalesNew/' + Curr + '/' + FromDate + '/' + ToDate;
+        const url = '/MarketingModule/PreviewSalesNew/' + Curr + '/' + FromDate + '/' + ToDate;
         window.open(url, '_blank');
     }
 }

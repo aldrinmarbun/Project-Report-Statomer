@@ -60,12 +60,22 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="Areas\Identity\Pages\Account\ForgotPassword.cshtml" />
     <None Include="wwwroot\js\marketingmodule\DeliveryNoteScript.js" />
   </ItemGroup>
 
   <ItemGroup>
     <Watch Include="Areas\**\*.cshtml" />
     <Watch Include="Areas\**\*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Areas\Identity\Pages\Account\ForgotPassword.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Watch Remove="Areas\Identity\Pages\Account\ForgotPassword.cshtml" />
+    <Watch Remove="Areas\Identity\Pages\Account\ForgotPassword.cshtml.cs" />
   </ItemGroup>
 
 </Project>
