@@ -21,32 +21,45 @@ namespace TaxIdnProject.Data
         public static JArray FetchSAPDataJArray(HttpClient client, string url, int retry = 3)
         {
 
-            Task<HttpResponseMessage> getResponseTask = client.GetAsync(url);
-            getResponseTask.Wait();
-
-            HttpResponseMessage response = getResponseTask.Result;
-
+            HttpResponseMessage response = null;
             int attemptCount = 1;
-            // Retry 3x
 
-            while ((attemptCount <= retry) && (!response.IsSuccessStatusCode))
+            while (attemptCount <= retry)
             {
-                getResponseTask = client.GetAsync(url);
-                getResponseTask.Wait();
+                try
+                {
+                    using (var cts = new CancellationTokenSource(TimeSpan.FromMinutes(5)))
+                    {
+                        response = client
+                            .GetAsync(url, cts.Token)
+                            .GetAwaiter()
+                            .GetResult();
+                    }
+
+                    if (response.IsSuccessStatusCode)
+                        break;
+                }
+                catch (TaskCanceledException)
+                {
+                    if (attemptCount == retry)
+                        throw new Exception("Request timeout after retries.");
+                }
 
                 attemptCount++;
+                Thread.Sleep(1000); // optional delay
             }
 
-
-            if (!response.IsSuccessStatusCode)
+            if (response == null || !response.IsSuccessStatusCode)
             {
                 throw new Exception("Failed to fetch data from OData service.");
             }
 
-            Task<string> responseContentTask = response.Content.ReadAsStringAsync();
-            responseContentTask.Wait();
+            string rawJson = response.Content
+                .ReadAsStringAsync()
+                .GetAwaiter()
+                .GetResult();
 
-            string rawJson = responseContentTask.Result;
+            //string rawJson = responseContentTask.Result;
             JObject parsedJson = JObject.Parse(rawJson);
             JArray resultsArray = (JArray)parsedJson["d"]["results"];
 

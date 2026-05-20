@@ -755,6 +755,9 @@ namespace TaxIdnProject.Data
                     if (CurrentJsonItemExist == true)//For Check if data on db already have json
                     {
                         string? JsonDataFromDB = context.OutwardBankItemContext.FirstOrDefault(a => a.OutwardTransferID == data.outwardBank.OutwardTransferID)?.JsonData ?? null;
+                        if (JsonDataFromDB == null) {
+                            break;
+                        }
                         JObject JOb_DB = JObject.Parse(JsonDataFromDB);
                         string? JournalEntryID_DB = JOb_DB.Value<string?>("JournalEntryID") ?? "";
                         string? ReferenceType_DB = JOb_DB.Value<string?>("ReferenceType") ?? "";
