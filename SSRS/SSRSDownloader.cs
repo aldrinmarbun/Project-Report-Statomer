@@ -15,7 +15,7 @@ namespace TaxIdnProject.SSRS
 
         // Dont change static
         // Prod
-        const string SSRSReportExecutionUrl = "http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
+        const string SSRSReportExecutionUrl = "http://192.168.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";
 
         // Text
         //const string SSRSReportExecutionUrl = "http://localhost:4400/ReportStatomer/ReportExecution2005.asmx?wsdl";

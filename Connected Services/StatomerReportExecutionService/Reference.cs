@@ -5767,11 +5767,11 @@ namespace StatomerReportExecutionService
         {
             if ((endpointConfiguration == EndpointConfiguration.ReportExecutionServiceSoap))
             {
-                return new System.ServiceModel.EndpointAddress("http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx");
+                return new System.ServiceModel.EndpointAddress("http://192.168.10.204:4400/ReportStatomer/ReportExecution2005.asmx");
             }
             if ((endpointConfiguration == EndpointConfiguration.ReportExecutionServiceSoap12))
             {
-                return new System.ServiceModel.EndpointAddress("http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx");
+                return new System.ServiceModel.EndpointAddress("http://192.168.10.204:4400/ReportStatomer/ReportExecution2005.asmx");
             }
             throw new System.InvalidOperationException(string.Format("Could not find endpoint with name \'{0}\'.", endpointConfiguration));
         }

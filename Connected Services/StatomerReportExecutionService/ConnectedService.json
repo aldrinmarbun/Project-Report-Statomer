@@ -1,7 +1,7 @@
 {
   "ExtendedData": {
     "inputs": [
-      "http://11.5.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl"
+      "http://192.168.10.204:4400/ReportStatomer/ReportExecution2005.asmx?wsdl"
     ],
     "collectionTypes": [
       "System.Array",
